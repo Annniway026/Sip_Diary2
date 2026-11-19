@@ -4,7 +4,21 @@
 
 You and a friend run a bar for one week, feeling achievement and fellowship as you coordinate to get through each rush together.
 
-This repository contains the initial proposal for **SipDiary 2**, a separate cooperative project from the earlier single-player SipDiary. The documents describe the proposed prototype; they do not claim that two-player gameplay or customer-agent integration is already implemented. The earlier single-player build and its development history are not included here.
+This repository contains the initial proposal and a runnable **P03 shared-service prototype** for **SipDiary 2**, a separate cooperative project from the earlier single-player SipDiary. A single shared order, drink passing, atomic stock deduction, and one-time payment extend the P02 input scaffold. The weekly economy and customer-agent integration remain proposed.
+
+## Run P03 shared service
+
+Run `npm start` with Node.js 22+ and open `http://127.0.0.1:4173`. P1 uses WASD + E and **Q to pass**. P2 uses a standard gamepad (south button interacts, east button passes), or select arrow keys + Enter and **/ to pass**. Click the bar to focus.
+
+Prepare at MIX → approach your teammate and pass → the new holder delivers at SERVE. Either player can also place/pick up the drink at TRAY. The display tracks the ticket owner, drink holder, stock, cash, and payment count. Each round has one recipe's stock and one $12 order. Export the session before resetting.
+
+`npm test`: **16 automated checks pass**, including both roles completing the handoff, contested stock/pickups, atomic missing-stock rejection, and duplicate payment prevention. **P03 manual acceptance passed per creator report**, supported by the [reviewed keyboard session](evidence/P03-keyboard-test.md): P1 prepares/passes, P2 uses the tray and delivers, cash $12, one payment. Physical gamepad testing remains pending. See [P03 rules, evidence, and manual acceptance](P03-ACCEPTANCE.md).
+
+## P02 input baseline (historical)
+
+P03 uses the same independent movement and input streams. P02's separate station acknowledgements remain covered by core regression tests; the current app uses service actions at those stations.
+
+Run `npm test` for automated input and app-wiring checks. See [P02 setup, acceptance steps, evidence limits, and pending hardware checks](P02-ACCEPTANCE.md). **Keyboard acceptance passed** based on the creator's test and [reviewed session JSON](evidence/P02-keyboard-test.md): simultaneous movement and two same-frame dual interactions. Physical gamepad acceptance remains pending. This is a browser Canvas spike; Cocos remains a candidate. Instructor feedback is still pending; this work does not imply G1 approval.
 
 ## Pitch and project documents
 

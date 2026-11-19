@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SipDiary 2 · P03</title><link rel="stylesheet" href="/src/style.css"></head>
+<body><main>
+  <header><div><p class="eyebrow">SIPDIARY 2 / LOCAL CO-OP</p><h1>Two players. One bar.</h1><p>P03 · Shared orders and atomic inventory</p></div><span class="tag">SHARED SERVICE · v0.3</span></header>
+  <section class="toolbar"><label>P2 input <select id="mode"><option value="gamepad">Gamepad · Stick / D-pad + A interact / B pass</option><option value="keyboard">Keyboard · Arrows + Enter interact / Slash pass</option></select></label><button id="pause">Pause</button><button id="export">Export JSON log</button><button id="reset">New round</button></section>
+  <div class="players"><article><b class="p1">P1 · Keyboard</b><span>WASD move · E interact · Q pass</span><output id="p1">Waiting for input</output></article><article><b class="p2">P2 · Independent input</b><span id="device">Connect a gamepad and press a button to activate it</span><output id="p2">Waiting for input</output></article></div>
+  <section class="log"><h2>Shared order</h2><p id="order"></p><p id="stock"></p><p id="holder"></p><p>Interact empty-handed at MIX to prepare. While holding a drink near your teammate, press Q / Slash / B to pass. Interact at TRAY to place or pick up. The holder interacts at SERVE to deliver.</p><p>P1 resolves first in the same frame. Each player gets one action per frame; interact takes priority. A new holder can act on the next frame. The order follows the drink's holder; on the tray it has no player owner. Each order pays once.</p></section>
+  <section class="stage"><canvas id="game" width="960" height="480" tabindex="0" aria-label="Two-player bar. P1: WASD, E interact, Q pass. P2: gamepad or arrows, Enter interact, Slash pass."></canvas><p id="status" role="status">Click the bar to focus keyboard controls. Both players start within station range.</p></section>
+  <section class="evidence"><div><b id="movement">0.00 s</b><span>Time moving together</span></div><div><b id="interactions">0</b><span>Same-frame dual interactions</span></div><div><b id="frame">0</b><span>Simulation frame</span></div></section>
+  <section class="log"><h2>Session log <small>Last 12 events · Export includes the full round</small></h2><pre id="log" aria-label="Interaction log"></pre></section>
+  <footer>Acceptance: prepare at MIX → hand off → deliver at SERVE. Expect $12 cash, zero of each ingredient, and one payment.<br>One order per round. New round resets stock, order, cash, and logs. Export before resetting. Rejection reasons appear on the bar and in the log.</footer>
+</main><script type="module">
+  import('/src/app.js').catch(error => {
+    console.error('P03 startup failed', error);
+    document.getElementById('status').textContent = 'Game failed to load. Stop the old server (Ctrl+C), run npm start again, then refresh this page.';
+    document.getElementById('game').setAttribute('aria-label', 'Game failed to load. Restart npm start and refresh this page.');
+    document.getElementById('p1').textContent = 'Load failed';
+    document.getElementById('p2').textContent = 'Restart the server';
+  });
+</script></body></html>

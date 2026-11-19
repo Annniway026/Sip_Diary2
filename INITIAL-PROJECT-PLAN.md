@@ -13,7 +13,11 @@ This project has its own repository and scope. The earlier single-player SipDiar
 
 The human creator owns delivery, design decisions, integration, participant contact, and approval. Development-assistance roles can help with critique, implementation, testing, and documentation, subject to human review.
 
+**November 19 implementation note:** The creator authorized proceeding with the bounded P02 input spike while instructor feedback remains pending. P02 now has a runnable browser scaffold and automated checks. Keyboard acceptance passed per the creator and the [reviewed session log](evidence/P02-keyboard-test.md); physical gamepad acceptance remains pending. See [P02 acceptance and evidence](P02-ACCEPTANCE.md). This does not resolve P01 or record a G1 approval. The task table below preserves the original planning baseline.
+
 ## 2. Gate dates and course checkpoints
+
+**November 19 P03 completion note:** The creator reported P03 testing passed. The browser scaffold implements a single shared order, direct/tray handoff, atomic recipe deduction, ownership markers, and one-time payment. All 16 automated checks pass. The [reviewed keyboard session](evidence/P03-keyboard-test.md) confirms P1 preparation/passing, P2 tray handling/delivery, consistent ownership, and one $12 payment. P03 is accepted for the keyboard path; physical gamepad testing remains pending. See [P03 acceptance](P03-ACCEPTANCE.md). P04–P12 remain planned; this note does not record instructor gate approval.
 
 Dates below come from the supplied assignment unless explicitly marked open. No official G2/G3 dates were provided; do not treat relative work windows as course deadlines.
 
