@@ -8,6 +8,7 @@ import { WORLD, createWorld, step, neutral } from './core.js';
 import { PLAYER_AGENT, validateControllers, playerInputs, nextAgentWeekAction, agentDecision, playerObservation } from './controllers.js';
 import { RELATIONSHIP_VERSION, customerLabel, publicDiary, knownCustomerName } from './relationships.js';
 import { CUSTOMER_PROFILE_VERSION, profileForOrder } from './customer-profiles.js';
+import { CONVERSATION_VERSION, conversationChoices, DRINK_NAMES } from './conversation.js';
 
 const activeConversation = s => s.queue.find(o=>o.id===s.conversationOrderId && o.prepStep===0) || counterOrder(s);
 const $ = id => document.getElementById(id);
@@ -16,17 +17,18 @@ const keys = new Set();
 let world, records, sessionId, startedAt, flashes, paused = false, focused = document.hasFocus();
 let last = performance.now(), padIdentity = '', inputs = [neutral(), neutral()];
 let started = false, controllers = ['keyboard', 'keyboard'], agentWait = 0;
-const BUILD = 'p07-0.16.0';
+const BUILD = 'p07-0.17.0';
+let pendingChoices=[null,null];
 let requestedCustomerMode = 'authored';
 let diaryOpen = false;
 let planningRows=[0,0];
 let displayedScreen=null;
 let planningPad='';
 let posRow=0,posPad='';
-const runConfiguration = () => ({ days: world.service.totalDays, map:MAP_VERSION, collisionRules:'solid-circle-v1',pathfinding:'shared-floor-grid-v1',passageWidth:PASSAGE.width,barGrid:{top:4,right:3,seats:6,pos:POS_TERMINAL.id}, arrivalProfile: 'three-customers-island-v2', dailyCustomers: 3, dining: true, courtesyWater: {...WATER_SERVICE}, seatingPolicy:'bar-first-v1', relationships: RELATIONSHIP_VERSION, customerProfiles: CUSTOMER_PROFILE_VERSION, customerMode: requestedCustomerMode, requestedCustomerMode, customerAgent: requestedCustomerMode === 'agent' ? CUSTOMER_AGENT : null, customerFallbackReason: null, playerPolicy: PLAYER_AGENT });
+const runConfiguration = () => ({ dialoguePilot:world.service.dialoguePilot, conversationVersion:CONVERSATION_VERSION, days: world.service.totalDays, map:MAP_VERSION, collisionRules:'solid-circle-v1',pathfinding:'shared-floor-grid-v1',passageWidth:PASSAGE.width,barGrid:{top:4,right:3,seats:6,pos:POS_TERMINAL.id}, arrivalProfile: 'three-customers-island-v2', dailyCustomers: 3, dining: true, courtesyWater: {...WATER_SERVICE}, seatingPolicy:'bar-first-v1', relationships: RELATIONSHIP_VERSION, customerProfiles: CUSTOMER_PROFILE_VERSION, customerMode: requestedCustomerMode, requestedCustomerMode, customerAgent: requestedCustomerMode === 'agent' ? CUSTOMER_AGENT : null, customerFallbackReason: null, playerPolicy: PLAYER_AGENT });
 let arrivalSeed, visibleLog;
 let lastIntents = [null, null];
-const heldCodes = new Set(['KeyW','KeyS','KeyA','KeyD','KeyE','KeyQ','KeyR','ShiftRight','Slash','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter']);
+const heldCodes = new Set(['KeyW','KeyS','KeyA','KeyD','KeyE','KeyQ','KeyR','ShiftRight','Slash','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','KeyF','KeyG','Numpad1','Numpad2']);
 function log(type, detail = {}) {
   if (!started) return;
   const event = { type, frame: world.frame, activeMs: Math.round(world.elapsed * 1000),
@@ -53,6 +55,7 @@ function reset() {
   $('setup').hidden = false; $('gameplay').hidden = true; $('setup-error').hidden = true; $('pause').disabled = true; $('export').disabled = true; $('log').textContent = '';
   $('controller-1').disabled = false; $('controller-2').disabled = false;
   $('test-days').disabled = false; $('customer-mode').disabled = false; updateCustomerModeNote();
+  $('dialogue-scenario').disabled=false;pendingChoices=[null,null];
   for (const id of [1,2]) $('recipe-' + id).value = 'gin';
   $('status').textContent = 'Choose your players, customer mode and game length, then Start game.';
   last = performance.now(); renderWeek();
@@ -63,8 +66,8 @@ function controllerRecord() {
 }
 function updateCustomerModeNote() {
   $('customer-mode-note').textContent = $('customer-mode').value === 'agent'
-    ? 'Agent customers use bounded model requests; unavailable, late or invalid replies use scripted fallback.'
-    : 'Scripted customers use authored dialogue and verified service history.';
+    ? 'Agent customers use bounded model requests; the dialogue pilot generates personality-based reactions and decisions. Unavailable, late or invalid replies use scripted fallback.'
+    : 'Scripted customers use authored dialogue and verified service history. The dialogue pilot includes personality-based persuasion without API calls.';
 }
 $('customer-mode').onchange = updateCustomerModeNote;
 $('start').onclick = () => {
@@ -73,7 +76,7 @@ $('start').onclick = () => {
     const chosen = validateControllers([$('controller-1').value, $('controller-2').value]);
     const customerMode = $('customer-mode').value;
     if (!['authored', 'agent'].includes(customerMode)) throw new Error('Choose Scripted or Agent customers.');
-    world.service = createWeek({days:Number($('test-days').value)});
+    world.service = createWeek({days:Number($('test-days').value),dialoguePilot:$('dialogue-scenario').value==='pilot'});
     requestedCustomerMode = customerMode;
     controllers = chosen;
   }
@@ -88,6 +91,7 @@ $('start').onclick = () => {
   };
   $('setup').hidden = true; $('gameplay').hidden = false; $('setup-error').hidden = true; $('controller-1').disabled = true; $('controller-2').disabled = true;
   $('test-days').disabled = true; $('customer-mode').disabled = true;
+  $('dialogue-scenario').disabled=true;
   $('pause').disabled = false; $('export').disabled = false;
   clearInput('session_start'); last = performance.now();
   log('session_start', { sessionId, build: BUILD, arrivalSeed, runConfiguration: runConfiguration(), controllers: controllerRecord(), p2Mode: controllers[1], userAgent: navigator.userAgent });
@@ -118,7 +122,8 @@ $('pos-end').onclick=()=>managePOS({type:'end-shift'});
 $('pos-close').onclick=()=>managePOS({type:'pos-close'});
 function clearInput(reason) {
   keys.clear(); inputs = [neutral(), neutral()];
-  world.players.forEach(p => { p.held = true; p.passHeld = true; p.pickupHeld=true; });
+  pendingChoices=[null,null];
+  world.players.forEach(p => { p.held = true; p.passHeld = true; p.pickupHeld=true; p.choiceHeld=true; });
   if (world.dualMoving) { world.dualMoving = false; log('dual_move_end', { reason }); }
 }
 function isControl(target) { return target instanceof HTMLElement && !!target.closest('button,select,input'); }
@@ -148,6 +153,7 @@ window.addEventListener('keydown', event => {
   const recommendation = { Digit1: 'gin', Digit2: 'whiskey', Digit3: 'water' }[event.code];
   if (started && recommendation) {
     event.preventDefault();
+    if(world.service.dialoguePilot)return;
     if (!event.repeat) actWeek({ type: 'recommend', drink: recommendation, orderId: (activeConversation(world.service)?.id || 'none') });
     return;
   }
@@ -177,7 +183,7 @@ $('reset').onclick = () => { reset(); $('controller-1').focus(); };
 $('export').onclick = () => {
   if (!started) return;
   log('export');
-  const data = { schemaVersion: 17, build: BUILD, sessionId, startedAt, arrivalSeed, runConfiguration: runConfiguration(), controllers: controllerRecord(),
+  const data = { schemaVersion: 18, build: BUILD, sessionId, startedAt, arrivalSeed, runConfiguration: runConfiguration(), controllers: controllerRecord(),
     exportedAt: new Date().toISOString(), evidenceKind: 'browser-session',
     summary: { dualMoveSeconds: world.dualMoveSeconds, dualInteractions: world.dualInteractions,
       interactions: world.players.map(p => ({ playerId: p.id, count: p.count })),
@@ -329,7 +335,7 @@ function drawDialogue(s) {
   ctx.fillText(d.speaker==='customer'?customerLabel(o, s):`P${d.playerId} · To customer #${o.customerNumber}`,x+12,y+20);
   ctx.font='15px Segoe UI';
   lines.forEach((line,i)=>ctx.fillText(line.trim(),x+12,y+43+i*19));
-  ctx.font='12px Segoe UI';ctx.fillText(`E / Enter / A: ${orderPrompt(o)} · 1/2/3: suggest`,x+12,y+height-12);
+  ctx.font='12px Segoe UI';ctx.fillText(s.dialoguePilot?`E / Enter / A: ${orderPrompt(o)} · Reply options below`:`E / Enter / A: ${orderPrompt(o)} · 1/2/3: suggest`,x+12,y+height-12);
 }
 function draw() {
   const s = world.service;
@@ -405,6 +411,35 @@ function draw() {
   $('stock').textContent = `${Object.entries(s.stock).map(([k,v]) => `${k} ${v}`).join(' · ')} · Cash $${s.cash} · Payments ${s.payments.length}`;
   $('holder').textContent = world.players.map(p=>{const c=s.items.find(c=>c.holder===p.id);return `P${p.id}: ${c?c.dirty?'dirty cup':c.recipe || 'empty glass':'empty-handed'}`;}).join(' · ');
 }
+function conversationForPlayer(s,playerId) {
+  return [...s.queue].reverse().find(o=>o.conversation?.owner===playerId && o.prepStep===0);
+}
+function queueConversationChoice(playerId,index) {
+  const o=conversationForPlayer(world.service,playerId);
+  if(!started||paused||!focused||controllers[playerId-1]==='agent'||!o||o.customerReplyPending)return;
+  pendingChoices[playerId-1]={choice:index,choiceRevision:o.conversation.revision,choiceOrderId:o.id};
+  canvas.focus();
+}
+for(const id of [1,2])for(const index of [1,2])$('conversation-'+id+'-'+index).onclick=()=>queueConversationChoice(id,index);
+function renderConversations(s) {
+  $('conversation-panel').hidden=!started||!s.dialoguePilot||!barActive(s)||!s.queue.some(o=>o.conversation && o.prepStep===0);
+  for(const id of [1,2]) {
+    const o=conversationForPlayer(s,id),c=o?.conversation;
+    $('conversation-'+id).hidden=!o;
+    if(!o)continue;
+    $('conversation-title-'+id).textContent=`P${id} · ${customerLabel(o,s)} · Reply ${c.turns}/3`;
+    $('conversation-reply-'+id).textContent=o.customerReplyPending?'Customer is thinking…':o.dialogue.text;
+    const refs=o.dialogue.eventIds||[];
+    $('conversation-memory-'+id).textContent=c.memory?`Verified memory · ${c.memory.text}${refs.includes(c.memory.id)?' · Used in this reply':''}`:'First visit · No previous service memory.';
+    $('conversation-ticket-'+id).textContent=c.phase==='ready'?`Agreed order: ${DRINK_NAMES[o.drink]} · E / Enter / A at the seat to confirm.`:`Current request: ${DRINK_NAMES[c.originalDrink]}`;
+    const choices=conversationChoices(s,o);
+    for(const index of [1,2]) {
+      const button=$('conversation-'+id+'-'+index),choice=choices[index-1];
+      button.hidden=!choice;button.textContent=choice?`${index===1?(id===1?'F':'Num 1 / LB'):(id===1?'G':'Num 2 / RB')} · ${choice.text}`:'';
+      button.disabled=!choice||o.customerReplyPending||paused||!focused||controllers[id-1]==='agent';
+    }
+  }
+}
 function tick(now) {
   const dt = (now - last) / 1000; last = now;
   const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
@@ -440,6 +475,7 @@ function tick(now) {
   if (started && focused && !paused && (barActive(world.service) || world.service.phase === 'planning')) {
     const serving = barActive(world.service);
     inputs = serving ? playerInputs(world, controllers, keys, pad) : [neutral(), neutral()];
+    for(let i=0;i<2;i++)if(pendingChoices[i]){Object.assign(inputs[i],pendingChoices[i]);pendingChoices[i]=null;}
     for (let i=0;i<2;i++) if (controllers[i]!=='agent' && $('recipe-'+(i+1)).value!=='ticket') inputs[i].recipe=$('recipe-'+(i+1)).value;
     for (let i = 0; i < 2; i++) if (serving && controllers[i] === 'agent') {
       const intent = agentDecision(playerObservation(world, i + 1, inputs[1 - i], controllers[1 - i] !== 'agent'));
@@ -459,6 +495,7 @@ function tick(now) {
       if (event.type === 'customer_arrived') $('status').textContent = `Customer #${event.customerNumber} arrived! Meet them at their seat.`;
       if (event.type.startsWith('interaction')) flashes.push({ ...event, until: world.elapsed + 0.9 });
       if (event.type.startsWith('interaction')) $('status').textContent = `P${event.playerId} · ${event.action || ''} · ${event.reason || 'Success'} · frame ${event.frame}`;
+      if(event.action==='delivered'){const o=world.service.orders.find(o=>o.id===event.orderId);if(o?.feedback)$('status').textContent=`Delivered · ${o.feedback==='liked'?'This suits my taste. Thank you!':o.feedback==='disliked'?'I was willing to try it, but the flavor is not for me.':'Thank you. This is fine.'}`;}
       if(event.action==='water_served') $('status').textContent=`Customer water served · +${event.patienceAdded}s patience`;
       if (event.type === 'dual_interaction') $('status').textContent = `Dual interaction! P1 + P2 acted in the same frame ${event.frame}.`;
     }
@@ -541,6 +578,8 @@ function renderWeek() {
     $('recipe-'+id).disabled = !started || paused || !barActive(s) || controllers[id-1]==='agent';
   }
   $('planning').hidden = !started || s.phase !== 'planning'; $('service-controls').hidden = !started || s.phase !== 'service'; $('next').hidden = !started || s.phase !== 'settlement';
+  if(s.dialoguePilot)$('service-controls').hidden=true;
+  renderConversations(s);
   $('planning-clock').textContent = 'No timer · Both players must confirm the current menu and purchases';
   $('draft-cost').textContent = `Purchase $${draftCost(s)} · Cash after purchase $${s.cash - draftCost(s)} · Ready: ${s.ready.map(id => 'P' + id).join(', ') || 'Neither player'}`;
   $('menu-choice').value = s.menu.join(',');
@@ -557,6 +596,8 @@ function renderWeek() {
   $('diary').textContent = diary.length ? diary.map(entry => `${entry.name} — Familiarity ${entry.familiarity}${entry.nameKnown?'':`/${entry.nameThreshold} to learn name`} — ${entry.clue}\n` +
     `${entry.summary.served} served · ${entry.summary.lost} confirmed orders lost · ${entry.summary.unserved} unserved\n` +
     entry.encounters.map(e => `Day ${e.day}: ${e.drink} · ${e.outcome} · ${e.waitSeconds.toFixed(1)}s` +
+      (e.feedback ? ` · Feedback: ${e.feedback}` : '') +
+      (e.conversation ? ` · Conversation: ${e.conversation.map(t=>`${t.action} → ${t.decision}`).join('; ')}` : '') +
       (e.offers.length ? ` · Offers: ${e.offers.map(o => `${o.drink} (${o.responseId})`).join(', ')}` : '')).join('\n')).join('\n\n')
     : 'Talk to a stranger to discover a clue. Serve their correct drink twice to learn their name. Verified outcomes appear here after each visit.';
   for (const id of [1, 2]) {

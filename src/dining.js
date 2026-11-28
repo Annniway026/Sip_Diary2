@@ -65,12 +65,13 @@ export function resolveDining(world, intents, emit) {
       emit('interaction',{playerId:p.id,action:'water_glass_taken',itemId:id});continue;
     }
     if(held?.dirty) { miss('wash_at_sink'); continue; }
-    if(intent.action==='interact' && !held && seat?.id) {
+    if(['interact','choose'].includes(intent.action) && !held && seat?.id) {
       const t=s.seats.find(t=>t.id===seat.id);
       if(t.state==='Occupied') {
         const o=s.queue.find(o=>o.id===t.orderId && o.prepStep===0);
         if(o) {if(!groups.has(o.id))groups.set(o.id,{order:o,intents:[]});groups.get(o.id).intents.push(intent);continue;}
       }
+      if(intent.action==='choose'){miss('no_dialogue_choices');continue;}
       const dirtyCup=s.items.find(c=>(t.dirtyCupIds || [t.cupId]).includes(c.id) && c.holder===t.id);
       if(t.state!=='Dirty' || !dirtyCup) { miss('no_dirty_cup'); continue; }
       const cup=dirtyCup;

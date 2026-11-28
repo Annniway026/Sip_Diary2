@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "walkin",
+  "kind": "walk_in",
+  "displayName": "Walk-in",
+  "description": "A fictional walk-in who requests a random drink from tonight’s menu.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [],
+      "disliked": []
+    },
+    "drinkAffinity": {
+      "gin": "preferred",
+      "whiskey": "preferred",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": false
+    }
+  },
+  "ordering": {
+    "style": "direct",
+    "requestPolicy": "random_menu_choice",
+    "recommendationLimit": 3,
+    "arrivalSlot": null
+  },
+  "interaction": {
+    "tone": "polite and concise",
+    "verbosity": "brief",
+    "publicClue": "",
+    "requestTemplate": "I'd like a {drink}, please.",
+    "responseTemplates": {
+      "accept": "Yes, a {drink}, please.",
+      "decline": "I would rather keep my current order today.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight’s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "none"
+    },
+    "maxReplyCharacters": 220
+  }
+}

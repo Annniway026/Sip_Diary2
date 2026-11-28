@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 960 540" shape-rendering="crispEdges">
+  <title>SipDiary 2 — proposed pixel layout</title>
+  <desc>Design board only, not a Godot screenshot. Proposed service view with a shared bar, two marked players, contextual conversation and controls.</desc>
+  <defs>
+    <pattern id="floor" width="32" height="24" patternUnits="userSpaceOnUse">
+      <rect width="32" height="24" fill="#302937"/><path d="M0 23H32M31 0V24" stroke="#25202e"/><path d="M2 2H28" stroke="#37303e"/>
+    </pattern>
+    <pattern id="work" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#252b36"/><path d="M0 15H16M15 0V16" stroke="#1c202b"/>
+    </pattern>
+    <g id="table"><rect x="-42" y="-20" width="84" height="40" fill="#171622"/><rect x="-40" y="-20" width="80" height="34" fill="#765041"/><path d="M-38-18H38M-38-6H38M-38 6H38" stroke="#946749"/><rect x="-4" y="-7" width="8" height="10" fill="#e9ae54"/><rect x="-2" y="-10" width="4" height="4" fill="#f4e5c6"/></g>
+    <g id="cup"><path d="M0 0H8V9H6V11H2V9H0Z" fill="#f4e5c6"/><rect x="2" y="2" width="4" height="5" fill="#e9ae54"/></g>
+    <g id="person"><rect x="-7" y="-16" width="14" height="6" fill="#171622"/><rect x="-6" y="-10" width="12" height="10" fill="#d5a486"/><rect x="-8" y="0" width="16" height="13" fill="currentColor"/><rect x="-5" y="13" width="4" height="5" fill="#171622"/><rect x="2" y="13" width="4" height="5" fill="#171622"/><rect x="-7" y="3" width="3" height="5" fill="#f4e5c6"/><rect x="4" y="3" width="3" height="5" fill="#f4e5c6"/></g>
+  </defs>
+  <rect width="960" height="540" fill="#171622"/>
+  <g font-family="monospace" fill="#f4e5c6">
+    <text x="16" y="25" font-size="18" font-weight="bold" letter-spacing="2">SIP DIARY</text>
+    <text x="180" y="25" font-size="11" fill="#ac9fad">TWO HANDS. ONE BAR.</text>
+    <rect x="442" y="9" width="84" height="26" fill="#37334d"/><text x="454" y="26" font-size="12">DAY 03 / 07</text>
+    <text x="558" y="26" font-size="14" fill="#e9ae54">20:42</text>
+    <text x="672" y="26" font-size="14">CASH $124</text>
+    <text x="838" y="26" font-size="11" fill="#ac9fad">ESC  PAUSE</text>
+    <path d="M12 43H948" stroke="#765041" stroke-width="2"/>
+    <!-- Scene: same furniture relationships, proposed rendering at half rule coordinates. -->
+    <rect x="12" y="56" width="620" height="450" fill="url(#floor)"/>
+    <rect x="20" y="64" width="604" height="42" fill="#252338"/>
+    <path d="M20 104H624" stroke="#765041" stroke-width="4"/>
+    <text x="36" y="88" font-size="10" fill="#ac9fad" letter-spacing="2">THE EVENING ROOM</text>
+    <rect x="506" y="68" width="100" height="30" fill="#37334d"/>
+    <text x="520" y="87" font-size="11" fill="#e9ae54">OPEN 20-00</text>
+    <use href="#table" x="112" y="160"/><use href="#table" x="322" y="160"/><use href="#table" x="532" y="160"/>
+    <text x="95" y="194" font-size="9" fill="#ac9fad">TABLE 1</text><text x="305" y="194" font-size="9" fill="#ac9fad">TABLE 2</text><text x="515" y="194" font-size="9" fill="#ac9fad">TABLE 3</text>
+    <rect x="32" y="300" width="500" height="196" fill="url(#work)"/>
+    <text x="44" y="321" font-size="9" fill="#ac9fad" letter-spacing="1">SHARED WORK AREA</text>
+    <rect x="32" y="291" width="188" height="52" fill="#171622"/><rect x="32" y="291" width="188" height="46" fill="#765041"/>
+    <path d="M34 293H218M34 300H218" stroke="#946749" stroke-width="2"/>
+    <text x="233" y="300" font-size="9" fill="#e9ae54">PASSAGE</text>
+    <path d="M274 306V292M270 296L274 292 278 296" fill="none" stroke="#e9ae54" stroke-width="2"/>
+    <!-- Four top bar places, two side places and a separate POS. -->
+    <rect x="324" y="291" width="208" height="52" fill="#765041"/><rect x="532" y="343" width="52" height="156" fill="#765041"/>
+    <path d="M324 294H532M327 340H532M535 344V496M581 344V496" stroke="#946749" stroke-width="2"/>
+    <path d="M376 292V342M428 292V342M480 292V342M533 395H583M533 447H583" stroke="#493441" stroke-width="2"/>
+    <text x="337" y="329" font-size="9">BAR 1</text><text x="389" y="329" font-size="9">BAR 2</text><text x="441" y="329" font-size="9">BAR 3</text><text x="493" y="329" font-size="9">BAR 4</text>
+    <text x="542" y="376" font-size="9">BAR 5</text><text x="542" y="428" font-size="9">BAR 6</text>
+    <rect x="542" y="456" width="32" height="22" fill="#171622"/><rect x="546" y="460" width="24" height="12" fill="#74c6ae"/><text x="546" y="491" font-size="9">POS</text>
+    <use href="#person" x="350" y="274" color="#b9956d"/><use href="#person" x="402" y="274" color="#9681b2"/><use href="#person" x="454" y="274" color="#799cb3"/>
+    <text x="339" y="245" font-size="9">#01</text><text x="391" y="245" font-size="9">#02</text><text x="443" y="245" font-size="9">#03</text>
+    <rect x="338" y="252" width="24" height="3" fill="#74c6ae"/><rect x="390" y="252" width="24" height="3" fill="#e9ae54"/><rect x="442" y="252" width="24" height="3" fill="#74c6ae"/>
+    <!-- Workstations. -->
+    <rect x="62" y="366" width="50" height="35" fill="#37334d"/><path d="M63 367H111" stroke="#ac9fad"/>
+    <use href="#cup" x="72" y="374"/><use href="#cup" x="92" y="374"/><text x="69" y="397" font-size="8">GLASS</text>
+    <rect x="62" y="426" width="50" height="35" fill="#37334d"/><rect x="74" y="432" width="9" height="8" fill="#a2c4cf"/><rect x="89" y="435" width="10" height="8" fill="#f4e5c6"/><text x="78" y="456" font-size="8">ICE</text>
+    <rect x="182" y="381" width="190" height="30" fill="#765041"/><path d="M220 382V410M258 382V410M296 382V410M334 382V410" stroke="#493441"/>
+    <text x="192" y="400" font-size="9">1</text><text x="230" y="400" font-size="9">2</text><text x="268" y="400" font-size="9">3</text><text x="306" y="400" font-size="9">4</text><text x="344" y="400" font-size="9">5</text>
+    <use href="#cup" x="242" y="385"/><text x="209" y="425" font-size="8" fill="#ac9fad">SHAKE / POUR / GARNISH</text>
+    <rect x="172" y="456" width="105" height="30" fill="#37334d"/><text x="184" y="476" font-size="9">INGREDIENTS</text>
+    <rect x="312" y="456" width="75" height="30" fill="#37334d"/><rect x="319" y="461" width="24" height="12" fill="#171622"/><text x="350" y="476" font-size="9">SINK</text>
+    <rect x="417" y="456" width="35" height="30" fill="#37334d"/><text x="422" y="476" font-size="8">TAP</text>
+    <!-- Players: color + number + distinct marker. -->
+    <use href="#person" x="306" y="362" color="#74c6ae"/><rect x="295" y="331" width="22" height="13" fill="#74c6ae"/><text x="300" y="341" font-size="9" fill="#171622">P1</text>
+    <use href="#person" x="412" y="388" color="#dc7887"/><path d="M412 349L426 360 412 371 398 360Z" fill="#dc7887"/><text x="406" y="364" font-size="9" fill="#171622">P2</text><use href="#cup" x="421" y="389"/>
+    <!-- Right panel. -->
+    <rect x="646" y="58" width="302" height="79" fill="#080a12"/><rect x="644" y="56" width="302" height="79" fill="#252338" stroke="#37334d" stroke-width="2"/>
+    <rect x="656" y="68" width="23" height="16" fill="#74c6ae"/><text x="660" y="80" font-size="11" fill="#171622">P1</text>
+    <text x="690" y="80" font-size="12">AT THE COUNTER</text><text x="656" y="101" font-size="10" fill="#ac9fad">WASD MOVE    E USE    R TAKE / PLACE</text><text x="656" y="120" font-size="10" fill="#ac9fad">Q PASS       C RECIPE: GIN &amp; TONIC</text>
+    <rect x="646" y="150" width="302" height="79" fill="#080a12"/><rect x="644" y="148" width="302" height="79" fill="#252338" stroke="#37334d" stroke-width="2"/>
+    <path d="M668 157L681 167 668 177 655 167Z" fill="#dc7887"/><text x="662" y="171" font-size="10" fill="#171622">P2</text>
+    <text x="690" y="173" font-size="12">CARRYING A DRINK</text><text x="656" y="194" font-size="10" fill="#ac9fad">ARROWS MOVE    ENTER USE</text><text x="656" y="213" font-size="10" fill="#ac9fad">R SHIFT TAKE / PLACE    / PASS</text>
+    <rect x="646" y="242" width="302" height="181" fill="#080a12"/><rect x="644" y="240" width="302" height="181" fill="#252338" stroke="#e9ae54" stroke-width="2"/>
+    <text x="656" y="263" font-size="10" fill="#e9ae54">P1 CONVERSATION   /   CUSTOMER #01</text>
+    <path d="M656 274H934" stroke="#37334d"/>
+    <text x="656" y="294" font-size="12">“What do you recommend?”</text>
+    <text x="656" y="316" font-size="10" fill="#ac9fad">Listen, choose a reply, then confirm.</text>
+    <rect x="656" y="333" width="278" height="30" fill="#37334d"/><text x="666" y="352" font-size="10">[F] Ask about their taste</text>
+    <rect x="656" y="373" width="278" height="30" fill="#37334d"/><text x="666" y="392" font-size="10">[G] Respect the original choice</text>
+    <text x="648" y="448" font-size="10" fill="#ac9fad">J  SHARED DIARY</text><text x="648" y="467" font-size="10" fill="#ac9fad">Your partner keeps working.</text>
+    <path d="M12 515H948" stroke="#37334d"/>
+    <text x="16" y="532" font-size="9" fill="#ac9fad">LAYOUT PROPOSAL / NOT A GODOT CAPTURE / FONT SHOWN IS A PLACEHOLDER</text>
+    <text x="759" y="532" font-size="9" fill="#e9ae54">PIXEL UI STUDY 01</text>
+  </g>
+</svg>

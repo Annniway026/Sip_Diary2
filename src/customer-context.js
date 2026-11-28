@@ -3,9 +3,13 @@ import { legalResponses, requestDialogue, recommendationDialogue, knownCustomerN
 
 // A detached allowlisted projection for the bounded customer agent; never serialize the world.
 // Derive identity from the active engine order rather than accepting a profile ID.
-export function buildCustomerContext(s, o, { stage = 'arrival', offeredDrink } = {}) {
+export function buildCustomerContext(s, o, { stage = 'arrival', offeredDrink, turn } = {}) {
   if (!s.orders.includes(o) || !s.queue.includes(o) || !['service', 'overtime'].includes(s.phase) ||
       o.status !== 'open' || o.prepStep !== 0) throw new Error('Customer context requires a current unconfirmed encounter');
+  if(stage==='conversation' && turn && o.conversation) return structuredClone({
+    customer:{id:o.customerId},encounter:{orderId:o.id,stage},conversation:turn.context,
+    allowedEventIds:turn.memory?[turn.memory.id]:[],
+  });
   if (!['arrival', 'recommendation'].includes(stage)) throw new Error('Unsupported customer interaction stage');
   if (stage === 'recommendation' && (s.phase !== 'service' || (s.dining ? !s.queue.includes(o) : s.queue[0] !== o) || o.dialogue?.stage !== 'request' || typeof offeredDrink !== 'string')) {
     throw new Error('Recommendations require the front customer, a heard request and an offered drink');

@@ -1,0 +1,36 @@
+{
+  "build": "godot-0.1.0",
+  "engine": "4.5.2.stable.official.6ce3de25a",
+  "date": "2026-11-28 America/New_York",
+  "nativeAssertions": 157,
+  "uiAssertions": 20,
+  "webReferenceSnapshots": 29,
+  "failures": 0,
+  "physicalDeviceAcceptance": "pending",
+  "liveModelAcceptance": "pending",
+  "sourceHashes": {
+    "godot/scripts/agent.gd": "30490181ba260c760826119ef4c68510ee2c1d5b34e909ee27b35e13e27e6cda",
+    "godot/scripts/conversation.gd": "9bcf1be42dad8554d7fb71be8b3fedfddc0ab66c3939041537c2bba50a469ae5",
+    "godot/scripts/customer_provider.gd": "aa780873328586ca8fffba20bbab07d3abc5c407a63f6a85a921a3e240890869",
+    "godot/scripts/game.gd": "789ca7bfd42aaa6249e531d6ffec16bf7e8ad146b9e0bafbef6a8c1f00b1db0f",
+    "godot/scripts/geometry.gd": "fd5db4d402914b11b0655dcd5751bc19e2bf873c83c7bf1214cac1de2e8dba1d",
+    "godot/scripts/input_router.gd": "a9b4f6aa594853b7142ed95ccf6eede7be0a315858913d7d40fb72a58f9f48d5",
+    "godot/scripts/main.gd": "7eb3161d9a8ace6f35ca6466360bad345aac90ac9e17432ffcf7e3d54ddae755"
+  },
+  "weeks": {
+    "standard": {
+      "orders": 21,
+      "payments": 21,
+      "receipts": 7,
+      "cash": 140,
+      "result": "Successful week"
+    },
+    "pilot": {
+      "orders": 21,
+      "payments": 21,
+      "receipts": 7,
+      "cash": 207,
+      "result": "Successful week"
+    }
+  }
+}

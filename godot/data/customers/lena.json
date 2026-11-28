@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "lena",
+  "kind": "regular",
+  "displayName": "Lena",
+  "description": "A firm visitor with a bright and direct manner.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [
+        "non-alcoholic",
+        "crisp"
+      ],
+      "disliked": []
+    },
+    "drinkAffinity": {
+      "gin": "restricted",
+      "whiskey": "restricted",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": true
+    }
+  },
+  "ordering": {
+    "style": "firm",
+    "requestPolicy": "preferred_menu_choice",
+    "recommendationLimit": 2,
+    "arrivalSlot": 2
+  },
+  "interaction": {
+    "tone": "bright and direct",
+    "verbosity": "brief",
+    "publicClue": "I like crisp drinks without alcohol.",
+    "requestTemplate": "{memory}{clue} A {drink}, please. Keep it alcohol-free.",
+    "responseTemplates": {
+      "accept": "A {drink}? That works for me.",
+      "decline": "That is not what I feel like tonight.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight\u2019s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "last_verified_outcome"
+    },
+    "maxReplyCharacters": 220
+  }
+}

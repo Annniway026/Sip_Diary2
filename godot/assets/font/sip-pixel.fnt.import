@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://n3fuv0hxqbpm"
+path="res://.godot/imported/sip-pixel.fnt-7b5837f115a9a5ad6cde8818534b503b.fontdata"
+
+[deps]
+
+source_file="res://assets/font/sip-pixel.fnt"
+dest_files=["res://.godot/imported/sip-pixel.fnt-7b5837f115a9a5ad6cde8818534b503b.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

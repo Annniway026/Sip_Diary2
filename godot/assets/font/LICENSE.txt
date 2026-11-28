@@ -1,0 +1,7 @@
+Sip Pixel 5x7 font
+Original glyph data and generator created for the SipDiary 2 project, 2026.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this font and associated source files, to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies, subject to including
+this notice. THE FONT IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

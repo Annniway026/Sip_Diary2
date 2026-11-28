@@ -268,6 +268,46 @@
           "maximum": 220
         }
       }
+    },
+    "conversation": {
+      "type": "object",
+      "required": [
+        "archetype",
+        "novelty",
+        "explanationNeed",
+        "familiarityNeed",
+        "pressureSensitivity"
+      ],
+      "properties": {
+        "archetype": {
+          "type": "string",
+          "enum": [
+            "curious",
+            "cautious",
+            "habitual"
+          ]
+        },
+        "novelty": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "explanationNeed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "familiarityNeed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "pressureSensitivity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        }
+      }
     }
   }
 }

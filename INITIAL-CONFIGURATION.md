@@ -1,5 +1,7 @@
 # SipDiary 2 — Update Configuration Document
 
+**Native migration update · November 28, 2026:** The current target is pure Godot/GDScript with a pixel-art UI. The creator confirmed same-keyboard two-player and keyboard + P2 gamepad acceptance. [Native run/controls/tests](godot/README.md) and [migration evidence](evidence/GODOT-NATIVE-2026-11-28.md) supersede historical browser-only or engine-migration exclusions below. Physical-device and live model acceptance remain pending.
+
 **November 28 P07 implementation (`p07-0.15.0`, export schema 16):** Agent customers now use a private local model adapter, constrained dialogue selection, strict reply validation, three-second fallback, stale-result rejection, personal patience suspension and enforced request/token/cost bounds. Scripted mode needs no credentials. [P07 setup, decisions and acceptance](P07-ACCEPTANCE.md). Automated mocked-provider and HTTP checks pass; live model/pricing preflight and human acceptance remain pending. This supersedes earlier “P07 not connected” descriptions below and does not imply instructor approval.
 
 **November 27 grid/POS revision (`p06-0.14.0`):** Widened the island into seven grid cells: four upper seats, two right seats and bottom-right POS. The nearby operator opens an in-game panel with live inventory, current-menu editing for new arrivals and immediate End Shift settlement. Existing orders retain their recipes; dirty cups persist after closing. Map `bar-grid-pos-v1`, schema 15, player policy v8; 97 tests pass. [Current rules and evidence](P06-POS-ACCEPTANCE.md).

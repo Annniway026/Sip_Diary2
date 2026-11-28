@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "yuna",
+  "kind": "regular",
+  "displayName": "Yuna",
+  "description": "A cautious visitor with a soft-spoken and careful manner.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [
+        "botanical",
+        "light"
+      ],
+      "disliked": [
+        "oak"
+      ]
+    },
+    "drinkAffinity": {
+      "gin": "preferred",
+      "whiskey": "disliked",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": false
+    }
+  },
+  "ordering": {
+    "style": "cautious",
+    "requestPolicy": "preferred_menu_choice",
+    "recommendationLimit": 1,
+    "arrivalSlot": 7
+  },
+  "interaction": {
+    "tone": "soft-spoken and careful",
+    "verbosity": "brief",
+    "publicClue": "I like botanical flavors but avoid oak.",
+    "requestTemplate": "{memory}{clue} Could you make me a {drink}, please?",
+    "responseTemplates": {
+      "accept": "All right, let us try a {drink}.",
+      "decline": "Maybe another time. My current order, please.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight\u2019s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "last_verified_outcome"
+    },
+    "maxReplyCharacters": 220
+  }
+}

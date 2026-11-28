@@ -36,7 +36,7 @@ test('preview serves styled HTML and every game module with correct MIME types',
     const css = await request('/src/style.css');
     assert.equal(css.status,200);assert.match(css.headers['content-type'],/^text\/css/);
     assert.match(css.body,/background:#171b20/);assert.match(css.body,/canvas\{/);
-    for(const name of ['navigation','customer-agent','pos','dining','dining-state','app','map','core','service','economy','relationships','customer-profiles','customer-context','controllers','preparation']) {
+    for(const name of ['conversation','navigation','customer-agent','pos','dining','dining-state','app','map','core','service','economy','relationships','customer-profiles','customer-context','controllers','preparation']) {
       const module = await request(`/src/${name}.js`);
       assert.equal(module.status,200,name);assert.match(module.headers['content-type'],/^text\/javascript/,name);
       assert.equal(module.headers['cache-control'],'no-store');

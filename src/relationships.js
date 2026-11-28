@@ -98,6 +98,7 @@ export function recordEncounter(s, o, emit = noop) {
     drink: o.drink, outcome, confirmed: o.confirmedAt !== undefined, waitSeconds: o.resolvedAt - o.admittedAt,
     reason: o.departureReason || (outcome === 'unserved' ? 'declined' : 'delivered'),
     offers: (o.offers || []).map(offer => ({ ...offer })), trustBefore: before, trustAfter: r.trust,
+    ...(o.conversation?{feedback:o.feedback || null,conversation:o.conversation.transcript.map(t=>({...t,eventIds:[...t.eventIds]}))}:{}),
     familiarityBefore, familiarityAfter: r.familiarity, nameRevealed: familiarityBefore < FAMILIARITY_RULES.nameThreshold && r.familiarity >= FAMILIARITY_RULES.nameThreshold };
   o.relationshipRecorded = true;
   r.encounters.push(event);
@@ -111,7 +112,7 @@ export function publicDiary(s) {
   return Object.entries(s.relationships).filter(([, r]) => r.discovered).map(([id, r]) => ({
     customerId: id, name: knownCustomerName(s, id) || `Customer #${r.firstNumber}`, familiarity:r.familiarity,
     nameKnown:!!knownCustomerName(s,id), nameThreshold:FAMILIARITY_RULES.nameThreshold, clue: REGULARS[id].clue, summary: { ...r.summary },
-    encounters: r.encounters.map(({ id, day, drink, outcome, waitSeconds, offers }) => ({
-      id, day, drink, outcome, waitSeconds, offers: offers.map(({ drink, responseId }) => ({ drink, responseId })) })),
+    encounters: r.encounters.map(({ id, day, drink, outcome, waitSeconds, offers,feedback,conversation }) => ({
+      id, day, drink, outcome, waitSeconds, ...(conversation?{feedback,conversation:structuredClone(conversation)}:{}), offers: offers.map(({ drink, responseId }) => ({ drink, responseId })) })),
   }));
 }

@@ -81,5 +81,36 @@ test('browser adapter locks unified settings, handles input/pause/reset and comp
     nodes.get('reset').click();nodes.get('test-days').value='1';nodes.get('start').click();
     for(let i=0;i<8500;i++){frame();if(i%100===0)await new Promise(r=>setImmediate(r));}
     const short=await data();assert.equal(short.summary.service.result,'Test completed (1 day)');assert.equal(short.summary.service.payments.length,3);
+    nodes.get('reset').click();nodes.get('dialogue-scenario').value='pilot';nodes.get('test-days').value='2';nodes.get('start').click();
+    assert.equal(nodes.get('dialogue-scenario').disabled,true);
+    let sawChoices=false,sawMemory=false;
+    for(let i=0;i<20000;i++) {
+      frame();if(i%100===0)await new Promise(r=>setImmediate(r));
+      for(const id of [1,2]) {
+        if(nodes.get('conversation-'+id).hidden)continue;
+        if(!nodes.get('conversation-'+id+'-1').hidden){sawChoices=true;assert.ok(nodes.get('conversation-'+id+'-1').textContent.length>5);assert.ok(nodes.get('conversation-'+id+'-2').textContent.length>5);}
+        if(nodes.get('conversation-memory-'+id).textContent.startsWith('Verified memory'))sawMemory=true;
+      }
+    }
+    const pilot=await data();assert.equal(pilot.runConfiguration.dialoguePilot,true);
+    assert.equal(pilot.schemaVersion,18);assert.equal(pilot.summary.service.payments.length,6);
+    assert.ok(sawChoices);assert.ok(sawMemory);
+    assert.ok(pilot.records.some(e=>e.type==='conversation_turn'));
+    assert.ok(pilot.records.some(e=>e.type==='customer_feedback'));
+    assert.deepEqual([...new Set(pilot.summary.service.orders.map(o=>o.regularId))],['nico','theo','ava']);
+    // Human mouse choices go through the same frame inputs, with partner movement still active.
+    nodes.get('reset').click();for(const id of [1,2])nodes.get('controller-'+id).value='keyboard';
+    nodes.get('customer-mode').value='authored';nodes.get('test-days').value='1';nodes.get('start').click();
+    nodes.get('ready-1').click();nodes.get('ready-2').click();
+    dispatch('keydown',{code:'KeyD'});for(let i=0;i<150;i++)frame();dispatch('keyup',{code:'KeyD'});frame();
+    for(let i=0;i<40;i++)frame();press('KeyE');
+    assert.equal(nodes.get('conversation-1').hidden,false);assert.equal(nodes.get('conversation-1-1').disabled,false);
+    dispatch('keydown',{code:'ArrowRight'});nodes.get('conversation-1-1').click();frame();frame();
+    nodes.get('conversation-1-2').click();frame();frame();dispatch('keyup',{code:'ArrowRight'});
+    const agreed=await data();assert.equal(agreed.summary.service.orders[0].conversation.turns,2);
+    assert.equal(agreed.summary.service.orders[0].prepStep,0);assert.match(nodes.get('conversation-ticket-1').textContent,/Agreed order/);
+    press('KeyE');assert.equal((await data()).summary.service.orders[0].prepStep,1);
+
+
   } finally { globalThis.fetch=original.fetch;console.info=original.info;Math.random=original.random;URL.createObjectURL=original.create;URL.revokeObjectURL=original.revoke; }
 });

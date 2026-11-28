@@ -43,5 +43,12 @@
       "mentionPolicy": "last_verified_outcome"
     },
     "maxReplyCharacters": 220
+  },
+  "conversation": {
+    "archetype": "habitual",
+    "novelty": 0,
+    "explanationNeed": 2,
+    "familiarityNeed": 3,
+    "pressureSensitivity": 3
   }
 }

@@ -1,12 +1,13 @@
 import {MAP_SIZE,moveOnFloor} from './map.js';
 import { advanceWeek, barActive, finishWeekTick } from './economy.js';
 import { createService, resolveService } from './service.js';
+import { nearbySeat } from './map.js';
 export const WORLD = { width: MAP_SIZE.width, height: MAP_SIZE.height, speed: 160, radius: 18, reach: 96 };
 export const STATIONS = [
   { id: 'mix', label: 'MIX', x: 280, y: 185 },
   { id: 'serve', label: 'SERVE', x: 680, y: 185 },
 ];
-export const neutral = () => ({ x: 0, y: 0, interact: false, pass: false, pickup:false });
+export const neutral = () => ({ x: 0, y: 0, interact: false, pass: false, pickup:false, choice:0 });
 
 export function keyboardInput(keys, player) {
   const [up, down, left, right, action] = player === 1
@@ -14,7 +15,8 @@ export function keyboardInput(keys, player) {
     : ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'];
   return { x: Number(keys.has(right)) - Number(keys.has(left)),
     y: Number(keys.has(down)) - Number(keys.has(up)), interact: keys.has(action),
-    pass: keys.has(player === 1 ? 'KeyQ' : 'Slash'), pickup:keys.has(player===1?'KeyR':'ShiftRight') };
+    pass: keys.has(player === 1 ? 'KeyQ' : 'Slash'), pickup:keys.has(player===1?'KeyR':'ShiftRight'),
+    choice: keys.has(player===1?'KeyF':'Numpad1')?1:keys.has(player===1?'KeyG':'Numpad2')?2:0 };
 }
 
 export function gamepadInput(pad) {
@@ -27,6 +29,7 @@ export function gamepadInput(pad) {
     interact: pressed(0),
     pass: pressed(1),
     pickup:pressed(2),
+    choice:pressed(4)?1:pressed(5)?2:0,
   };
 }
 
@@ -60,7 +63,12 @@ export function step(world, inputs, dt) {
     const old = { x: player.x, y: player.y };
     if(timed)moveOnFloor(player,input.x/length*WORLD.speed*dt,input.y/length*WORLD.speed*dt,WORLD.radius);
     else {player.x=Math.max(24,Math.min(WORLD.width-24,player.x+input.x/length*WORLD.speed*dt));player.y=Math.max(130,Math.min(WORLD.height-24,player.y+input.y/length*WORLD.speed*dt));}
-    if (input.interact && !player.held) {
+    const choiceEdge=input.choice && !player.choiceHeld;
+    if(world.service && choiceEdge) {
+      const o=world.service.queue?.find(o=>o.seatId===nearbySeat(player)?.id && o.prepStep===0);
+      intents.push({playerId:player.id,action:'choose',choice:input.choice,revision:input.choiceRevision??o?.conversation?.revision,orderId:input.choiceOrderId??o?.id});
+    }
+    if (!choiceEdge && input.interact && !player.held) {
       const station = STATIONS.find(s => Math.hypot(s.x - player.x, s.y - player.y) <= WORLD.reach);
       if (world.service) intents.push({ playerId: player.id, action: 'interact', recipe: input.recipe });
       else if (station) {
@@ -68,8 +76,9 @@ export function step(world, inputs, dt) {
         emit('interaction', { playerId: player.id, stationId: station.id, count: player.count });
       } else emit('interaction_missed', { playerId: player.id, reason: 'out_of_range' });
     }
-    if (world.service && input.pass && !player.passHeld) intents.push({ playerId: player.id, action: 'pass' });
-    if (world.service && input.pickup && !player.pickupHeld) intents.push({playerId:player.id,action:'pickup'});
+    if (!choiceEdge && world.service && input.pass && !player.passHeld) intents.push({ playerId: player.id, action: 'pass' });
+    if (!choiceEdge && world.service && input.pickup && !player.pickupHeld) intents.push({playerId:player.id,action:'pickup'});
+    player.choiceHeld=!!input.choice;
     player.pickupHeld=!!input.pickup;
     player.passHeld = !!input.pass;
     player.held = input.interact;

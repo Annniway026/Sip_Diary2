@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "mina",
+  "kind": "regular",
+  "displayName": "Mina",
+  "description": "A curious regular who enjoys botanical flavors and grows open to suggestions.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [
+        "botanical",
+        "crisp"
+      ],
+      "disliked": []
+    },
+    "drinkAffinity": {
+      "gin": "preferred",
+      "whiskey": "compatible",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": false
+    }
+  },
+  "ordering": {
+    "style": "curious",
+    "requestPolicy": "preferred_menu_choice",
+    "recommendationLimit": 3,
+    "arrivalSlot": 5
+  },
+  "interaction": {
+    "tone": "warm and inquisitive",
+    "verbosity": "brief",
+    "publicClue": "Botanical flavors are my favorite.",
+    "requestTemplate": "{memory}{clue} A {drink}, please.",
+    "responseTemplates": {
+      "accept": "Yes, a {drink}, please.",
+      "decline": "I would rather keep my current order today.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight’s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "last_verified_outcome"
+    },
+    "maxReplyCharacters": 220
+  }
+}

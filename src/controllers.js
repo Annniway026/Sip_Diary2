@@ -48,9 +48,10 @@ function diningObservation(world, playerId, teammateInput, teammateIsHuman) {
   const o=(own && s.orders.find(o=>o.id===own.orderId)) || pending[0] || s.queue.find(o=>o.prepStep===0) || s.order;
   const item=s.items.find(c=>c.id===o.itemId);
   return {
-    dining:true, playerId, phase:s.phase, players:world.players.map(({id,x,y,held,pickupHeld})=>({id,x,y,held,pickupHeld})),
+    dining:true, playerId, phase:s.phase, players:world.players.map(({id,x,y,held,pickupHeld,choiceHeld})=>({id,x,y,held,pickupHeld,choiceHeld})),
     slots:[...s.slots], stock:{...s.stock},
-    order:{id:o.id,status:o.status,ingredients:{...o.ingredients},dialogueStage:o.dialogue?.stage,drink:o.requestObserved?o.drink:null,seatId:o.seatId},
+    order:{id:o.id,status:o.status,ingredients:{...o.ingredients},dialogueStage:o.dialogue?.stage,drink:o.requestObserved?o.drink:null,seatId:o.seatId,
+      conversation:o.conversation?{owner:o.conversation.owner,phase:o.conversation.phase,revision:o.conversation.revision}:null},
     prepStep:item && !['discarded','customer','washed'].includes(item.holder)?item.prepStep:o.prepStep,
     stepAge:Math.max(0,s.serviceSeconds-(o.stepChangedAt??s.serviceSeconds)),
     item:item?{holder:item.holder,preparedBy:item.preparedBy,invalid:item.invalid || !!(item.recipe && o.requestObserved && item.recipe!==o.drink),recipe:item.recipe}:null,
@@ -99,6 +100,12 @@ export function agentDecision(observation) {
   if(index<2){
     const target=observation.dining && index===0 ? DINING_SEATS.find(t=>t.id===order.seatId) : station(PREPARATION[index][0]);
     if(!target) return decision('waiting_for_seat');
+    if(index===0 && order.conversation && order.conversation.phase!=='ready') {
+      if(order.conversation.owner!==playerId)return decision('partner_conversation');
+      if(observation.stepAge<1.5)return decision('listening');
+      const input=at(target)?{...neutral(),choice:!self.choiceHeld?(order.conversation.phase==='opening'?1:2):0,choiceRevision:order.conversation.revision,choiceOrderId:order.id}:toward(self,target);
+      return decision('choosing_reply',input,target);
+    }
     if(observation.teammateIsHuman&&observation.teammateInput.interact&&!other.held&&nearbyArea(other,!observation.dining)?.id===target.id)return decision('yielding_preparation');
     const distance=p=>Math.hypot(p.x-target.x,p.y-target.y);
     const closer=!observation.busyPlayerIds?.includes(other.id) && (distance(other)<distance(self)||(distance(other)===distance(self)&&other.id<playerId));
@@ -150,9 +157,10 @@ export function nextAgentWeekAction(s, controllers) {
       const playerId=agents.find(id=>!s.ready.includes(id));
       return playerId?{playerId,action:{type:'ready',playerId,revision:s.planningRevision}}:null;
     }
-    if (s.menu.join(',') !== 'gin,water') return propose({ type: 'menu', menu: ['gin', 'water'] });
+    const menu=s.dialoguePilot?['gin','whiskey','water']:['gin','water'];
+    if (s.menu.join(',') !== menu.join(',')) return propose({ type: 'menu', menu });
     for (const ingredient of Object.keys(INGREDIENTS)) {
-      const target = ingredient === 'whiskey' ? 0 : Math.max(0, dailyArrivalCount(s.day, s.dining) - s.stock[ingredient]);
+      const target = ingredient === 'whiskey' && !s.dialoguePilot ? 0 : Math.max(0, dailyArrivalCount(s.day, s.dining) - s.stock[ingredient]);
       if (s.draft[ingredient] !== target && draftCost(s) + (target - s.draft[ingredient]) * INGREDIENTS[ingredient] <= s.cash) {
         return propose({ type: 'draft', ingredient, quantity: target });
       }

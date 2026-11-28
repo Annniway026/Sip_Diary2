@@ -1,5 +1,7 @@
 # P07 — bounded customer requests
 
+**Update: the three-customer dialogue pilot (`p07-0.17.0`, schema 18) adds generated current reactions, bounded persuasion and engine-rendered verified memory. See [pilot rules and acceptance](P07-DIALOGUE-PILOT.md). The original implementation below describes Standard mode; its live preflight remains pending.**
+
 Implemented November 28, 2026. Build `p07-0.15.0`, package 0.15.0, export schema 16. Existing P06 map, profiles, player controllers and service rules continue to apply. Implementation is available; live-provider preflight and creator gameplay acceptance remain pending.
 
 ## Behavior and implementation decisions

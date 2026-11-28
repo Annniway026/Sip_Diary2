@@ -1,0 +1,28 @@
+; Native SipDiary 2. No Node.js, web view, or JavaScript runtime.
+config_version=5
+
+[application]
+config/name="SipDiary 2"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/description="A week behind the bar, together."
+
+[display]
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/size/window_width_override=1920
+window/size/window_height_override=1080
+window/stretch/mode="viewport"
+window/stretch/aspect="keep"
+window/stretch/scale_mode="integer"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0.09, 0.086, 0.13, 1)
+2d/snap/snap_2d_transforms_to_pixel=true
+
+[physics]
+common/physics_ticks_per_second=60

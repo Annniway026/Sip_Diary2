@@ -2,6 +2,7 @@ import { requestCustomerReply, flushCustomerReplies, accrueCustomerWait } from '
 import { createDining, assignSeat, advanceDining, releaseSeat, diningPending } from './dining-state.js';
 import { createRelationships, regularForSlot, requestedDrink, legalResponses, recommendationDialogue, recordOffer, recordEncounter } from './relationships.js';
 import { profileForOrder } from './customer-profiles.js';
+import { PILOT_CUSTOMERS } from './conversation.js';
 export const INGREDIENTS = { gin: 2, whiskey: 2, tonic: 1, soda: 1, garnish: 1 };
 export const MENU = {
   gin: { name: 'Gin & Tonic', price: 15, tags: 'bitter · crisp', recipe: { gin: 1, tonic: 1, garnish: 1 } },
@@ -23,10 +24,11 @@ const noop = () => {};
 
 export const dailyArrivalCount = (day, dining = true) => dailyArrivalSchedule(day, dining).length;
 export const dailyArrivalSchedule = (day, dining = true) => dining ? [0, 18, 36] : [...arrivalSlots[timingTier(day)]];
-export function createWeek({ days = 7, dining = true } = {}) {
+export function createWeek({ days = 7, dining = true, dialoguePilot = false } = {}) {
   if (!Number.isInteger(days) || days < 1 || days > 7) throw new Error('Choose 1–7 test days.');
-  return { dining, seats: createDining(), day: 1, totalDays: days, phase: 'planning', cash: 100, stock: emptyStock(), draft: emptyStock(),
-    ...freshTimers(), queue: [], menu: ['gin', 'water'], ready: [], ledger: [], receipts: [], orders: [],
+  if(dialoguePilot && !dining)throw new Error('The dialogue pilot requires seated dining.');
+  return { dining, dialoguePilot, seats: createDining(), day: 1, totalDays: days, phase: 'planning', cash: 100, stock: emptyStock(), draft: emptyStock(),
+    ...freshTimers(), queue: [], menu: dialoguePilot?['gin','whiskey','water']:['gin', 'water'], ready: [], ledger: [], receipts: [], orders: [],
     relationships: createRelationships(),
     serial: 0, order: noOrder(), item: null, items:[], slots:Array(5).fill(null), planningRevision:0, humanEdited:false, confirmations:{}, payments: [], discards: [], handoffs: 0, result: null };
 }
@@ -108,6 +110,7 @@ export function weekAction(s, action, actor = {}, emit = noop) {
     s.confirmations[action.playerId]=s.planningRevision;
     if (s.ready.length === 2) openBar(s);
   } else if (action.type === 'recommend') {
+    if(s.dialoguePilot) return fail('use_dialogue_choices');
     const o = s.dining ? s.queue.find(o=>o.id===action.orderId && o.prepStep===0) : s.order;
     if (!o) return fail('cannot_recommend');
     if(o.customerReplyPending)return fail('customer_reply_pending');
@@ -159,7 +162,7 @@ export function weekAction(s, action, actor = {}, emit = noop) {
 
 function admit(s, random, emit) {
   const sampled = s.menu[Math.min(s.menu.length - 1, Math.floor(random() * s.menu.length))];
-  const regularId = regularForSlot(s, s.nextArrival, random);
+  const regularId = s.dialoguePilot ? PILOT_CUSTOMERS[s.nextArrival % 3] : regularForSlot(s, s.nextArrival, random);
   const drink = requestedDrink(s, regularId, sampled);
   const { name, recipe, price } = MENU[drink];
   const number = ++s.serial;

@@ -3,6 +3,8 @@ import { assignSeat } from './dining-state.js';
 import { barActive, post, MENU } from './economy.js';
 import { nearbyArea, nearbySlot, nearbySeat } from './map.js';
 import { requestDialogue, observeRequest, recordOffer, recordEncounter } from './relationships.js';
+import { isPilot, startConversation, conversationChoices, buildConversationTurn, applyConversationTurn } from './conversation.js';
+import { profileForOrder } from './customer-profiles.js';
 export { BAR_STATIONS } from './map.js';
 export const PREPARATION = [
   ['counter', 'Receive order', 'received'], ['glass', 'Retrieve glass', 'glass'],
@@ -12,6 +14,7 @@ export const PREPARATION = [
 ];
 export const preparationIndex = s => s.item && !['discarded','customer'].includes(s.item.holder) ? s.item.prepStep ?? s.order.prepStep ?? 0 : s.order.prepStep ?? 0;
 export function orderPrompt(o) {
+  if(o.dialogue?.stage==='choice')return 'Choose a reply';
   return !o.dialogue ? 'Greet customer' : o.dialogue.stage === 'greeting' ? 'Listen to customer' : 'Confirm order';
 }
 export const requestKnown = o => ['request','confirmed'].includes(o.dialogue?.stage);
@@ -26,9 +29,10 @@ export function resolvePreparation(world, intents, emit) {
   for (const intent of [...intents].sort((a,b)=>a.playerId-b.playerId)) {
     const p = world.players.find(p=>p.id===intent.playerId);
     const reject = reason => emit('interaction_missed',{playerId:intent.playerId,action:intent.action,reason,orderId:o.id});
-    if (!p || !['interact','pass','pickup'].includes(intent.action)) { reject('invalid_action'); continue; }
+    if (!p || !['interact','pass','pickup','choose'].includes(intent.action)) { reject('invalid_action'); continue; }
     if (acted.has(p.id)) { reject('one_action_per_frame'); continue; } acted.add(p.id);
     if (!['open','preparing','prepared'].includes(o.status)) { reject('order_unavailable'); continue; }
+    if(intent.action==='choose' && (!isPilot(s,o) || o.prepStep!==0 || s.items.some(c=>c.holder===p.id))){reject('no_dialogue_choices');continue;}
     const held = s.item?.holder === p.id && startHolder === p.id;
     let action;
     if (intent.action === 'pass') {
@@ -68,6 +72,31 @@ export function resolvePreparation(world, intents, emit) {
           if(s.dining) s.conversationOrderId=o.id;
           if(s.dining && s.serviceSeconds < o.seatedAt) { reject('customer_walking'); continue; }
           if (o.dialogue?.stage !== startDialogue) { reject('dialogue_already_advanced'); continue; }
+          if(isPilot(s,o)) {
+            if(intent.action==='choose' && intent.orderId!==o.id){reject('stale_dialogue_choice');continue;}
+            if(!o.conversation) {
+              if(intent.action==='choose'){reject('greet_first');continue;}
+              if(s.queue.some(other=>other!==o && other.conversation?.owner===p.id && other.conversation.phase!=='ready')){reject('finish_current_conversation');continue;}
+              startConversation(s,o,p.id);observeRequest(s,o,emit);o.stepChangedAt=s.serviceSeconds;p.count++;
+              emit('conversation_started',{orderId:o.id,customerId:o.customerId,playerId:p.id});continue;
+            }
+            if(o.conversation.owner!==p.id){reject('conversation_owned_by_partner');continue;}
+            if(o.conversation.phase!=='ready') {
+              if(intent.action!=='choose'){reject('choose_dialogue_option');continue;}
+              if(intent.revision!==o.conversation.revision){reject('stale_dialogue_choice');continue;}
+              const choice=conversationChoices(s,o)[intent.choice-1];
+              if(!choice){reject('invalid_dialogue_choice');continue;}
+              const turn=buildConversationTurn(s,o,choice.id);
+              const fallback={text:turn.expressions[turn.fallback],responseId:turn.fallback,eventIds:turn.memory?[turn.memory.id]:[]};
+              requestCustomerReply(s,o,{stage:'conversation',turn},fallback,(reply,replyEmit)=>{
+                applyConversationTurn(s,o,turn,reply,replyEmit);
+                const selected=MENU[o.drink];Object.assign(o,{recipe:selected.name,ingredients:{...selected.recipe},price:selected.price});
+                if(turn.choice.drink)recordOffer(s,o,turn.drink,reply.responseId,replyEmit);
+              },emit);
+              p.count++;continue;
+            }
+            if(intent.action==='choose'){reject('dialogue_complete');continue;}
+          } else if(intent.action==='choose'){reject('no_dialogue_choices');continue;}
           if (!o.dialogue || o.dialogue.stage === 'greeting') {
             const greeting = !o.dialogue;
             const commit=(reply,replyEmit)=>{
@@ -132,6 +161,12 @@ export function resolvePreparation(world, intents, emit) {
           post(s,'sale',o.price,o.id);
           s.payments.push({orderId:o.id,...(s.dining?{seatId:o.seatId}:{}),customerId:o.customerId,customerNumber:o.customerNumber,recipe:s.item.recipe,itemId:s.item.id,amount:o.price,playerId:p.id,
             waitSeconds:o.resolvedAt-o.admittedAt,overtime:s.phase==='overtime'}); action='delivered';
+          if(o.conversation) {
+            const affinity=profileForOrder(o).preferences.drinkAffinity[o.drink];
+            o.feedback=affinity==='preferred'?'liked':affinity==='disliked'?'disliked':'neutral';
+            emit('customer_feedback',{customerId:o.customerId,orderId:o.id,drink:o.drink,feedback:o.feedback,
+              text:o.feedback==='liked'?'This suits my taste. Thank you!':o.feedback==='disliked'?'I was willing to try it, but the flavor is not for me.':'Thank you. This is fine.'});
+          }
           recordEncounter(s, o, emit);
         }
       }

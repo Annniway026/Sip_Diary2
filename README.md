@@ -1,5 +1,12 @@
 # SipDiary 2
 
+**Current native build · `godot-0.1.0` · schema 19:** The playable target is now **pure Godot/GDScript**, with pixel-art UI and no Node.js/browser runtime dependency. Primary input: two humans sharing one keyboard, or P1 keyboard + P2 gamepad. [Run the native game, controls and tests](godot/README.md) · [Migration/parity criteria](GODOT-MIGRATION.md) · [Native verification](evidence/GODOT-NATIVE-2026-11-28.md).
+
+Open `godot/project.godot` in Godot 4.5.2 and press F5, or run `.\tools\run-godot.ps1`. Native tests: `.\tools\test-godot.ps1`. Existing Web files and the notes below remain the historical reference; `npm start` launches that reference, not the current native target. Physical two-human/gamepad and live model acceptance remain pending.
+
+
+**Latest: `p07-0.17.0` · export schema 18.** Setup now defaults to the three-personality dialogue pilot: Nico (curious), Theo (cautious), Ava (habitual), returning daily. Greet at a seat, choose between two replies (P1 F/G; P2 Numpad 1/2 or LB/RB), persuade through explanation or respect the original order, then confirm. Real delivery feedback supports next-day memory citations. Scripted mode works without credentials; Agent mode supports generated current reactions and legal decisions through the private adapter. Live model acceptance remains pending. [Pilot behavior, setup and verification](P07-DIALOGUE-PILOT.md). Earlier build notes below are historical.
+
 ## Solid map and circulation update
 
 **`p07-0.16.0` · November 28, 2026 · map `compact-colliders-v1` · export schema 17 · 109 automated checks pass.** The map is now **1240×900**. Three evenly spaced tables are centered across the dining room; the bar and equipment have been repositioned to use the narrower floor. The opening immediately left of BAR 1 is **208 pixels / two bar-grid cells wide**, connecting the work floor to the dining room.
