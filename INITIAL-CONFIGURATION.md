@@ -1,40 +1,94 @@
-# SipDiary 2 — Initial Configuration Document
+# SipDiary 2 — Update Configuration Document
 
-Version: 0.1 · November 15, 2026  
-Status: Proposed configuration contract, pending implementation and measurement  
+**November 28 P07 implementation (`p07-0.15.0`, export schema 16):** Agent customers now use a private local model adapter, constrained dialogue selection, strict reply validation, three-second fallback, stale-result rejection, personal patience suspension and enforced request/token/cost bounds. Scripted mode needs no credentials. [P07 setup, decisions and acceptance](P07-ACCEPTANCE.md). Automated mocked-provider and HTTP checks pass; live model/pricing preflight and human acceptance remain pending. This supersedes earlier “P07 not connected” descriptions below and does not imply instructor approval.
+
+**November 27 grid/POS revision (`p06-0.14.0`):** Widened the island into seven grid cells: four upper seats, two right seats and bottom-right POS. The nearby operator opens an in-game panel with live inventory, current-menu editing for new arrivals and immediate End Shift settlement. Existing orders retain their recipes; dirty cups persist after closing. Map `bar-grid-pos-v1`, schema 15, player policy v8; 97 tests pass. [Current rules and evidence](P06-POS-ACCEPTANCE.md).
+
+
+**November 27 complimentary-water update (`p06-0.13.0`):** Added WATER TAP beside SINK and spare glasses. At ≤50% patience, a complimentary water serving restores 20 actual waiting seconds once per visit. It is separate from formal drink preparation/payment/familiarity. All used water and drink cups must be washed before the seat reopens. Map v3, schema 14, player policy v7; 92 tests pass. [Rules and evidence](P06-WATER-ACCEPTANCE.md).
+
+
+**November 27 island-layout revision (`p06-0.12.0`):** Upper Dining Area / lower Shared Work Area replaces left/right rooms. Two bar seats on the upper/right island edges provide service from inside the work area; three perimeter tables require leaving it. Guests reserve bar seats first at arrival, then overflow to tables, and order at their seats. Unified seat states: Empty → Occupied → Eating → Dirty → Clean. Map `island-dining-v2`, schema 13, player policy v6; three daily guests remain. [Current rules and acceptance](P06-ISLAND-ACCEPTANCE.md) supersede the prior dining-room layout below.
+
+
+**November 27 dining-room development update (`p06-0.11.0`):** Creator requested a larger dining map, self-selected seating, memory-based table delivery and dirty-cup collection/washing. Current default is **three customers per day**, two tables and a 1440×720 floor. Multiple active orders/cups can coexist. Seats remain unavailable until the cup is collected and washed at SINK; neglected dirty state persists across days. Export schema 12; player policy `local-service-agent-v5`; customer-model integration remains future P07 work. [Rules, acceptance and evidence](P06-DINING-ACCEPTANCE.md) supersede older eight-arrival, single-active-order and counter-delivery runtime descriptions below. Workload, route length and human readability still need creator playtesting.
+
+
+## November 27 P06 implementation update
+
+**Customer-profile revision `p06-0.9.1`:** Static profiles now live in `src/data/customers/{rowan,mina,jules,walkin}.json` with a checked-in JSON Schema, startup validation and deeply frozen runtime catalog. [Customer-profile specification](CUSTOMER-PROFILES.md) documents all fields and active versus future-agent settings. `buildCustomerContext` projects only own verified history, character data and legal responses; no provider call or generated-response validator is claimed. Preview routes explicitly serve the JSON assets with `application/json`. Run configuration adds `customerProfiles: customer-profiles-v1`; export schema remains 10. Validation command and all 74 tests pass; actual browser JSON-module startup passes.
+
+Current build **`p06-0.9.0`**, export schema **10**. Three regulars (Rowan, Mina, Jules), stable identities with unique arrival numbers, legal recommendations, verified per-customer history, clamped trust and a shared diary are implemented. See [P06 acceptance](P06-ACCEPTANCE.md) for the complete profile, acceptance, service-delta and return-probability tables; these resolve **CFG-03** for this runtime. Trust starts at 1. Hard alcohol-free restrictions override all trust values. The diary exposes only heard clues and factual outcomes; full diagnostics remain in exports.
+
+Players keep P05's greet → listen → confirm flow and five-slot preparation. Before confirmation, suggest a menu drink with 1/2/3 or the service buttons (at most three per visit). Accepted choices update the ticket; rejected choices preserve it. J toggles the in-bar diary without pausing. Days 1–2 reserve visits 4–6 for the regulars if admitted; subsequent occurrences use explicit trust-dependent chances. Relationship memory retains three completed encounters per regular plus structured outcome counts, resets each week, and never ingests dialogue prose. Returns cite this customer's verified outcome IDs only. All menus retain preferred Water as a legal option.
+
+**69 automated checks pass**. Browser smoke confirms the P06 bar, ordering bubble and diary overlay render and service keeps running while reading. Human two-day recommendation/readability acceptance remains pending. Customer-model calls, a customer-mode comparison switch and provider fallback remain P07 work; current customers are authored. Historical runtime statements and open configuration tables below are superseded where this update specifies implementation.
+
+
+Version: 0.2 · Updated November 25, 2026; original November 15
+
+Status: G2/G3 Update; current runtime separated from the proposed agent contract
 Project: `Sip_Diary2` · Repository: https://github.com/Annniway026/Sip_Diary2  
 Related design: [Initial GDD](INITIAL-GDD.md)
+
+## Changes since G1 — November 25, 2026
+
+**November 27 current runtime:** `p05-0.8.0`, schema 9, `five-slot-workbench-v1`, deterministic `local-service-agent-v4`. `WORK_SLOTS` defines five targets; `service.slots` holds IDs and `service.items` holds cup history/state. Processing and pickup are separate authoritative intents (`interact` / `pickup`), with per-player edge latches; cup progress is authoritative, order progress mirrored. Expiry releases occupancy. P1 R, P2 Right Shift, pad X take/place; original Use/Pass controls remain. Planning timer is disabled (`TIMING.planning: null`); `planningRevision` and per-player confirmations invalidate on actual accepted menu/draft changes. Human/Agent planning routes through `weekAction`. Canvas cursor controls and accessible stage controls share state. Planning event snapshots record revisions, menu, draft and votes. [Detailed contract and evidence](evidence/P05-workbench-planning-2026-11-27.md): 57 local tests passed; actual browser visuals and physical gamepad pending.
+
+**November 26 map revision:** Build `p05-0.7.0`, schema 8 with `runConfiguration.map: perimeter-blockout-v1`. `src/map.js` is the shared rectangle/approach-point definition, loaded through the preview server allowlist. `nearbyArea` selects one nearest rectangle within 42 world pixels of the player center. Canvas highlight, service validation, and Agent interaction share that selection. Material collection/measurement moves to INGREDIENTS while the eight-action count remains unchanged. No new dependencies or art assets. Rectangles remain walkable; furniture collision is deferred. [Verification and creator checks](evidence/P05-map-blockout-2026-11-26.md): 55 local checks passed, browser one-order smoke check passed, external acceptance pending.
+
+**Current runtime revision:** `p05-0.6.0`, schema 8, `local-service-agent-v3` (local deterministic player controller; zero API calls). Export `runConfiguration` contains `days` (integer 1–7, default 7), `arrivalProfile: eight-visits-v1`, and `playerPolicy`; the authoritative service also stores `totalDays`. Distance chooses reception and glass collection; a closer human gets a two-second courtesy window, fresh human interaction wins, and required stock is checked before measurement/garnish. Daily schedules are `[0,12,28,44,60,76,92,112]`, `[0,8,24,39,56,72,90,112]`, and `[0,6,22,28,49,65,84,112]` seconds for the existing three day tiers. Sink location `(800,390)`. Human input can specify a recipe at measurement; wrong recipes cannot pay. Discards log cup IDs and waste, reset preparation to glass retrieval, and preserve the original deadline. Replacement cups receive distinct IDs; settlement avoids counting discarded materials twice. No new dependencies, model access, or visible Agent intent UI. [Analysis and limits](evidence/P05-human-agent-week-2026-11-25.md). Fifty-one local checks passed; earlier runtime descriptions below are historical.
+
+**Current runtime, P05:** Build `p05-0.5.0` and JSON export schema 7. The export includes the request seed, admission and departure events, delivery wait times, and overtime receipts. The active clock, queue limits, patience, and remaining implementation decisions are in the [P05 acceptance record](P05-ACCEPTANCE.md). The P04 entries below describe earlier builds.
+
+**Current UI follow-up:** Build `p04-0.4.3`, schema 6, removes pre-session preparation/delivery definition, swaps, visible tasks/plans and Canvas targets at the creator's request. Controller selection and internal anti-following behavior remain. Diagnostic intents appear only in exported records, not the page log. Relative resources, `/index.html` routing, correct HTML/CSS/JS serving tests and explicit file-mode/load-failure messages address resource-loading failure paths after a reported plain-text page. Thirty-one automated checks pass, including real local HTTP; visual retesting is pending. This supersedes the visible task UI described below.
+
+**Coordination follow-up:** Current build `p04-0.4.2`, export schema 5, uses `local-service-agent-v2`. The creator's [partial trace and reported confusion](evidence/P04-agent-coordination-2026-11-25.md) exposed policy-driven following after a pass. Players now agree preparation/delivery roles, with swaps only between orders. Agent makers use MIX → TRAY and return to MIX; servers use a separate fixed tray approach and deliver. Cards/destination markers communicate intent; `agent_intent` and `team_roles` records preserve plan changes. Same-frame human preparation takes priority over a competing Agent attempt. Thirty local deterministic tests pass. This supersedes the earlier v1 follow-up below; no new human/external acceptance or live-model result is implied. Solid-body avatar collision remains unimplemented.
+
+**P04 control-selection follow-up:** Build `p04-0.4.1`, export schema 4, adds a pre-session choice for each bartender: `keyboard` or `agent`, with optional `gamepad` retained for P2. Two keyboard humans are the default. Start locks selections; reset returns to setup. `src/controllers.js` implements `local-service-agent-v1`, a deterministic local player policy with public observations, no model calls, and the same movement/service validation as humans. A mixed session keeps shared planning/orders under operator control and automatically readies its Agent after the human; Agent/Agent runs automate a two-order/day week. Logs record controller/policy identity and action source. Local deterministic checks now total 26 passes. This does not implement the proposed in-game customer agent or satisfy live-model evaluation; physical gamepad/human acceptance remains pending.
+
+Before the control-selection follow-up, the audited runtime was **P04 `p04-0.4.0`**, a Canvas/JavaScript browser application using Node.js 22+ for serving and deterministic tests. `npm start` serves `http://127.0.0.1:4173`; the historical November 25 audit passed 21 checks, superseded by the 26 checks above. The changes remain in a dirty working tree based on commit `90fdd1fcb18d9b033cdf9ac09eb38af715d475dc`, not an immutable submitted P04 revision. [Earlier audit](evidence/2026-11-25-local-checks.md) preserves its evidence limits.
+
+Current controls: P1 WASD/E/Q and P2 arrows/Enter/Slash or candidate standard gamepad; creator keyboard acceptance is documented for P02/P03, physical gamepad acceptance is pending. Current P04 has planning drafts, two Ready votes, three recipes, shared stock/ownership, integer whole-dollar ledger, manual orders/closing, seven days, and zero tips. It does **not** implement customer agents, verified relationship memory, queue/patience pressure, model credentials, or a live evaluation runner. The proposed JSON and prompts below are design contracts, not a loaded runtime configuration.
+
+**Deterministic checks:** `.github/workflows/deterministic-tests.yml` now declares checks on each PR and push to `main`. It is a local workflow file until published; no passing GitHub Actions run or PR check is claimed. Capture that run in the designated final repository before recording.
+
+**Production agents:** [Coverage map](agent-team/coverage-map.md) and [starter adaptation contract](agent-team/starter-agent-contracts.md). The actual two midterm starter-agent configurations and independent execution evidence have not been located in this repository. Proposed names/permissions do not establish executable delegation. At least one actual agent must ship as an executable extension artifact per reader Section 5.2; its manifest, launch/invocation path, configuration version, and evidence must be added before claiming completion. Do not conflate the in-game customer with the production implementation/reviewer pair.
+
+**Evaluation:** [Live evaluation record and proposed bounds](evidence/LIVE-EVALUATION.md), [external playtest log](evidence/INITIAL-PLAYTEST-LOG.md), and [handoff record scaffold](agent-team/handoffs/H001-pressure-review.md). Each is marked pending where no run, consent, or human decision exists.
+
+**Reader alignment:** GDF reader v2.1 Section 5.2 was read on November 25 through authenticated GitHub access. It requires tools/permissions, context, model/settings, prompts, failure/override rules, evaluations/logging, versions, executable locations, test commands, and CI paths. This update makes missing executable artifacts visible instead of claiming the draft contract implements them. Course assignment dates override historical scheduling text.
 
 ## 1. Purpose and current status
 
 This document defines the initial technical and agent configuration for the two-player cooperative version of SipDiary. It describes what the prototype should implement, what remains open, and how to verify the resulting build. It is not an installation guide for an already implemented game.
 
-The local project currently contains design materials. The earlier single-player project is a separate reference and possible source of individually reviewed reusable assets or code. Its executable, settings, credentials, metrics, and validation results do not establish readiness of this cooperative project. No files or history should be copied wholesale merely to make the new repository appear complete.
+The local project contains design materials and the P04 working-tree prototype described above. The earlier single-player project remains a separate reference. Its executable, settings, credentials, metrics, and validation results do not establish readiness of this cooperative project. No files or history should be copied wholesale merely to make the new repository appear complete.
 
 **Status labels:** **Working decision** is the proposed prototype contract. **Tuning** is a value requiring playtest validation. **OPEN** requires a named follow-up. **Measured** is reserved for actual captured evidence; no latency, cost, or audience results in this document are measured.
 
-The course reader's Section 5.2 was not supplied. **OPEN CFG-01:** Check its required configuration fields before submission.
+**CFG-01 updated November 25:** Reader Section 5.2 inspected. Complete the executable delegation artifacts, manifest and role records, real handoff, independent-review evidence, and published CI links before submission; those requirements remain incomplete.
 
 ## 2. Platform, runtime, and input
 
 | Setting | Initial choice | Status / basis |
 | --- | --- | --- |
 | Delivery platform | Desktop browser, one computer and shared screen | Working decision |
-| Engine candidate | Cocos Creator 3.8.8, TypeScript | Candidate based on earlier project; verify clean cooperative scaffold |
+| Current runtime | Browser Canvas and JavaScript, Node.js 22+ tooling | P02–P04 implemented; Cocos migration excluded from the proposed short production plan |
 | Human players | Exactly two, concurrently active | Required experience |
-| Inputs | Player 1 keyboard, Player 2 gamepad | OPEN CFG-02: device and mapping spike |
+| Inputs | P1 keyboard; P2 second keyboard layout or candidate gamepad | P02/P03 keyboard evidence exists; physical controller pending |
 | Networked multiplayer | Disabled / out of scope | Working decision |
-| Customer modes | `scripted` and `agent` | Same game rules and feedback interface |
-| Initial playable default | `scripted` until the agent preflight passes | Working decision |
+| Proposed customer modes | `scripted` and `agent` | Not yet integrated in P04; current orders are manual selections |
+| Current playable default | Manual deterministic P04 orders | A runtime scripted/agent switch is still required |
 | Language | English | Working decision |
 | Pause/background | Suspend active simulation time | Required behavior |
-| Persistence | Local team profit record only across weeks | Customer history resets with each new week |
+| Persistence | No implemented save/resume or persistent best score in P04 | Export before reset; cross-week record remains a design target |
 
 Movement/interact mappings must appear on the opening screen and stay available during onboarding. Final key/button assignments remain open. Two people sharing one mouse sequentially does not satisfy this configuration.
 
 ## 3. Proposed configuration manifest
 
-The following is a design specification for a future configuration file. No loader or executable is claimed to exist. Use integer cents for accounting in the implementation.
+The following is the historical G1 design specification for a future configuration file. No loader for it exists in P04. Its integer-cent money representation differs from current whole-dollar accounting; resolve that explicitly before implementing fractional tips rather than mixing units.
 
 ```json
 {
@@ -243,7 +297,7 @@ Development assistants may recommend choices. They do not approve scope, choose 
 
 ## 11. Preflight and reproducible handoff
 
-The following is the acceptance sequence for a future runnable build. Exact install/run commands remain **OPEN CFG-09** and must be tested from a clean checkout; this initial document intentionally does not invent commands for absent software.
+Current local P04 commands are `npm start` and `npm test` with Node.js 22+. There are no third-party package dependencies to install. The following agent-integrated preflight remains future work. **CFG-09** still needs a clean-checkout test in the designated final repository, including its future provider setup; local execution alone is not that proof.
 
 1. Record the cooperative build revision, runtime/editor versions, configuration hash, and launch command in the project README once implemented.
 2. Launch without a provider key. Confirm that two simultaneous players can complete a scripted order.
@@ -258,7 +312,7 @@ The following is the acceptance sequence for a future runnable build. Exact inst
 
 | ID | Open item | Resolve by / accountable owner |
 | --- | --- | --- |
-| CFG-01 | Reader Section 5.2 requirements | Before graded submission / creator |
+| CFG-01 | Section 5.2 inspected November 25; executable artifacts/manifests, real handoff and evidence still pending | Before graded submission / creator |
 | CFG-02 | Input hardware and final mappings | First technical spike / creator |
 | CFG-03 | Initial trust and complete acceptance/return rule tables | Before agent integration / creator |
 | CFG-04 | Arrival schedule and recipe-quality acceptance | After usability pilot, before comparison / creator |

@@ -1,8 +1,8 @@
 {
   "name": "sip-diary-2-coop-service",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.16.0",
   "type": "module",
-  "scripts": { "start": "node tools/serve.mjs", "test": "node --test" },
+  "scripts": { "start": "node tools/serve.mjs", "test": "node --test", "validate:customers": "node tools/validate-customers.mjs" },
   "engines": { "node": ">=22" }
 }

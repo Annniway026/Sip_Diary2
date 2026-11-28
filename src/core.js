@@ -1,10 +1,12 @@
+import {MAP_SIZE,moveOnFloor} from './map.js';
+import { advanceWeek, barActive, finishWeekTick } from './economy.js';
 import { createService, resolveService } from './service.js';
-export const WORLD = { width: 960, height: 480, speed: 160, radius: 18, reach: 96 };
+export const WORLD = { width: MAP_SIZE.width, height: MAP_SIZE.height, speed: 160, radius: 18, reach: 96 };
 export const STATIONS = [
   { id: 'mix', label: 'MIX', x: 280, y: 185 },
   { id: 'serve', label: 'SERVE', x: 680, y: 185 },
 ];
-export const neutral = () => ({ x: 0, y: 0, interact: false, pass: false });
+export const neutral = () => ({ x: 0, y: 0, interact: false, pass: false, pickup:false });
 
 export function keyboardInput(keys, player) {
   const [up, down, left, right, action] = player === 1
@@ -12,7 +14,7 @@ export function keyboardInput(keys, player) {
     : ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'];
   return { x: Number(keys.has(right)) - Number(keys.has(left)),
     y: Number(keys.has(down)) - Number(keys.has(up)), interact: keys.has(action),
-    pass: keys.has(player === 1 ? 'KeyQ' : 'Slash') };
+    pass: keys.has(player === 1 ? 'KeyQ' : 'Slash'), pickup:keys.has(player===1?'KeyR':'ShiftRight') };
 }
 
 export function gamepadInput(pad) {
@@ -24,6 +26,7 @@ export function gamepadInput(pad) {
     y: pressed(12) || pressed(13) ? Number(pressed(13)) - Number(pressed(12)) : axis(pad.axes[1]),
     interact: pressed(0),
     pass: pressed(1),
+    pickup:pressed(2),
   };
 }
 
@@ -43,27 +46,38 @@ export function step(world, inputs, dt) {
   const events = [];
   const emit = (type, detail = {}) => events.push({ type, frame: world.frame,
     activeMs: Math.round(world.elapsed * 1000), ...detail });
+  const timed = world.service?.phase;
+  const previousOrder = world.service?.order;
+  if (timed) {
+    advanceWeek(world.service, dt, world.random, emit);
+    finishWeekTick(world.service, emit);
+    if (!barActive(world.service)) return events;
+  }
   const intents = [];
   const moving = world.players.map((player, index) => {
     const input = inputs[index] || neutral();
     const length = Math.max(1, Math.hypot(input.x, input.y));
     const old = { x: player.x, y: player.y };
-    player.x = Math.max(24, Math.min(WORLD.width - 24, player.x + input.x / length * WORLD.speed * dt));
-    player.y = Math.max(130, Math.min(WORLD.height - 24, player.y + input.y / length * WORLD.speed * dt));
+    if(timed)moveOnFloor(player,input.x/length*WORLD.speed*dt,input.y/length*WORLD.speed*dt,WORLD.radius);
+    else {player.x=Math.max(24,Math.min(WORLD.width-24,player.x+input.x/length*WORLD.speed*dt));player.y=Math.max(130,Math.min(WORLD.height-24,player.y+input.y/length*WORLD.speed*dt));}
     if (input.interact && !player.held) {
       const station = STATIONS.find(s => Math.hypot(s.x - player.x, s.y - player.y) <= WORLD.reach);
-      if (world.service) intents.push({ playerId: player.id, action: 'interact' });
+      if (world.service) intents.push({ playerId: player.id, action: 'interact', recipe: input.recipe });
       else if (station) {
         player.count++;
         emit('interaction', { playerId: player.id, stationId: station.id, count: player.count });
       } else emit('interaction_missed', { playerId: player.id, reason: 'out_of_range' });
     }
     if (world.service && input.pass && !player.passHeld) intents.push({ playerId: player.id, action: 'pass' });
+    if (world.service && input.pickup && !player.pickupHeld) intents.push({playerId:player.id,action:'pickup'});
+    player.pickupHeld=!!input.pickup;
     player.passHeld = !!input.pass;
     player.held = input.interact;
     return old.x !== player.x || old.y !== player.y;
   });
-  if (world.service) resolveService(world, intents, emit);
+  if (world.service && !(previousOrder?.departureReason && previousOrder !== world.service.order)) {
+    resolveService(world, intents, emit);
+  }
   const dual = moving.every(Boolean);
   if (dual) world.dualMoveSeconds += dt;
   if (dual !== world.dualMoving) emit(dual ? 'dual_move_start' : 'dual_move_end', {
@@ -74,5 +88,6 @@ export function step(world, inputs, dt) {
     world.dualInteractions++;
     emit('dual_interaction', { playerIds: [1, 2], stationIds: events.filter(e => e.type === 'interaction').map(e => e.stationId) });
   }
+  if (timed) finishWeekTick(world.service, emit);
   return events;
 }

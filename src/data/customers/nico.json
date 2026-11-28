@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "nico",
+  "kind": "regular",
+  "displayName": "Nico",
+  "description": "A curious visitor with a upbeat and casual manner.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [
+        "botanical",
+        "light"
+      ],
+      "disliked": []
+    },
+    "drinkAffinity": {
+      "gin": "preferred",
+      "whiskey": "compatible",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": false
+    }
+  },
+  "ordering": {
+    "style": "curious",
+    "requestPolicy": "random_menu_choice",
+    "recommendationLimit": 3,
+    "arrivalSlot": 1
+  },
+  "interaction": {
+    "tone": "upbeat and casual",
+    "verbosity": "brief",
+    "publicClue": "I like clean, botanical flavors.",
+    "requestTemplate": "{memory}{clue} Could I have a {drink}, please?",
+    "responseTemplates": {
+      "accept": "Yes, a {drink} sounds lovely.",
+      "decline": "I will stick with my original order, thanks.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight\u2019s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "last_verified_outcome"
+    },
+    "maxReplyCharacters": 220
+  }
+}

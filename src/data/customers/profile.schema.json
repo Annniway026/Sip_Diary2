@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SipDiary customer profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "kind",
+    "displayName",
+    "description",
+    "preferences",
+    "ordering",
+    "interaction"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "regular",
+        "walk_in"
+      ]
+    },
+    "displayName": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 240,
+      "minLength": 1
+    },
+    "preferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "flavorTags",
+        "drinkAffinity",
+        "hardRestrictions"
+      ],
+      "properties": {
+        "flavorTags": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "liked",
+            "disliked"
+          ],
+          "properties": {
+            "liked": {
+              "type": "array",
+              "maxItems": 8,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "maxLength": 32,
+                "minLength": 1,
+                "pattern": "^[a-z][a-z-]*$"
+              }
+            },
+            "disliked": {
+              "type": "array",
+              "maxItems": 8,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "maxLength": 32,
+                "minLength": 1,
+                "pattern": "^[a-z][a-z-]*$"
+              }
+            }
+          }
+        },
+        "drinkAffinity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "gin",
+            "whiskey",
+            "water"
+          ],
+          "properties": {
+            "gin": {
+              "type": "string",
+              "enum": [
+                "preferred",
+                "compatible",
+                "disliked",
+                "restricted"
+              ]
+            },
+            "whiskey": {
+              "type": "string",
+              "enum": [
+                "preferred",
+                "compatible",
+                "disliked",
+                "restricted"
+              ]
+            },
+            "water": {
+              "type": "string",
+              "enum": [
+                "preferred",
+                "compatible",
+                "disliked",
+                "restricted"
+              ]
+            }
+          }
+        },
+        "hardRestrictions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "alcoholFree"
+          ],
+          "properties": {
+            "alcoholFree": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "ordering": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "style",
+        "requestPolicy",
+        "recommendationLimit",
+        "arrivalSlot"
+      ],
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "cautious",
+            "curious",
+            "firm",
+            "direct"
+          ]
+        },
+        "requestPolicy": {
+          "type": "string",
+          "enum": [
+            "preferred_menu_choice",
+            "random_menu_choice"
+          ]
+        },
+        "recommendationLimit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "arrivalSlot": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 8
+        }
+      }
+    },
+    "interaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tone",
+        "verbosity",
+        "publicClue",
+        "requestTemplate",
+        "responseTemplates",
+        "memory",
+        "maxReplyCharacters"
+      ],
+      "properties": {
+        "tone": {
+          "type": "string",
+          "maxLength": 80,
+          "minLength": 1
+        },
+        "verbosity": {
+          "type": "string",
+          "enum": [
+            "brief"
+          ]
+        },
+        "publicClue": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "requestTemplate": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "responseTemplates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "decline",
+            "restricted",
+            "unavailable"
+          ],
+          "properties": {
+            "accept": {
+              "type": "string",
+              "maxLength": 180,
+              "minLength": 1
+            },
+            "decline": {
+              "type": "string",
+              "maxLength": 180,
+              "minLength": 1
+            },
+            "restricted": {
+              "type": "string",
+              "maxLength": 180,
+              "minLength": 1
+            },
+            "unavailable": {
+              "type": "string",
+              "maxLength": 180,
+              "minLength": 1
+            }
+          }
+        },
+        "memory": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxEncounters",
+            "mentionPolicy"
+          ],
+          "properties": {
+            "maxEncounters": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "mentionPolicy": {
+              "type": "string",
+              "enum": [
+                "last_verified_outcome",
+                "none"
+              ]
+            }
+          }
+        },
+        "maxReplyCharacters": {
+          "type": "integer",
+          "minimum": 220,
+          "maximum": 220
+        }
+      }
+    }
+  }
+}

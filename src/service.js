@@ -1,3 +1,6 @@
+import { resolveDining } from './dining.js';
+import { resolvePreparation } from './preparation.js';
+import { post } from './economy.js';
 // Single local authority: validate and commit synchronously, with no await between
 // stock check and deduction, or between delivery validation and payment.
 export const TRAY = { id: 'tray', label: 'TRAY', x: 480, y: 320 };
@@ -9,7 +12,11 @@ export function createService() {
 }
 
 export function resolveService(world, intents, emit) {
+  if (world.service.dining) return resolveDining(world,intents,emit);
+  if (world.service.phase) return resolvePreparation(world, intents, emit);
   const s = world.service, order = s.order;
+  if (s.phase && s.phase !== 'service') return;
+  const recipe = order.ingredients || RECIPE;
   const stations = [{ id: 'mix', x: 280, y: 185 }, { id: 'serve', x: 680, y: 185 }, TRAY];
   // Freeze eligibility at the start of this frame: an item cannot be passed,
   // picked up, and delivered by another input in the same frame.
@@ -34,9 +41,9 @@ export function resolveService(world, intents, emit) {
       if (!station) { reject('out_of_range'); continue; }
       if (station.id === 'mix') {
         if (order.status !== 'open' || startStatus !== 'open') { reject('order_unavailable'); continue; }
-        if (!Object.entries(RECIPE).every(([key, amount]) => s.stock[key] >= amount)) { reject('insufficient_stock'); continue; }
-        for (const [key, amount] of Object.entries(RECIPE)) s.stock[key] -= amount;
-        s.item = { id: 'drink-1', orderId: order.id, holder: p.id, preparedBy: p.id, deliveredBy: null };
+        if (!Object.entries(recipe).every(([key, amount]) => s.stock[key] >= amount)) { reject('insufficient_stock'); continue; }
+        for (const [key, amount] of Object.entries(recipe)) s.stock[key] -= amount;
+        s.item = { id: s.phase ? `drink-${s.serial}` : 'drink-1', orderId: order.id, holder: p.id, preparedBy: p.id, deliveredBy: null };
         order.status = 'prepared'; order.owner = p.id; order.itemId = s.item.id; action = 'prepared';
       } else if (station.id === 'tray') {
         if (!s.item || order.status !== 'prepared') { reject('tray_empty'); continue; }
@@ -48,9 +55,11 @@ export function resolveService(world, intents, emit) {
         } else { reject('item_unavailable'); continue; }
       } else {
         if (order.status !== 'prepared' || !held || startHolder !== p.id) { reject('not_deliverable'); continue; }
+        if (s.item.orderId !== order.id || s.item.id !== order.itemId) { reject('wrong_customer'); continue; }
         // Terminal status and unique payment commit together. Further actions reject.
         order.status = 'paid'; order.owner = null; s.item.holder = 'customer'; s.item.deliveredBy = p.id;
-        s.cash += order.price; s.payments.push({ orderId: order.id, itemId: s.item.id, amount: order.price, playerId: p.id });
+        if (s.phase) post(s, 'sale', order.price, order.id);
+        else s.cash += order.price; s.payments.push({ orderId: order.id, itemId: s.item.id, amount: order.price, playerId: p.id });
         action = 'delivered';
       }
     }

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "leo",
+  "kind": "regular",
+  "displayName": "Leo",
+  "description": "A curious visitor with a cheerful and open manner.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [
+        "botanical",
+        "light"
+      ],
+      "disliked": []
+    },
+    "drinkAffinity": {
+      "gin": "preferred",
+      "whiskey": "preferred",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": false
+    }
+  },
+  "ordering": {
+    "style": "curious",
+    "requestPolicy": "preferred_menu_choice",
+    "recommendationLimit": 3,
+    "arrivalSlot": 8
+  },
+  "interaction": {
+    "tone": "cheerful and open",
+    "verbosity": "brief",
+    "publicClue": "I enjoy both botanical and oak flavors.",
+    "requestTemplate": "{memory}{clue} Let us start with a {drink} tonight.",
+    "responseTemplates": {
+      "accept": "All right, let us try a {drink}.",
+      "decline": "Maybe another time. My current order, please.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight\u2019s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "last_verified_outcome"
+    },
+    "maxReplyCharacters": 220
+  }
+}

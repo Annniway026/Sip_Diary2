@@ -1,5 +1,15 @@
 # SipDiary 2 — Initial Project Plan
 
+**November 28 P07 implementation (`p07-0.15.0`, export schema 16):** Agent customers now use a private local model adapter, constrained dialogue selection, strict reply validation, three-second fallback, stale-result rejection, personal patience suspension and enforced request/token/cost bounds. Scripted mode needs no credentials. [P07 setup, decisions and acceptance](P07-ACCEPTANCE.md). Automated mocked-provider and HTTP checks pass; live model/pricing preflight and human acceptance remain pending. This supersedes earlier “P07 not connected” descriptions below and does not imply instructor approval.
+
+**November 27 P06 implementation:** Regular profiles, verified history, trust/return tables, legal recommendations and public diary are implemented in `p06-0.9.0`. [Acceptance and evidence](P06-ACCEPTANCE.md): 69 automated checks pass; browser UI smoke passes; creator relationship/readability acceptance pending. P07 customer-model integration remains planned. Existing work is preserved; this is not instructor gate approval.
+
+## November 25, 2026 update: combined G2/G3 review
+
+This file preserves the historical G1 plan and the P02–P04 notes. The current dated task plan and proposed scope lock now live in [PRODUCTION-TRACKER.md](PRODUCTION-TRACKER.md), with [Risk Register](RISK-REGISTER.md), [weekly PPP](production/PPP-2026-11-25.md), and [review/evidence index](G2-G3-REVIEW.md). Historical statements below about unknown G2/G3 dates or all tasks being Planned are superseded by that update.
+
+The supplied assignment sets the combined review on November 30, decisions by December 1, Alpha December 2, Beta December 4, and Gold recording December 5. It does not state the post cutoff time. The project plan becomes Final at instructor G3 approval, not when this draft is written. Existing P04 changes and this documentation update remain uncommitted; do not confuse working-tree status with the last push to course `main`.
+
 Version: 0.1 · November 15, 2026  
 Status: Initial plan for the two-player cooperative prototype  
 Repository: https://github.com/Annniway026/Sip_Diary2  
@@ -17,7 +27,7 @@ The human creator owns delivery, design decisions, integration, participant cont
 
 ## 2. Gate dates and course checkpoints
 
-**November 19 P03 completion note:** The creator reported P03 testing passed. The browser scaffold implements a single shared order, direct/tray handoff, atomic recipe deduction, ownership markers, and one-time payment. All 16 automated checks pass. The [reviewed keyboard session](evidence/P03-keyboard-test.md) confirms P1 preparation/passing, P2 tray handling/delivery, consistent ownership, and one $12 payment. P03 is accepted for the keyboard path; physical gamepad testing remains pending. See [P03 acceptance](P03-ACCEPTANCE.md). P04–P12 remain planned; this note does not record instructor gate approval.
+**November 19 P03 completion note:** The creator reported P03 testing passed. The browser scaffold implements a single shared order, direct/tray handoff, atomic recipe deduction, ownership markers, and one-time payment. All 16 automated checks pass. The [reviewed keyboard session](evidence/P03-keyboard-test.md) confirms P1 preparation/passing, P2 tray handling/delivery, consistent ownership, and one $12 payment. P03 is accepted for the keyboard path; physical gamepad testing remains pending. See [P03 acceptance](P03-ACCEPTANCE.md). P05–P12 remain planned; this note does not record instructor gate approval.
 
 Dates below come from the supplied assignment unless explicitly marked open. No official G2/G3 dates were provided; do not treat relative work windows as course deadlines.
 
@@ -128,3 +138,7 @@ If generation adds no useful player benefit, keep the verified relationship syst
 6. Section 5.2 document requirements and final asset provenance.
 
 No Asana task creation, repository upload, recording publication, or gate approval is implied by this plan.
+
+**November 21 P04 implementation:** Stock purchase drafts, two Ready confirmations, three recipes, active menu, cash ledger, receipts, and seven-day outcomes are implemented. The scripted week reconciles $100 opening cash + $210 sales - $56 purchases - $70 rent = $184 ending cash ($84 profit). All 21 automated checks pass. Human acceptance remains pending; see [P04 acceptance](P04-ACCEPTANCE.md). Planning and service closing are manual pending P05.
+
+**November 25 creator acceptance:** P04 passed per creator report, with follow-up requests for random customer orders from the player-defined menu and a front-counter arrival marker. Both are implemented in p04-0.4.4; follow-up playtest pending. See [P04 acceptance](P04-ACCEPTANCE.md).

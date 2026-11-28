@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "felix",
+  "kind": "regular",
+  "displayName": "Felix",
+  "description": "A curious visitor with a lively and welcoming manner.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [
+        "botanical",
+        "light"
+      ],
+      "disliked": []
+    },
+    "drinkAffinity": {
+      "gin": "preferred",
+      "whiskey": "compatible",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": false
+    }
+  },
+  "ordering": {
+    "style": "curious",
+    "requestPolicy": "preferred_menu_choice",
+    "recommendationLimit": 3,
+    "arrivalSlot": 8
+  },
+  "interaction": {
+    "tone": "lively and welcoming",
+    "verbosity": "brief",
+    "publicClue": "Something crisp and botanical is welcome.",
+    "requestTemplate": "{memory}{clue} I would love a {drink}, thanks.",
+    "responseTemplates": {
+      "accept": "A {drink}? That works for me.",
+      "decline": "That is not what I feel like tonight.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight\u2019s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "last_verified_outcome"
+    },
+    "maxReplyCharacters": 220
+  }
+}

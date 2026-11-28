@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "rowan",
+  "kind": "regular",
+  "displayName": "Rowan",
+  "description": "A cautious regular who values mild, familiar drinks.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [
+        "mild",
+        "light"
+      ],
+      "disliked": [
+        "bitter"
+      ]
+    },
+    "drinkAffinity": {
+      "gin": "disliked",
+      "whiskey": "preferred",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": false
+    }
+  },
+  "ordering": {
+    "style": "cautious",
+    "requestPolicy": "preferred_menu_choice",
+    "recommendationLimit": 3,
+    "arrivalSlot": 4
+  },
+  "interaction": {
+    "tone": "gentle and measured",
+    "verbosity": "brief",
+    "publicClue": "I like mild drinks and avoid bitter flavors.",
+    "requestTemplate": "{memory}{clue} A {drink}, please.",
+    "responseTemplates": {
+      "accept": "Yes, a {drink}, please.",
+      "decline": "I would rather keep my current order today.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight’s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "last_verified_outcome"
+    },
+    "maxReplyCharacters": 220
+  }
+}

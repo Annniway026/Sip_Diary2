@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "sora",
+  "kind": "regular",
+  "displayName": "Sora",
+  "description": "A direct visitor with a gentle and concise manner.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [
+        "botanical",
+        "light"
+      ],
+      "disliked": [
+        "oak"
+      ]
+    },
+    "drinkAffinity": {
+      "gin": "preferred",
+      "whiskey": "disliked",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": false
+    }
+  },
+  "ordering": {
+    "style": "direct",
+    "requestPolicy": "preferred_menu_choice",
+    "recommendationLimit": 2,
+    "arrivalSlot": 1
+  },
+  "interaction": {
+    "tone": "gentle and concise",
+    "verbosity": "brief",
+    "publicClue": "Botanical notes appeal to me more than oak.",
+    "requestTemplate": "{memory}{clue} A {drink} would be lovely.",
+    "responseTemplates": {
+      "accept": "A {drink}? That works for me.",
+      "decline": "That is not what I feel like tonight.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight\u2019s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "last_verified_outcome"
+    },
+    "maxReplyCharacters": 220
+  }
+}

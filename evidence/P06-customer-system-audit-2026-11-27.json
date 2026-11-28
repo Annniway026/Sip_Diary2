@@ -1,0 +1,80 @@
+{
+  "build": "p06-0.10.0",
+  "schemaVersion": 11,
+  "sessionId": "135243cb-8332-4d5e-86a0-bb4653e89ff4",
+  "arrivalSeed": 1825334820,
+  "controllers": [
+    "agent",
+    "agent"
+  ],
+  "days": 2,
+  "payments": 16,
+  "cash": 170,
+  "profit": 70,
+  "verifiedMemoryReplies": 8,
+  "nameReveals": 8,
+  "customersRevealed": [
+    "nico",
+    "ava",
+    "theo",
+    "rowan",
+    "mina",
+    "jules",
+    "iris",
+    "leo"
+  ],
+  "receipts": [
+    {
+      "day": 1,
+      "sales": 80,
+      "tips": 0,
+      "purchases": 40,
+      "rent": 10,
+      "profit": 30,
+      "cash": 130,
+      "stock": {
+        "gin": 4,
+        "whiskey": 0,
+        "tonic": 4,
+        "soda": 4,
+        "garnish": 4
+      },
+      "waste": {},
+      "lost": 0,
+      "unserved": 0,
+      "unadmitted": 0,
+      "overtimeSeconds": 3.6041000000000025
+    },
+    {
+      "day": 2,
+      "sales": 70,
+      "tips": 0,
+      "purchases": 20,
+      "rent": 10,
+      "profit": 40,
+      "cash": 170,
+      "stock": {
+        "gin": 5,
+        "whiskey": 0,
+        "tonic": 5,
+        "soda": 3,
+        "garnish": 5
+      },
+      "waste": {},
+      "lost": 0,
+      "unserved": 0,
+      "unadmitted": 0,
+      "overtimeSeconds": 3.6007000000000033
+    }
+  ],
+  "assertions": "passed",
+  "additionalChecks": [
+    "every ledger balance reconciles",
+    "purchases minus consumed portions equal ending stock",
+    "purchase charges match confirmed drafts",
+    "payments match ticket prices",
+    "familiarity equals verified correct deliveries",
+    "trust deltas follow profile affinities",
+    "return dialogue names the actual prior drink"
+  ]
+}

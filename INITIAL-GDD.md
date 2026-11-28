@@ -1,9 +1,65 @@
-# SipDiary — Initial Game Design Document
+# SipDiary 2 — Update Game Design Document
 
-Version: 0.1 · Working design date: November 15, 2026  
-Status: Proposed two-player cooperative prototype; approval requested  
+**November 27 grid/POS revision (`p06-0.14.0`):** Widened the island into seven grid cells: four upper seats, two right seats and bottom-right POS. The nearby operator opens an in-game panel with live inventory, current-menu editing for new arrivals and immediate End Shift settlement. Existing orders retain their recipes; dirty cups persist after closing. Map `bar-grid-pos-v1`, schema 15, player policy v8; 97 tests pass. [Current rules and evidence](P06-POS-ACCEPTANCE.md).
+
+
+**November 27 complimentary-water update (`p06-0.13.0`):** Added WATER TAP beside SINK and spare glasses. At ≤50% patience, a complimentary water serving restores 20 actual waiting seconds once per visit. It is separate from formal drink preparation/payment/familiarity. All used water and drink cups must be washed before the seat reopens. Map v3, schema 14, player policy v7; 92 tests pass. [Rules and evidence](P06-WATER-ACCEPTANCE.md).
+
+
+**November 27 island-layout revision (`p06-0.12.0`):** Upper Dining Area / lower Shared Work Area replaces left/right rooms. Two bar seats on the upper/right island edges provide service from inside the work area; three perimeter tables require leaving it. Guests reserve bar seats first at arrival, then overflow to tables, and order at their seats. Unified seat states: Empty → Occupied → Eating → Dirty → Clean. Map `island-dining-v2`, schema 13, player policy v6; three daily guests remain. [Current rules and acceptance](P06-ISLAND-ACCEPTANCE.md) supersede the prior dining-room layout below.
+
+
+**November 27 dining-room development update (`p06-0.11.0`):** Creator requested a larger dining map, self-selected seating, memory-based table delivery and dirty-cup collection/washing. Current default is **three customers per day**, two tables and a 1440×720 floor. Multiple active orders/cups can coexist. Seats remain unavailable until the cup is collected and washed at SINK; neglected dirty state persists across days. Export schema 12; player policy `local-service-agent-v5`; customer-model integration remains future P07 work. [Rules, acceptance and evidence](P06-DINING-ACCEPTANCE.md) supersede older eight-arrival, single-active-order and counter-delivery runtime descriptions below. Workload, route length and human readability still need creator playtesting.
+
+
+## November 27 P06 implementation update
+
+Current build **`p06-0.9.0`**, export schema **10**. Three regulars (Rowan, Mina, Jules), stable identities with unique arrival numbers, legal recommendations, verified per-customer history, clamped trust and a shared diary are implemented. See [P06 acceptance](P06-ACCEPTANCE.md) for the complete profile, acceptance, service-delta and return-probability tables; these resolve **CFG-03** for this runtime. Trust starts at 1. Hard alcohol-free restrictions override all trust values. The diary exposes only heard clues and factual outcomes; full diagnostics remain in exports.
+
+Players keep P05's greet → listen → confirm flow and five-slot preparation. Before confirmation, suggest a menu drink with 1/2/3 or the service buttons (at most three per visit). Accepted choices update the ticket; rejected choices preserve it. J toggles the in-bar diary without pausing. Days 1–2 reserve visits 4–6 for the regulars if admitted; subsequent occurrences use explicit trust-dependent chances. Relationship memory retains three completed encounters per regular plus structured outcome counts, resets each week, and never ingests dialogue prose. Returns cite this customer's verified outcome IDs only. All menus retain preferred Water as a legal option.
+
+**69 automated checks pass**. Browser smoke confirms the P06 bar, ordering bubble and diary overlay render and service keeps running while reading. Human two-day recommendation/readability acceptance remains pending. Customer-model calls, a customer-mode comparison switch and provider fallback remain P07 work; current customers are authored. Historical runtime statements and open configuration tables below are superseded where this update specifies implementation.
+
+
+Version: 0.2 · Updated November 25, 2026; original design November 15
+
+Status: G2/G3 Update; demonstrated subset and proposed production scope distinguished below
 Design owner: Project creator  
 Target: Browser-based, local two-player cooperative bar management
+
+## Changes since G1 — November 25, 2026
+
+**November 27 revision, `p05-0.8.0`:** [Workbench and planning rules/evidence](evidence/P05-workbench-planning-2026-11-27.md). Independent HANDOFF is removed in favor of five workbench slots. Cups own progress and move without state reset; take/place is separate from processing. Shake/pour/garnish act on a placed cup; any partial cup can be retrieved and discarded at SINK. Concrete tools and parallel orders remain excluded. Daily menu/stock selection is inside the game with separate player cursors and Agent actions. Planning has no timer; only both confirmations of the current plan open service, and any accepted change clears both votes. Fifty-seven local automated checks pass. Actual visual and outside-course acceptance remain pending; browser access was unavailable for this revision. This supersedes earlier timeout/handoff behavior.
+
+**November 26 map revision, `p05-0.7.0`:** [Functional blockout](evidence/P05-map-blockout-2026-11-26.md). Seven rectangular walkable areas follow the supplied perimeter layout, leaving central shared floor. Proximity is measured to rectangle edges; the nearest area highlights and accepts interaction. Collect/measure moves to the bottom INGREDIENTS area, with shake/pour/garnish retained at the top WORKSTATION. The loop remains eight actions. Handoff positions move to the lower right. Art and furniture collision are deferred for this function test. Fifty-five local checks pass; an actual browser order completed through reception, collection, handoff, and delivery. Human route/difficulty acceptance remains open.
+
+**P05 mixed-play revision, `p05-0.6.0`:** [Observed playtest and design response](evidence/P05-human-agent-week-2026-11-25.md). The supplied Human/Agent week completed 38 orders but assigned all reception/glass retrieval to the human and produced 1,366 Agent missing-stock rejections. The revised player policy chooses these steps by distance, takes initiative after a closer human's two-second courtesy window, respects fresh human interactions and cup ownership, and checks stock before interacting. Planned daily arrivals increase from six to eight while patience, queue limits, and shift duration stay fixed. Humans can choose a wrong recipe at measurement; wrong drinks must be discarded at a new sink and remade from a fresh glass, with no material refund or patience reset. Pre-session duration is now 1–7 days; short sessions are explicitly tests. One active drink remains the scope. Agent intents remain hidden in the page. Fifty-one local checks pass; improved human cooperation/difficulty is still a playtest question.
+
+**Current playable build, P05:** Timed planning, 20:00–00:00 service, visible customer patience, and overtime now run on the eight-step preparation loop. Receiving at the front counter confirms the ticket. The [P05 acceptance record](P05-ACCEPTANCE.md) describes the implemented timing and verification. The P04 entries below describe earlier builds.
+
+**Current UI direction, p04-0.4.3:** At the creator's request, setup now selects only controllers. Preparation/delivery definitions, swaps, task/next-plan text and target displays are removed. Fixed-tray anti-following behavior stays internal; diagnostic intentions are exported but hidden on the page. A reported plain-text page prompted relative resource URLs, explicit startup errors and a 31-check suite including actual local HTTP resource/type checks. Visual acceptance remains pending. This supersedes the historical displayed task/intent UI described below.
+
+**P04 coordination revision:** A creator-reported playtest excerpt showed the empty-handed maker following the server after passing, with roughly 60–63 pixels between avatars, and reported unclear intentions. [Finding and verification](evidence/P04-agent-coordination-2026-11-25.md). Build `p04-0.4.2` adds explicit preparation/delivery agreement, fixed tray handoff positions, visible task/next-step/destination feedback, between-order swaps, and return-to-MIX behavior. These address a specific usability cause without claiming a completed outside-course playtest or proven fellowship. Player Agents remain local rule policies, distinct from proposed customer agents.
+
+This living file keeps its original filename so existing links continue to work. This section governs implementation status; later design sections remain targets unless explicitly verified here.
+
+| Change / finding | Evidence and limit | Design consequence |
+| --- | --- | --- |
+| Browser Canvas/JavaScript replaces the candidate Cocos scaffold for the current prototype | [P02](P02-ACCEPTANCE.md), [P03](P03-ACCEPTANCE.md), [P04](P04-ACCEPTANCE.md) | Retain the existing browser runtime for the proposed production slice; no engine migration before Gold |
+| Simultaneous keyboard streams and cooperative pass/tray/delivery path have evidence | [P02 keyboard review](evidence/P02-keyboard-test.md), [P03 keyboard review](evidence/P03-keyboard-test.md) | Preserve two active players and shared ownership; physical gamepad support remains unverified |
+| Seven-day purchasing, menu, stock, receipts, and accounting work in deterministic tests | [November 25 local checks](evidence/2026-11-25-local-checks.md); P04 is an uncommitted working-tree build | Keep the week/ledger system; do not infer external-player enjoyment or completed human P04 acceptance |
+| P04 currently uses manual sequential orders, manual closing, no service clock/patience, and zero tips | [P04 acceptance/status](P04-ACCEPTANCE.md) and `src/economy.js` | Section 9 pressure rules are still proposed P05 work, not current behavior |
+| P04 uses integer whole game dollars, not integer cents | `src/economy.js`, [updated configuration](INITIAL-CONFIGURATION.md#changes-since-g1--november-25-2026) | Keep whole-dollar accounting for the demonstrated build; decide/test fractional tips before changing money representation |
+| Customer memory and in-game agent comparison remain unimplemented | No runtime customer-agent module or live trace found in the inspected working tree | The agent hypothesis is not confirmed. Protect verified-history recommendations in the proposed scope and test them before claiming G2 evidence |
+| New combined review and production dates supplied | User-supplied G2/G3 assignment; [review index](G2-G3-REVIEW.md) | November 30 review, decisions by December 1, Alpha December 2, Beta December 4, Gold recording December 5 |
+
+**G2 decision requested:** Approval to refine the demonstrated cooperative experience once an agent-integrated playable, external observation, CI run, and comparison trace support it. Current documents alone do not supply those missing results.
+
+**G3 decision requested:** Approval of the proposed dated scope in the [production tracker](PRODUCTION-TRACKER.md), including explicit fallback triggers. The plan becomes Final only when the instructor approves G3 and the decision/baseline revision is recorded.
+
+**Role coverage:** [agent-team/coverage-map.md](agent-team/coverage-map.md). All human accountability and current delegation gaps are explicit. [Risk Register](RISK-REGISTER.md) tracks evidence since G1. [Initial Playtest Log](evidence/INITIAL-PLAYTEST-LOG.md) separates observations from interpretations; no external session is claimed yet.
+
+**Course repository:** Submission must live on `main` in `columbia-university-ai-games/final-Annniway026`. The current development remote is the separate personal `Sip_Diary2` repository. The course-repository lookup returned 404 on November 25; this does not distinguish missing repository from insufficient access. Resolve access without merging the earlier single-player project. The post deadline itself was not included in the supplied text.
 
 ## 1. Document status and design authority
 
@@ -11,7 +67,7 @@ This document specifies the proposed cooperative version of SipDiary. It is a de
 
 **Labels:** **Decision** means a working choice for this prototype; **Hypothesis** means a claim to test; **Tuning** means a provisional numeric value; **OPEN** means an unresolved question. Working choices remain revisable after evidence from playtests.
 
-This GDD covers experience, mechanics, systems, evaluation, and scope. A separate Initial Configuration Document should record the actual model/provider, prompts, schemas, credentials handling, runtime settings, and reproducible launch procedure. It is not supplied by this GDD. Alignment with the reader's Section 5.2 template remains **OPEN** because its text was not supplied.
+This GDD covers experience, mechanics, systems, evaluation, and scope. The separate [Update Configuration Document](INITIAL-CONFIGURATION.md) distinguishes current runtime from proposed model/provider, prompts, schemas, credentials handling, and production delegation. Reader Section 5.2 was inspected November 25; executable role artifacts and actual use/evaluation evidence still need completion.
 
 ## 2. The X and high concept
 
@@ -378,10 +434,10 @@ The creator's confirmed direction is the title, two-player weekly bar premise, c
 | Regular/history slice | After service loop works | A verified earlier service event changes a later permitted response; players can inspect a diary clue |
 | Agent/baseline integration | After history slice | Switchable conditions, legal-response validation, deadline fallback, and measured usage |
 | Pilot and revision | Before G2 | Usability evidence, recorded failures, measured session duration, and updated scope |
-| G2 | **OPEN C04: official date required** | Runnable seven-day slice, initial comparison evidence, assigned work/acceptance/dependencies and risk tracking in Asana |
-| G3 | **OPEN C05: official date required** | Revised build, fuller risk register, evaluation findings, and agent retain/simplify decision |
+| G2 | Combined review November 30, 2026; decision by December 1 | Agent-integrated first playable, external observation, CI/live evidence, and updated documents |
+| G3 | Same combined review and decision dates, with a separate decision | Proposed scope lock through Alpha December 2, Beta December 4, Gold recording December 5 |
 
-The rows are dependency order, not fabricated official gate dates. After G1, move tasks into Asana and add owners, estimates, acceptance criteria, and dependencies. This table is an initial planning summary; a separately linked Initial Project Plan is still needed for submission. Confirm actual gate dates and available work hours before committing this scope.
+The earlier rows preserve the initial dependency order. The [production tracker](PRODUCTION-TRACKER.md) supplies the dated proposed scope through Gold and the missing capacity/access checks. Transfer/adopt those task fields in the actual external tracker; no Asana/Notion records are claimed to have been created. G3 approval, not this initial table, identifies the Final production baseline.
 
 ## 21. Open questions and largest uncertainties
 
@@ -390,14 +446,14 @@ The rows are dependency order, not fabricated official gate dates. After G1, mov
 | C01 | What two concepts were actually explored before this one? | Creator confirmation before final pitch |
 | C02 | Does the target machine support reliable simultaneous keyboard/gamepad input? | First technical spike |
 | C03 | Which provider/model meets the latency and price envelope? | Dated pricing check and measured requests before enabling live calls |
-| C04–C05 | What are the official G2/G3 dates and available development hours? | Course calendar and creator confirmation |
+| C04–C05 | Review/milestone dates supplied November 25; what is the post deadline and actual remaining capacity? | Creator confirmation; use the production tracker for the current proposed dates |
 | C06 | Does shared work remain meaningful when both players can perform every task? | Cooperative usability pilot |
 | C07 | Is a seven-day week achievable within 20–25 minutes without exhausting players? | Timed pilot; compress shifts if needed |
 | C08 | Does agent expression add value beyond scripted memory acknowledgments? | Counterbalanced comparison |
 | C09 | Can players understand relationship changes without seeing numeric trust? | Diary/feedback observation and recall questions |
 | C10 | Are proposed prices, rent, and demand achievable but challenging? | Feasibility run and human playtest before freezing evaluation build |
 | C11 | Are all retained assets' permitted uses documented? | Asset-by-asset provenance review |
-| C12 | Does the course reader require additional GDD/configuration fields? | Review Section 5.2 before submission |
+| C12 | Section 5.2 read November 25; are executable role artifacts, manifest, use traces and check links complete? | Complete and verify the listed delegation/evaluation gaps before submission |
 | C13 | Do passing time and individual patience create readable, recoverable pressure for both players? | Test the Section 9 timing, warning, and matched-delay rules with friend pairs; revise before adding content |
 
 The largest uncertainties are the quality of simultaneous cooperation, the incremental benefit of generation over a competent scripted baseline, and reliable response time within budget. Adding recipes or characters does not resolve these uncertainties.
@@ -421,3 +477,7 @@ Gate approval is separate from the course grade. A failed agent hypothesis is an
 - [ ] By November 19, reply to two classmates with fewer than two replies, citing a specific unclear/missing moment and describing the experience before proposing a cause.
 
 Course dates above come from the supplied assignment. They are not evidence that any submission, approval, recording, or peer reply has already occurred.
+
+## November 25 preparation-loop revision before P05
+
+The creator expands each drink to eight separate actions: receive order at front counter, retrieve glass at glass rack, add ice at ice freezer, measure ingredients at workstation, shake there, pour there, garnish there, and serve at front counter. The playable map includes these four stations plus the shared handoff tray. The ticket is shared; the held glass/preparation object has one holder and may transfer during any preparation stage. The prototype uses exact abstract portions and discrete presses for all drinks, including water. Glass/ice have no cost; water garnish consumes zero portions. Spirits/mixers deduct at measuring; garnish deducts at garnishing. Closing discards only actually consumed portions, with no second expense. Clock/queue/patience remain P05 work.
