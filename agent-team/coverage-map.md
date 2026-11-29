@@ -1,6 +1,6 @@
 # SipDiary 2 — Development Role Coverage
 
-Updated November 25, 2026. Current accountability is human-covered until actual executable starter-agent configurations and use are recorded. Do not count a proposed title as a configured agent. Each development role has one row below; split Narrative/Audio makes the modest game's separate content needs explicit.
+Updated November 28, 2026. Current accountability is human-covered until actual executable starter-agent configurations and use are recorded. Do not count a proposed title as a configured agent. Each development role has one row below; split Narrative/Audio makes the modest game's separate content needs explicit.
 
 | Development role | Current coverage | Proposed delegation / evidence gap |
 | --- | --- | --- |
@@ -9,7 +9,7 @@ Updated November 25, 2026. Current accountability is human-covered until actual 
 | Producer | I do this myself | Maintain dated tracker, PPP, risks, and instructor decision links |
 | Design Lead | I do this myself | Define pressure and recommendation test, observe outside-course player |
 | Tech Lead | I do this myself | Proposed starter Implementation Agent support; actual midterm config/invocation evidence pending |
-| Art Lead | I do this myself | Keep readable Canvas placeholders; no new art pipeline in proposed scope |
+| Art Lead | I do this myself | Maintain implemented native pixel UI/font; creator readability acceptance pending |
 | Narrative | I do this myself | Bound regular profiles/history lines; Implementation Agent may integrate only approved rules |
 | Audio | Not needed, because the proposed minimal slice uses visual feedback and does not require new audio | Creator must approve exclusion at scope lock; any retained third-party sound needs provenance review |
 | QA | I do this myself | Proposed starter Independent Reviewer support; separate reviewer configuration/use and routed handoff pending |

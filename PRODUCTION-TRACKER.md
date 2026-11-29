@@ -19,18 +19,18 @@
 **November 27 dining-room development update (`p06-0.11.0`):** Creator requested a larger dining map, self-selected seating, memory-based table delivery and dirty-cup collection/washing. Current default is **three customers per day**, two tables and a 1440×720 floor. Multiple active orders/cups can coexist. Seats remain unavailable until the cup is collected and washed at SINK; neglected dirty state persists across days. Export schema 12; player policy `local-service-agent-v5`; customer-model integration remains future P07 work. [Rules, acceptance and evidence](P06-DINING-ACCEPTANCE.md) supersede older eight-arrival, single-active-order and counter-delivery runtime descriptions below. Workload, route length and human readability still need creator playtesting.
 
 
-Updated November 27, 2026 (P06 implementation status); other planning fields retain the November 25 baseline. Plan status: **Update / proposed G3 baseline**. Instructor G3 decision, final-repository revision, post cutoff, available working hours, and actual external tracker URL are pending. This file supplies the task fields for transfer to Asana/Notion; it is not evidence that those external tracker records exist.
+Updated November 28, 2026. Plan status: **Update / proposed G3 baseline**, not Final. Current source checkpoint `9472241`, native `godot-0.2.0`, schema 20. Earlier dated progress entries above are history. Actual remaining hours, course-main submission, cutoff and instructor decisions are unverified. This Markdown file is the local tracker; no external tracker adoption is claimed.
 
-All accountable owners are the creator. Role names identify the responsibility; proposed assistant execution does not transfer accountability. Current P04 work is dirty/uncommitted over `90fdd1f`; P02/P03 are historical keyboard acceptances. Existing work in progress is preserved, not reset.
+The creator owns each task; role names describe responsibility. Estimates below are remaining work, revised from the old P04 implementation plan. Untracked drink-discovery design files are proposals outside this baseline.
 
 ## Baseline record
 
 | Field | Current value |
 | --- | --- |
 | Experience | Two people coordinate shared service under visible clock/patience pressure and use a regular's verified service history in a later recommendation |
-| Included | One browser bar, two keyboard layouts, two active cocktail/water options minimum, purchasing/stock, shared ownership and ledger, compressed seven-day result, two recurring regulars minimum, bounded in-game customer agent, scripted comparison, fallback, logs |
-| Proposed reduction from G1 | Two regulars minimum instead of three; third recipe remains only if already stable. Four-pair study is an aspiration, not a pre-G2 requirement; one external participant is mandatory |
-| Excluded | Engine migration, online play, new art/music pipeline, decoration, staff, voice, campaign, free-text world editing, save/resume and cross-week relationships |
+| Included | One native Godot bar, two local players, same-keyboard and keyboard/P2-pad target, current six-cocktail-plus-water pilot, three daily returning personalities, purchasing/stock, shared ownership/ledger, seven shifts, verified history, bounded customer adapter, scripted comparison, fallback and exports |
+| Proposed reduction from G1 | Keep the implemented pilot/menu; add no new systems before review. Two regulars/two distinguishable recipes remain a contingency if validation fails. One outside-course participant is the required initial test; larger studies are deferred |
+| Excluded | Online play, additional art/music pipeline, decoration, staff, voice, campaign, free-text world editing, save/resume, cross-week relationships, progressive drink unlocks, acquired-clue recommendation redesign and full tutorial. Godot migration and initial pixel UI are already implemented |
 | Protected feature | A customer's permitted response references actual prior service and gives the two players usable information for a next decision; compare to authored memory acknowledgments |
 | Approval | Pending. No proposed reduction is represented as approved; record instructor scope decision and any conditions |
 | Final baseline on G3 approval | Record decision issue URL, date, scope revision, build/config revision, accepted exclusions, and approved fallbacks here |
@@ -39,27 +39,27 @@ All accountable owners are the creator. Role names identify the responsibility; 
 
 Due dates are proposed working dates in America/New_York. Recording/post work must move earlier if the actual cutoff requires it. No PR or test result is claimed where the evidence cell says pending.
 
-| ID | Outcome / owner role | Due | Hours estimate | Dependencies | Acceptance criteria | Status / PR or test evidence |
+| ID | Outcome / owner role | Due | Remaining hours estimate | Dependencies | Acceptance criteria | Status / PR or test evidence |
 | --- | --- | --- | ---: | --- | --- | --- |
-| T01 | Course repo/cutoff/capacity — Producer, Publishing | Nov 26 | 1 | Course access | Confirm official final repo, post cutoff, remaining hours, tracker URL; preserve separate cooperative history | Pending; repository lookup 404 |
-| T02 | Pressure slice — Tech Lead | Nov 26 | 4 | P04 | Clock, queue, patience, pause, expiry/delivery tie and closing/overtime pass deterministic checks; both players see urgency | Implemented in [P05](P05-ACCEPTANCE.md). Automated and browser smoke checks complete. Two-player tuning acceptance pending. |
-| T03 | Regular history and legal responses — Design/Tech Lead | Nov 27 | 3 | T02 | Two regulars recur, only verified events enter memory, restrictions/trust rules are explicit and tested | Implemented in [P06](P06-ACCEPTANCE.md), three regulars. 69 automated checks pass; browser UI smoke passes. Creator relationship/readability acceptance pending. |
-| T04 | Customer agent and authored baseline — Tech Lead | Nov 27 | 4 | T03, provider preflight | Actual customer-agent call participates in loop; validate reply/knowledge/staleness; scripted switch and timeout/cost fallback work | Pending; [configuration](INITIAL-CONFIGURATION.md) |
-| T05 | Adapt actual starter agents — Tech Lead, QA | Nov 26 | 2 | Locate midterm artifacts | Two executable configurations/manifests with tailored contexts/tools/write limits; at least one executable extension artifact identified | Pending; [contracts](agent-team/starter-agent-contracts.md) |
-| T06 | Publish deterministic PR checks — QA/Publishing | Nov 27 | 1 | T01 | Every PR triggers test workflow; store passing run/PR URL and exact SHA | Local workflow prepared, remote run pending |
-| T07 | Execute routed handoff — Tech Lead to independent QA | Nov 28 | 1 | T02, T05 | Actual sender/recipient outputs, reproducible review result, evidence links and creator decision | [H001](agent-team/handoffs/H001-pressure-review.md) is an unexecuted scaffold |
-| T08 | External playtest — Design Lead/BI | Nov 28 | 2 | T04, consent/recruitment | At least one non-course player uses agent-integrated loop; record actions first, version, coaching, finding/change or open question | [Log](evidence/INITIAL-PLAYTEST-LOG.md) pending |
-| T09 | Budgeted live evaluation — QA/BI | Nov 28 | 1 | T04 | Up to eight agent trials plus matched scripted cases; log all attempts/failures, outcomes, tokens, actual cost and trace comparison | [Evaluation](evidence/LIVE-EVALUATION.md) planned, not run |
-| T10 | G2/G3 capture/post package — Producer/Publishing | Nov 29 target | 2 | T01, T06–T09 | 3–5 minute played recording, correct main revision, README index, risks/PPP/scope and separate decision requests | Pending; adjust to actual post cutoff |
-| T11 | Three Braintrust replies — Creator/Design | Nov 30 | 1 | Classmate posts | Three eligible posts, each with a specific recording/file observation and one GitHub claim checked; leave tools unrun | Pending; no messages sent |
-| T12 | Act on G2/G3 decisions — Producer | Dec 1 | 1 | Instructor issue | Record both decisions; address Hold and reply if required; identify approved baseline | Pending |
-| T13 | Alpha integration/fixes — Tech Lead/QA | Dec 2 | 2 | T12 | Meet Alpha checklist below against agreed scope, with no blocking invariant failure | Pending |
-| T14 | Beta content lock/retest — Design/QA | Dec 4 | 2 | T13 | Meet Beta checklist; replay external finding and fallback cases; content locked | Pending |
-| T15 | Gold capture/archive — Publishing/QA | Dec 5 | 2 | T14 | Meet Gold checklist, pin release candidate, verify accessible links and record actual played build | Pending |
-|  | **Planned remaining work** |  | **29** |  | Preliminary estimate, not confirmed capacity |  |
-|  | **Protected integration/rework reserve** |  | **6** |  | Total capacity requirement: **35 human hours** |  |
+| T01 | Course repo/cutoff/capacity — Producer, Publishing | Nov 28–29, before capture | 1 | Course access | Record official repo, post cutoff, remaining hours and tested/pushed revision | Pending; personal origin confirmed locally, Nov 25 404 historical |
+| T02 | Pressure acceptance — Tech Lead/QA | Nov 29 | 0.5 | Native build | Clock/patience/pause/expiry/closing checks pass; human urgency cues reviewed | Implemented/local checks recorded in [native evidence](evidence/GODOT-NATIVE-2026-11-28.md); human acceptance pending |
+| T03 | History/menu acceptance — Design/QA | Nov 29 | 0.5 | T02 | Verify return reaction, restriction, recipe/payment/history binding and readable choices | Implemented; [six-cocktail tests](evidence/GODOT-SIX-COCKTAILS-2026-11-28.md); human acceptance pending |
+| T04 | Customer adapter/live readiness — Tech Lead | Nov 29 before T08/T09 | 1 | T03, provider configuration/rates | Real provider reaches native loop; legal/stale/timeout/budget rules and Scripted mode retained | Adapter implemented; real provider preflight pending, [native setup](godot/README.md) |
+| T05 | Tailor actual starter pair — Tech Lead/QA | Nov 29 before capture | 2 | Locate starter artifacts | Two actual game-specific configs with suitable tools/write permissions and human approval boundary | Pending; [contracts](agent-team/starter-agent-contracts.md) remain drafts |
+| T06 | Remote deterministic PR checks — QA/Publishing | Nov 29 before capture | 1 | T01 | Native/Web PR workflows pass; retain run URL and exact SHA | Both workflows exist; remote success unverified |
+| T07 | Routed handoff — Implementation to independent QA | Nov 29 before capture | 1 | T05, T02 | Sender/recipient outputs, input/output/acceptance/evidence and actual creator decision | [H001](agent-team/handoffs/H001-pressure-review.md) not executed |
+| T08 | External playtest — Design/BI | Nov 29 before capture | 2 | T04, recruitment/consent | One outside-course player; actions before interpretation; build/config, consent, change/open question | [Log](evidence/INITIAL-PLAYTEST-LOG.md) pending |
+| T09 | Budgeted live comparison — QA/BI | Nov 29 before capture | 2 | T04, fixed cases/rates/budget | Trials/outcomes/cost/failures and paired scripted trace; state player consequence or absent benefit | [Ledger](evidence/LIVE-EVALUATION.md) has no live trials |
+| T10 | G2/G3 recording/post — Producer/Publishing | Nov 29 target; actual cutoff governs | 2 | T01, T06–T09 | 3–5 minute actual play, evidence links, course main, separate G2/G3 requests | Pending; [outline](G2-G3-REVIEW.md) |
+| T11 | Three Braintrust replies — Creator/Design | Nov 30 | 1 | Classmate posts | Three posts with fewer than three replies; specific observed moment/file and checked GitHub claim | Pending; no replies sent |
+| T12 | Gate decisions — Producer | Dec 1 | 1 | Instructor issue | Record both decisions; address/reply to Hold; identify accepted baseline | Pending |
+| T13 | Alpha integration and hardware — Tech Lead/QA | Dec 2 | 2 | T12 | Alpha checks below; actual two-human week and input findings recorded | Pending; automated runs do not replace hardware/human acceptance |
+| T14 | Beta lock/retest — Design/QA | Dec 4 | 2 | T13 | Beta checks below; external finding and fallback cases retested | Pending |
+| T15 | Gold native package/capture — Publishing/QA | Dec 5 | 3 | T14 | Gold checks below; clean-checkout/package boot and complete played run, exact candidate pinned | Development PCK startup verified; optimized production package/full distribution week pending |
+|  | **Revised remaining work** |  | **22** |  | Planning estimate, not measured or confirmed capacity |  |
+|  | **Integration/rework reserve** |  | **6** |  | **28 human hours required by this estimate** | Creator capacity still unknown |
 
-The pre-review path T01–T10 totals 21 hours, before reserve. Recruit the external player while T02–T04 progress, but do not run an unconsented session. T01 and T05 can proceed without completed customer integration. If actual capacity cannot cover the essential path plus repair/capture, narrow scope and request an explicit Hold/correction. A table is not evidence of feasibility without available hours.
+T01–T10 now estimate 13 hours before reserve. They slipped from earlier Nov 26–28 targets and are concentrated before capture; do not treat revised dates as proof that they fit. Recruit/prepare consent and locate starter artifacts while integration proceeds. Confirm actual cutoff/capacity first; if essential evidence cannot fit, use F08/F09 and request correction/Hold. Additional feature design is deferred.
 
 ## Milestone acceptance
 
@@ -67,7 +67,7 @@ The pre-review path T01–T10 totals 21 hours, before reserve. Recruit the exter
 | --- | --- | --- |
 | Alpha — Dec 2 | A clean start reaches service, repeated regular encounter, daily settlement, and weekly result under agreed scope; both players contribute; agent and baseline modes work; no duplicate stock/payment/rent; timeout and budget limits continue safely | Identified build/config, CI run, one integrated trace, known defects and any decision conditions |
 | Beta — Dec 4 | Agreed recipes/regulars/text/controls complete and locked; all protected loops present; external finding retested; context-leak, stale reply, provider error, cost cap, pause and expiry cases pass; no release-blocking defect | Test/CI links, before/after external observation, live ledger with failures, locked content list |
-| Gold recording — Dec 5 | Identified candidate runs from clean checkout; same build is played in recording; links, settings, attribution and instructions match; fallback behavior verified; unresolved issues disclosed | Revision/config/prompt IDs, final CI and smoke evidence, recording URL, archive/release checklist |
+| Gold recording — Dec 5 | Identified candidate runs from clean checkout; same build is played in recording; links, settings, attribution and instructions match; fallback behavior verified; unresolved issues disclosed | Revision/config/prompt IDs, final CI and smoke evidence, optimized native package with complete played run, recording URL, archive/release checklist |
 
 Gold here is the assignment's capture milestone; it does not substitute for instructor G4 release approval.
 
@@ -75,13 +75,13 @@ Gold here is the assignment's capture milestone; it does not substitute for inst
 
 | ID | Trigger / decision point | Concrete action | Protected boundary / status |
 | --- | --- | --- | --- |
-| F01 | Physical gamepad acceptance still missing at Nov 27 integration freeze | Use two tested keyboard layouts for capture/release candidate; label gamepad experimental or remove it from promised support | Preserve two simultaneous players; creator must accept control-scope change |
-| F02 | Pressure implementation has unresolved expiry/double-charge failures at Nov 27 | Reduce simultaneous queue to one active order plus one waiting customer and fix deadline logic before adding content | Preserve visible clock and individual patience; test reduced queue and record scope change |
-| F03 | More than two regulars or a third recipe jeopardize protected path at Nov 27 | Retain two recurring regulars and two distinguishable recipes, including an alcohol-free option | Keep history-informed choice; reduced content is a proposal requiring appropriate approval |
-| F04 | Reply invalid/stale, provider error, or three-second deadline reached | Show an authored legal response for that encounter, ignore late reply, log cause; do not mutate rules/history from rejected prose | Runtime fallback implementation/test pending |
+| F01 | Physical gamepad acceptance still missing at capture freeze (recheck Alpha Dec 2) | Use two tested keyboard layouts for capture/release candidate; label gamepad experimental or remove it from promised support | Preserve two simultaneous players; creator must accept control-scope change |
+| F02 | Expiry/double-charge regression fails before capture or Alpha | Reduce simultaneous queue to one active order plus one waiting customer and fix deadline logic before adding content | Preserve visible clock and individual patience; test reduced queue and record scope change |
+| F03 | Current three-personality/six-cocktail pilot has blocking defects at capture freeze or Alpha | Retain two recurring regulars and two distinguishable recipes, including an alcohol-free option | Keep history-informed choice; reduced content is a proposal requiring appropriate approval |
+| F04 | Reply invalid/stale, provider error, or three-second deadline reached | Show an authored legal response for that encounter, ignore late reply, log cause; do not mutate rules/history from rejected prose | Native fallback implemented and deterministically checked; live failure evidence pending |
 | F05 | Next call would exceed attempt/token/session cost limit, or provider access is unavailable | Stop dispatch, continue authored mode, flag technical status and log all attempts | Do not count fallback play as live agent evidence |
 | F06 | Unsupported memory claim in adversarial suite before review/Beta | Block free prose, restrict expression to validated event slots, rerun cases and preserve failed trace | If this removes claimed agent value, request revised scope/Hold; do not claim scripting satisfies the contribution test |
-| F07 | Four-pair aspiration cannot be scheduled by Nov 28 | Run one consented external participant with creator as teammate; disclose small sample and no causal/generalized conclusion | Course minimum is still one outside-course player; creator-only tests do not replace it |
+| F07 | Larger participant study cannot fit before capture | Run one consented external participant with creator as teammate; disclose small sample and no causal/generalized conclusion | Course minimum is still one outside-course player; creator-only tests do not replace it |
 | F08 | No external participant or no live-agent evidence by capture cutoff | Mark evidence missing, contact instructor/request correction/Hold, reschedule capture as allowed | Never fabricate consent, observations, traces, or runs |
 | F09 | Course repository inaccessible at actual post cutoff | Preserve local revision and diagnostic, seek course access/help; personal repo may be a disclosed backup only if permitted | Does not satisfy required final-repository submission automatically |
 | F10 | No safe integrated candidate at Beta or any release-blocking accounting/knowledge defect remains | Stop content additions, spend reserve on fixes, use the last verified scoped slice only with recorded scope approval; request Hold if essential experience is lost | No silent removal of in-game agent or cooperation |
@@ -90,4 +90,4 @@ Gold here is the assignment's capture milestone; it does not substitute for inst
 
 Record each later change with date, trigger/evidence, impact on time/quality/agent contribution, creator decision, and instructor approval when a gate commitment changes. The instructor's G3 decision makes the accepted plan Final; Update GDD/configuration remain Update until G4. Add the actual Asana/Notion tracker link after creating/adopting it, keep these task IDs, and link PR/CI/test evidence back to tasks.
 
-Weekly coordination: [PPP for week of November 23](production/PPP-2026-11-25.md). Detailed risks: [RISK-REGISTER.md](RISK-REGISTER.md).
+Weekly coordination: [latest PPP, November 28](production/PPP-2026-11-28.md). Detailed risks: [RISK-REGISTER.md](RISK-REGISTER.md).

@@ -1,5 +1,16 @@
 # SipDiary 2 — Update Configuration Document
 
+## Changes since G1 — November 28, 2026 (current status)
+
+Current target: **pure Godot/GDScript `godot-0.2.0`, schema 20**, checkpoint `9472241`. This section supersedes older runtime/status statements below; those entries retain dated development history. [Review/evidence matrix](G2-G3-REVIEW.md) · [native instructions](godot/README.md) · [proposed production baseline](PRODUCTION-TRACKER.md).
+
+- Implemented: shared planning, two local input streams, solid furniture/navigation, multi-cup preparation and handoffs, seated service, dirty-cup cleanup, POS, stock/ledger, seven shifts and results. Godot replaces the earlier browser target by creator decision.
+- Verified histories, Nico/Theo/Ava dialogue pilot, Scripted/Agent modes and bounded native HTTP customer adapter are implemented. Engine-owned legal outcomes, timeout/stale-result/budget fallback remain separate from model prose. No real provider contribution is established by mocked checks.
+- Pilot now has six cocktails plus Sparkling Water; Standard retains the original catalog for parity. [Six-cocktail validation](evidence/GODOT-SIX-COCKTAILS-2026-11-28.md) records 245 domain and 20 synthetic scene checks; [native evidence](evidence/GODOT-NATIVE-2026-11-28.md) records baseline parity, week simulations and renders. These support rule correctness, not external-player experience.
+- Prototype findings led to seat-based delivery, persistent cleaning, collision-aware routes and explicit dialogue agreement. Creator mixed-play traces informed earlier coordination changes; no qualifying outside-course playtest is recorded. The claim that generated customer expression improves the next shared decision remains an open hypothesis.
+- Still missing: real model/scripted comparison with cost/failures, consented external log, two tailored starter executions and routed human-decided handoff, remote passing CI evidence, recording and designated course-main submission. Physical two-person/gamepad acceptance is pending.
+- Proposed scope keeps the implemented service/history loop. Progressive drink unlocks, acquired-clue recommendation redesign and full tutorial are deferred. G2/G3 instructor decisions and remaining human hours are unknown; this is Update, not an approved Final baseline.
+
 **Native migration update · November 28, 2026:** The current target is pure Godot/GDScript with a pixel-art UI. The creator confirmed same-keyboard two-player and keyboard + P2 gamepad acceptance. [Native run/controls/tests](godot/README.md) and [migration evidence](evidence/GODOT-NATIVE-2026-11-28.md) supersede historical browser-only or engine-migration exclusions below. Physical-device and live model acceptance remain pending.
 
 **November 28 P07 implementation (`p07-0.15.0`, export schema 16):** Agent customers now use a private local model adapter, constrained dialogue selection, strict reply validation, three-second fallback, stale-result rejection, personal patience suspension and enforced request/token/cost bounds. Scripted mode needs no credentials. [P07 setup, decisions and acceptance](P07-ACCEPTANCE.md). Automated mocked-provider and HTTP checks pass; live model/pricing preflight and human acceptance remain pending. This supersedes earlier “P07 not connected” descriptions below and does not imply instructor approval.

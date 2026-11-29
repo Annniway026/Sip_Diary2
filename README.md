@@ -1,6 +1,22 @@
 # SipDiary 2
 
-**Current native build · `godot-0.1.0` · schema 19:** The playable target is now **pure Godot/GDScript**, with pixel-art UI and no Node.js/browser runtime dependency. Primary input: two humans sharing one keyboard, or P1 keyboard + P2 gamepad. [Run the native game, controls and tests](godot/README.md) · [Migration/parity criteria](GODOT-MIGRATION.md) · [Native verification](evidence/GODOT-NATIVE-2026-11-28.md).
+## G2/G3 progress — November 28, 2026
+
+Native first playable is implemented; **review submission is incomplete**. [Current requirement-by-requirement audit](G2-G3-REVIEW.md) separates implementation, local checks and missing submission evidence. Source checkpoint: `9472241`; Godot `0.2.0`, schema 20. Older Web/build notes below are historical.
+
+| Submission item | Where it lives / current state |
+| --- | --- |
+| 3–5 minute played recording | Pending; [capture outline](G2-G3-REVIEW.md#recording-outline-target-4-minutes-30-seconds) |
+| Update GDD / Configuration | [GDD](INITIAL-GDD.md), [Configuration](INITIAL-CONFIGURATION.md); dated Changes since G1 at top |
+| Agent team | [Coverage](agent-team/coverage-map.md), [starter contracts](agent-team/starter-agent-contracts.md), [handoff H001](agent-team/handoffs/H001-pressure-review.md); actual pair/handoff pending, added-agent origin not asserted |
+| Initial external playtest | [Log/protocol](evidence/INITIAL-PLAYTEST-LOG.md); qualifying session pending |
+| Production plan / PPP / risks | [Tracker](PRODUCTION-TRACKER.md), [latest weekly PPP](production/PPP-2026-11-28.md), [Risk Register](RISK-REGISTER.md) |
+| Deterministic checks / live evaluation | [Native evidence](evidence/GODOT-SIX-COCKTAILS-2026-11-28.md), [PR workflow](.github/workflows/godot-tests.yml), [live ledger](evidence/LIVE-EVALUATION.md); remote passing run and actual live trials pending |
+| Submission repository | Configured origin is personal Sip_Diary2; designated course repository/main submission and post cutoff still need verification |
+
+Review Nov 30; decisions by Dec 1; Alpha Dec 2; Beta Dec 4; Gold recording Dec 5. Three Braintrust replies are separately due Nov 30. No instructor approval is inferred.
+
+**Current native build · `godot-0.2.0` · schema 20:** The playable target is now **pure Godot/GDScript**, with pixel-art UI and no Node.js/browser runtime dependency. Primary input: two humans sharing one keyboard, or P1 keyboard + P2 gamepad. [Run the native game, controls and tests](godot/README.md) · [Migration/parity criteria](GODOT-MIGRATION.md) · [Native verification](evidence/GODOT-NATIVE-2026-11-28.md).
 
 Open `godot/project.godot` in Godot 4.5.2 and press F5, or run `.\tools\run-godot.ps1`. Native tests: `.\tools\test-godot.ps1`. Existing Web files and the notes below remain the historical reference; `npm start` launches that reference, not the current native target. Physical two-human/gamepad and live model acceptance remain pending.
 
@@ -108,7 +124,7 @@ During the 20:00–00:00 shift, confirm the front ticket at **Front Counter**, r
 
 See [P05 acceptance](P05-ACCEPTANCE.md) for timing, settlement, and playtest cases. Run `npm test` to check the current build.
 
-## G2/G3 review entry — updated November 25, 2026
+## G2/G3 review entry — historical November 25, 2026
 
 **Current evidence is partial:** P02/P03 keyboard acceptance and 31 local deterministic/resource-loading checks support input, controller selection, rule-based player agents, ownership, and accounting. A creator-reported [coordination finding](evidence/P04-agent-coordination-2026-11-25.md) led to the fixed-tray policy. Human visual retesting, timed pressure, customer agents, live comparison, external playtesting, and independent production-agent handoff evidence remain pending. A local workflow definition is not a passing CI run.
 

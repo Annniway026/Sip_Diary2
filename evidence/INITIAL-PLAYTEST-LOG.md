@@ -1,6 +1,6 @@
 # SipDiary 2 — Initial External Playtest Log
 
-Updated November 25, 2026. **No qualifying outside-course session has been supplied.** P02/P03 creator keyboard acceptance is technical evidence, not proof of an external participant or consent. This is a prepared protocol and empty session record.
+Updated November 28, 2026. **No qualifying outside-course session has been supplied.** P02/P03 creator keyboard acceptance is technical evidence, not proof of an external participant or consent. This is a prepared protocol and empty session record.
 
 ## Supplied mixed-controller run — eligibility and consent unrecorded
 
@@ -25,7 +25,7 @@ Let the participant attempt the loop before explaining a difficulty. Note any co
 | Date / anonymous participant / outside-course eligibility | Pending |
 | Teammate and prior familiarity | Pending |
 | Consent to play / record / quote, method and timestamp | Pending; no consent asserted |
-| Build revision and configuration version/hash | Pending agent-integrated build; current P04 is untimed and uncommitted |
+| Build revision and configuration version/hash | Pending exact tested revision/config; available candidate is native godot-0.2.0, schema 20, source checkpoint 9472241 |
 | Model/prompt version, mode, seed, response-delay mode | Pending |
 | Controls / device and task instructions | Pending |
 | Coaching by creator | Pending; distinguish spontaneous behavior from guided actions |

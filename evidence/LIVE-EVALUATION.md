@@ -1,6 +1,6 @@
 # SipDiary 2 — Budgeted Live Evaluation
 
-Updated November 25, 2026. Status: **planned, no live evaluation trials recorded in this repository audit**. Actual outcomes, latency, token usage and cost remain unmeasured. The 21 deterministic checks are not live model trials. This document does not assert an account-wide spend of zero.
+Updated November 28, 2026. Status: **planned, no live evaluation trials recorded in this repository audit**. Actual outcomes, latency, token usage and cost remain unmeasured. The current 245 native domain and 20 synthetic scene checks are not live model trials. Native adapter implementation is present; actual provider trials remain absent. This document does not assert an account-wide spend of zero.
 
 ## Bounded initial suite
 
@@ -14,7 +14,7 @@ At most two calls per encounter, four per trial: 32 normal requests, with at mos
 
 | Trial | Case / seed / build / config / model | Agent and baseline outcome | Latency / tokens / billed or estimated cost | Invalid actions, failure and fallback | Trace / decision |
 | --- | --- | --- | --- | --- | --- |
-| Not run | Pending provider/integration | No outcomes recorded | Not measured | Not exercised | No live trace |
+| Not run | Pending real provider/rates and live run | No outcomes recorded | Not measured | Not exercised | No live trace |
 
 Log each attempt even if it times out or fails. Separate actual billing from token-based estimate and include the rate date/currency. If a trial cannot start, record unavailable and why, rather than omitting it. Do not discard bad generations or silently tune the prompt using comparison cases.
 

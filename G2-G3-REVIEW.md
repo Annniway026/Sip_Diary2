@@ -1,6 +1,8 @@
 # SipDiary 2 — Combined G2/G3 Review Index
 
-Updated November 25, 2026. Status: preparation and gap audit, not submission-complete.
+Updated November 28, 2026 (America/New_York). Status: implemented native first playable; G2/G3 evidence package incomplete.
+
+Current source checkpoint: `9472241`; native build `godot-0.2.0`, schema 20. Untracked drink-discovery design files are proposals, not accepted scope. This update uses the supplied assignment and local repository evidence; it does not assert a fresh remote CI/access check.
 
 Authority: the user-supplied G2/G3 assignment and [GDF reader v2.1](https://github.com/columbia-university-ai-games/game-dev-f26/blob/main/docs/gdf.md), especially Gates 2/3 and Sections 3.3–3.4, 5.2, 5.4–5.6, and 5.9. The reader was inspected through authenticated GitHub on November 25. The assignment controls deadlines; reader examples do not create additional required features.
 
@@ -15,16 +17,19 @@ Neither decision has been supplied. Do not label the proposed scope Final or App
 
 | Required evidence | Current local evidence | Missing to claim completion |
 | --- | --- | --- |
-| Core loop played with in-game agent | P03 keyboard service trace; P04 economy/tests | Integrated pressure, customer memory, legal recommendations, actual customer-agent participation |
-| Agent versus scripted contribution | Hypothesis and bounded contract in Update documents | Actual comparable traces/result and an observed player decision, including failures |
-| One player outside the course | No qualifying session supplied | Consent, anonymous eligibility, build/config identifiers, raw actions before interpretation, resulting change/open question |
-| Two tailored starter agents | Draft adaptation contract and current coverage map | Actual midterm configurations, executable artifacts/manifests, independent execution records |
-| Routed handoff, human decision | H001 pending scaffold | Sender output, recipient review, evidence links, creator's actual accept/revise/reject decision |
-| Deterministic CI on every PR | 21 checks pass locally; workflow prepared | Course-repository PR, passing workflow URL, exact tested commit |
-| Budgeted live evaluation | Proposed bounded suite | Trial records, outcomes, costs, failures, latency and traces; do not count deterministic tests as live calls |
-| Scope lock and tracker | Dated proposed tasks through Gold, owners/acceptance/dependencies | Real available hours, tracker adoption, G3 decision and baseline revision |
-| Role coverage, PPP, risks | Local documents linked in README | Keep evidence/rating changes current; do not equate planned assignment with executed agent use |
-| Correct repository and submission revision | Personal remote remains `Annniway026/Sip_Diary2` | Access to `columbia-university-ai-games/final-Annniway026`; last push to its `main` before actual post cutoff |
+| Core loop played with in-game agent | Native planning → seat dialogue → preparation/pass → delivery → cleaning → receipt → seven-day result; deterministic local player Agents complete weeks. [Native evidence](evidence/GODOT-NATIVE-2026-11-28.md), [six-cocktail increment](evidence/GODOT-SIX-COCKTAILS-2026-11-28.md) | Actual narrated play with a real model-driven customer; local player policies and mocked provider checks do not prove model contribution |
+| Agent versus scripted contribution | Scripted/Agent selection, verified history, bounded customer HTTP adapter, validation and fallback implemented | Matched live agent/scripted traces and an observed next player decision; contribution hypothesis remains unconfirmed |
+| One player outside the course | Creator/Agent observations exist; [external log](evidence/INITIAL-PLAYTEST-LOG.md) is still empty | Consent, outside-course eligibility, raw actions before interpretation, build/config and resulting change/open question |
+| Two tailored starter agents | [Coverage map](agent-team/coverage-map.md) and [contracts](agent-team/starter-agent-contracts.md) exist | Actual two starter configurations, game-specific tools/write limits and execution evidence; one coding assistant or in-game Agents do not meet this requirement |
+| Routed handoff, human decision | [H001](agent-team/handoffs/H001-pressure-review.md) remains an unexecuted scaffold | Sender output, independent recipient report, evidence and creator's actual accept/revise/reject decision |
+| Deterministic CI on every PR | [Native workflow](.github/workflows/godot-tests.yml) and [Web workflow](.github/workflows/deterministic-tests.yml) both trigger on PRs; local native evidence records 245 domain + 20 scene checks | Passing remote run/PR URL and exact SHA for submission; workflow text/local results alone do not establish CI success |
+| Budgeted live evaluation | Adapter/runtime limits implemented; [ledger](evidence/LIVE-EVALUATION.md) remains planned | Real trials, outcomes, measured usage/cost, failures, latency and paired traces; no live trials recorded |
+| Scope lock and tracker | [Updated tasks, acceptance and fallbacks](PRODUCTION-TRACKER.md), native target and current menu recorded | Remaining human capacity, gate decision and accepted baseline; no Final scope claimed |
+| Role coverage, PPP, risks | [Coverage](agent-team/coverage-map.md), [November 28 PPP](production/PPP-2026-11-28.md), [risks](RISK-REGISTER.md) updated | Actual starter execution and new evidence as tests/evaluations occur |
+| Recording and post | 4:30 outline below; required document paths exist | 3–5 minute played recording, accessible URL and course thread |
+| Correct repository and revision | Local HEAD `9472241`; configured origin is personal `Annniway026/Sip_Diary2` | Designated `columbia-university-ai-games/final-Annniway026` access, exact post cutoff and final push to its `main`; November 25 lookup failure is historical, not a fresh check |
+
+**Priority before capture:** resolve course access/cutoff; complete the real starter handoff; run a consented external session and matched budgeted model evaluation; retain passing remote CI evidence; then capture and post. These are evidence dependencies, not reasons to add more game systems. G2 support is partial; G3 feasibility is still conditional on capacity and closing these gaps.
 
 ## Recording outline: target 4 minutes 30 seconds
 
