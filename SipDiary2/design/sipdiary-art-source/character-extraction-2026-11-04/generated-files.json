@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "expression": "normal",
+    "source": "C:\\Users\\anniw\\.codex\\generated_images\\01a1a5b9-ecac-7973-bb0c-ce0d6a80f5c2\\exec-66d122d6-9d45-4499-baec-b229585eb92e.png",
+    "file": "transparent/normal/guest-01.png"
+  },
+  {
+    "id": 1,
+    "expression": "angry",
+    "source": "C:\\Users\\anniw\\.codex\\generated_images\\01a1a5b9-ecac-7973-bb0c-ce0d6a80f5c2\\exec-33a3708c-83f2-4eb7-be09-9f19be8446cf.png",
+    "file": "transparent/angry/guest-01.png"
+  },
+  {
+    "id": 2,
+    "expression": "normal",
+    "source": "C:\\Users\\anniw\\.codex\\generated_images\\01a1a5b9-ecac-7973-bb0c-ce0d6a80f5c2\\exec-b36540c5-dedf-48d1-b33a-77e8cceca037.png",
+    "file": "transparent/normal/guest-02.png"
+  },
+  {
+    "id": 2,
+    "expression": "angry",
+    "source": "C:\\Users\\anniw\\.codex\\generated_images\\01a1a5b9-ecac-7973-bb0c-ce0d6a80f5c2\\exec-f930023d-23d8-423c-b52c-bd7a04603208.png",
+    "file": "transparent/angry/guest-02.png"
+  },
+  {
+    "id": 3,
+    "expression": "normal",
+    "source": "C:\\Users\\anniw\\.codex\\generated_images\\01a1a5b9-ecac-7973-bb0c-ce0d6a80f5c2\\exec-5152c91e-8386-4075-9cdc-59cccd92a3c7.png",
+    "file": "transparent/normal/guest-03.png"
+  },
+  {
+    "id": 3,
+    "expression": "angry",
+    "source": "C:\\Users\\anniw\\.codex\\generated_images\\01a1a5b9-ecac-7973-bb0c-ce0d6a80f5c2\\exec-3bbb77ea-1511-4bdd-8eb8-10a64b42703a.png",
+    "file": "transparent/angry/guest-03.png"
+  },
+  {
+    "id": 4,
+    "expression": "normal",
+    "source": "C:\\Users\\anniw\\.codex\\generated_images\\01a1a5b9-ecac-7973-bb0c-ce0d6a80f5c2\\exec-2d7b6041-0361-43e0-a604-bb851d078757.png",
+    "file": "transparent/normal/guest-04.png"
+  },
+  {
+    "id": 4,
+    "expression": "angry",
+    "source": "C:\\Users\\anniw\\.codex\\generated_images\\01a1a5b9-ecac-7973-bb0c-ce0d6a80f5c2\\exec-2b4e5ff7-22d0-4c27-8308-4c73e05fab58.png",
+    "file": "transparent/angry/guest-04.png"
+  },
+  {
+    "id": 5,
+    "expression": "normal",
+    "source": "C:\\Users\\anniw\\.codex\\generated_images\\01a1a5b9-ecac-7973-bb0c-ce0d6a80f5c2\\exec-d43e26f2-9c0a-4cc9-82e6-7cae08ab2928.png",
+    "file": "transparent/normal/guest-05.png"
+  },
+  {
+    "id": 5,
+    "expression": "angry",
+    "source": "C:\\Users\\anniw\\.codex\\generated_images\\01a1a5b9-ecac-7973-bb0c-ce0d6a80f5c2\\exec-be045442-cc33-439c-af13-2767f3a421b0.png",
+    "file": "transparent/angry/guest-05.png"
+  }
+]

@@ -1,0 +1,381 @@
+diff --git a/agent-team/runs/ui-cleanup/main.before.gd b/godot/scripts/main.gd
+index 0fa5026..076a492 100644
+--- a/agent-team/runs/ui-cleanup/main.before.gd
++++ b/godot/scripts/main.gd
+@@ -33,6 +33,7 @@ var buttons: Array=[]
+ var rows: Array=[0,0]
+ var pos_row=0
+ var setup_row=0
++var setup_settings=false
+ var days=7
+ var pilot=true
+ var customer_mode="authored"
+@@ -99,7 +100,12 @@ func capture_smoke():
+ 
+ func prepare_capture(screen: String):
+ 	if screen=="setup": return
++	if screen=="settings": setup_settings=true; return
+ 	start_game()
++	if screen=="day7-ingredients":
++		game.day=7; game.total_days=7; game.cash=1000
++		game.menu=game.unlocked_drinks()
++		refresh_ingredient_choices()
+ 	if screen=="tutorial": return
+ 	while game.phase=="tutorial": do_command({"type":"tutorial-next"})
+ 	if screen=="planning": return
+@@ -110,11 +116,23 @@ func prepare_capture(screen: String):
+ 	var o=game.queue[0]
+ 	game.players[0].position=game.map.by_id(o.seatId).point
+ 	game.resolve([{"playerId":1,"action":"interact"}])
+-	if screen=="ingredients":
+-		o.drink="gin"; game.update_recipe(o); o.prepStep=1
+-		for target in ["glass","ice","materials"]:
++	if screen in ["dialogue","dual-dialogue"]:
++		if screen=="dual-dialogue":
++			game.advance(15)
++			game.advance(3)
++			if game.queue.size()>1:
++				var second=game.queue[1]
++				game.players[1].position=game.map.by_id(second.seatId).point
++				game.resolve([{ "playerId":2,"action":"interact"}])
++		# A legal authored turn supplies the committed player speech and guest reply.
++		game.resolve([{ "playerId":1,"action":"choose","choice":1,"choiceOrderId":o.id,"choiceRevision":o.conversation.revision}])
++		if game.pending.has(o.id): game.advance(maxf(0.0,game.pending[o.id].displayAt-game.seconds))
++	elif screen in ["ingredients","day7-ingredients"]:
++		o.drink="mojito" if screen=="day7-ingredients" else "gin"; game.update_recipe(o); o.prepStep=1
++		for target in (["glass","ice"] if screen=="day7-ingredients" else ["glass","ice","materials"]):
+ 			game.players[0].position=game.map.by_id(target).point
+ 			game.resolve([{"playerId":1,"action":"interact","ingredient":"gin"}])
++		if screen=="day7-ingredients": game.players[0].position=game.map.by_id("materials").point
+ 	elif screen=="pos":
+ 		game.players[1].position=game.map.pos.point
+ 		game.resolve([{"playerId":2,"action":"interact"}])
+@@ -336,8 +354,8 @@ func _input(event):
+ 			return
+ 		if paused: return
+ 		if not started:
+-			if key in [KEY_UP,KEY_W]: setup_row=posmod(setup_row-1,7)
+-			elif key in [KEY_DOWN,KEY_S,KEY_TAB]: setup_row=posmod(setup_row+1,7)
++			if key in [KEY_UP,KEY_W]: setup_move(-1)
++			elif key in [KEY_DOWN,KEY_S,KEY_TAB]: setup_move(1)
+ 			elif key in [KEY_LEFT,KEY_A]: setup_change(setup_row,-1)
+ 			elif key in [KEY_RIGHT,KEY_D]: setup_change(setup_row,1)
+ 			elif key in [KEY_ENTER,KEY_E,KEY_SPACE]:
+@@ -365,6 +383,13 @@ func _input(event):
+ 			if b.rect.has_point(mouse):
+ 				b.action.call(); queue_redraw(); get_viewport().set_input_as_handled(); break
+ 
++func setup_rows() -> Array:
++	return [0,1,2,3,4,5,7,6] if setup_settings else [0,1,7,6]
++
++func setup_move(delta: int):
++	var visible=setup_rows()
++	setup_row=visible[posmod(visible.find(setup_row)+delta,visible.size())]
++
+ func setup_change(row: int,delta: int):
+ 	if row<2:
+ 		var modes=["keyboard","agent"] if row==0 else ["keyboard","gamepad","agent"]
+@@ -374,6 +399,7 @@ func setup_change(row: int,delta: int):
+ 	elif row==3: pilot=not pilot
+ 	elif row==4: days=posmod(days-1+delta,7)+1
+ 	elif row==5: reduced_motion=not reduced_motion
++	elif row==7: setup_settings=not setup_settings; setup_row=7
+ 
+ func export_log():
+ 	if game==null: return
+@@ -418,7 +444,7 @@ func button(rect: Rect2,label: String,action: Callable,color: Color=CREAM,select
+ 	draw_rect(rect,RAISED.lightened(0.12) if hover else RAISED)
+ 	draw_rect(rect,color if selected or hover else PANEL,false,1)
+ 	text(rect.position+Vector2(8,rect.size.y/2+3),label,MUTED if disabled else color)
+-	if not disabled: buttons.append({"rect":rect,"action":action})
++	if not disabled: buttons.append({"rect":rect,"label":label,"action":action})
+ 
+ func _draw():
+ 	if font==null: return
+@@ -429,7 +455,9 @@ func _draw():
+ 	elif game.phase=="planning": draw_planning()
+ 	elif game.phase in ["settlement","result"]: draw_settlement()
+ 	else: draw_service()
+-	if diary: draw_diary()
++	if diary:
++		buttons.clear()
++		draw_diary()
+ 	if focused and not paused and quantity_edit.is_empty(): draw_departed_reply_notices()
+ 	if not quantity_edit.is_empty():
+ 		buttons.clear()
+@@ -480,40 +508,46 @@ func draw_header():
+ 	var minutes=(1200+mini(240,int(game.seconds*2)))%1440
+ 	text(Vector2(515,27),"%02d:%02d" % [minutes/60,minutes%60],CREAM,20)
+ 	text(Vector2(626,27),"CASH $%d" % game.cash,CREAM)
+-	button(Rect2(746,13,70,22),"F5 SAVE",export_log,MUTED)
+-	button(Rect2(824,13,124,22),"ESC PAUSE",toggle_pause,MUTED)
++	if not game.phase in ["settlement","result"]: button(Rect2(746,13,70,22),"F5 SAVE",export_log,MUTED)
++	if not game.phase in ["settlement","result"]: button(Rect2(824,13,124,22),"ESC PAUSE",toggle_pause,MUTED)
+ 	draw_line(Vector2(12,43),Vector2(948,43),WOOD,2)
+ 
+ func draw_setup():
+-	# Decorative pixel bottles, checkerboard floor, and a restrained full-screen setup.
+ 	for y in range(0,540,24):
+ 		for x in range(0,960,32):
+ 			draw_rect(Rect2(x,y,31,23),Color("201e2c") if (x/32+y/24)%2 else Color("1b1926"))
+-	text(Vector2(70,99),"SIP DIARY",CREAM,40)
+-	text(Vector2(72,129),"TWO HANDS. ONE BAR. SEVEN EVENINGS.",AMBER)
+-	draw_wrapped(Vector2(72,174),"Run a small bar together. Listen to your guests, remember their orders, and find your rhythm behind the counter.",305,MUTED,10,6)
++	text(Vector2(70,110),"SIP DIARY",CREAM,40)
++	text(Vector2(72,142),"TWO HANDS. ONE BAR.",AMBER)
++	draw_wrapped(Vector2(72,188),"Listen to your guests. Share the counter. Make a week of evenings your own.",300,MUTED,10,5)
+ 	for i in range(7):
+ 		var x=86+i*39
+ 		draw_rect(Rect2(x,304-(i%3)*12,15,54+(i%3)*12),[MINT,AMBER,ROSE][i%3].darkened(0.45))
+ 		draw_rect(Rect2(x+4,292-(i%3)*12,7,14),[MINT,AMBER,ROSE][i%3])
+ 		draw_rect(Rect2(x+2,323,11,16),CREAM)
+-	draw_rect(Rect2(65,360,320,12),WOOD); draw_rect(Rect2(76,374,298,71),Color("493441"))
+-	draw_audio_controls(Vector2(72,455),318)
+-	text(Vector2(72,500),"W/S SELECT   A/D CHANGE   E CONFIRM",AMBER)
++	draw_rect(Rect2(65,360,320,12),WOOD)
++	draw_rect(Rect2(76,374,298,71),Color("493441"))
++	text(Vector2(72,482),"W/S SELECT   A/D CHANGE",MUTED)
++	text(Vector2(72,502),"E / ENTER CONFIRM",AMBER)
+ 	panel(Rect2(430,66,464,438),WOOD)
+-	text(Vector2(454,96),"SET UP YOUR BAR",CREAM,20)
++	text(Vector2(454,99),"YOUR EVENING",CREAM,20)
+ 	var labels=["P1  "+router.modes[0],"P2  "+router.modes[1],"GUESTS  "+("SCRIPTED" if customer_mode=="authored" else "AGENT + FALLBACK"),"DIALOGUE  "+("PERSONALITY PILOT" if pilot else "STANDARD"),"WEEK  %d DAYS" % days,"REDUCED MOTION  "+("ON" if reduced_motion else "OFF")]
+-	for i in range(6):
+-		var row=i
+-		button(Rect2(454,113+i*37,416,30),"<  "+labels[i]+"  >",func():setup_row=row; setup_change(row,1),MINT if i==0 else ROSE if i==1 else CREAM,setup_row==i)
+-	var pad_name=Input.get_joy_name(router.pad_id) if router.pad_id>=0 else "NO GAMEPAD CONNECTED"
+-	draw_wrapped(Vector2(454,353),"P2 DEVICE: "+pad_name,416,MUTED,10,2)
+-	if customer_mode=="agent": draw_wrapped(Vector2(454,386),"Model ready to connect (unverified)." if provider.configured() else "Script fallback: "+provider.configuration_issue(),416,AMBER,10,2)
+-	else: text(Vector2(454,392),"NO NETWORK OR ACCOUNT REQUIRED",MUTED)
+-	button(Rect2(454,420,416,34),"OPEN THE DOORS",start_game,AMBER,setup_row==6)
+-	if comparison_error: text(Vector2(454,482),"INVALID COMPARISON FILE",RED)
+-	elif not comparison.is_empty(): text(Vector2(454,482),"MATCHED RESPONSE DELAYS",AMBER)
+-	elif pilot: text(Vector2(454,482),"NEW RECIPES BEFORE EACH SHIFT",MUTED)
++	var visible=setup_rows()
++	for n in range(visible.size()-1):
++		var row=visible[n]
++		var label=("< LESS SETTINGS" if setup_settings else "SETTINGS >") if row==7 else "<  "+labels[row]+"  >"
++		var y=115+n*34 if setup_settings else 142+n*48
++		button(Rect2(454,y,416,28 if setup_settings else 36),label,func():setup_row=row; setup_change(row,1),MINT if row==0 else ROSE if row==1 else MUTED,setup_row==row)
++	if setup_settings:
++		draw_audio_controls(Vector2(454,357),416)
++		if customer_mode=="agent": draw_wrapped(Vector2(454,399),"Model ready to connect (unverified)." if provider.configured() else "Script fallback: "+provider.configuration_issue(),416,AMBER,10,2)
++		else: text(Vector2(454,404),"SCRIPTED / NO ACCOUNT REQUIRED",MUTED)
++	else:
++		text(Vector2(454,326),"%d EVENINGS / %s GUESTS" % [days,"SCRIPTED" if customer_mode=="authored" else "AGENT"],MUTED)
++		var pad_name=Input.get_joy_name(router.pad_id) if router.pad_id>=0 else "NO GAMEPAD CONNECTED"
++		draw_wrapped(Vector2(454,353),"P2 DEVICE: "+pad_name,416,MUTED,10,2)
++	button(Rect2(454,432,416,36),"OPEN THE DOORS",start_game,AMBER,setup_row==6)
++	if comparison_error: text(Vector2(454,490),"INVALID COMPARISON FILE",RED)
++	elif not comparison.is_empty(): text(Vector2(454,490),"MATCHED RESPONSE DELAYS",AMBER)
+ 
+ func draw_audio_controls(at: Vector2,width: float):
+ 	var half := (width-8)/2
+@@ -669,6 +703,7 @@ func draw_cup(at: Vector2,color: Color=AMBER,dirty: bool=false):
+ 	draw_rect(Rect2(at+Vector2(2,10),Vector2(4,2)),CREAM)
+ 
+ func draw_service():
++	draw_set_transform(Vector2(158,0))
+ 	# Floor and fixtures use the same authoritative geometry as collisions.
+ 	draw_rect(Rect2(12,56,620,450),Color("302937"))
+ 	for y in range(114,500,24):
+@@ -750,10 +785,15 @@ func draw_service():
+ 		for f in flash:
+ 			var p=game.players[f.player-1]
+ 			text(world(p.position)+Vector2(-28,-35-roundi((0.7-(f.until-anim))*8)),f.text,AMBER)
+-	draw_sidebar()
+-	if game.pos_owner: draw_pos()
+-	if customer_mode=="agent" and game.comparison.is_empty(): text(Vector2(16,512),agent_connection_status(),AMBER,10)
+-	text(Vector2(16,528),"J DIARY   E/ENTER USE   R/R.SHIFT TAKE/PLACE   Q/SLASH PASS",MUTED)
++	draw_set_transform(Vector2.ZERO)
++	draw_context_hints()
++	draw_floating_dialogues()
++	if game.pos_owner:
++		buttons.clear()
++		draw_pos()
++	draw_guest_feedback()
++	if customer_mode=="agent" and game.comparison.is_empty(): text(Vector2(16,76),agent_connection_status(),AMBER,10)
++	text(Vector2(16,59),"J DIARY   E/ENTER USE   R/SHIFT TAKE/PLACE   Q/SLASH PASS   ESC PAUSE",MUTED)
+ 
+ func agent_connection_status() -> String:
+ 	var replies=0
+@@ -765,84 +805,112 @@ func agent_connection_status() -> String:
+ 	if not game.pending.is_empty(): last="Waiting for model"
+ 	return "GUEST AI: %d LIVE / %d FALLBACK | %s" % [replies,fallbacks,last]
+ 
+-func draw_sidebar():
++func guest_feedback() -> Array:
++	# Every waiting guest has an unobstructed marker, even under a dialogue card.
++	var markers=[]
++	var width=936.0/maxi(1,game.queue.size())
++	for i in range(game.queue.size()):
++		var order=game.queue[i]
++		var wait=game.patience(order)
++		markers.append({"orderId":order.id,"rect":Rect2(16+i*width,80,width-8,26),"fraction":wait.fraction,"remaining":wait.seconds,"label":"#%02d / %s / %ds" % [order.customerNumber,game.map.by_id(order.seatId).label,ceili(wait.seconds)]})
++	return markers
++
++func draw_guest_feedback():
++	for marker in guest_feedback():
++		var rect=marker.rect
++		draw_rect(rect,INK)
++		text(rect.position+Vector2(8,12),marker.label,CREAM)
++		var color=RED if marker.fraction<=0.2 else AMBER if marker.fraction<=0.5 else MINT
++		draw_rect(Rect2(rect.position+Vector2(8,18),Vector2(rect.size.x-16,4)),RAISED)
++		draw_rect(Rect2(rect.position+Vector2(8,18),Vector2(roundi((rect.size.x-16)*marker.fraction),4)),color)
++
++func conversation_for_player(i: int) -> Dictionary:
++	var near=game.map.nearby_seat(game.players[i].position)
++	var nearby={}
++	for order in game.queue:
++		var owner=order.get("conversation",{}).get("owner",0)
++		if owner==i+1 and order.prepStep==0: return order
++		if owner in [0,i+1] and order.seatId==near.get("id","") and order.prepStep==0: nearby=order
++	return nearby
++
++func dialogue_rect(i: int,order: Dictionary) -> Rect2:
++	var anchor=world(game.map.by_id(order.seatId).customer)+Vector2(158,0)
++	# Separate horizontal lanes keep both players' complete exchanges readable.
++	var x=clampf(anchor.x-170,16,124) if i==0 else clampf(anchor.x-170,496,604)
++	return Rect2(x,clampf(anchor.y+26 if anchor.y<220 else anchor.y-224,110,270),340,206)
++
++func floating_dialogues() -> Array:
++	var cards=[]
+ 	for i in range(2):
+-		var y=56+i*94
++		var order=conversation_for_player(i)
++		if not order.is_empty(): cards.append({"player":i+1,"order":order,"rect":dialogue_rect(i,order)})
++	return cards
++
++func draw_floating_dialogues():
++	for card in floating_dialogues():
++		var i=card.player-1
++		var current=card.order
++		var rect=card.rect
++		var at=rect.position
+ 		var color=MINT if i==0 else ROSE
+-		panel(Rect2(644,y,302,84))
+-		text(Vector2(656,y+20),"P%d / %s" % [i+1,router.modes[i]],color)
+-		var cup=game.held_by(i+1)
+-		text(Vector2(656,y+40),"HANDS EMPTY" if cup.is_empty() else "DIRTY CUP - WASH AT SINK" if cup.get("dirty",false) else "CARRYING: "+("WATER" if cup.get("kind","")=="courtesy" else cup.recipe if cup.recipe!="" else "EMPTY GLASS"),CREAM)
+-		text(Vector2(656,y+58),"SELECT: "+game.ingredient_name(router.ingredients[i]) if game.pilot else "RECIPE: "+router.recipes[i],MUTED)
+-		if not cup.is_empty() and cup.get("kind","")!="courtesy" and not cup.get("dirty",false):
+-			var next_y=y+40 if game.pilot else y+58
+-			draw_rect(Rect2(654,next_y-11,288,15),PANEL)
+-			text(Vector2(656,next_y),["","","NEXT: ICE","NEXT: INGREDIENTS","NEXT: PLACE + MIX","NEXT: POUR","NEXT: GARNISH","NEXT: DELIVER TO GUEST",""][clampi(int(cup.prepStep),0,8)],AMBER)
+-		text(Vector2(656,y+74),("V/C SELECT E ADD" if i==0 else "I/O SELECT ENTER ADD") if game.pilot else "WASD E/R/Q  F/G C" if i==0 else "ARROWS ENTER/SHIFT /  NUM1/2/0",MUTED)
+-	var y=248
+-	for i in range(2):
+-		var current={}
+-		var near=game.map.nearby_seat(game.players[i].position)
+-		for o in game.queue:
+-			if o.get("conversation",{}).get("owner",0)==i+1 and o.prepStep==0: current=o; break
+-			if o.seatId==near.get("id","") and o.prepStep==0: current=o
+-		if current.is_empty():
+-			if game.pilot: draw_ingredient_shelf(i)
+-			continue
+-		if game.pilot: y=248+i*132
+-		var color=MINT if i==0 else ROSE
+-		panel(Rect2(644,y,302,124),color)
+-		text(Vector2(654,y+17),"P%d / %s" % [i+1,game.label(current)],color)
+-		var line=current.get("dialogue",{}).get("text","Greet the guest at their seat.")
+-		var pages=dialogue_text_pages(line)
++		var anchor=world(game.map.by_id(current.seatId).customer)+Vector2(158,0)
++		draw_line(anchor,Vector2(clampf(anchor.x,rect.position.x+14,rect.end.x-14),rect.position.y if anchor.y<rect.position.y else rect.end.y),color,2)
++		panel(rect,color)
++		text(at+Vector2(12,18),"P%d / %s" % [i+1,game.label(current)],color)
++		var pages=dialogue_text_pages(current.get("dialogue",{}).get("text","Greet the guest at their seat."))
+ 		var memory=current.get("conversation",{}).get("memory",{})
+ 		if not memory.is_empty(): pages.append_array(dialogue_text_pages("VERIFIED MEMORY: "+memory.text))
++		var transcript=current.get("conversation",{}).get("transcript",[])
++		var player_pages=dialogue_text_pages(transcript.back().playerText) if not transcript.is_empty() else [""]
++		var page_count=maxi(pages.size(),player_pages.size())
+ 		var page=dialogue_pages[i]%pages.size()
+-		draw_wrapped(Vector2(654,y+34),pages[page],280,CREAM,10,3)
+-		if pages.size()>1:
++		draw_wrapped(at+Vector2(12,38),pages[page],316,CREAM,10,3)
++		if page_count>1:
+ 			var reader=i
+-			button(Rect2(884,y+5,52,15),("T " if i==0 else "P ")+"%d/%d" % [page+1,pages.size()],func():dialogue_pages[reader]+=1,AMBER)
++			button(Rect2(at+Vector2(272,5),Vector2(58,18)),("T " if i==0 else "P ")+"%d/%d" % [dialogue_pages[i]%page_count+1,page_count],func():dialogue_pages[reader]+=1,AMBER)
++		draw_rect(Rect2(at+Vector2(10,84),Vector2(320,63)),RAISED)
++		text(at+Vector2(18,99),"P%d" % [i+1],color)
++		if not transcript.is_empty():
++			draw_wrapped(at+Vector2(18,115),player_pages[dialogue_pages[i]%player_pages.size()],304,CREAM,10,3)
++		else: text(at+Vector2(18,120),"CHOOSE YOUR REPLY BELOW",MUTED)
+ 		var choices=[] if current.get("customerReplyPending",false) else Conversation.choices(game,current)
+ 		for n in range(choices.size()):
+ 			var choice=n
+ 			var oid=current.id
+ 			var rev=current.conversation.revision
+ 			var pid=i+1
+-			var key=("F" if n==0 else "G") if i==0 else ("NUM1" if n==0 else "NUM2") if router.modes[1]=="keyboard" else ("LB" if n==0 else "RB")
+-			button(Rect2(654,y+78+n*21,282,19),"["+key+"] "+choice_label(choices[n]),func():click_choice(pid,oid,rev,choice+1),color)
+-		if choices.is_empty(): text(Vector2(654,y+111),"WAITING FOR REPLY..." if current.get("customerReplyPending",false) else "E / ENTER / A TO CONFIRM",AMBER)
+-		y+=132
+-	if y==248 and not game.pilot:
+-		panel(Rect2(644,248,302,160))
+-		text(Vector2(658,270),"FIND YOUR RHYTHM",AMBER)
+-		draw_wrapped(Vector2(658,296),"Greet at the seat. Listen and confirm. Take a glass, add ice, measure ingredients. Place it on the workbench to mix, pour and garnish. Return the right drink to the right guest.",270,MUTED,10,7)
+-	button(Rect2(644,514,302,22),"J / SHARED DIARY",func():diary=not diary,MUTED)
+-
+-func draw_ingredient_shelf(player: int):
++			var key=("F" if n==0 else "G") if i==0 else ("K" if n==0 else "L") if router.modes[1]=="keyboard" else ("LB" if n==0 else "RB")
++			button(Rect2(at+Vector2(10,153+n*23),Vector2(320,21)),"["+key+"] "+choice_label(choices[n]),func():click_choice(pid,oid,rev,choice+1),color)
++		if choices.is_empty(): text(at+Vector2(12,178),"WAITING FOR REPLY..." if current.get("customerReplyPending",false) else "E / ENTER / A TO CONFIRM",AMBER)
++
++func draw_context_hints():
+ 	for i in range(2):
+-		if i!=player: continue
+-		var y=248+i*130
+ 		var color=MINT if i==0 else ROSE
+-		panel(Rect2(644,y,302,124),color)
+-		var selected=router.ingredients[i]
+-		text(Vector2(654,y+17),"P%d: %s / STOCK %d" % [i+1,game.ingredient_name(selected),game.stock.get(selected,0)],color)
+-		text(Vector2(654,y+33),"V/C PREV/NEXT + E" if i==0 else "I/O PREV/NEXT + ENTER (PAD Y/A)",MUTED,10)
++		var at=Vector2(16+i*474,494)
++		draw_rect(Rect2(at,Vector2(458,42)),INK)
+ 		var cup=game.held_by(i+1)
+ 		if cup.is_empty():
+ 			var slot=game.map.nearby(game.players[i].position,game.map.slots)
+ 			for item in game.items:
+ 				if is_same(item.holder,slot.get("id","")): cup=item; break
+-		var order=game.find_order(cup.get("orderId",""))
+-		if order.is_empty():
+-			draw_wrapped(Vector2(654,y+53),"Take a confirmed ticket's glass and ice. Select each material at INGREDIENTS. Finish garnishes on the workbench.",280,MUTED,10,4)
+-			continue
+-		text(Vector2(654,y+49),game.MENU[order.drink].name.to_upper(),AMBER)
+-		var index=6 if order.prepStep>=6 else 3
+-		var required=game.stage_ingredients(order.drink,index)
+-		var remaining=game.remaining_ingredients(cup,order,index)
+-		var labels=[]
+-		for k in required: labels.append("%s %d/%d" % [game.ingredient_name(k),required[k]-remaining.get(k,0),required[k]])
+-		draw_wrapped(Vector2(654,y+65),("FINISH: " if index==6 else "ADD: ")+", ".join(labels),280,CREAM,10,4)
++		var selected=game.ingredient_name(router.ingredients[i]) if game.pilot else router.recipes[i]
++		text(at+Vector2(8,14),"P%d / %s%s" % [i+1,selected," / STOCK %d" % game.stock.get(router.ingredients[i],0) if game.pilot else ""],color)
++		var hint="V/C SELECT / E ADD" if i==0 else "I/O SELECT / ENTER ADD (PAD Y/A)"
++		if cup.get("dirty",false): hint="DIRTY CUP / WASH AT SINK"
++		elif not cup.is_empty():
++			var order=game.find_order(cup.get("orderId",""))
++			if not order.is_empty():
++				var step=clampi(int(order.prepStep),0,8)
++				hint=["GREET GUEST","TAKE GLASS","ADD ICE","ADD INGREDIENTS","PLACE + MIX","POUR","FINISH","DELIVER TO GUEST", "WASH AT SINK"][step]
++				if game.pilot and step in [3,6]:
++					var remaining=game.remaining_ingredients(cup,order,step)
++					var parts=[]
++					for k in remaining:
++						if remaining[k]>0: parts.append("%s %d" % [game.ingredient_name(k),remaining[k]])
++					hint=("ADD: " if step==3 else "FINISH: ")+", ".join(parts) if not parts.is_empty() else "USE TO CONTINUE"
++			elif cup.get("kind","")=="courtesy": hint="WATER FOR A WAITING GUEST"
++		# All required materials remain readable rather than clipping late recipes.
++		draw_wrapped(at+Vector2(8,28),hint,442,MUTED,10,2)
+ 
+ func dialogue_text_pages(line: String) -> Array:
+ 	var lines=[]
+@@ -929,6 +997,5 @@ func draw_settlement():
+ 	text(Vector2(500,228),"TODAY LOST %d / UNSERVED %d" % [receipt.lost,receipt.unserved],MUTED)
+ 	text(Vector2(500,254),"DIRTY SEATS %d" % receipt.dirtySeats,MUTED)
+ 	draw_wrapped(Vector2(500,285),"Unwashed cups stay dirty into tomorrow. A new evening does not reset your guests' history.",310,MUTED)
+-	button(Rect2(130,386,320,36),"BACK TO SETUP" if game.phase=="result" else "E / ENTER / NEXT DAY",reset_game if game.phase=="result" else func():do_command({"type":"next"}),AMBER)
+-	button(Rect2(478,386,352,36),"EXPORT SESSION JSON",export_log)
++	button(Rect2(290,386,380,36),"BACK TO SETUP" if game.phase=="result" else "E / ENTER / NEXT DAY",reset_game if game.phase=="result" else func():do_command({"type":"next"}),AMBER)
+ 	text(Vector2(130,458),"%d PAYMENTS / %d DAILY RECEIPTS" % [game.payments.size(),game.receipts.size()],MUTED)

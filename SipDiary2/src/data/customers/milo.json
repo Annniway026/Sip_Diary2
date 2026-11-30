@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "milo",
+  "kind": "regular",
+  "displayName": "Milo",
+  "description": "A firm visitor with a friendly and decisive manner.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [
+        "oak",
+        "light"
+      ],
+      "disliked": [
+        "bitter"
+      ]
+    },
+    "drinkAffinity": {
+      "gin": "disliked",
+      "whiskey": "preferred",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": false
+    }
+  },
+  "ordering": {
+    "style": "firm",
+    "requestPolicy": "preferred_menu_choice",
+    "recommendationLimit": 1,
+    "arrivalSlot": 2
+  },
+  "interaction": {
+    "tone": "friendly and decisive",
+    "verbosity": "brief",
+    "publicClue": "Oak flavors are my usual choice.",
+    "requestTemplate": "{memory}{clue} I will take a {drink}. Thanks!",
+    "responseTemplates": {
+      "accept": "Yes, a {drink} sounds lovely.",
+      "decline": "I will stick with my original order, thanks.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight\u2019s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "last_verified_outcome"
+    },
+    "maxReplyCharacters": 220
+  }
+}

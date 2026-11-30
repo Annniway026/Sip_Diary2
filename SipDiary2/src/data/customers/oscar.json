@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "oscar",
+  "kind": "regular",
+  "displayName": "Oscar",
+  "description": "A direct visitor with a plainspoken and friendly manner.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [
+        "oak",
+        "light"
+      ],
+      "disliked": []
+    },
+    "drinkAffinity": {
+      "gin": "compatible",
+      "whiskey": "preferred",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": false
+    }
+  },
+  "ordering": {
+    "style": "direct",
+    "requestPolicy": "preferred_menu_choice",
+    "recommendationLimit": 1,
+    "arrivalSlot": 3
+  },
+  "interaction": {
+    "tone": "plainspoken and friendly",
+    "verbosity": "brief",
+    "publicClue": "I usually lean toward oak flavors.",
+    "requestTemplate": "{memory}{clue} Just a {drink} for me, thanks.",
+    "responseTemplates": {
+      "accept": "Yes, a {drink} sounds lovely.",
+      "decline": "I will stick with my original order, thanks.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight\u2019s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "last_verified_outcome"
+    },
+    "maxReplyCharacters": 220
+  }
+}

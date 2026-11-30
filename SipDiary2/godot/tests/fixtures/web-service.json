@@ -1,0 +1,4035 @@
+{
+  "reference": "Web workspace p07-0.17.0",
+  "seed": 1,
+  "steps": [
+    {
+      "command": {
+        "kind": "week",
+        "playerId": 1,
+        "action": {
+          "type": "draft",
+          "ingredient": "gin",
+          "quantity": 3
+        }
+      },
+      "expected": {
+        "phase": "planning",
+        "day": 1,
+        "cash": 100,
+        "stock": {
+          "gin": 0,
+          "whiskey": 0,
+          "tonic": 0,
+          "soda": 0,
+          "garnish": 0
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [],
+        "orders": [],
+        "items": [],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "week",
+        "playerId": 1,
+        "action": {
+          "type": "draft",
+          "ingredient": "tonic",
+          "quantity": 3
+        }
+      },
+      "expected": {
+        "phase": "planning",
+        "day": 1,
+        "cash": 100,
+        "stock": {
+          "gin": 0,
+          "whiskey": 0,
+          "tonic": 0,
+          "soda": 0,
+          "garnish": 0
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [],
+        "orders": [],
+        "items": [],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "week",
+        "playerId": 1,
+        "action": {
+          "type": "draft",
+          "ingredient": "soda",
+          "quantity": 3
+        }
+      },
+      "expected": {
+        "phase": "planning",
+        "day": 1,
+        "cash": 100,
+        "stock": {
+          "gin": 0,
+          "whiskey": 0,
+          "tonic": 0,
+          "soda": 0,
+          "garnish": 0
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [],
+        "orders": [],
+        "items": [],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "week",
+        "playerId": 1,
+        "action": {
+          "type": "draft",
+          "ingredient": "garnish",
+          "quantity": 3
+        }
+      },
+      "expected": {
+        "phase": "planning",
+        "day": 1,
+        "cash": 100,
+        "stock": {
+          "gin": 0,
+          "whiskey": 0,
+          "tonic": 0,
+          "soda": 0,
+          "garnish": 0
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [],
+        "orders": [],
+        "items": [],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "week",
+        "playerId": 1,
+        "action": {
+          "type": "ready",
+          "playerId": 1
+        }
+      },
+      "expected": {
+        "phase": "planning",
+        "day": 1,
+        "cash": 100,
+        "stock": {
+          "gin": 0,
+          "whiskey": 0,
+          "tonic": 0,
+          "soda": 0,
+          "garnish": 0
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1
+        ],
+        "orders": [],
+        "items": [],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "week",
+        "playerId": 2,
+        "action": {
+          "type": "ready",
+          "playerId": 2
+        }
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 85,
+        "stock": {
+          "gin": 3,
+          "whiskey": 0,
+          "tonic": 3,
+          "soda": 3,
+          "garnish": 3
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [],
+        "items": [],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          }
+        ],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "advance",
+        "dt": 0
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 85,
+        "stock": {
+          "gin": 3,
+          "whiskey": 0,
+          "tonic": 3,
+          "soda": 3,
+          "garnish": 3
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "open",
+            "prepStep": 0,
+            "owner": 0,
+            "itemId": "",
+            "consumed": {},
+            "discarded": {}
+          }
+        ],
+        "items": [],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Occupied",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          }
+        ],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "advance",
+        "dt": 3
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 85,
+        "stock": {
+          "gin": 3,
+          "whiskey": 0,
+          "tonic": 3,
+          "soda": 3,
+          "garnish": 3
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "open",
+            "prepStep": 0,
+            "owner": 0,
+            "itemId": "",
+            "consumed": {},
+            "discarded": {}
+          }
+        ],
+        "items": [],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Occupied",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          }
+        ],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 1,
+        "target": "seat-1"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 85,
+        "stock": {
+          "gin": 3,
+          "whiskey": 0,
+          "tonic": 3,
+          "soda": 3,
+          "garnish": 3
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "open",
+            "prepStep": 0,
+            "owner": 0,
+            "itemId": "",
+            "consumed": {},
+            "discarded": {}
+          }
+        ],
+        "items": [],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Occupied",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          }
+        ],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 1,
+        "target": "seat-1"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 85,
+        "stock": {
+          "gin": 3,
+          "whiskey": 0,
+          "tonic": 3,
+          "soda": 3,
+          "garnish": 3
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "open",
+            "prepStep": 0,
+            "owner": 0,
+            "itemId": "",
+            "consumed": {},
+            "discarded": {}
+          }
+        ],
+        "items": [],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Occupied",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          }
+        ],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 1,
+        "target": "seat-1"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 85,
+        "stock": {
+          "gin": 3,
+          "whiskey": 0,
+          "tonic": 3,
+          "soda": 3,
+          "garnish": 3
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "open",
+            "prepStep": 1,
+            "owner": 0,
+            "itemId": "",
+            "consumed": {},
+            "discarded": {}
+          }
+        ],
+        "items": [],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Occupied",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          }
+        ],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 1,
+        "target": "glass"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 85,
+        "stock": {
+          "gin": 3,
+          "whiskey": 0,
+          "tonic": 3,
+          "soda": 3,
+          "garnish": 3
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "preparing",
+            "prepStep": 2,
+            "owner": 1,
+            "itemId": "drink-1",
+            "consumed": {},
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": 1,
+            "recipe": "",
+            "prepStep": 2,
+            "consumed": {}
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Occupied",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          }
+        ],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 1,
+        "target": "ice"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 85,
+        "stock": {
+          "gin": 3,
+          "whiskey": 0,
+          "tonic": 3,
+          "soda": 3,
+          "garnish": 3
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "preparing",
+            "prepStep": 3,
+            "owner": 1,
+            "itemId": "drink-1",
+            "consumed": {},
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": 1,
+            "recipe": "",
+            "prepStep": 3,
+            "consumed": {}
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Occupied",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          }
+        ],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 1,
+        "target": "materials"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 85,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 3
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "preparing",
+            "prepStep": 4,
+            "owner": 1,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": 1,
+            "recipe": "gin",
+            "prepStep": 4,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Occupied",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          }
+        ],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 1,
+        "target": "slot-1",
+        "action": "pickup"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 85,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 3
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "preparing",
+            "prepStep": 4,
+            "owner": 0,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": "slot-1",
+            "recipe": "gin",
+            "prepStep": 4,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Occupied",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          }
+        ],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 2,
+        "target": "slot-1"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 85,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 3
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "preparing",
+            "prepStep": 5,
+            "owner": 0,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": "slot-1",
+            "recipe": "gin",
+            "prepStep": 5,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Occupied",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          }
+        ],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 2,
+        "target": "slot-1"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 85,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 3
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "preparing",
+            "prepStep": 6,
+            "owner": 0,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": "slot-1",
+            "recipe": "gin",
+            "prepStep": 6,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Occupied",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          }
+        ],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 2,
+        "target": "slot-1"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 85,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 2
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "prepared",
+            "prepStep": 7,
+            "owner": 0,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": "slot-1",
+            "recipe": "gin",
+            "prepStep": 7,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Occupied",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          }
+        ],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 2,
+        "target": "slot-1",
+        "action": "pickup"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 85,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 2
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "prepared",
+            "prepStep": 7,
+            "owner": 2,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": 2,
+            "recipe": "gin",
+            "prepStep": 7,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Occupied",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          }
+        ],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 2,
+        "target": "seat-2"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 85,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 2
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "prepared",
+            "prepStep": 7,
+            "owner": 2,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": 2,
+            "recipe": "gin",
+            "prepStep": 7,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Occupied",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          }
+        ],
+        "payments": []
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 2,
+        "target": "seat-1"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 100,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 2
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "paid",
+            "prepStep": 8,
+            "owner": 0,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": "customer",
+            "recipe": "gin",
+            "prepStep": 8,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Eating",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "drink-1",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          },
+          {
+            "id": 2,
+            "day": 1,
+            "type": "sale",
+            "amount": 15,
+            "reference": "order-1",
+            "balance": 100
+          }
+        ],
+        "payments": [
+          {
+            "orderId": "order-1",
+            "customerId": "nico",
+            "itemId": "drink-1",
+            "recipe": "gin",
+            "amount": 15,
+            "playerId": 2
+          }
+        ]
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 2,
+        "target": "seat-1"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 100,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 2
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "paid",
+            "prepStep": 8,
+            "owner": 0,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": "customer",
+            "recipe": "gin",
+            "prepStep": 8,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Eating",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "drink-1",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          },
+          {
+            "id": 2,
+            "day": 1,
+            "type": "sale",
+            "amount": 15,
+            "reference": "order-1",
+            "balance": 100
+          }
+        ],
+        "payments": [
+          {
+            "orderId": "order-1",
+            "customerId": "nico",
+            "itemId": "drink-1",
+            "recipe": "gin",
+            "amount": 15,
+            "playerId": 2
+          }
+        ]
+      }
+    },
+    {
+      "command": {
+        "kind": "advance",
+        "dt": 10
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 100,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 2
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "paid",
+            "prepStep": 8,
+            "owner": 0,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": "seat-1",
+            "recipe": "gin",
+            "prepStep": 8,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Dirty",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "drink-1",
+            "dirtyCupIds": [
+              "drink-1"
+            ]
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          },
+          {
+            "id": 2,
+            "day": 1,
+            "type": "sale",
+            "amount": 15,
+            "reference": "order-1",
+            "balance": 100
+          }
+        ],
+        "payments": [
+          {
+            "orderId": "order-1",
+            "customerId": "nico",
+            "itemId": "drink-1",
+            "recipe": "gin",
+            "amount": 15,
+            "playerId": 2
+          }
+        ]
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 1,
+        "target": "seat-1"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 100,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 2
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "paid",
+            "prepStep": 8,
+            "owner": 0,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": 1,
+            "recipe": "gin",
+            "prepStep": 8,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Dirty",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "cupId": "drink-1",
+            "dirtyCupIds": [
+              "drink-1"
+            ]
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          },
+          {
+            "id": 2,
+            "day": 1,
+            "type": "sale",
+            "amount": 15,
+            "reference": "order-1",
+            "balance": 100
+          }
+        ],
+        "payments": [
+          {
+            "orderId": "order-1",
+            "customerId": "nico",
+            "itemId": "drink-1",
+            "recipe": "gin",
+            "amount": 15,
+            "playerId": 2
+          }
+        ]
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 1,
+        "target": "sink"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 100,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 2
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "paid",
+            "prepStep": 8,
+            "owner": 0,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": "washed",
+            "recipe": "gin",
+            "prepStep": 8,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Clean",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          },
+          {
+            "id": 2,
+            "day": 1,
+            "type": "sale",
+            "amount": 15,
+            "reference": "order-1",
+            "balance": 100
+          }
+        ],
+        "payments": [
+          {
+            "orderId": "order-1",
+            "customerId": "nico",
+            "itemId": "drink-1",
+            "recipe": "gin",
+            "amount": 15,
+            "playerId": 2
+          }
+        ]
+      }
+    },
+    {
+      "command": {
+        "kind": "use",
+        "playerId": 2,
+        "target": "pos"
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 100,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 2
+        },
+        "menu": [
+          "gin",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "paid",
+            "prepStep": 8,
+            "owner": 0,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": "washed",
+            "recipe": "gin",
+            "prepStep": 8,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Clean",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          },
+          {
+            "id": 2,
+            "day": 1,
+            "type": "sale",
+            "amount": 15,
+            "reference": "order-1",
+            "balance": 100
+          }
+        ],
+        "payments": [
+          {
+            "orderId": "order-1",
+            "customerId": "nico",
+            "itemId": "drink-1",
+            "recipe": "gin",
+            "amount": 15,
+            "playerId": 2
+          }
+        ]
+      }
+    },
+    {
+      "command": {
+        "kind": "pos",
+        "playerId": 2,
+        "action": {
+          "type": "pos-menu",
+          "menu": [
+            "gin",
+            "whiskey",
+            "water"
+          ]
+        }
+      },
+      "expected": {
+        "phase": "service",
+        "day": 1,
+        "cash": 100,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 2
+        },
+        "menu": [
+          "gin",
+          "whiskey",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "paid",
+            "prepStep": 8,
+            "owner": 0,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": "washed",
+            "recipe": "gin",
+            "prepStep": 8,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Clean",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          },
+          {
+            "id": 2,
+            "day": 1,
+            "type": "sale",
+            "amount": 15,
+            "reference": "order-1",
+            "balance": 100
+          }
+        ],
+        "payments": [
+          {
+            "orderId": "order-1",
+            "customerId": "nico",
+            "itemId": "drink-1",
+            "recipe": "gin",
+            "amount": 15,
+            "playerId": 2
+          }
+        ]
+      }
+    },
+    {
+      "command": {
+        "kind": "pos",
+        "playerId": 2,
+        "action": {
+          "type": "end-shift"
+        }
+      },
+      "expected": {
+        "phase": "settlement",
+        "day": 1,
+        "cash": 90,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 2
+        },
+        "menu": [
+          "gin",
+          "whiskey",
+          "water"
+        ],
+        "ready": [
+          1,
+          2
+        ],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "paid",
+            "prepStep": 8,
+            "owner": 0,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": "washed",
+            "recipe": "gin",
+            "prepStep": 8,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Clean",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          },
+          {
+            "id": 2,
+            "day": 1,
+            "type": "sale",
+            "amount": 15,
+            "reference": "order-1",
+            "balance": 100
+          },
+          {
+            "id": 3,
+            "day": 1,
+            "type": "rent",
+            "amount": -10,
+            "reference": "rent-1",
+            "balance": 90
+          }
+        ],
+        "payments": [
+          {
+            "orderId": "order-1",
+            "customerId": "nico",
+            "itemId": "drink-1",
+            "recipe": "gin",
+            "amount": 15,
+            "playerId": 2
+          }
+        ]
+      }
+    },
+    {
+      "command": {
+        "kind": "week",
+        "playerId": 1,
+        "action": {
+          "type": "next"
+        }
+      },
+      "expected": {
+        "phase": "planning",
+        "day": 2,
+        "cash": 90,
+        "stock": {
+          "gin": 2,
+          "whiskey": 0,
+          "tonic": 2,
+          "soda": 3,
+          "garnish": 2
+        },
+        "menu": [
+          "gin",
+          "whiskey",
+          "water"
+        ],
+        "ready": [],
+        "orders": [
+          {
+            "id": "order-1",
+            "customerId": "nico",
+            "drink": "gin",
+            "status": "paid",
+            "prepStep": 8,
+            "owner": 0,
+            "itemId": "drink-1",
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            },
+            "discarded": {}
+          }
+        ],
+        "items": [
+          {
+            "id": "drink-1",
+            "orderId": "order-1",
+            "customerId": "nico",
+            "holder": "washed",
+            "recipe": "gin",
+            "prepStep": 8,
+            "consumed": {
+              "gin": 1,
+              "tonic": 1,
+              "garnish": 1
+            }
+          }
+        ],
+        "seats": [
+          {
+            "id": "seat-1",
+            "state": "Clean",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-2",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-6",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-7",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-8",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-9",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-3",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-4",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          },
+          {
+            "id": "seat-5",
+            "state": "Empty",
+            "orderId": "",
+            "customerId": "",
+            "cupId": "",
+            "dirtyCupIds": []
+          }
+        ],
+        "ledger": [
+          {
+            "id": 1,
+            "day": 1,
+            "type": "purchase",
+            "amount": -15,
+            "reference": "purchase-1",
+            "balance": 85
+          },
+          {
+            "id": 2,
+            "day": 1,
+            "type": "sale",
+            "amount": 15,
+            "reference": "order-1",
+            "balance": 100
+          },
+          {
+            "id": 3,
+            "day": 1,
+            "type": "rent",
+            "amount": -10,
+            "reference": "rent-1",
+            "balance": 90
+          }
+        ],
+        "payments": [
+          {
+            "orderId": "order-1",
+            "customerId": "nico",
+            "itemId": "drink-1",
+            "recipe": "gin",
+            "amount": 15,
+            "playerId": 2
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "sourceSha256": "5125a1755978733ee2206b8c424c68bf51604332b3de5426f4d09785740064a1",
+  "source": {
+    "width": 2172,
+    "height": 724
+  },
+  "rotationDegrees": -70,
+  "method": "Remove isolated export speckles and red/yellow fringe artifacts, rotate the supplied spoon handle-up and trim transparent bounds; no redrawing or nonuniform scaling.",
+  "output": {
+    "width": 156,
+    "height": 1333,
+    "sha256": "25c4de651540afccd6926d320e969c27a288d86e1832f98b4526de3111999444"
+  },
+  "edit": {
+    "tool": "Built-in image_gen",
+    "input": "User-supplied bar spoon",
+    "source": "docs/bar-spoon-no-shadow.png",
+    "request": "Remove the external cast shadow; preserve the spoon, internal metal shading and transparent background."
+  }
+}

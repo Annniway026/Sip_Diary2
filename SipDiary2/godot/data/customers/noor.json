@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "noor",
+  "kind": "regular",
+  "displayName": "Noor",
+  "description": "A cautious visitor with a polite and measured manner.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [
+        "oak",
+        "light"
+      ],
+      "disliked": []
+    },
+    "drinkAffinity": {
+      "gin": "compatible",
+      "whiskey": "preferred",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": false
+    }
+  },
+  "ordering": {
+    "style": "cautious",
+    "requestPolicy": "preferred_menu_choice",
+    "recommendationLimit": 1,
+    "arrivalSlot": 8
+  },
+  "interaction": {
+    "tone": "polite and measured",
+    "verbosity": "brief",
+    "publicClue": "I prefer gentle, light drinks.",
+    "requestTemplate": "{memory}{clue} A {drink}, if you please.",
+    "responseTemplates": {
+      "accept": "Yes, a {drink} sounds lovely.",
+      "decline": "I will stick with my original order, thanks.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight\u2019s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "last_verified_outcome"
+    },
+    "maxReplyCharacters": 220
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "method": "Original RGB pixels cropped to the baseline character canvases. Border-connected near-black matte becomes transparent; no repainting or rescaling.",
+  "source": {
+    "width": 2172,
+    "height": 724,
+    "sha256": "43c13fa8618f4f64f6c248e213a821f252e6d8b6a267c95dc3341e85c35e022f"
+  },
+  "characters": [
+    {
+      "index": 0,
+      "file": "guest-01.png",
+      "rect": {
+        "x": 178,
+        "y": 0,
+        "width": 318,
+        "height": 724
+      },
+      "resource": "characters/impatient/guest-01",
+      "sourceRgbPreserved": true,
+      "alignedTo": "characters/guest-01",
+      "sha256": "b03e2ebeaada9a105ae02fd134818d4d25c4c5fe1ac51043cd7c25fe904d1f85"
+    },
+    {
+      "index": 1,
+      "file": "guest-02.png",
+      "rect": {
+        "x": 571,
+        "y": 16,
+        "width": 212,
+        "height": 704
+      },
+      "resource": "characters/impatient/guest-02",
+      "sourceRgbPreserved": true,
+      "alignedTo": "characters/guest-02",
+      "sha256": "e007c881ca9b224d7d7eba014749582824433f0ef2edaf200b0310f960adcb7e"
+    },
+    {
+      "index": 2,
+      "file": "guest-03.png",
+      "rect": {
+        "x": 905,
+        "y": 5,
+        "width": 286,
+        "height": 716
+      },
+      "resource": "characters/impatient/guest-03",
+      "sourceRgbPreserved": true,
+      "alignedTo": "characters/guest-03",
+      "sha256": "1c5cd58ea1754159eea6e886870d18abe38d8238009c257023a0d5b0175f6939"
+    },
+    {
+      "index": 3,
+      "file": "guest-04.png",
+      "rect": {
+        "x": 1286,
+        "y": 3,
+        "width": 223,
+        "height": 717
+      },
+      "resource": "characters/impatient/guest-04",
+      "sourceRgbPreserved": true,
+      "alignedTo": "characters/guest-04",
+      "sha256": "ddb8b7222df497e4c995307a35944b6435aeb097c81b3d94d675fe654ee7dc51"
+    },
+    {
+      "index": 4,
+      "file": "guest-05.png",
+      "rect": {
+        "x": 1643,
+        "y": 6,
+        "width": 275,
+        "height": 715
+      },
+      "resource": "characters/impatient/guest-05",
+      "sourceRgbPreserved": true,
+      "alignedTo": "characters/guest-05",
+      "sha256": "24b40389a4cb14296270e784e66e4598b4beb17c161667d10c725f88068f0ec1"
+    }
+  ]
+}

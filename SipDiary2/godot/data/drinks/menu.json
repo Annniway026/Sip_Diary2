@@ -1,0 +1,644 @@
+{
+  "schemaVersion": 1,
+  "sourceMetadata": {
+    "source": "https://iba-world.com/cocktails/all-cocktails/",
+    "retrieved_at_utc": "2026-11-13T23:01:40.249267+00:00",
+    "cocktail_count": 102,
+    "listing_pages": 6,
+    "content_language": "en",
+    "quantity_policy": "Preserve original measures; no inferred amounts or unit conversions."
+  },
+  "gameplayNote": "Prices and integer stock portions are authored game abstractions, not converted IBA measures. Add each ingredient separately. Mojito uses one mint portion in the drink and one at finishing. Optional source garnishes are mandatory in the game recipe.",
+  "ingredientPrices": {
+    "rum": 2,
+    "lime": 1,
+    "sugar": 1,
+    "tequila": 2,
+    "triple_sec": 1,
+    "salt": 1,
+    "mint": 1,
+    "soda": 1,
+    "lime_slice": 1,
+    "gin": 2,
+    "tonic": 1,
+    "campari": 1,
+    "vermouth": 1,
+    "orange": 1,
+    "whiskey": 2,
+    "sugar_cube": 1,
+    "bitters": 1,
+    "plain_water": 1,
+    "cherry": 1,
+    "vodka": 2,
+    "coffee_liqueur": 1,
+    "espresso": 1,
+    "syrup": 1,
+    "coffee_beans": 1
+  },
+  "drinks": {
+    "daiquiri": {
+      "name": "Daiquiri",
+      "unlockDay": 2,
+      "price": 15,
+      "recipe": {
+        "rum": 1,
+        "lime": 1,
+        "sugar": 1
+      },
+      "tags": [
+        "citrus",
+        "sour",
+        "light"
+      ],
+      "flavor": "bright lime, tart and light",
+      "mixing": "shake",
+      "alcoholFree": false,
+      "source": {
+        "name": "Daiquiri",
+        "category": "The unforgettables",
+        "source_url": "https://iba-world.com/iba-cocktail/daiquiri/",
+        "listing_url": "https://iba-world.com/cocktails/all-cocktails/page/2/",
+        "image_url": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-daiquiri-6694910c5866e.webp",
+        "slug": "daiquiri",
+        "ingredients": [
+          {
+            "position": 1,
+            "raw_text": "60 ml White Cuban Ron",
+            "quantity": "60",
+            "unit": "ml",
+            "ingredient": "White Cuban Ron",
+            "parse_status": "quantity_unit"
+          },
+          {
+            "position": 2,
+            "raw_text": "20 ml Fresh Lime Juice",
+            "quantity": "20",
+            "unit": "ml",
+            "ingredient": "Fresh Lime Juice",
+            "parse_status": "quantity_unit"
+          },
+          {
+            "position": 3,
+            "raw_text": "2 Bar Spoons Superfine Sugar",
+            "quantity": "2",
+            "unit": "Bar Spoons",
+            "ingredient": "Superfine Sugar",
+            "parse_status": "quantity_unit"
+          }
+        ],
+        "method": "In a cocktail shaker add all ingredients. Stir well to dissolve the sugar.\nAdd ice and shake. Strain into chilled cocktail glass.",
+        "garnish": "N/A",
+        "notes": null,
+        "sections": [
+          {
+            "heading": "Ingredients",
+            "text": "60 ml White Cuban Ron\n20 ml Fresh Lime Juice\n2 Bar Spoons Superfine Sugar",
+            "items": [
+              "60 ml White Cuban Ron",
+              "20 ml Fresh Lime Juice",
+              "2 Bar Spoons Superfine Sugar"
+            ]
+          },
+          {
+            "heading": "Method",
+            "text": "In a cocktail shaker add all ingredients. Stir well to dissolve the sugar.\nAdd ice and shake. Strain into chilled cocktail glass.",
+            "items": [
+              "In a cocktail shaker add all ingredients. Stir well to dissolve the sugar.",
+              "Add ice and shake. Strain into chilled cocktail glass."
+            ]
+          },
+          {
+            "heading": "Garnish",
+            "text": "N/A",
+            "items": [
+              "N/A"
+            ]
+          }
+        ]
+      }
+    },
+    "margarita": {
+      "name": "Margarita",
+      "unlockDay": 3,
+      "price": 16,
+      "recipe": {
+        "tequila": 1,
+        "triple_sec": 1,
+        "lime": 1,
+        "salt": 1
+      },
+      "tags": [
+        "citrus",
+        "sour",
+        "agave"
+      ],
+      "flavor": "tart citrus and agave",
+      "mixing": "shake",
+      "alcoholFree": false,
+      "source": {
+        "name": "Margarita",
+        "category": "Contemporary Classics",
+        "source_url": "https://iba-world.com/iba-cocktail/margarita/",
+        "listing_url": "https://iba-world.com/cocktails/all-cocktails/page/3/",
+        "image_url": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-margarita-6695cdd7505e0.webp",
+        "slug": "margarita",
+        "ingredients": [
+          {
+            "position": 1,
+            "raw_text": "50 ml Tequila 100% Agave",
+            "quantity": "50",
+            "unit": "ml",
+            "ingredient": "Tequila 100% Agave",
+            "parse_status": "quantity_unit"
+          },
+          {
+            "position": 2,
+            "raw_text": "20 ml Triple Sec",
+            "quantity": "20",
+            "unit": "ml",
+            "ingredient": "Triple Sec",
+            "parse_status": "quantity_unit"
+          },
+          {
+            "position": 3,
+            "raw_text": "15 ml Freshly Squeezed Lime Juice",
+            "quantity": "15",
+            "unit": "ml",
+            "ingredient": "Freshly Squeezed Lime Juice",
+            "parse_status": "quantity_unit"
+          }
+        ],
+        "method": "Add all ingredients into a shaker with ice.\nShake and strain into a chilled cocktail glass.",
+        "garnish": "Half salt rim (Optional).",
+        "notes": null,
+        "sections": [
+          {
+            "heading": "Ingredients",
+            "text": "50 ml Tequila 100% Agave\n20 ml Triple Sec\n15 ml Freshly Squeezed Lime Juice",
+            "items": [
+              "50 ml Tequila 100% Agave",
+              "20 ml Triple Sec",
+              "15 ml Freshly Squeezed Lime Juice"
+            ]
+          },
+          {
+            "heading": "Method",
+            "text": "Add all ingredients into a shaker with ice.\nShake and strain into a chilled cocktail glass.",
+            "items": [
+              "Add all ingredients into a shaker with ice.",
+              "Shake and strain into a chilled cocktail glass."
+            ]
+          },
+          {
+            "heading": "Garnish",
+            "text": "Half salt rim (Optional).",
+            "items": [
+              "Half salt rim (Optional)."
+            ]
+          }
+        ]
+      }
+    },
+    "mojito": {
+      "name": "Mojito",
+      "unlockDay": 7,
+      "price": 17,
+      "recipe": {
+        "rum": 1,
+        "lime": 1,
+        "mint": 2,
+        "sugar": 1,
+        "soda": 1,
+        "lime_slice": 1
+      },
+      "tags": [
+        "mint",
+        "refreshing",
+        "sparkling",
+        "light"
+      ],
+      "flavor": "fresh mint, lime and bubbles",
+      "mixing": "build",
+      "alcoholFree": false,
+      "source": {
+        "name": "Mojito",
+        "category": "Contemporary Classics",
+        "source_url": "https://iba-world.com/iba-cocktail/mojito/",
+        "listing_url": "https://iba-world.com/cocktails/all-cocktails/page/3/",
+        "image_url": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-mojito-6695cdc755626.webp",
+        "slug": "mojito",
+        "ingredients": [
+          {
+            "position": 1,
+            "raw_text": "45 ml White Cuban Ron",
+            "quantity": "45",
+            "unit": "ml",
+            "ingredient": "White Cuban Ron",
+            "parse_status": "quantity_unit"
+          },
+          {
+            "position": 2,
+            "raw_text": "20 ml Fresh Lime Juice",
+            "quantity": "20",
+            "unit": "ml",
+            "ingredient": "Fresh Lime Juice",
+            "parse_status": "quantity_unit"
+          },
+          {
+            "position": 3,
+            "raw_text": "6 pcs Mint Sprigs",
+            "quantity": "6",
+            "unit": "pcs",
+            "ingredient": "Mint Sprigs",
+            "parse_status": "quantity_unit"
+          },
+          {
+            "position": 4,
+            "raw_text": "2 tsp White Cane Sugar",
+            "quantity": "2",
+            "unit": "tsp",
+            "ingredient": "White Cane Sugar",
+            "parse_status": "quantity_unit"
+          },
+          {
+            "position": 5,
+            "raw_text": "Soda Water",
+            "quantity": null,
+            "unit": null,
+            "ingredient": "Soda Water",
+            "parse_status": "unparsed"
+          }
+        ],
+        "method": "Mix mint springs with sugar and lime juice.\nAdd splash of soda water and fill the glass with ice.\nPour the rum and top with soda water. Light stir to involve all ingredients.",
+        "garnish": "Garnish with sprigs of mint and slice of lime.",
+        "notes": null,
+        "sections": [
+          {
+            "heading": "Ingredients",
+            "text": "45 ml White Cuban Ron\n20 ml Fresh Lime Juice\n6 pcs Mint Sprigs\n2 tsp White Cane Sugar\nSoda Water",
+            "items": [
+              "45 ml White Cuban Ron",
+              "20 ml Fresh Lime Juice",
+              "6 pcs Mint Sprigs",
+              "2 tsp White Cane Sugar",
+              "Soda Water"
+            ]
+          },
+          {
+            "heading": "Method",
+            "text": "Mix mint springs with sugar and lime juice.\nAdd splash of soda water and fill the glass with ice.\nPour the rum and top with soda water. Light stir to involve all ingredients.",
+            "items": [
+              "Mix mint springs with sugar and lime juice.",
+              "Add splash of soda water and fill the glass with ice.",
+              "Pour the rum and top with soda water. Light stir to involve all ingredients."
+            ]
+          },
+          {
+            "heading": "Garnish",
+            "text": "Garnish with sprigs of mint and slice of lime.",
+            "items": [
+              "Garnish with sprigs of mint and slice of lime."
+            ]
+          }
+        ]
+      },
+      "garnishRecipe": {
+        "mint": 1,
+        "lime_slice": 1
+      }
+    },
+    "negroni": {
+      "name": "Negroni",
+      "unlockDay": 4,
+      "price": 17,
+      "recipe": {
+        "gin": 1,
+        "campari": 1,
+        "vermouth": 1,
+        "orange": 1
+      },
+      "tags": [
+        "botanical",
+        "bitter",
+        "strong"
+      ],
+      "flavor": "botanical, bitter and strong",
+      "mixing": "stir",
+      "alcoholFree": false,
+      "source": {
+        "name": "Negroni",
+        "category": "The unforgettables",
+        "source_url": "https://iba-world.com/iba-cocktail/negroni/",
+        "listing_url": "https://iba-world.com/cocktails/all-cocktails/page/4/",
+        "image_url": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-negroni-6694911cc3b65.webp",
+        "slug": "negroni",
+        "ingredients": [
+          {
+            "position": 1,
+            "raw_text": "30 ml Gin",
+            "quantity": "30",
+            "unit": "ml",
+            "ingredient": "Gin",
+            "parse_status": "quantity_unit"
+          },
+          {
+            "position": 2,
+            "raw_text": "30 ml Bitter Campari",
+            "quantity": "30",
+            "unit": "ml",
+            "ingredient": "Bitter Campari",
+            "parse_status": "quantity_unit"
+          },
+          {
+            "position": 3,
+            "raw_text": "30 ml Sweet Red Vermouth",
+            "quantity": "30",
+            "unit": "ml",
+            "ingredient": "Sweet Red Vermouth",
+            "parse_status": "quantity_unit"
+          }
+        ],
+        "method": "Pour all ingredients directly into chilled old fashioned glass filled with ice.\nStir gently.",
+        "garnish": "Garnish with half orange slice.",
+        "notes": null,
+        "sections": [
+          {
+            "heading": "Ingredients",
+            "text": "30 ml Gin\n30 ml Bitter Campari\n30 ml Sweet Red Vermouth",
+            "items": [
+              "30 ml Gin",
+              "30 ml Bitter Campari",
+              "30 ml Sweet Red Vermouth"
+            ]
+          },
+          {
+            "heading": "Method",
+            "text": "Pour all ingredients directly into chilled old fashioned glass filled with ice.\nStir gently.",
+            "items": [
+              "Pour all ingredients directly into chilled old fashioned glass filled with ice.",
+              "Stir gently."
+            ]
+          },
+          {
+            "heading": "Garnish",
+            "text": "Garnish with half orange slice.",
+            "items": [
+              "Garnish with half orange slice."
+            ]
+          }
+        ]
+      }
+    },
+    "old-fashioned": {
+      "name": "Old Fashioned",
+      "unlockDay": 6,
+      "price": 16,
+      "recipe": {
+        "whiskey": 1,
+        "sugar_cube": 1,
+        "bitters": 1,
+        "plain_water": 1,
+        "orange": 1,
+        "cherry": 1
+      },
+      "tags": [
+        "oak",
+        "strong",
+        "aromatic"
+      ],
+      "flavor": "oak, aromatic and spirit-forward",
+      "mixing": "stir",
+      "alcoholFree": false,
+      "source": {
+        "name": "Old Fashioned",
+        "category": "The unforgettables",
+        "source_url": "https://iba-world.com/iba-cocktail/old-fashioned/",
+        "listing_url": "https://iba-world.com/cocktails/all-cocktails/page/4/",
+        "image_url": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-old-fashioned-6694911fce360.webp",
+        "slug": "old-fashioned",
+        "ingredients": [
+          {
+            "position": 1,
+            "raw_text": "45 ml Bourbon or Rye Whiskey",
+            "quantity": "45",
+            "unit": "ml",
+            "ingredient": "Bourbon or Rye Whiskey",
+            "parse_status": "quantity_unit"
+          },
+          {
+            "position": 2,
+            "raw_text": "1 Sugar Cube",
+            "quantity": "1",
+            "unit": null,
+            "ingredient": "Sugar Cube",
+            "parse_status": "quantity_only"
+          },
+          {
+            "position": 3,
+            "raw_text": "Few Dashes Angostura Bitters",
+            "quantity": "Few Dashes",
+            "unit": null,
+            "ingredient": "Angostura Bitters",
+            "parse_status": "qualitative"
+          },
+          {
+            "position": 4,
+            "raw_text": "Few Dashes Plain Water",
+            "quantity": "Few Dashes",
+            "unit": null,
+            "ingredient": "Plain Water",
+            "parse_status": "qualitative"
+          }
+        ],
+        "method": "Place sugar cube in old fashioned glass and saturate with bitter, add few dashes of plain water. Muddle until dissolved. Fill the glass with ice cubes and add whiskey.\nStir gently.",
+        "garnish": "Garnish with orange slice or zest, and a cocktail cherry.",
+        "notes": null,
+        "sections": [
+          {
+            "heading": "Ingredients",
+            "text": "45 ml Bourbon or Rye Whiskey\n1 Sugar Cube\nFew Dashes Angostura Bitters\nFew Dashes Plain Water",
+            "items": [
+              "45 ml Bourbon or Rye Whiskey",
+              "1 Sugar Cube",
+              "Few Dashes Angostura Bitters",
+              "Few Dashes Plain Water"
+            ]
+          },
+          {
+            "heading": "Method",
+            "text": "Place sugar cube in old fashioned glass and saturate with bitter, add few dashes of plain water. Muddle until dissolved. Fill the glass with ice cubes and add whiskey.\nStir gently.",
+            "items": [
+              "Place sugar cube in old fashioned glass and saturate with bitter, add few dashes of plain water. Muddle until dissolved. Fill the glass with ice cubes and add whiskey.",
+              "Stir gently."
+            ]
+          },
+          {
+            "heading": "Garnish",
+            "text": "Garnish with orange slice or zest, and a cocktail cherry.",
+            "items": [
+              "Garnish with orange slice or zest, and a cocktail cherry."
+            ]
+          }
+        ]
+      }
+    },
+    "espresso-martini": {
+      "name": "Espresso Martini",
+      "unlockDay": 5,
+      "price": 18,
+      "recipe": {
+        "vodka": 1,
+        "coffee_liqueur": 1,
+        "espresso": 1,
+        "syrup": 1,
+        "coffee_beans": 1
+      },
+      "tags": [
+        "coffee",
+        "sweet",
+        "rich"
+      ],
+      "flavor": "coffee, bittersweet and rich",
+      "mixing": "shake",
+      "alcoholFree": false,
+      "source": {
+        "name": "Espresso Martini",
+        "category": "New Era",
+        "source_url": "https://iba-world.com/iba-cocktail/espresso-martini/",
+        "listing_url": "https://iba-world.com/cocktails/all-cocktails/page/2/",
+        "image_url": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-new-era-espresso-martini-6695d3a172fd3.webp",
+        "slug": "espresso-martini",
+        "ingredients": [
+          {
+            "position": 1,
+            "raw_text": "50 ml Vodka",
+            "quantity": "50",
+            "unit": "ml",
+            "ingredient": "Vodka",
+            "parse_status": "quantity_unit"
+          },
+          {
+            "position": 2,
+            "raw_text": "30 ml Kahlúa",
+            "quantity": "30",
+            "unit": "ml",
+            "ingredient": "Kahlúa",
+            "parse_status": "quantity_unit"
+          },
+          {
+            "position": 3,
+            "raw_text": "10 ml Sugar Syrup",
+            "quantity": "10",
+            "unit": "ml",
+            "ingredient": "Sugar Syrup",
+            "parse_status": "quantity_unit"
+          },
+          {
+            "position": 4,
+            "raw_text": "1 strong Espresso",
+            "quantity": "1",
+            "unit": null,
+            "ingredient": "strong Espresso",
+            "parse_status": "quantity_only"
+          }
+        ],
+        "method": "Pour all ingredients into cocktail shaker, shake well with ice, strain into chilled cocktail glass.",
+        "garnish": "3 coffee beans",
+        "notes": null,
+        "sections": [
+          {
+            "heading": "Ingredients",
+            "text": "50 ml Vodka\n30 ml Kahlúa\n10 ml Sugar Syrup\n1 strong Espresso",
+            "items": [
+              "50 ml Vodka",
+              "30 ml Kahlúa",
+              "10 ml Sugar Syrup",
+              "1 strong Espresso"
+            ]
+          },
+          {
+            "heading": "Method",
+            "text": "Pour all ingredients into cocktail shaker, shake well with ice, strain into chilled cocktail glass.",
+            "items": [
+              "Pour all ingredients into cocktail shaker, shake well with ice, strain into chilled cocktail glass."
+            ]
+          },
+          {
+            "heading": "Garnish",
+            "text": "3 coffee beans",
+            "items": [
+              "3 coffee beans"
+            ]
+          }
+        ]
+      }
+    },
+    "water": {
+      "name": "Sparkling Water",
+      "unlockDay": 1,
+      "price": 5,
+      "recipe": {
+        "soda": 1
+      },
+      "tags": [
+        "refreshing",
+        "sparkling",
+        "light",
+        "alcohol-free"
+      ],
+      "flavor": "crisp, sparkling and alcohol-free",
+      "mixing": "build",
+      "alcoholFree": true
+    },
+    "gin": {
+      "name": "Gin & Tonic",
+      "unlockDay": 1,
+      "price": 15,
+      "recipe": {
+        "gin": 1,
+        "tonic": 1
+      },
+      "tags": [
+        "botanical",
+        "sparkling",
+        "light"
+      ],
+      "flavor": "botanical, crisp and sparkling",
+      "mixing": "build",
+      "alcoholFree": false
+    }
+  },
+  "ingredientNames": {
+    "rum": "White rum",
+    "lime": "Lime juice",
+    "sugar": "Cane sugar",
+    "tequila": "Tequila",
+    "triple_sec": "Triple sec",
+    "salt": "Rim salt",
+    "mint": "Mint sprigs",
+    "soda": "Soda water",
+    "lime_slice": "Lime slice",
+    "gin": "Gin",
+    "tonic": "Tonic water",
+    "campari": "Campari",
+    "vermouth": "Red vermouth",
+    "orange": "Orange slice",
+    "whiskey": "Whiskey",
+    "sugar_cube": "Sugar cube",
+    "bitters": "Bitters",
+    "plain_water": "Plain water",
+    "cherry": "Cherry",
+    "vodka": "Vodka",
+    "coffee_liqueur": "Coffee liqueur",
+    "espresso": "Espresso",
+    "syrup": "Sugar syrup",
+    "coffee_beans": "Coffee beans"
+  },
+  "garnishIngredients": [
+    "salt",
+    "lime_slice",
+    "orange",
+    "cherry",
+    "coffee_beans"
+  ]
+}

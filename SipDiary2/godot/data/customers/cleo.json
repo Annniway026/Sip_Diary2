@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "cleo",
+  "kind": "regular",
+  "displayName": "Cleo",
+  "description": "A firm visitor with a confident and precise manner.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [
+        "non-alcoholic",
+        "crisp"
+      ],
+      "disliked": []
+    },
+    "drinkAffinity": {
+      "gin": "restricted",
+      "whiskey": "restricted",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": true
+    }
+  },
+  "ordering": {
+    "style": "firm",
+    "requestPolicy": "preferred_menu_choice",
+    "recommendationLimit": 0,
+    "arrivalSlot": 1
+  },
+  "interaction": {
+    "tone": "confident and precise",
+    "verbosity": "brief",
+    "publicClue": "Alcohol-free is a fixed requirement for me.",
+    "requestTemplate": "{memory}{clue} A {drink}. Alcohol-free, as always.",
+    "responseTemplates": {
+      "accept": "Yes, a {drink} sounds lovely.",
+      "decline": "I will stick with my original order, thanks.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight\u2019s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "last_verified_outcome"
+    },
+    "maxReplyCharacters": 220
+  }
+}

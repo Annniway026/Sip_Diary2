@@ -1,0 +1,150 @@
+diff --git a/agent-team/runs/ui-cleanup/ui_smoke.before.gd b/godot/tests/ui_smoke.gd
+index 508e494..6efc558 100644
+--- a/agent-team/runs/ui-cleanup/ui_smoke.before.gd
++++ b/godot/tests/ui_smoke.gd
+@@ -23,6 +23,113 @@ func finish_tutorial():
+ 	for drink in app.game.new_drinks():
+ 		app.do_command({"type":"tutorial-next"})
+ 
++func redraw():
++	app.queue_redraw()
++	await process_frame
++	await process_frame
++
++func tap(code: int):
++	await key(code,true)
++	await key(code,false)
++
++func labelled_buttons(fragment: String) -> Array:
++	return app.buttons.filter(func(b):return fragment in b.get("label",""))
++
++func check_visible_patience(label: String):
++	var feedback=app.guest_feedback()
++	var complete=feedback.size()==app.game.queue.size() and feedback.size()==3
++	var visible=true
++	for order in app.game.queue:
++		var matches=feedback.filter(func(f):return f.orderId==order.id)
++		if matches.size()!=1:
++			complete=false
++			continue
++		var item=matches[0]
++		var expected=app.game.patience(order)
++		complete=complete and is_equal_approx(item.fraction,expected.fraction) and is_equal_approx(item.remaining,expected.seconds) and item.label!=""
++		visible=visible and Rect2(0,44,960,450).encloses(item.rect)
++		for card in app.floating_dialogues(): visible=visible and not item.rect.intersects(card.rect)
++		for b in app.buttons: visible=visible and not item.rect.intersects(b.rect)
++		for other in feedback:
++			if other.orderId!=item.orderId: visible=visible and not item.rect.intersects(other.rect)
++	check(complete,"%s: each waiting guest exposes authoritative patience and an identifying label" % label)
++	check(visible,"%s: all patience indicators stay visible outside floating cards and controls" % label)
++
++func check_compact_setup():
++	await redraw()
++	check(app.buttons.size()==4 and labelled_buttons("OPEN THE DOORS").size()==1,"setup presents controllers, settings and one start action")
++	await tap(KEY_DOWN); await tap(KEY_DOWN); await tap(KEY_ENTER)
++	await redraw()
++	check(app.setup_settings and labelled_buttons("GUESTS").size()==1 and labelled_buttons("WEEK").size()==1,"keyboard settings reveal guest mode and week length")
++	await tap(KEY_UP); await tap(KEY_UP)
++	var original_days=app.days
++	await tap(KEY_LEFT)
++	check(app.days==posmod(original_days-2,7)+1,"expanded settings retain keyboard day selection")
++	await tap(KEY_RIGHT)
++	check(app.days==original_days,"week length edit is reversible")
++	await tap(KEY_DOWN); await tap(KEY_DOWN); await tap(KEY_ENTER)
++	await redraw()
++	check(not app.setup_settings and app.buttons.size()==4,"closing settings restores the compact setup")
++	await tap(KEY_DOWN); await tap(KEY_ENTER)
++	check(app.started and app.game.phase=="tutorial","compact setup starts through its core keyboard action")
++	app.reset_game()
++
++func check_floating_conversations():
++	app.start_game()
++	finish_tutorial()
++	var g=app.game
++	g.command({"type":"ready"},1); g.command({"type":"ready"},2)
++	g.advance(0.0); g.advance(18.0); g.advance(3.0)
++	g.advance(15.0); g.advance(3.0)
++	var first=g.queue[0]
++	var second=g.queue[1]
++	for i in range(2):
++		var order=g.queue[i]
++		g.players[i].position=g.map.by_id(order.seatId).point
++		g.resolve([{"playerId":i+1,"action":"interact"}])
++	await redraw()
++	var cards=app.floating_dialogues()
++	check(cards.size()==2 and app.conversation_for_player(0).id==first.id and app.conversation_for_player(1).id==second.id,"both players retain distinct floating conversations")
++	if cards.size()==2:
++		check(not cards[0].rect.intersects(cards[1].rect) and Rect2(0,44,960,462).encloses(cards[0].rect) and Rect2(0,44,960,462).encloses(cards[1].rect),"simultaneous floating cards fit the service viewport without overlap")
++	check(labelled_buttons("ASK ABOUT TASTES").size()==2,"floating cards expose each player's legal choices")
++	check_visible_patience("two conversations and a third ungreeted guest")
++	var original_pages=app.dialogue_pages.duplicate()
++	await tap(KEY_T)
++	check(app.dialogue_pages[0]==original_pages[0]+1 and app.dialogue_pages[1]==original_pages[1],"P1 dialogue paging leaves the partner's page unchanged")
++	var second_before=JSON.stringify(second.conversation)
++	app.click_choice(1,first.id,first.conversation.revision+99,1); tick()
++	check(first.conversation.turns==0 and not first.get("customerReplyPending",false) and JSON.stringify(second.conversation)==second_before,"stale floating choice is rejected without altering either conversation")
++	tick() # Release the queued input edge before the next physical choice press.
++	# Drive the pressed choice edge through one shared simulation frame.
++	await key(KEY_F,true); tick(); await key(KEY_F,false)
++	await redraw()
++	check(first.get("customerReplyPending",false) and labelled_buttons("ASK ABOUT TASTES").size()==1,"pending reply hides only its owner's choices")
++	app.click_choice(1,first.id,first.conversation.revision,2); tick()
++	check(first.conversation.turns==0 and JSON.stringify(second.conversation)==second_before,"extra choice while pending cannot replace the committed request or affect the partner")
++	var queued_before=app.queued_choices.duplicate(true)
++	app.diary=true
++	await redraw()
++	check(labelled_buttons("ASK ABOUT TASTES").is_empty() and app.queued_choices==queued_before,"shared diary suppresses underlying floating choice buttons")
++	app.diary=false
++	g.players[1].position=g.map.pos.point
++	g.resolve([{"playerId":2,"action":"interact"}])
++	await redraw()
++	check(g.pos_owner==2 and labelled_buttons("ASK ABOUT TASTES").is_empty(),"POS suppresses underlying floating choice buttons")
++	g.command({"type":"pos-close"},2)
++	app.toggle_pause()
++	await redraw()
++	check(labelled_buttons("ASK ABOUT TASTES").is_empty(),"pause suppresses underlying floating choice buttons")
++	app.toggle_pause()
++	g.advance(2.0)
++	await redraw()
++	check(first.conversation.turns==1 and first.conversation.transcript[0].playerText!="" and first.dialogue.text!="","committed floating exchange retains engine-authored player and customer lines")
++	g.advance(100.0-g.seconds)
++	await redraw()
++	check(g.patience(first).fraction<=0.2,"patience visibility fixture reaches an urgent first guest")
++	check_visible_patience("urgent guest during floating dialogue")
++	app.reset_game()
++
+ func check_departed_reply_notice(mock_agent: bool,tie: bool):
+ 	app.reset_game()
+ 	app.start_game()
+@@ -69,6 +176,7 @@ func run():
+ 	await process_frame
+ 	app.focused=true
+ 	check(not app.started and app.font!=null,"native setup and bitmap font load")
++	await check_compact_setup()
+ 	var audio=app.bar_audio
+ 	check(audio.music.stream.loop and audio.music.stream.get_length()>0 and audio.effects.size()==15,"original recordings and ported cues load in native setup")
+ 	await key(KEY_F6,true); await key(KEY_F6,false)
+@@ -163,8 +271,11 @@ func run():
+ 	var active_frame=app.game.frame; tick()
+ 	check(app.game.frame>active_frame,"diary leaves simulation active")
+ 	check(app.dialogue_text_pages("A ".repeat(160)).size()>1,"long dialogue can be read in pages")
++	app.diary=false
+ 	app.game.resolve([{"playerId":1,"action":"interact"}])
+ 	app.game.command({"type":"end-shift"},1)
++	await redraw()
++	check(app.buttons.size()==1 and labelled_buttons("NEXT DAY").size()==1,"daily settlement exposes only the core next-day action")
+ 	await key(KEY_ENTER,true); tick(); await key(KEY_ENTER,false); tick()
+ 	check(app.game.phase=="tutorial" and app.game.day==2 and app.game.new_drinks()==["daiquiri"] and "rum" in app.router.ingredient_choices and not "mint" in app.router.ingredient_choices,"settlement routes into the next day's card and updates the shelf")
+ 	finish_tutorial()
+@@ -174,8 +285,11 @@ func run():
+ 	app.game.command({"type":"end-shift"},1)
+ 	tick()
+ 	check(audio.effects.receipt.playing and not audio.effects.thriving.playing,"short test completion uses the receipt cue")
++	await redraw()
++	check(app.buttons.size()==1 and labelled_buttons("BACK TO SETUP").size()==1,"weekly settlement exposes only the core return action")
+ 	await key(KEY_ENTER,true); tick(); await key(KEY_ENTER,false)
+ 	check(not app.started and app.game==null,"weekly result confirmation returns to native setup")
++	await check_floating_conversations()
+ 	if not OS.get_cmdline_user_args().is_empty():
+ 		check(app.comparison.get("scenarioSeed")==2468,"native scene loaded the comparison file from command-line arguments")
+ 	else:

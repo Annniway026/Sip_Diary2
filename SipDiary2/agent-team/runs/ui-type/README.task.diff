@@ -1,0 +1,27 @@
+diff --git a/agent-team/runs/ui-type/README.before.md b/godot/README.md
+index f58c99b..11cbd66 100644
+--- a/agent-team/runs/ui-type/README.before.md
++++ b/godot/README.md
+@@ -72,13 +72,13 @@ Use **F6** to toggle music and **F7** to toggle sound effects. Both controls are
+ 
+ The original recordings play when you add ice, complete a stir, receive payment, reach a successful week, or go bankrupt. Tap-based Godot actions use short versions of the original procedural cues for glass handling, ingredients, dialogue, and receipts. [Audio credits](assets/audio/CREDITS.md)
+ 
+-## Pixel presentation
++## Presentation and typography
+ 
+-960×540 internal viewport, nearest filtering, integer stretch and letterboxing. Original map/collision coordinates stay 1240×900; presentation maps them at half scale. P1 is mint with a rectangular numbered marker; P2 is rose with a diamond marker. Project-owned `Sip Pixel` bitmap glyphs, hard-edged panels, shelf/fixture details and discrete character frames keep the same pixel density. Reduced Motion disables character blinking/foot animation and floating feedback.
++960×540 internal viewport, nearest filtering, integer stretch and letterboxing. Original map/collision coordinates stay 1240×900; presentation maps them at half scale. P1 is mint with a rectangular numbered marker; P2 is rose with a diamond marker. Text uses the bundled Noto Sans SC typeface used by SipDiary1, with natural sentence/title case and measured proportional-font wrapping. Hard-edged panels, shelf/fixture details and discrete character frames retain the existing scene style. Reduced Motion disables character blinking/foot animation and floating feedback.
+ 
+-The font has its own [license](assets/font/LICENSE.txt). `python tools/generate-pixel-font.py` regenerates the checked-in font/atlas using only Python's standard library; Python is also development-only.
++The active font has its own [license](assets/sipdiary/fonts/noto-sans-sc-LICENSE.txt). The previous Sip Pixel bitmap assets and generator remain in the project as reference.
+ 
+-The centered service scene has no right status sidebar. A compact top strip keeps every waiting guest's seat and engine-derived patience visible above the floating cards. Player-labelled floating conversation cards connect to the guest and show the latest committed player line alongside the customer reply. Two simultaneous cards occupy separate lanes. Long reactions and verified same-customer memory use separate readable pages. Dialogue choice buttons show concise action labels (ask, explain flavor, respect original, recall verified liking) rather than cutting off the end of a long choice. The diary exposes heard clues and verified outcomes, excluding private tastes and trust values.
++The centered service scene has no right status sidebar. A compact top strip keeps every waiting guest's seat and engine-derived patience visible above the floating cards. Compact floating conversation cards connect to the guest and retain only the current dialogue, a small player/key cue and legal reply controls. Two simultaneous cards occupy separate lanes. Long dialogue remains readable through paging; the shared diary keeps heard clues and verified outcomes available. Dialogue choice buttons show concise action labels (ask, explain flavor, respect original, recall verified liking) rather than cutting off the end of a long choice. The diary exposes heard clues and verified outcomes, excluding private tastes and trust values.
+ 
+ ## Matched response-delay sessions
+ 
+@@ -167,3 +167,4 @@ An optimized release executable requires matching Godot export templates, then `
+ Still pending: creator visual approval, actual two-human keyboard and keyboard/gamepad acceptance, physical disconnect/reconnect checks, a human seven-day playthrough, real provider acceptance, and a production-template release package. Existing Web acceptance is not relabeled as native acceptance.
+ 
+ 
++

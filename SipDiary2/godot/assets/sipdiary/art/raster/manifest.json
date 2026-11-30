@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "images": [
+    "prep-background",
+    "lounge-background",
+    "lounge-foreground",
+    "prep-tools",
+    "garnish-and-lounge",
+    "extra-props",
+    "bar-spoon",
+    "gin-designed",
+    "whiskey-designed"
+  ],
+  "frames": {
+    "whiskey": {
+      "image": "whiskey-designed",
+      "rect": {
+        "x": 279,
+        "y": 13,
+        "width": 641,
+        "height": 1286
+      }
+    },
+    "gin": {
+      "image": "gin-designed",
+      "rect": {
+        "x": 403,
+        "y": 8,
+        "width": 430,
+        "height": 1260
+      }
+    },
+    "tonic": {
+      "image": "prep-tools",
+      "rect": {
+        "x": 726,
+        "y": 47,
+        "width": 110,
+        "height": 281
+      }
+    },
+    "soda": {
+      "image": "prep-tools",
+      "rect": {
+        "x": 1031,
+        "y": 84,
+        "width": 114,
+        "height": 239
+      }
+    },
+    "highball-glass": {
+      "image": "prep-tools",
+      "rect": {
+        "x": 104,
+        "y": 366,
+        "width": 133,
+        "height": 242
+      }
+    },
+    "ice-scoop": {
+      "image": "prep-tools",
+      "rect": {
+        "x": 385,
+        "y": 668,
+        "width": 175,
+        "height": 255
+      }
+    },
+    "bar-spoon": {
+      "image": "bar-spoon"
+    },
+    "ice-cube": {
+      "image": "prep-tools",
+      "rect": {
+        "x": 96,
+        "y": 1031,
+        "width": 145,
+        "height": 149
+      }
+    },
+    "lime-wedge": {
+      "image": "prep-tools",
+      "rect": {
+        "x": 373,
+        "y": 1034,
+        "width": 194,
+        "height": 146
+      }
+    },
+    "lemon-wheel": {
+      "image": "prep-tools",
+      "rect": {
+        "x": 683,
+        "y": 1008,
+        "width": 195,
+        "height": 187
+      }
+    },
+    "tool-stand": {
+      "image": "prep-tools",
+      "rect": {
+        "x": 964,
+        "y": 976,
+        "width": 264,
+        "height": 239
+      }
+    },
+    "lemon-tub": {
+      "image": "garnish-and-lounge",
+      "rect": {
+        "x": 43,
+        "y": 66,
+        "width": 285,
+        "height": 243
+      }
+    },
+    "lime-tub": {
+      "image": "garnish-and-lounge",
+      "rect": {
+        "x": 405,
+        "y": 66,
+        "width": 284,
+        "height": 243
+      }
+    },
+    "cash-register": {
+      "image": "garnish-and-lounge",
+      "rect": {
+        "x": 745,
+        "y": 403,
+        "width": 323,
+        "height": 289
+      }
+    },
+    "menu-stack": {
+      "image": "garnish-and-lounge",
+      "rect": {
+        "x": 1111,
+        "y": 453,
+        "width": 312,
+        "height": 191
+      }
+    },
+    "chair-back": {
+      "image": "garnish-and-lounge",
+      "rect": {
+        "x": 12,
+        "y": 789,
+        "width": 336,
+        "height": 257
+      }
+    },
+    "jigger": {
+      "image": "extra-props",
+      "rect": {
+        "x": 304,
+        "y": 12,
+        "width": 276,
+        "height": 423
+      }
+    },
+    "serving-tray": {
+      "image": "extra-props",
+      "rect": {
+        "x": 967,
+        "y": 116,
+        "width": 723,
+        "height": 256
+      }
+    },
+    "tip-jar": {
+      "image": "extra-props",
+      "rect": {
+        "x": 255,
+        "y": 460,
+        "width": 376,
+        "height": 422
+      }
+    },
+    "coins": {
+      "image": "extra-props",
+      "rect": {
+        "x": 1160,
+        "y": 535,
+        "width": 306,
+        "height": 285
+      }
+    },
+    "prep-background": {
+      "image": "prep-background"
+    },
+    "lounge-background": {
+      "image": "lounge-background"
+    },
+    "lounge-foreground": {
+      "image": "lounge-foreground"
+    }
+  }
+}

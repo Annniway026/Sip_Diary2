@@ -1,0 +1,31 @@
+{
+  "runId": "20261129-235207-546-reviewer-fc4fc144",
+  "role": "reviewer",
+  "configVersion": "1.0.0",
+  "startedUtc": "2026-11-30T04:52:07.5665265Z",
+  "mode": "failed",
+  "model": "host default; resolved identifier only if exposed in events",
+  "timeoutSeconds": 600,
+  "sandbox": "read-only",
+  "attempts": 1,
+  "inputs": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "7119A20E2D9B25424C1EFD9BFB3FD0DE2CBEF68784B240AC4F6FDB393F89DC80"
+    },
+    {
+      "path": "agent-team\\manifest.json",
+      "sha256": "8F23F82C9B31CCFCE3004AA7D9C60049CA68781154F43BC04F048B74690F5A88"
+    },
+    {
+      "path": "agent-team\\reviewer.md",
+      "sha256": "C0C09263D08EC1B7D5E02B5A055B0FA00149E96E6F5BB8D6EFF1CEA95825E9B5"
+    },
+    {
+      "path": "agent-team\\handoffs\\H001-implementation.md",
+      "sha256": "0AED31865D1F10709E4362205E4CA4D650503629CAAA518D7E698F76C0AA6D3D"
+    }
+  ],
+  "exitCode": 1,
+  "finishedUtc": "2026-11-30T04:52:07.7292157Z"
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "theo",
+  "kind": "regular",
+  "displayName": "Theo",
+  "description": "A cautious visitor with a quiet and thoughtful manner.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [
+        "oak",
+        "light"
+      ],
+      "disliked": [
+        "bitter"
+      ]
+    },
+    "drinkAffinity": {
+      "gin": "disliked",
+      "whiskey": "preferred",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": false
+    }
+  },
+  "ordering": {
+    "style": "cautious",
+    "requestPolicy": "random_menu_choice",
+    "recommendationLimit": 1,
+    "arrivalSlot": 3
+  },
+  "interaction": {
+    "tone": "quiet and thoughtful",
+    "verbosity": "brief",
+    "publicClue": "I tend to avoid bitter flavors.",
+    "requestTemplate": "{memory}{clue} I think I will have a {drink}, please.",
+    "responseTemplates": {
+      "accept": "A {drink}? That works for me.",
+      "decline": "That is not what I feel like tonight.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight\u2019s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "last_verified_outcome"
+    },
+    "maxReplyCharacters": 220
+  },
+  "conversation": {
+    "archetype": "cautious",
+    "novelty": 1,
+    "explanationNeed": 3,
+    "familiarityNeed": 1,
+    "pressureSensitivity": 2
+  }
+}

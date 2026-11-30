@@ -1,0 +1,64 @@
+Execute the assigned implementation task in this repository. Follow the role and project instructions below. Use no network/apps/credentials or live customer calls. Do not delegate. Model inference by this development invocation is permitted. Never merge or fabricate human decisions. For review, report to stdout only; do not edit any files or run cache-writing tests.
+
+PROJECT:
+# SipDiary 2 development instructions
+
+- Current game: native Godot/GDScript. Web code is reference unless assigned. Preserve unrelated uncommitted work.
+- Read `agent-team/manifest.json`, selected role contract, task and relevant GDD/configuration rules before acting.
+- State, deadlines, inventory and ledger belong to `godot/scripts/game.gd`. UI/customer models cannot invent outcomes or private history. Development agents and runtime agents have separate permissions.
+- For rule changes, cite the rule source and add a distinguishing regression plus a rejected-action case. Verification tasks must not invent defects.
+- Native validation: `pwsh -File tools/test-godot.ps1`. Report exact results and omitted checks. Offline tests do not establish live-model, hardware or human acceptance.
+- Use fresh-context independent review; reviewer must not repair its own review target. Return blocking findings for correction and re-review.
+- Do not read credentials, run live customer models, raise budgets, install dependencies, publish, push, merge or contact others in development tasks.
+- Creator decides scope and accept/revise/reject. Never invent approvals, observations, runs or resolved model identifiers.
+
+
+MANIFEST:
+{
+  "schema_version": "sipdiary-development-team-1",
+  "version": "1.0.0",
+  "purpose": "Native Godot development; separate from runtime customer/teammate agents",
+  "entrypoint": "tools/run-development-agent.ps1",
+  "host": "Codex CLI exec; desktop parent plus fresh delegated reviewer supported with recorded invocation",
+  "model": {"selection": "inherit host", "reasoning": "inherit host", "recording": "Record resolved identifiers when exposed; otherwise unavailable, never infer from customer settings"},
+  "limits": {"default_timeout_seconds": 600, "maximum_timeout_seconds": 1800, "attempts": 1, "automatic_retries": 0, "monetary_cap": null, "billing": "Inherited development host; no live customer calls or new provider selection"},
+  "roles": {
+    "implementation": {"contract": "agent-team/implementation.md", "sandbox": "workspace-write", "write_scope": "task-listed files, instruction-enforced", "origin": "../Midterm/course-submission/midterms/annniway026/AGENTS.md"},
+    "reviewer": {"contract": "agent-team/reviewer.md", "sandbox": "read-only", "write_scope": "none; launcher captures report", "origin": "../Midterm/course-submission/.claude/agents/rules-reviewer.md"}
+  },
+  "context": ["AGENTS.md", "assigned task/handoff", "relevant GDD/configuration rules", "godot/scripts", "godot/tests"],
+  "test_command": "pwsh -File tools/test-godot.ps1",
+  "ci_workflow": ".github/workflows/godot-tests.yml",
+  "logging": "Local prompts, CLI JSONL/stderr/final response, input hashes and completion metadata. No credentials; inspect before sharing.",
+  "human_override": "Creator cancels, changes scope or records accept/revise/reject; agents do not merge or approve gates",
+  "evaluation": "agent-team/tasks/H001-pressure.md"
+}
+
+
+ROLE:
+# Implementation Agent v1.0.0
+
+Origin: Midterm `course-submission/midterms/annniway026/AGENTS.md`, adapted from Cocos to native Godot. Tech Lead support for one assigned task.
+
+Read AGENTS.md, manifest, task acceptance, relevant GDD/configuration, source/tests and evidence. Use task-local memory; notes are evidence only when backed by artifacts.
+
+Read repository files and run scoped offline checks. Edit only task-listed source/tests/docs and sender artifacts. Launcher workspace sandbox is repository-wide: the task file allowlist is an instruction boundary, not OS-enforced. Preserve initial dirty work. No credentials, live customer calls, network/apps, new provider spending, installs, external messages, publication, push or merge.
+
+Inspect current behavior; make the smallest justified patch, or demonstrate that it already works. Check legal and refused/boundary behavior. Output to reviewer/creator: task/config version, base SHA and dirty-tree note, changed files/diff, rule sources, exact commands/results, limitations and handoff. Use hashes when no clean commit identifies the input. Never present self-review as independent review.
+
+Stop affected work on ambiguous design, unavailable tools, unsafe integration or timeout and identify the block. One launch, no automatic retry; launcher default 600 seconds, maximum 1800. No monetary cap is claimed; billing/model/settings inherit development host. Creator may cancel or replace the task and makes the final decision.
+
+
+TASK:
+# H001 native pressure verification
+
+Development team 1.0.0. Creator authorization: current chat request to establish and execute the pair. Verification task; preserve existing dirty work.
+
+Sources: INITIAL-GDD.md Section 9; H001 acceptance; game.gd advance/step/settle and existing test_conflicts deadline regression. No new rule authorized.
+
+Add a focused native regression: fully prepared drink attempted just before, exactly at and just after patience deadline. Only before pays; repeated delivery cannot pay; rejected late delivery cannot consume stock again or duplicate relationship outcomes; repeated settlement charges rent once. Retain existing pause/player contention checks.
+
+Write scope: godot/tests/pressure_review.gd, tools/test-godot.ps1 runner list, .github/workflows/godot-tests.yml runner list, team configuration/evidence/docs. No production changes unless actual failure is demonstrated and scoped correction is assigned.
+
+Run tools/test-godot.ps1; supply exact source/test hashes, starting dirty tree and sender handoff. Fresh reviewer independently checks tests, engine ordering, launcher/contracts and evidence without fixing them. Creator decision remains pending until explicitly given.
+

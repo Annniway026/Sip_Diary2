@@ -1,0 +1,14 @@
+{
+  "inputHashes": "H001-desktop-inputs.json",
+  "role": "implementation",
+  "evidence": "H001-native-tests.txt",
+  "baseSha": "115e958a2a8bf5bfdc4e31c5553ce7f2865a1cce",
+  "agent": "/root",
+  "configVersion": "1.0.0",
+  "status": "completed",
+  "host": "Codex desktop",
+  "model": "Host describes GPT-6; exact serving model/reasoning/usage unavailable",
+  "creatorDecision": "pending",
+  "cleanCheckout": false,
+  "recordedUtc": "2026-11-30T04:53:07.0853206Z"
+}

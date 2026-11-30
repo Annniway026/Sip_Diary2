@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SipDiary 2 · P07</title><link rel="stylesheet" href="./src/style.css" onerror="document.documentElement.dataset.styleError='true'"></head>
+<body><main>
+  <header><div><p class="eyebrow">SIPDIARY 2 / LOCAL CO-OP</p><h1>Two players. One bar.</h1><p>P07 · Bar Counter & Dining Area · 3 customers per day</p></div><span class="tag">SOLID FLOOR · v0.17</span></header>
+  <p id="resource-error" role="alert" hidden>Some game resources could not load. Start the local preview with npm start and open http://127.0.0.1:4173, then refresh.</p>
+  <section class="game-shell" aria-label="SipDiary game">
+  <section id="setup" class="setup" aria-labelledby="setup-title">
+    <p class="eyebrow">BEFORE THE FIRST SHIFT</p>
+    <h2 id="setup-title">Set up your bar</h2>
+    <p>Choose your team, customers and week length. Settings stay fixed until you start a new game.</p>
+    <div class="setup-grid">
+      <label><span class="p1">Player 1</span><select id="controller-1"><option value="keyboard">Human · Keyboard (WASD / E / R / Q)</option><option value="agent">Agent · Local service agent</option></select></label>
+      <label><span class="p2">Player 2</span><select id="controller-2"><option value="keyboard">Human · Keyboard (Arrows / Enter / Right Shift / Slash)</option><option value="agent">Agent · Local service agent</option><option value="gamepad">Human · Gamepad (Stick / A / X / B)</option></select></label>
+      <label>Customers<select id="customer-mode" aria-describedby="customer-mode-note"><option value="authored">Scripted</option><option value="agent">Agent · Bounded model</option></select></label>
+      <label>Scenario<select id="dialogue-scenario"><option value="pilot" selected>Dialogue pilot · 3 returning personalities</option><option value="standard">Standard · rotating customers</option></select></label>
+      <label>Game length<select id="test-days"><option value="1">1 day · quick test</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option><option value="5">5 days</option><option value="6">6 days</option><option value="7" selected>7 days · full week</option></select></label>
+    </div>
+    <p id="customer-mode-note" role="status">Scripted customers use authored dialogue and verified service history.</p>
+    <p class="setup-help">Player Agents handle movement and service locally. Everyone shares the daily menu and purchases; both players confirm before opening.</p>
+    <p id="setup-error" role="alert" hidden></p>
+    <div class="setup-actions"><button id="start" class="start-button">Start game</button><button id="tutorial" class="tutorial-button" disabled aria-describedby="tutorial-note">Tutorial · Coming soon</button></div>
+    <p id="tutorial-note" class="setup-help">Tutorial will be available after the controls are finalized.</p>
+  </section>
+  <section id="planning" class="setup planning-screen" aria-labelledby="planning-title" tabindex="0" hidden>
+    <p class="eyebrow" id="planning-day">BEFORE OPENING</p>
+    <h2 id="planning-title">Plan tonight's bar</h2>
+    <p>Choose the menu and purchase ingredients together. Both players must confirm the same plan before opening.</p>
+    <div class="planning-budget" aria-label="Purchase budget">
+      <div><span>Available cash</span><strong id="planning-cash"></strong></div>
+      <div><span>Purchases</span><strong id="planning-cost"></strong></div>
+      <div><span>Cash after purchase</span><strong id="planning-left"></strong></div>
+    </div>
+    <div id="planning-row-0" class="planning-row menu-row">
+      <div><label for="menu-choice">Tonight's menu</label><span id="planning-cursor-0" class="planning-cursor"></span></div>
+      <div class="quantity-control"><button id="menu-prev" aria-label="Previous menu">←</button><select id="menu-choice"><option value="gin,water">Gin + Water</option><option value="whiskey,water">Highball + Water</option><option value="gin,whiskey,water">All three</option></select><button id="menu-next" aria-label="Next menu">→</button></div>
+    </div>
+    <div class="purchase-list" aria-label="Ingredient purchases">
+      <div id="planning-row-1" class="planning-row">
+        <div><label for="buy-gin">Gin <small>$2 / portion</small></label><span id="planning-stock-gin" class="planning-stock"></span><span id="planning-cursor-1" class="planning-cursor"></span></div>
+        <div class="quantity-control"><button id="buy-gin-minus" aria-label="Decrease Gin">−</button><input id="buy-gin" type="number" min="0" max="999" step="1" value="0" inputmode="numeric"><button id="buy-gin-plus" aria-label="Increase Gin">+</button></div>
+      </div>
+      <div id="planning-row-2" class="planning-row">
+        <div><label for="buy-whiskey">Whiskey <small>$2 / portion</small></label><span id="planning-stock-whiskey" class="planning-stock"></span><span id="planning-cursor-2" class="planning-cursor"></span></div>
+        <div class="quantity-control"><button id="buy-whiskey-minus" aria-label="Decrease Whiskey">−</button><input id="buy-whiskey" type="number" min="0" max="999" step="1" value="0" inputmode="numeric"><button id="buy-whiskey-plus" aria-label="Increase Whiskey">+</button></div>
+      </div>
+      <div id="planning-row-3" class="planning-row">
+        <div><label for="buy-tonic">Tonic <small>$1 / portion</small></label><span id="planning-stock-tonic" class="planning-stock"></span><span id="planning-cursor-3" class="planning-cursor"></span></div>
+        <div class="quantity-control"><button id="buy-tonic-minus" aria-label="Decrease Tonic">−</button><input id="buy-tonic" type="number" min="0" max="999" step="1" value="0" inputmode="numeric"><button id="buy-tonic-plus" aria-label="Increase Tonic">+</button></div>
+      </div>
+      <div id="planning-row-4" class="planning-row">
+        <div><label for="buy-soda">Soda <small>$1 / portion</small></label><span id="planning-stock-soda" class="planning-stock"></span><span id="planning-cursor-4" class="planning-cursor"></span></div>
+        <div class="quantity-control"><button id="buy-soda-minus" aria-label="Decrease Soda">−</button><input id="buy-soda" type="number" min="0" max="999" step="1" value="0" inputmode="numeric"><button id="buy-soda-plus" aria-label="Increase Soda">+</button></div>
+      </div>
+      <div id="planning-row-5" class="planning-row">
+        <div><label for="buy-garnish">Garnish <small>$1 / portion</small></label><span id="planning-stock-garnish" class="planning-stock"></span><span id="planning-cursor-5" class="planning-cursor"></span></div>
+        <div class="quantity-control"><button id="buy-garnish-minus" aria-label="Decrease Garnish">−</button><input id="buy-garnish" type="number" min="0" max="999" step="1" value="0" inputmode="numeric"><button id="buy-garnish-plus" aria-label="Increase Garnish">+</button></div>
+      </div>
+    </div>
+    <div id="planning-row-6" class="planning-confirm">
+      <span id="planning-cursor-6" class="planning-cursor"></span>
+      <p id="draft-cost"></p><p id="planning-clock"></p>
+      <div class="setup-actions"><button id="ready-1" class="start-button">P1 Confirm plan</button><button id="ready-2" class="start-button">P2 Confirm plan</button></div>
+    </div>
+    <p id="planning-feedback" role="status"></p>
+    <p class="setup-help">Buttons and number fields work with mouse or Tab. Click the page background for shared shortcuts: P1 W/S selects, A/D changes, E confirms on the Confirm row. P2 uses arrows and Enter. Any edit clears both confirmations.</p>
+    <div class="toolbar planning-tools"><button id="planning-pause">Pause</button><button id="planning-export">Export JSON log</button><button id="planning-reset">Back to Set up</button></div>
+  </section>
+  <div id="gameplay" hidden>
+  <section class="toolbar"><span id="session-controllers">Choose players to begin</span><button id="pause" disabled>Pause</button><button id="export" disabled>Export JSON log</button><button id="reset">New game / settings</button></section>
+  <div class="players"><article><b id="p1-label" class="p1">P1 · Not started</b><span id="p1-device">Choose Human or Agent above</span><output id="p1">Waiting to start</output></article><article><b id="p2-label" class="p2">P2 · Not started</b><span id="device">Choose Human or Agent above</span><output id="p2">Waiting to start</output></article></div>
+  <section class="stage"><p>Shared floor: walk around the solid stations, counter slots and tables. Move close to an area to highlight it, then press E / Enter / A. Furniture blocks movement. Use the two-grid passage to the left of BAR 1 to reach the Dining Area. The upper counter has four slots; the right side has two seats and a POS terminal in its bottom slot. Use E / Enter / A at POS to manage the bar.</p><div class="pressure"><strong id="shift-clock"></strong><div id="queue" aria-label="Customer queue"><span id="queue-empty"></span><div id="queue-row-0"><span id="queue-label-0"></span><meter id="queue-meter-0" min="0" max="1" low="0.2" high="0.5" optimum="1" aria-labelledby="queue-label-0"></meter></div><div id="queue-row-1"><span id="queue-label-1"></span><meter id="queue-meter-1" min="0" max="1" low="0.2" high="0.5" optimum="1" aria-labelledby="queue-label-1"></meter></div><div id="queue-row-2"><span id="queue-label-2"></span><meter id="queue-meter-2" min="0" max="1" low="0.2" high="0.5" optimum="1" aria-labelledby="queue-label-2"></meter></div></div></div>  <section class="log"><h2>Mixing choice</h2><p>Remember each request and choose the recipe at INGREDIENTS. Cycle recipes with P1 C / P2 Numpad 0, or use the selectors. Cups show the drink you made, without a customer label. Deliver at the correct table. A wrong drink is rejected; discard it at SINK and remake. After the guest leaves, collect their dirty cup and wash it at SINK to reopen the seat.</p><div class="toolbar"><label id="recipe-control-1">P1 recipe <select id="recipe-1"><option value="gin">Gin &amp; Tonic</option><option value="whiskey">Whiskey Highball</option><option value="water">Sparkling Water</option></select></label><label id="recipe-control-2">P2 recipe <select id="recipe-2"><option value="gin">Gin &amp; Tonic</option><option value="whiskey">Whiskey Highball</option><option value="water">Sparkling Water</option></select></label></div></section><p>Complimentary water: at GLASSES press R / Right Shift / gamepad X for a spare glass, then use E / Enter / A at WATER TAP beside SINK. An untouched order glass also works. Deliver to an occupied seat when patience is 50% or lower: +20 seconds, once per visit. This does not complete the order. Collect and wash every used cup to reopen the seat.</p><div class="game-surface"><canvas id="game" width="1240" height="900" tabindex="0" aria-label="Two-player bar. P1: WASD, E use, R take/place, Q pass. P2: arrows, Enter use, Right Shift take/place, Slash pass. Gamepad: A use, X take/place, B pass."></canvas><section id="pos-panel" class="pos-panel" role="dialog" aria-modal="false" aria-labelledby="pos-title" hidden>
+<h2 id="pos-title" tabindex="-1">POS Terminal</h2><p id="pos-owner"></p>
+<h3>Live inventory</h3><pre id="pos-stock"></pre>
+<h3>Current menu</h3><p>Changes apply to new arrivals. Existing requests stay unchanged.</p>
+<div class="pos-menu"><button id="pos-menu-0">Gin + Water</button><button id="pos-menu-1">Highball + Water</button><button id="pos-menu-2">All three</button></div>
+<p id="pos-message" role="status"></p><p>End Shift settles now. Unfinished orders leave; dirty cups carry over.</p>
+<button id="pos-end">End Shift</button> <button id="pos-close">Close POS</button>
+<p id="pos-controls"></p></section><section id="conversation-panel" class="log" aria-label="Customer conversations" hidden><h2>Choose your reply</h2><p>Greet at a seat to start. P1: F / G · P2: Numpad 1 / 2 · Gamepad: LB / RB. E / Enter / A confirms the agreed order. Service keeps running.</p><article id="conversation-1" hidden><h2 id="conversation-title-1"></h2><p id="conversation-reply-1" aria-live="polite"></p><p id="conversation-memory-1"></p><p id="conversation-ticket-1"></p><div class="conversation-options"><button id="conversation-1-1"></button><button id="conversation-1-2"></button></div></article><article id="conversation-2" hidden><h2 id="conversation-title-2"></h2><p id="conversation-reply-2" aria-live="polite"></p><p id="conversation-memory-2"></p><p id="conversation-ticket-2"></p><div class="conversation-options"><button id="conversation-2-1"></button><button id="conversation-2-2"></button></div></article></section></div><p id="status" role="status">Click the bar to focus keyboard controls. Both players start within station range.</p></section>
+
+<section class="log"><h2 id="week"></h2><p>Gin &amp; Tonic: bitter/crisp; gin + tonic + garnish; $15<br>Whiskey Highball: oak/light; whiskey + soda + garnish; $15<br>Sparkling Water: non-alcoholic/crisp; soda; $5</p><div id="service-controls"><p>Three customers visit each day. Customers enter and choose a bar seat first, then a dining table when the bar is full. Greet, listen and confirm at their seat. Remember their request and bring the matching drink to their seat. Dirty tables block new seating until the cup is collected and washed.</p><p>After listening, confirm the request or suggest a different drink. 1: Gin &amp; Tonic · 2: Highball · 3: Water. A declined suggestion keeps the current ticket; confirmation locks it.</p><div class="toolbar"><button id="recommend-gin">1 · Suggest Gin &amp; Tonic</button><button id="recommend-whiskey">2 · Suggest Highball</button><button id="recommend-water">3 · Suggest Water</button></div><button id="decline">Decline unconfirmed ticket</button></div><button id="next">Plan next day</button><h2>Daily receipts</h2><pre id="receipt"></pre><h2>Cash ledger</h2><pre id="ledger"></pre></section>  <section class="log"><h2>Shared order</h2><p id="customer" role="status"></p><p id="order"></p><p id="stock"></p><p id="holder"></p><p id="next-step" role="status"></p><p id="preparation"></p><p>Interact once per step: receive at the customer’s seat → GLASS RACK → ICE FREEZER → INGREDIENTS (collect / measure) → WORKSTATION (shake, pour, garnish) → occupied table to serve. After drinking, the customer leaves a dirty cup: use E / Enter / A to collect it, then use SINK to wash. The seat stays blocked until washing is complete. Release the action button between steps. At WORKSTATION use R / Right Shift / X to place or take a cup in one of five slots. Use E / Enter / A to process a cup on the table. Q / Slash / B passes a carried cup directly.</p><p>Cups preserve their own progress on the workbench. P1 resolves first in the same frame. Each player gets one action per frame; interact takes priority. A new holder can act on the next frame. The order follows the drink's holder; on the workbench it has no player owner. Each order pays once. No separate handoff area.</p></section>
+
+  <section class="log"><h2>Shared customer diary</h2><p>Everyone starts at familiarity 0. Correct delivery adds 1; at 2 you learn their name. Observed clues and the last three verified visits appear here. J opens the diary inside the bar. Reading it keeps service running.</p><button id="diary-toggle" aria-pressed="false" disabled>Show diary in bar (J)</button><pre id="diary"></pre></section>
+  <section class="evidence"><div><b id="movement">0.00 s</b><span>Time moving together</span></div><div><b id="interactions">0</b><span>Same-frame dual interactions</span></div><div><b id="frame">0</b><span>Simulation frame</span></div></section>
+  <details class="log"><summary>Session diagnostics</summary><h2>Session log <small>Last 12 events · Export includes the full week</small></h2><pre id="log" aria-label="Interaction log"></pre></details>
+  <footer>Finish seven days with $30 net profit. Cash = $100 + sales - purchases - rent. Ending stock has no resale value.<br>Export before New week resets cash, stock, and logs.</footer>
+  </div>
+  </section>
+</main><script>
+  function resourceFailure(message) {
+    const warning = document.getElementById('resource-error');
+    warning.hidden = false;
+    warning.textContent = message;
+    document.getElementById('status').textContent = message;
+    document.getElementById('game').setAttribute('aria-label', message);
+    document.getElementById('start').disabled = true;
+  }
+  const styles = document.querySelector('link[rel="stylesheet"]');
+  styles.addEventListener('error', () => resourceFailure('Game styles failed to load. Restart npm start, open http://127.0.0.1:4173 and refresh.'));
+  if (document.documentElement.dataset.styleError === 'true') resourceFailure('Game styles failed to load. Restart npm start and refresh the local preview.');
+  if (location.protocol === 'file:') {
+    resourceFailure('This game needs its local preview. Run npm start, then open http://127.0.0.1:4173 instead of opening index.html directly.');
+  } else import('./src/app.js').catch(error => {
+    console.error('P05 startup failed', error);
+    resourceFailure('Game failed to load. Stop the old server (Ctrl+C), run npm start again, then refresh http://127.0.0.1:4173.');
+    document.getElementById('p1').textContent = 'Load failed';
+    document.getElementById('p2').textContent = 'Restart the server';
+  });
+</script></body></html>

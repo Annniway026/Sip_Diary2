@@ -1,0 +1,19 @@
+{
+  "schema_version": "sipdiary-development-team-1",
+  "version": "1.0.0",
+  "purpose": "Native Godot development; separate from runtime customer/teammate agents",
+  "entrypoint": "tools/run-development-agent.ps1",
+  "host": "Codex CLI exec; desktop parent plus fresh delegated reviewer supported with recorded invocation",
+  "model": {"selection": "inherit host", "reasoning": "inherit host", "recording": "Record resolved identifiers when exposed; otherwise unavailable, never infer from customer settings"},
+  "limits": {"default_timeout_seconds": 600, "maximum_timeout_seconds": 1800, "attempts": 1, "automatic_retries": 0, "monetary_cap": null, "billing": "Inherited development host; no live customer calls or new provider selection"},
+  "roles": {
+    "implementation": {"contract": "agent-team/implementation.md", "sandbox": "workspace-write", "write_scope": "task-listed files, instruction-enforced", "origin": "../Midterm/course-submission/midterms/annniway026/AGENTS.md"},
+    "reviewer": {"contract": "agent-team/reviewer.md", "sandbox": "read-only", "write_scope": "none; launcher captures report", "origin": "../Midterm/course-submission/.claude/agents/rules-reviewer.md"}
+  },
+  "context": ["AGENTS.md", "assigned task/handoff", "relevant GDD/configuration rules", "godot/scripts", "godot/tests"],
+  "test_command": "pwsh -File tools/test-godot.ps1",
+  "ci_workflow": ".github/workflows/godot-tests.yml",
+  "logging": "Local prompts, CLI JSONL/stderr/final response, input hashes and completion metadata. No credentials; inspect before sharing.",
+  "human_override": "Creator cancels, changes scope or records accept/revise/reject; agents do not merge or approve gates",
+  "evaluation": "agent-team/tasks/H001-pressure.md"
+}

@@ -1,0 +1,38 @@
+name: Native Godot checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get pinned official Godot Standard
+        run: |
+          mkdir -p .tools/godot
+          curl --fail --location --retry 3 --output .tools/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.5.2-stable/Godot_v4.5.2-stable_linux.x86_64.zip
+          unzip -q .tools/godot.zip -d .tools/godot
+          chmod +x .tools/godot/Godot_v4.5.2-stable_linux.x86_64
+      - name: Import and run without Node.js or model credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          engine=.tools/godot/Godot_v4.5.2-stable_linux.x86_64
+          "$engine" --headless --path godot --editor --import --quit 2>&1 | tee .tools/import.txt
+          if rg 'SCRIPT ERROR:|^ERROR:' .tools/import.txt; then exit 1; fi
+          for runner in run_tests.gd ui_smoke.gd pressure_review.gd; do
+            args=()
+            if [[ "$runner" == ui_smoke.gd ]]; then
+              args=(-- --comparison=res://tests/fixtures/p08-comparison.json)
+            fi
+            "$engine" --headless --path godot --script "res://tests/$runner" "${args[@]}" 2>&1 | tee ".tools/$runner.txt"
+            if rg 'SCRIPT ERROR:|^ERROR:|FAIL:' ".tools/$runner.txt"; then exit 1; fi
+          done

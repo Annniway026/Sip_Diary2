@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "iris",
+  "kind": "regular",
+  "displayName": "Iris",
+  "description": "A firm visitor with a calm and clear manner.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [
+        "non-alcoholic",
+        "crisp"
+      ],
+      "disliked": []
+    },
+    "drinkAffinity": {
+      "gin": "restricted",
+      "whiskey": "restricted",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": true
+    }
+  },
+  "ordering": {
+    "style": "firm",
+    "requestPolicy": "preferred_menu_choice",
+    "recommendationLimit": 1,
+    "arrivalSlot": 7
+  },
+  "interaction": {
+    "tone": "calm and clear",
+    "verbosity": "brief",
+    "publicClue": "I always choose alcohol-free drinks.",
+    "requestTemplate": "{memory}{clue} A {drink}, please. Alcohol-free for me.",
+    "responseTemplates": {
+      "accept": "Yes, a {drink} sounds lovely.",
+      "decline": "I will stick with my original order, thanks.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight\u2019s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "last_verified_outcome"
+    },
+    "maxReplyCharacters": 220
+  }
+}

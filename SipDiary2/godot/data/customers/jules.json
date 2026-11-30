@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jules",
+  "kind": "regular",
+  "displayName": "Jules",
+  "description": "A direct regular with an unchanging alcohol-free requirement.",
+  "preferences": {
+    "flavorTags": {
+      "liked": [
+        "crisp",
+        "non-alcoholic"
+      ],
+      "disliked": []
+    },
+    "drinkAffinity": {
+      "gin": "restricted",
+      "whiskey": "restricted",
+      "water": "preferred"
+    },
+    "hardRestrictions": {
+      "alcoholFree": true
+    }
+  },
+  "ordering": {
+    "style": "firm",
+    "requestPolicy": "preferred_menu_choice",
+    "recommendationLimit": 3,
+    "arrivalSlot": 6
+  },
+  "interaction": {
+    "tone": "friendly and clear",
+    "verbosity": "brief",
+    "publicClue": "Alcohol-free only, every visit.",
+    "requestTemplate": "{memory}{clue} A {drink}, please.",
+    "responseTemplates": {
+      "accept": "Yes, a {drink}, please.",
+      "decline": "I would rather keep my current order today.",
+      "restricted": "Alcohol-free only. Please keep my current order.",
+      "unavailable": "That is not on tonight’s menu."
+    },
+    "memory": {
+      "maxEncounters": 3,
+      "mentionPolicy": "last_verified_outcome"
+    },
+    "maxReplyCharacters": 220
+  }
+}

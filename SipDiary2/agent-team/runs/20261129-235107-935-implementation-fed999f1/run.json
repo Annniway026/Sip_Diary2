@@ -1,0 +1,29 @@
+{
+  "runId": "20261129-235107-935-implementation-fed999f1",
+  "role": "implementation",
+  "configVersion": "1.0.0",
+  "startedUtc": "2026-11-30T04:51:07.9525710Z",
+  "mode": "prepared-only",
+  "model": "host default; resolved identifier only if exposed in events",
+  "timeoutSeconds": 600,
+  "sandbox": "workspace-write",
+  "attempts": 1,
+  "inputs": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "7119A20E2D9B25424C1EFD9BFB3FD0DE2CBEF68784B240AC4F6FDB393F89DC80"
+    },
+    {
+      "path": "agent-team\\manifest.json",
+      "sha256": "8F23F82C9B31CCFCE3004AA7D9C60049CA68781154F43BC04F048B74690F5A88"
+    },
+    {
+      "path": "agent-team\\implementation.md",
+      "sha256": "5807DF42FBF89CF705B8FD253F2CE3C25D0CA407753BE8B140EEEAC563A53480"
+    },
+    {
+      "path": "agent-team\\tasks\\H001-pressure.md",
+      "sha256": "90F24B34232756E6A70DD1E5DCAD261F2944B9AB36AF3E1BAED6C2611ED2FD97"
+    }
+  ]
+}
