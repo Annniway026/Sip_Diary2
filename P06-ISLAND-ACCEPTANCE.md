@@ -1,5 +1,7 @@
 # Island layout and seat interaction revision
 
+> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](PRODUCTION-TRACKER.md).
+
 Build `p06-0.12.0` · map `island-dining-v2` · export schema 13 · player policy `local-service-agent-v6`.
 
 ## Current layout and rules

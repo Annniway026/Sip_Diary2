@@ -1,0 +1,8 @@
+{
+  "kind": "offline-history-pair-validation",
+  "checks": 41,
+  "failures": [],
+  "attempts": 0,
+  "day1HistoriesEqual": true,
+  "day2ContextsEqual": true
+}

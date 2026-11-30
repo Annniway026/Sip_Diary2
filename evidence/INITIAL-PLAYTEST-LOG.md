@@ -1,6 +1,6 @@
 # SipDiary 2 — Initial External Playtest Log
 
-Updated November 28, 2026. **No qualifying outside-course session has been supplied.** P02/P03 creator keyboard acceptance is technical evidence, not proof of an external participant or consent. This is a prepared protocol and empty session record.
+Updated November 30, 2026. **Session PT-01 with one consented outside-course participant is recorded below.** P02/P03 creator keyboard acceptance remains technical evidence, not external-participant evidence. PT-01 covered the Standard Human/Agent service loop; it did not exercise the customer-agent or returning-customer memory part of the test question (see limits).
 
 ## Supplied mixed-controller run — eligibility and consent unrecorded
 
@@ -18,29 +18,41 @@ Recruit one adult outside the course at minimum. The creator may be the second p
 
 Let the participant attempt the loop before explaining a difficulty. Note any coaching and its exact timing. Show one returning customer with a verified earlier event. After the attempt ask what changed, why, and what they would do next. Interpret behavior only after recording actions. Retest a meaningful revision if time permits; otherwise preserve the open question.
 
-## Session PT-01 — not run
+## Session PT-01 — November 30, 2026
 
 | Field | Record |
 | --- | --- |
-| Date / anonymous participant / outside-course eligibility | Pending |
-| Teammate and prior familiarity | Pending |
-| Consent to play / record / quote, method and timestamp | Pending; no consent asserted |
-| Build revision and configuration version/hash | Pending exact tested revision/config; available candidate is native godot-0.2.0, schema 20, source checkpoint 9472241 |
-| Model/prompt version, mode, seed, response-delay mode | Pending |
-| Controls / device and task instructions | Pending |
-| Coaching by creator | Pending; distinguish spontaneous behavior from guided actions |
-| Recording/log path and approved excerpt | Pending |
+| Date / anonymous participant / outside-course eligibility | November 30, 2026, 15:00–15:30 America/New_York. Participant **P-EXT-01** ("Haal"), the creator's roommate; not a student in this course |
+| Teammate and prior familiarity | Local player **Agent** as P2 (Human/Agent). Creator observed and did not play. Participant had not played SipDiary 2 before this session |
+| Consent to play / record / quote, method and timestamp | Verbal consent to play, to be recorded and to be quoted, given to the creator on November 30 before the session (15:00) |
+| Build revision and configuration version/hash | Native `godot-0.3.0`, export schema 21, source commit `d0cf4f7`. **Standard** scenario, 7 days, Human (P1 keyboard) / local player Agent (P2) |
+| Model/prompt version, mode, seed, response-delay mode | Customers **Scripted**; no model calls. Seed and response-delay mode not recorded |
+| Controls / device and task instructions | Keyboard, P1 layout (E interact, R take/place, Q pass, F/G dialogue, C recipe). Task: run the bar for the seven-day week with the Agent teammate |
+| Coaching by creator | **Yes.** The creator told the participant the specific keys during play, because the controls are listed in the tutorial/README but the participant could not remember them at the start. Key use in the observations below is therefore guided, not spontaneous |
+| Recording/log path and approved excerpt | Session recording held by the creator; repository path and approved excerpt to be added with the G2/G3 capture. Session JSON export was not recorded |
 
 ### Observations first
 
+Recorded by the creator from observation and the participant's verbal comments.
+
 | Time / event | What the participant did or said | State/trace reference | Coaching before this action? |
 | --- | --- | --- | --- |
-| Not run | No observation recorded | — | — |
+| Days 1–3 | Still learning the controls, including how to interact with customers and take orders. Took noticeably long before acting on a waiting customer | Creator observation; no export | Yes — creator named keys |
+| Days 1–3 | When the participant did not act promptly, the Agent teammate started the order/preparation itself | Creator observation | Yes |
+| Days 4–7 | Mostly idle, watching the Agent complete service | Creator observation | Not recorded |
+| Days 1–7 | No customer left because patience ran out. Each in-game day ended in under three minutes | Creator observation | — |
+| After play | Said: interacting with customers and making drinks uses keys that are complicated and hard to remember — "sometimes it's E, sometimes it's something else" | Verbal comment | — |
+| After play | Said: there was not much service pressure; the Agent finishes everything quickly; playing alone with the Agent does not feel like cooperation | Verbal comment | — |
+| After play | Said: the preparation process is not very different between drinks; it feels repetitive and dull | Verbal comment | — |
 
 ### Interpretation after observation
 
 | Finding and uncertainty | Change or explicit open question | Task/PR and new build | Verification |
 | --- | --- | --- | --- |
-| No finding yet | Pending actual observation | Pending | Not retested |
+| **F1 Controls.** Days 1–3 were spent learning keys despite coaching; the participant named inconsistent keys. Each player currently uses at least five action-key groups (E, R, Q, F/G, C/V). One participant; coaching may have masked or amplified the difficulty | **Change:** use one context-sensitive interact key (E / Enter / gamepad A) for dialogue choices, preparation steps and delivery; keep only take/place separate; show the currently valid key beside the player | T16; target build after `godot-0.3.0` | Not retested. Retest with a new uncoached player and count wrong/unrecognised inputs in the first day |
+| **F2 Pressure and Agent dominance.** Participant was idle on Days 4–7 while the Agent served; no patience failures; days under three minutes. Likely causes: the Agent acts whenever the human hesitates, and three customers per day create little load. Single Human/Agent session; says nothing yet about two humans | **Open question:** what role should the player Agent have when one human plays? Candidate responses: cap Agent pace or restrict it to tasks the human has not claimed/assigned, and raise daily customer load. The core claim (two humans coordinating) still needs a two-human session | T17 (tuning) and T13 (two-human Alpha session) | Not retested |
+| **F3 Repetitive preparation.** All drinks share one preparation sequence; `menu.json` already records `mixing` (shake / stir / build) but it does not change the steps | **Open question:** make shake / stir / build distinct steps or timing, or explicitly exclude/defer for this production. Decide at scope lock | T18 (decision at scope lock; Beta if kept) | Not retested |
+
+**Limits.** One participant, coached on controls, Standard scenario with Scripted customers. The session did not test the customer agent, returning-customer memory or the recommendation decision in the test question; it is directional evidence about controls, workload and pacing only. Participant behaviour on Days 4–7 is confounded by Agent behaviour.
 
 Record negative results, idle periods, missed patience cues, and failure to connect memory. Do not replace observed behavior with a proposed cause. A small session is directional evidence only; it does not establish general audience demand or that the agent caused higher profit.

@@ -1,5 +1,7 @@
 # P07 — bounded customer requests
 
+> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](PRODUCTION-TRACKER.md).
+
 **Update: the three-customer dialogue pilot (`p07-0.17.0`, schema 18) adds generated current reactions, bounded persuasion and engine-rendered verified memory. See [pilot rules and acceptance](P07-DIALOGUE-PILOT.md). The original implementation below describes Standard mode; its live preflight remains pending.**
 
 Implemented November 28, 2026. Build `p07-0.15.0`, package 0.15.0, export schema 16. Existing P06 map, profiles, player controllers and service rules continue to apply. Implementation is available; live-provider preflight and creator gameplay acceptance remain pending.

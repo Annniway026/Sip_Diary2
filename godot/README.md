@@ -111,18 +111,21 @@ Export with F5 or Save. Schema 21 adds comparison metadata, a build fingerprint,
 
 ## Tests and evidence
 
+[Current submission status](../SUBMISSION-STATUS.md) records the imported-game local 377/0 + 85/0 + 21/0 run, historical independent P08 review, personal CI links and locally repaired/unpublished course root workflow. These are distinct evidence claims.
+
 ```powershell
 .\tools\test-godot.ps1
 ```
 
-This runs import validation, native domain tests and the real scene's synthetic-input smoke tests. It detects `SCRIPT ERROR` as well as nonzero exit codes because Godot can sometimes exit zero after a script error. Logs go to ignored `.tools/`; seven-day test exports go to ignored `godot/test-output/`. Test user data is redirected inside `.tools/`.
+This runs import validation, native domain tests, the real scene's synthetic-input smoke tests with the P08 comparison fixture, and pressure regressions. It detects `SCRIPT ERROR` as well as nonzero exit codes because Godot can sometimes exit zero after a script error. Logs go to ignored `.tools/`; seven-day test exports go to ignored `godot/test-output/`. Test user data is redirected inside `.tools/`.
 
 Direct cross-platform commands after import:
 
 ```text
 godot --headless --path godot --editor --import --quit
 godot --headless --path godot --script res://tests/run_tests.gd
-godot --headless --path godot --script res://tests/ui_smoke.gd
+godot --headless --path godot --script res://tests/ui_smoke.gd -- --comparison=res://tests/fixtures/p08-comparison.json
+godot --headless --path godot --script res://tests/pressure_review.gd
 ```
 
 The native suite includes 29 frozen Web reference snapshots, ownership/contention/expiry cases, planning, collisions, courtesy water, dirty-seat persistence, conversation ownership/memory, mock provider lifecycle, keyboard plus simulated pad input, and two seven-day Standard/Pilot runs using actual agent movement and actions. UI tests inject Godot key events into the real main scene; they are not physical-device evidence. [Recorded implementation checks](../evidence/GODOT-NATIVE-2026-11-28.md).
@@ -133,7 +136,7 @@ The native suite includes 29 frozen Web reference snapshots, ownership/contentio
 
 ### Local OpenAI setup (Windows)
 
-Run ` .\tools\configure-agent.ps1` from the repository root to enter a key in a masked desktop dialog (`-Console` uses a hidden terminal prompt). The key is encrypted with Windows DPAPI for the current user and stored in ignored `.tools/agent-key.dpapi`; no plaintext key is saved. Nonsecret model settings go to `.tools/agent-config.json`. The preset is `gpt-5.6-luna`, reasoning `none`, input $0.20 / output $1.20 per million tokens, verified against the [model page](https://developers.openai.com/api/docs/models/gpt-5.6-luna) on November 28, 2026. Account model access still requires a live check.
+Run ` .\tools\configure-agent.ps1` from the repository root to enter a key in a masked desktop dialog (`-Console` uses a hidden terminal prompt). The key is encrypted with Windows DPAPI for the current user and stored in ignored `.tools/agent-key.dpapi`; no plaintext key is saved. Nonsecret model settings go to `.tools/agent-config.json`. The preset is `gpt-5.6-luna`, reasoning `none`, input $0.20 / output $1.20 per million tokens, verified against the [model page](https://developers.openai.com/api/docs/models/gpt-5.6-luna) on November 28, 2026. Access was exercised by the November 28 smoke; future access/performance is not guaranteed.
 
 ` .\tools\test-godot-agent.ps1` makes up to nine paid requests through the real native scene and provider, testing preference questions, recommendation branches and confirmed orders for Nico, Theo and Ava. It fails on fallback rather than treating authored dialogue as live success. The sanitized `.tools/agent-live-report.json` records dialogue, accepted decisions, usage and latency; it contains no key or raw provider body. Automated ordinary tests remain offline. A live report does not assert human readability or guarantee future response times.
 
@@ -167,6 +170,3 @@ godot --main-pack godot/build/SipDiary2.pck
 An optimized release executable requires matching Godot export templates, then `--export-release "Windows Desktop"`. The local development build can also pair the official portable Godot executable renamed `SipDiary2.exe` with the adjacent `SipDiary2.pck`; this is a runnable native development package, not a template-built optimized Gold release. Builds and engine binaries are ignored by Git.
 
 Still pending: creator visual approval, actual two-human keyboard and keyboard/gamepad acceptance, physical disconnect/reconnect checks, a human seven-day playthrough, real provider acceptance, and a production-template release package. Existing Web acceptance is not relabeled as native acceptance.
-
-
-

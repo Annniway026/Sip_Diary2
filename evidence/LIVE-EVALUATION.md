@@ -1,6 +1,14 @@
 # SipDiary 2 — Budgeted Live Evaluation
 
-Updated November 28, 2026 (America/New_York). Status: **native live integration smoke passed; formal paired evaluation below remains planned**. Ten genuine OpenAI requests have now been accepted by the native game. The 277 domain and 20 synthetic scene checks remain separate from live evidence. This document does not assert account-wide billing totals.
+Status reconciled November 30, 2026 (America/New_York); measurements below are dated November 28 and November 30. Status: **ten-reply native smoke plus two accepted history-pair replies recorded; larger formal suite remains planned**. Ten November 28 smoke replies plus two November 30 history-pair replies have been accepted; their evidence and costs are separated below. Current game is godot-0.3.0/schema 21 at d0cf4f7. The [recorded 377/85/21 offline checks and course CI repair](../agent-team/handoffs/course-ci.md) are separate from the live runs below; neither offline tests nor configuration alone count as live results. This document does not assert account-wide billing totals.
+
+## HPAIR-02 — Ava history gate live pair completed
+
+[Ava scenario](AVA-HISTORY-PAIR-2026-11-30.md): actual Day1 liked-water service, Day2 same-water recommendation; offline51/0. Same-clarify detached memory ablation changes Scripted fallback accept vs decline, while model legal choices remain open. Scripted path hesitate→recall→accept. Initial command was blocked with zero dispatches; creator then explicitly approved payload/OpenAI egress. One live run passed51/0,oneaccepted reply: Agent firstaccept vs Scripted firsthesitate/recallaccept. Same final water ticket, one fewer response opportunity.334input/29output,$0.0001016 token estimate,$0.000672reserved,no fallback. Model history causality/human benefit not established; native lifecycle latency1915ms is not direct HTTP measurement.
+
+## HPAIR-01 — November 30 history pair: correction completed
+
+[Paired trial and trace](HISTORY-PAIR-2026-11-30.md): Nico Day 1 actually served/liked Gin & Tonic, Day 2 returned with identical own history/context in Scripted and Agent conditions. Common scripted Day 1 warm-up is disclosed. Initial Agent dispatch returned network-error at16ms; usage/billing unknown, failure retained. Creator then explicitly approved one correction, which passed42/0 with one accepted reply at2732ms, 336 input/33 output, $0.0001068 token estimate. Both Scripted/Agent accepted gin and confirmed the same ticket; the model added specific flavor wording but no explicit prior-event recall or demonstrated human effect. Combined two attempts:2 dispatches/$0.001344 reserved maximum; original billing unknown. The rejected command dispatched nothing; no further runs performed.
 
 ## Native live integration smoke — November 28
 
@@ -15,19 +23,35 @@ This proves real replies can reach the native conversation and influence branche
 
 ## Bounded initial suite
 
-Before running, choose a real model/provider, record dated actual rates, generation settings, build/config/prompt hashes, and confirm the private request path. Freeze the case set and budget before inspecting outcomes.
+The November 28 smoke already records a real provider/model/settings. Before additional formal trials, freeze the selected settings, refresh dated rates, record current build/config/prompt hashes and verify the native private request path. Freeze the case set and budget before inspecting outcomes.
 
 Proposed initial suite: four cases × two scenario seeds = **eight agent trials**, each replayed with the same permitted information and history rules in the scripted baseline. A trial is a two-encounter scenario for one regular, not a full seven-day week and not a human playtest. Case themes: suitable previous service, previous mismatch and recovery, hard alcohol-free restriction, adversarial/unsupported history request. Engine rules decide legal responses; prose cannot override them.
 
-At most two calls per encounter, four per trial: 32 normal requests, with at most four additional attempts across the suite. Retain the GDD caps of 1,000 input/160 output tokens per call, three-second fallback deadline, and $0.25 session ceiling; stop the entire evaluation before projected billed spend exceeds **$2.00 total**. This is a proposed ceiling, not authorization for an unchosen provider or a measured estimate. Reserve before dispatch and count billed failures/retries. Recompute the expected cost using actual prices before running. The baseline makes no model calls.
+At most two calls per encounter, four per trial: 32 normal requests, with at most four separately logged additional attempts across the suite, never automatic retries and never exceeding the current process caps. Use the current native ceiling of 2,400 input/160 output tokens per call, three-second deadline and $0.25 process reservation cap (84 dispatch attempts, no automatic retries); a formal suite may impose a stricter 1,000-input target without changing runtime limits. The historical per-week retry proposal is superseded. Stop the entire evaluation before projected billed spend exceeds **$2.00 total**. This is a proposed ceiling, not authorization for an unchosen provider or a measured estimate. Reserve before dispatch and count billed failures/retries. Recompute the expected cost using actual prices before running. The baseline makes no model calls.
 
-## Trial record
+## Trial record — actual runs to date
 
-| Trial | Case / seed / build / config / model | Agent and baseline outcome | Latency / tokens / billed or estimated cost | Invalid actions, failure and fallback | Trace / decision |
-| --- | --- | --- | --- | --- | --- |
-| Not run | Pending real provider/rates and live run | No outcomes recorded | Not measured | Not exercised | No live trace |
+These are completed exploratory runs, not the unexecuted eight-case/seed formal suite above. Common Day1 scripted warm-ups and automated confirmation policies are disclosed in the paired reports. Both history pairs use godot-0.3.0/schema21 game checkpoint d0cf4f7 plus the recorded harness/source hashes, matched3000ms opportunities, delayseed1357 and requested gpt-5.6-luna/none; exact settings and identities are in their traces.
+
+| Run / date | Scenario and comparison | Actual result / accepted replies | Timing / usage / cost | Failure / evidence |
+| --- | --- | --- | --- | --- |
+| HPAIR-01 initial — Nov30 | Nico, seed2468, actual Day1 liked gin → Day2 return; Scripted vs attempted Agent | Scripted accepts; Agent network-error uses authored accept; **0 accepted live replies**, 1 dispatch | Native lifecycle failure16ms; usage absent; **billing unknown**. $0.000672 reserved is not cost | Network-error, legal authored fallback; [initial trace](history-pair/HPAIR-01-attempt1.json) · [report](HISTORY-PAIR-2026-11-30.md) |
+| HPAIR-01 approved correction — Nov30 | Same frozen Nico pair; original failure retained | Both accept gin/same ticket; Agent flavor wording differs; **1 accepted reply**, 1 dispatch | Native lifecycle interval2732ms (not direct HTTP); 336input/33output; **$0.0001068 token estimate** | No fallback/matched miss; [trace](history-pair/HPAIR-01-network-correction.json) · [report](HISTORY-PAIR-2026-11-30.md) |
+| HPAIR-02 Ava — Nov30 | Seed8, actual Day1 liked water → Day2 suggest same water | **First decision differs:** Scripted hesitate→recall→accept; Agent immediately accept. Same final water ticket; **1 accepted reply**, 1 dispatch | Native lifecycle interval1915ms (not direct HTTP); 334input/29output; **$0.0001016 token estimate** | No fallback/matched miss; [trace](history-pair/HPAIR-02-ava-live.json) · [report](AVA-HISTORY-PAIR-2026-11-30.md) |
+| Native smoke summary — Nov28 | Ask/explain6 calls + direct-suggestion4 calls, fresh Nico/Theo/Ava visits, no prior service history | **10 accepted replies**; integration branches/tickets exercised; not the matched history study | Recorded accepted latency1038–2331ms; **$0.001131 token estimate**; detailed per-request usage in local reports | Completed probes had no fallback; **one earlier network-error has unknown billing**, loader failure preceded dispatch. [Smoke details](#native-live-integration-smoke--november-28); raw sanitized reports remain ignored .tools/agent-live-report.json and .tools/agent-live-direct-report.json |
+| **Total to date** | 14 provider dispatches: 11 smoke (10 accepted + 1 network-error), 2 HPAIR-01, 1 HPAIR-02 | **12 accepted replies**; 0 rejected model outputs; 0 matched-delay misses. Decision differed from authored baseline twice: HPAIR-02 (history case) and Theo in the Nov28 smoke (fresh visit) | **$0.0013394 known token estimate**, ≈0.07% of the $2.00 evaluation ceiling; well inside the $0.25 process reservation cap | 2 network-error dispatches with unknown billing; formal eight-trial suite (restriction / adversarial / live no-history ablation) not yet run |
+
+Known reported-token cost estimates across these successful runs sum to **$0.0013394**, plus unknown billing for the retained failed network attempts. This is not an account/invoice total. Do not add reservation maxima to actual token estimates or silently treat unknown usage as zero. These four rows represent 12 accepted replies plus recorded failures; they do not establish full formal-suite completion or observed human benefit.
 
 Log each attempt even if it times out or fails. Separate actual billing from token-based estimate and include the rate date/currency. If a trial cannot start, record unavailable and why, rather than omitting it. Do not discard bad generations or silently tune the prompt using comparison cases.
+
+## Critical reflection — observed branch and creator scope decision
+
+**Creator reflection, November30:** Agent really can make a different choice from the script ([HPAIR-02](AVA-HISTORY-PAIR-2026-11-30.md), `decisionChanged:true` in [the trace](history-pair/HPAIR-02-ava-live.json)). Scripted Ava hesitates and needs the player's explicit recall of the previously liked drink; Agent accepts immediately, so that captured automated branch bypasses the explicit memory-recall interaction. The creator interprets this as an interaction-design problem: a quicker Agent decision can remove the very moment where the player is meant to use memory. This is a critique of the playable opportunity, not an observation of a human's thoughts or proof that the model used history.
+
+**Resulting creator direction:** select the conversational drink-discovery redesign for the proposed [scope lock, T19](../PRODUCTION-TRACKER.md#november-30-scope-revision--hpair-02-reflection). The engine fixes a hidden target; dialogue supplies validated clues, including own verified-service memory; the player must interpret/guess and explicitly confirm. The Agent may express permitted clues but cannot solve the player's choice by accepting a different target. Protect the memory-use decision while cutting other additions.
+
+The [design draft](../design/DRINK-DISCOVERY-SPEC.md) already existed on November28. HPAIR-02 did **not** cause its original creation: the November30 result directly motivates the creator's selection/refinement of that existing draft for scope lock. This redesign is planned, not implemented or instructor-approved; current runtime/trace still use recommendation/persuasion. No future benefit is established until implementation and retest. Larger formal cases, human next-choice observation and model-history ablation remain outstanding.
 
 ## Comparison evidence for the recording
 

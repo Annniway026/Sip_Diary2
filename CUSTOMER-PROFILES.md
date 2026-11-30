@@ -1,5 +1,7 @@
 # Customer profile system
 
+> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](PRODUCTION-TRACKER.md).
+
 Build `p06-0.10.0` · profile format `schemaVersion: 1` · catalog `customer-profiles-v2`.
 
 There are **20 recurring individuals**, all first encountered as strangers with shared team familiarity 0. `regular` is an internal recurring-profile category, not an assertion that the player knows them. The generic `walkin` fallback is a separate archetype and is not a twenty-first individual in the visit rotation.

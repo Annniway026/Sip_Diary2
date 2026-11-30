@@ -26,9 +26,9 @@ Before-deadline delivery pays; equal/after expire without payment. Repeated deli
 
 The additional reviewer notes document CLI initialization failure and the distinction between sandbox enforcement and instruction-level restrictions. Successful CLI inference and timeout kill path are not verified. The actual desktop pair did execute. Physical hardware, human urgency/readability, live customer comparison, remote CI and course-gate approval remain unverified. Reader Section 5.2 extension-format acceptance has not been rechecked against the original text.
 
-## Creator decision — pending
+## Creator decision — recorded
 
-- Decision: **not yet recorded** (accept / revise / reject).
-- Date and reason: pending creator response.
-- Integration / publication: not performed.
-- Recording timestamp and remote CI URL: not produced by this handoff.
+- Decision: accept
+- Date and reason: November 30, 2026. Accepted because the independent reviewer reproduced the native checks (288/0 native, 24/0 UI, 21/0 pressure) on matching input hashes with no blocking findings, and the deadline-precedence, single-payment and single-settlement behavior matches GDD Section 9.3. No production-rule change was required, so the focused regression tests are kept as the acceptance baseline.
+- Integration / publication: Integrated on personal repository `main` in commit `d0cf4f7` (pushed November 30, 2026). Transfer to the course repository `columbia-university-ai-games/final-Annniway026` is pending.
+- Recording timestamp and remote CI URL: Remote CI passed on `d0cf4f7` — Deterministic tests https://github.com/Annniway026/Sip_Diary2/actions/runs/46487821332 · Native Godot checks https://github.com/Annniway026/Sip_Diary2/actions/runs/46487821269. Recording timestamp: pending (to be added after capture).

@@ -1,5 +1,7 @@
 # P05 timed service
 
+> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](PRODUCTION-TRACKER.md).
+
 **Latest — November 27, `p05-0.8.0`:** [Five-slot workbench and planning acceptance](evidence/P05-workbench-planning-2026-11-27.md). HANDOFF removed; separate take/place controls; cup-owned progress; any-stage sink disposal; unlimited in-game daily planning; both current-version confirmations required, invalidated by edits. Schema 9 and Agent v4. 57 local checks passed; browser access unavailable, so visual/creator acceptance remains pending. Earlier timed-planning and tray descriptions are historical.
 
 **Latest map revision — November 26:** `p05-0.7.0`, map `perimeter-blockout-v1`. [Layout, verification and creator retest](evidence/P05-map-blockout-2026-11-26.md). Seven walkable rectangular areas, nearest-edge interaction/highlight, ingredients collected/measured at INGREDIENTS, updated Agent handoff approaches. Fifty-five local checks pass. Actual browser reception → material collection → handoff → payment was observed; revised human difficulty and route acceptance remain pending. Earlier build notes below are historical.

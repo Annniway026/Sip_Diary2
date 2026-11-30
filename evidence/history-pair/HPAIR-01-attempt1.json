@@ -1,0 +1,4038 @@
+{
+  "attempts": 1,
+  "checks": 42,
+  "dryRun": false,
+  "failures": [
+    "at least one genuine Agent reply accepted"
+  ],
+  "kind": "native-two-day-history-pair",
+  "limitations": [
+    "common scripted Day 1 warm-up",
+    "domain harness positions player at stations",
+    "automation chooses; no observed human next action",
+    "one pair only; not eight-trial evaluation"
+  ],
+  "reservedUsd": 0.000672,
+  "samples": [
+    {
+      "commonDay1Mode": "authored",
+      "condition": "authored",
+      "confirmedDrink": "gin",
+      "context": {
+        "action": "suggest",
+        "affinity": "preferred",
+        "asked": false,
+        "clue": "I like clean, botanical flavors.",
+        "drink": "Gin & Tonic",
+        "flavor": "botanical, crisp and sparkling",
+        "originalDrink": "Sparkling Water",
+        "playerText": "Would you try Gin & Tonic for a change?",
+        "preferences": {
+          "disliked": [],
+          "liked": [
+            "botanical",
+            "light"
+          ]
+        },
+        "traits": {
+          "archetype": "curious",
+          "explanationNeed": 0.0,
+          "familiarityNeed": 0.0,
+          "novelty": 3.0,
+          "pressureSensitivity": 1.0
+        },
+        "transcript": [],
+        "turnsRemaining": 2,
+        "verifiedHistory": [
+          {
+            "day": 1,
+            "drink": "Gin & Tonic",
+            "feedback": "liked",
+            "outcome": "served"
+          }
+        ]
+      },
+      "day1History": [
+        {
+          "confirmed": true,
+          "conversation": [
+            {
+              "action": "suggest",
+              "at": 3.0,
+              "decision": "accept",
+              "drink": "gin",
+              "eventIds": [],
+              "id": "order-1-dialogue-1",
+              "playerId": 1,
+              "playerText": "Would you try Gin & Tonic for a change?",
+              "text": "That sounds interesting. Let me try it!"
+            }
+          ],
+          "customerId": "nico",
+          "day": 1,
+          "drink": "gin",
+          "familiarityAfter": 1,
+          "familiarityBefore": 0,
+          "feedback": "liked",
+          "id": "order-1-outcome",
+          "nameRevealed": false,
+          "offers": [
+            {
+              "at": 3.0,
+              "drink": "gin",
+              "id": "order-1-offer-1",
+              "responseId": "accept"
+            }
+          ],
+          "orderId": "order-1",
+          "outcome": "served",
+          "reason": "delivered",
+          "trustAfter": 2,
+          "trustBefore": 1,
+          "waitSeconds": 3.0
+        }
+      ],
+      "day2Transcript": [
+        {
+          "action": "suggest",
+          "at": 6.0,
+          "decision": "accept",
+          "drink": "gin",
+          "eventIds": [],
+          "id": "order-2-dialogue-1",
+          "playerId": 1,
+          "playerText": "Would you try Gin & Tonic for a change?",
+          "text": "That sounds interesting. Let me try it!"
+        }
+      ],
+      "firstChoices": [
+        {
+          "id": "ask",
+          "text": "What matters most to you in a drink tonight?"
+        },
+        {
+          "drink": "gin",
+          "id": "suggest",
+          "text": "Would you try Gin & Tonic for a change?"
+        }
+      ],
+      "opening": {
+        "eventIds": [],
+        "playerId": 1,
+        "responseId": "opening",
+        "speaker": "customer",
+        "stage": "choice",
+        "text": "I like clean, botanical flavors. A Sparkling Water, perhaps?"
+      },
+      "requests": [],
+      "returnMemory": {
+        "drink": "gin",
+        "feedback": "liked",
+        "id": "order-1-outcome",
+        "outcome": "served",
+        "text": "On day 1, you served me Gin & Tonic. I liked it."
+      },
+      "session": {
+        "arrivalSeed": 2468,
+        "build": "godot-0.3.0",
+        "buildHash": "4f8b16eb46732bf11a4457728eb2af0cf4161ca3a43f18d819abf4ee504f7802",
+        "buildHashBasis": "native-source-manifest-v1",
+        "comparison": {
+          "condition": "scripted",
+          "conditionOrder": 1,
+          "delaySamplesMs": [
+            3000
+          ],
+          "delayScheduleAlgorithm": "sha256-slot-v1",
+          "delayScheduleSeed": 1357,
+          "pairId": "HPAIR-01",
+          "responseDelayMode": "matched",
+          "scenarioSeed": 2468
+        },
+        "configurationHash": "7580b27540e60cf479d1e5b57df3c5a40d6df5ca4950a208301402aac5917676",
+        "controllers": [
+          "keyboard",
+          "keyboard"
+        ],
+        "evidenceKind": "godot-session",
+        "pendingReplies": [],
+        "promptHash": "1328a2ec654c46ee26145b5fd8e48610e0e1ce58550f176088ee62ef124f38ba",
+        "records": [
+          {
+            "activeMs": 0,
+            "day": 1,
+            "drink": "water",
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "recipe_tutorial_seen"
+          },
+          {
+            "action": {
+              "type": "tutorial-next"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "activeMs": 0,
+            "day": 1,
+            "drink": "gin",
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "recipe_tutorial_seen"
+          },
+          {
+            "action": {
+              "type": "tutorial-next"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "menu": [
+                "water",
+                "gin"
+              ],
+              "type": "menu"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "ingredient": "gin",
+              "quantity": 4,
+              "type": "draft"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "ingredient": "tonic",
+              "quantity": 4,
+              "type": "draft"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "ingredient": "lime_slice",
+              "quantity": 4,
+              "type": "draft"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "ingredient": "soda",
+              "quantity": 4,
+              "type": "draft"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "type": "ready"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "activeMs": 0,
+            "day": 1,
+            "frame": 0,
+            "type": "bar_opened"
+          },
+          {
+            "action": {
+              "type": "ready"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 2,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "frame": 0,
+            "orderId": "order-1",
+            "seatId": "seat-1",
+            "seatedAt": 3.0,
+            "type": "customer_seat_chosen"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "customerNumber": 1,
+            "day": 1,
+            "drink": "water",
+            "frame": 0,
+            "orderId": "order-1",
+            "type": "customer_arrived"
+          },
+          {
+            "activeMs": 0,
+            "clue": "I like clean, botanical flavors.",
+            "customerId": "nico",
+            "frame": 0,
+            "orderId": "order-1",
+            "type": "customer_clue"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "frame": 0,
+            "orderId": "order-1",
+            "playerId": 1,
+            "type": "conversation_started"
+          },
+          {
+            "activeMs": 0,
+            "at": 3.0,
+            "customerId": "nico",
+            "drink": "gin",
+            "frame": 0,
+            "id": "order-1-offer-1",
+            "orderId": "order-1",
+            "responseId": "accept",
+            "type": "customer_offer"
+          },
+          {
+            "action": "suggest",
+            "activeMs": 0,
+            "at": 3.0,
+            "customerId": "nico",
+            "decision": "accept",
+            "drink": "gin",
+            "eventIds": [],
+            "frame": 0,
+            "id": "order-1-dialogue-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "playerText": "Would you try Gin & Tonic for a change?",
+            "text": "That sounds interesting. Let me try it!",
+            "type": "conversation_turn"
+          },
+          {
+            "action": "received",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": "",
+            "itemId": "",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 1,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 4,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 4,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "glass",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": 1,
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 2,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 4,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 4,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "iced",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": 1,
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 3,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 4,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 4,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "activeMs": 0,
+            "frame": 0,
+            "ingredient": "gin",
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "stage": 3,
+            "type": "ingredient_added"
+          },
+          {
+            "action": "added_gin",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": 1,
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 3,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 4,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "activeMs": 0,
+            "frame": 0,
+            "ingredient": "tonic",
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "stage": 3,
+            "type": "ingredient_added"
+          },
+          {
+            "action": "measured",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": 1,
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 4,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "placed",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": "slot-1",
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 4,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "built",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": "slot-1",
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 5,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "poured",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": "slot-1",
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 6,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "garnished",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": "slot-1",
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 7,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "picked_up",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": 1,
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 7,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "feedback": "liked",
+            "frame": 0,
+            "orderId": "order-1",
+            "type": "customer_feedback"
+          },
+          {
+            "activeMs": 0,
+            "confirmed": true,
+            "conversation": [
+              {
+                "action": "suggest",
+                "at": 3.0,
+                "decision": "accept",
+                "drink": "gin",
+                "eventIds": [],
+                "id": "order-1-dialogue-1",
+                "playerId": 1,
+                "playerText": "Would you try Gin & Tonic for a change?",
+                "text": "That sounds interesting. Let me try it!"
+              }
+            ],
+            "customerId": "nico",
+            "day": 1,
+            "drink": "gin",
+            "familiarityAfter": 1,
+            "familiarityBefore": 0,
+            "feedback": "liked",
+            "frame": 0,
+            "id": "order-1-outcome",
+            "nameRevealed": false,
+            "offers": [
+              {
+                "at": 3.0,
+                "drink": "gin",
+                "id": "order-1-offer-1",
+                "responseId": "accept"
+              }
+            ],
+            "orderId": "order-1",
+            "outcome": "served",
+            "reason": "delivered",
+            "trustAfter": 2,
+            "trustBefore": 1,
+            "type": "relationship_outcome",
+            "waitSeconds": 3.0
+          },
+          {
+            "action": "delivered",
+            "activeMs": 0,
+            "cash": 95,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": "customer",
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 8,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "reason": "no_dirty_cup",
+            "type": "interaction_missed"
+          },
+          {
+            "activeMs": 0,
+            "frame": 0,
+            "itemIds": [
+              "drink-1"
+            ],
+            "orderId": "order-1",
+            "seatId": "seat-1",
+            "type": "seat_dirty"
+          },
+          {
+            "action": "dirty_cup_collected",
+            "activeMs": 0,
+            "cash": 95,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": 1,
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 8,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "washed",
+            "activeMs": 0,
+            "cash": 95,
+            "customerId": "",
+            "frame": 0,
+            "holder": "washed",
+            "itemId": "drink-1",
+            "orderId": "",
+            "playerId": 1,
+            "prepStep": 0,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "type": "pos_opened"
+          },
+          {
+            "activeMs": 0,
+            "cash": 85,
+            "closedAtSeconds": 13.0,
+            "day": 1,
+            "dirtySeats": 0,
+            "endShiftRequested": true,
+            "endedEarly": true,
+            "frame": 0,
+            "lost": 0,
+            "overtimeSeconds": 0.0,
+            "profit": -15,
+            "purchases": 20,
+            "rent": 10,
+            "sales": 15,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "tips": 0,
+            "type": "shift_settled",
+            "unadmitted": 2,
+            "unserved": 0,
+            "waste": {}
+          },
+          {
+            "action": {
+              "type": "end-shift"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "type": "next"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "activeMs": 0,
+            "day": 2,
+            "drink": "daiquiri",
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "recipe_tutorial_seen"
+          },
+          {
+            "action": {
+              "type": "tutorial-next"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "menu": [
+                "water",
+                "gin"
+              ],
+              "type": "menu"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "type": "ready"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "activeMs": 0,
+            "day": 2,
+            "frame": 0,
+            "type": "bar_opened"
+          },
+          {
+            "action": {
+              "type": "ready"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 2,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "frame": 0,
+            "orderId": "order-2",
+            "seatId": "seat-1",
+            "seatedAt": 3.0,
+            "type": "customer_seat_chosen"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "customerNumber": 2,
+            "day": 2,
+            "drink": "water",
+            "frame": 0,
+            "orderId": "order-2",
+            "type": "customer_arrived"
+          },
+          {
+            "activeMs": 0,
+            "clue": "I like clean, botanical flavors.",
+            "customerId": "nico",
+            "frame": 0,
+            "orderId": "order-2",
+            "type": "customer_clue"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "frame": 0,
+            "orderId": "order-2",
+            "playerId": 1,
+            "type": "conversation_started"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "day": 2,
+            "frame": 0,
+            "latencyMs": null,
+            "orderId": "order-2",
+            "patienceExemptMs": 0,
+            "pendingMs": 0,
+            "phase": "service",
+            "promptHash": null,
+            "providerOutcome": null,
+            "providerResponseId": null,
+            "replyKind": "conversation",
+            "requestId": null,
+            "requestedModel": null,
+            "resolvedModel": null,
+            "scheduleKey": [
+              2,
+              1,
+              "conversation",
+              1
+            ],
+            "scheduledAtShiftMs": 6000,
+            "scheduledDelayMs": 3000,
+            "type": "customer_reply_scheduled",
+            "usage": {}
+          },
+          {
+            "activeMs": 0,
+            "authoredDecision": "accept",
+            "customerId": "nico",
+            "day": 2,
+            "decision": "accept",
+            "decisionChanged": false,
+            "displayedAtShiftMs": 6000,
+            "frame": 0,
+            "latencyMs": null,
+            "matchedDelayMiss": false,
+            "orderId": "order-2",
+            "patienceExemptMs": 3000,
+            "pendingMs": 3000,
+            "phase": "service",
+            "promptHash": null,
+            "providerOutcome": null,
+            "providerResponseId": null,
+            "reason": "",
+            "replyKind": "conversation",
+            "replySource": "scripted",
+            "requestId": null,
+            "requestedModel": null,
+            "resolvedModel": null,
+            "responseId": "accept",
+            "scheduleKey": [
+              2,
+              1,
+              "conversation",
+              1
+            ],
+            "scheduledAtShiftMs": 6000,
+            "scheduledDelayMs": 3000,
+            "type": "customer_scripted_reply",
+            "usage": {},
+            "validation": "not-requested"
+          },
+          {
+            "activeMs": 0,
+            "at": 6.0,
+            "customerId": "nico",
+            "drink": "gin",
+            "frame": 0,
+            "id": "order-2-offer-1",
+            "orderId": "order-2",
+            "responseId": "accept",
+            "type": "customer_offer"
+          },
+          {
+            "action": "suggest",
+            "activeMs": 0,
+            "at": 6.0,
+            "customerId": "nico",
+            "decision": "accept",
+            "drink": "gin",
+            "eventIds": [],
+            "frame": 0,
+            "id": "order-2-dialogue-1",
+            "orderId": "order-2",
+            "playerId": 1,
+            "playerText": "Would you try Gin & Tonic for a change?",
+            "text": "That sounds interesting. Let me try it!",
+            "type": "conversation_turn"
+          },
+          {
+            "action": "received",
+            "activeMs": 0,
+            "cash": 85,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": "",
+            "itemId": "",
+            "orderId": "order-2",
+            "playerId": 1,
+            "prepStep": 1,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          }
+        ],
+        "runConfiguration": {
+          "customerMode": "authored",
+          "customerProvider": {
+            "inputUsdPerMillion": 0.2,
+            "model": "gpt-5.6-luna",
+            "outputUsdPerMillion": 1.2,
+            "reasoningEffort": "none"
+          },
+          "dailyCustomers": 3,
+          "days": 2,
+          "dialoguePilot": true,
+          "engine": "Godot",
+          "map": "compact-colliders-v1",
+          "native": true
+        },
+        "schemaVersion": 21,
+        "sessionId": "godot-1796078026-770501",
+        "startedAt": "2026-11-30T22:33:46",
+        "summary": {
+          "dualInteractions": 0,
+          "dualMoveSeconds": 0.0,
+          "service": {
+            "cash": 85,
+            "day": 2,
+            "items": [
+              {
+                "consumed": {
+                  "gin": 1,
+                  "tonic": 1
+                },
+                "customerId": "nico",
+                "deliveredBy": 1,
+                "deliveredTo": "nico",
+                "dirty": false,
+                "holder": "washed",
+                "id": "drink-1",
+                "invalid": false,
+                "orderId": "order-1",
+                "prepStep": 8,
+                "preparedBy": 1,
+                "recipe": "gin"
+              }
+            ],
+            "ledger": [
+              {
+                "amount": -20,
+                "balance": 80,
+                "day": 1,
+                "id": 1,
+                "reference": "purchase-1",
+                "type": "purchase"
+              },
+              {
+                "amount": 15,
+                "balance": 95,
+                "day": 1,
+                "id": 2,
+                "reference": "order-1",
+                "type": "sale"
+              },
+              {
+                "amount": -10,
+                "balance": 85,
+                "day": 1,
+                "id": 3,
+                "reference": "rent-1",
+                "type": "rent"
+              },
+              {
+                "amount": 0,
+                "balance": 85,
+                "day": 2,
+                "id": 4,
+                "reference": "purchase-2",
+                "type": "purchase"
+              }
+            ],
+            "orders": [
+              {
+                "admittedAt": 0.0,
+                "arrivalSlot": 1,
+                "attempts": 1,
+                "confirmedAt": 3.0,
+                "consumed": {
+                  "gin": 1,
+                  "tonic": 1
+                },
+                "conversation": {
+                  "asked": false,
+                  "decision": "accept",
+                  "memory": {},
+                  "originalDrink": "water",
+                  "owner": 1,
+                  "phase": "ready",
+                  "proposedDrink": "gin",
+                  "revision": 1,
+                  "transcript": [
+                    {
+                      "action": "suggest",
+                      "at": 3.0,
+                      "decision": "accept",
+                      "drink": "gin",
+                      "eventIds": [],
+                      "id": "order-1-dialogue-1",
+                      "playerId": 1,
+                      "playerText": "Would you try Gin & Tonic for a change?",
+                      "text": "That sounds interesting. Let me try it!"
+                    }
+                  ],
+                  "turns": 1
+                },
+                "customerId": "nico",
+                "customerNumber": 1,
+                "customerRoute": [
+                  {
+                    "x": 1200.0,
+                    "y": 380.0
+                  },
+                  {
+                    "x": 676.0,
+                    "y": 380.0
+                  },
+                  {
+                    "x": 676.0,
+                    "y": 445.0
+                  }
+                ],
+                "customerWaitBonus": 0.0,
+                "day": 1,
+                "dialogue": {
+                  "eventIds": [],
+                  "playerId": 1,
+                  "responseId": "accept",
+                  "speaker": "customer",
+                  "stage": "confirmed",
+                  "text": "That sounds interesting. Let me try it!"
+                },
+                "discarded": {},
+                "drink": "gin",
+                "feedback": "liked",
+                "finishedDrinkingAt": 13.0,
+                "id": "order-1",
+                "ingredients": {
+                  "gin": 1,
+                  "tonic": 1
+                },
+                "itemId": "drink-1",
+                "offers": [
+                  {
+                    "at": 3.0,
+                    "drink": "gin",
+                    "id": "order-1-offer-1",
+                    "responseId": "accept"
+                  }
+                ],
+                "owner": 0,
+                "patienceBudget": 110,
+                "prepStep": 8,
+                "price": 15.0,
+                "recipe": "Gin & Tonic",
+                "regularId": "nico",
+                "relationshipRecorded": true,
+                "requestObserved": true,
+                "resolvedAt": 3.0,
+                "seatId": "seat-1",
+                "seatedAt": 3.0,
+                "status": "paid",
+                "stepChangedAt": 3.0,
+                "walkStartedAt": 0.0,
+                "waterPatienceBonus": 0.0
+              },
+              {
+                "admittedAt": 0.0,
+                "arrivalSlot": 1,
+                "attempts": 0,
+                "confirmedAt": 6.002,
+                "consumed": {},
+                "conversation": {
+                  "asked": false,
+                  "decision": "accept",
+                  "memory": {
+                    "drink": "gin",
+                    "feedback": "liked",
+                    "id": "order-1-outcome",
+                    "outcome": "served",
+                    "text": "On day 1, you served me Gin & Tonic. I liked it."
+                  },
+                  "originalDrink": "water",
+                  "owner": 1,
+                  "phase": "ready",
+                  "proposedDrink": "gin",
+                  "revision": 1,
+                  "transcript": [
+                    {
+                      "action": "suggest",
+                      "at": 6.0,
+                      "decision": "accept",
+                      "drink": "gin",
+                      "eventIds": [],
+                      "id": "order-2-dialogue-1",
+                      "playerId": 1,
+                      "playerText": "Would you try Gin & Tonic for a change?",
+                      "text": "That sounds interesting. Let me try it!"
+                    }
+                  ],
+                  "turns": 1
+                },
+                "customerId": "nico",
+                "customerNumber": 2,
+                "customerReplyPending": false,
+                "customerRoute": [
+                  {
+                    "x": 1200.0,
+                    "y": 380.0
+                  },
+                  {
+                    "x": 676.0,
+                    "y": 380.0
+                  },
+                  {
+                    "x": 676.0,
+                    "y": 445.0
+                  }
+                ],
+                "customerWaitBonus": 3.0,
+                "day": 2,
+                "dialogue": {
+                  "eventIds": [],
+                  "playerId": 1,
+                  "responseId": "accept",
+                  "speaker": "customer",
+                  "stage": "confirmed",
+                  "text": "That sounds interesting. Let me try it!"
+                },
+                "discarded": {},
+                "drink": "gin",
+                "id": "order-2",
+                "ingredients": {
+                  "gin": 1,
+                  "tonic": 1
+                },
+                "itemId": "",
+                "offers": [
+                  {
+                    "at": 6.0,
+                    "drink": "gin",
+                    "id": "order-2-offer-1",
+                    "responseId": "accept"
+                  }
+                ],
+                "owner": 0,
+                "patienceBudget": 110,
+                "prepStep": 1,
+                "price": 15.0,
+                "recipe": "Gin & Tonic",
+                "regularId": "nico",
+                "requestObserved": true,
+                "seatId": "seat-1",
+                "seatedAt": 3.0,
+                "status": "open",
+                "stepChangedAt": 6.002,
+                "walkStartedAt": 0.0,
+                "waterPatienceBonus": 0.0
+              }
+            ],
+            "payments": [
+              {
+                "amount": 15.0,
+                "customerId": "nico",
+                "itemId": "drink-1",
+                "orderId": "order-1",
+                "playerId": 1,
+                "recipe": "gin",
+                "seatId": "seat-1"
+              }
+            ],
+            "phase": "service",
+            "receipts": [
+              {
+                "cash": 85,
+                "closedAtSeconds": 13.0,
+                "day": 1,
+                "dirtySeats": 0,
+                "endShiftRequested": true,
+                "endedEarly": true,
+                "lost": 0,
+                "overtimeSeconds": 0.0,
+                "profit": -15,
+                "purchases": 20,
+                "rent": 10,
+                "sales": 15,
+                "stock": {
+                  "bitters": 0,
+                  "campari": 0,
+                  "cherry": 0,
+                  "coffee_beans": 0,
+                  "coffee_liqueur": 0,
+                  "espresso": 0,
+                  "gin": 3,
+                  "lime": 0,
+                  "lime_slice": 4,
+                  "mint": 0,
+                  "orange": 0,
+                  "plain_water": 0,
+                  "rum": 0,
+                  "salt": 0,
+                  "soda": 4,
+                  "sugar": 0,
+                  "sugar_cube": 0,
+                  "syrup": 0,
+                  "tequila": 0,
+                  "tonic": 3,
+                  "triple_sec": 0,
+                  "vermouth": 0,
+                  "vodka": 0,
+                  "whiskey": 0
+                },
+                "tips": 0,
+                "unadmitted": 2,
+                "unserved": 0,
+                "waste": {}
+              }
+            ],
+            "relationships": {
+              "ava": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "cleo": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "eden": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "felix": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "hugo": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "iris": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "jules": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "kai": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "lena": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "leo": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "milo": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "mina": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "nico": {
+                "discovered": true,
+                "encounters": [
+                  {
+                    "confirmed": true,
+                    "conversation": [
+                      {
+                        "action": "suggest",
+                        "at": 3.0,
+                        "decision": "accept",
+                        "drink": "gin",
+                        "eventIds": [],
+                        "id": "order-1-dialogue-1",
+                        "playerId": 1,
+                        "playerText": "Would you try Gin & Tonic for a change?",
+                        "text": "That sounds interesting. Let me try it!"
+                      }
+                    ],
+                    "customerId": "nico",
+                    "day": 1,
+                    "drink": "gin",
+                    "familiarityAfter": 1,
+                    "familiarityBefore": 0,
+                    "feedback": "liked",
+                    "id": "order-1-outcome",
+                    "nameRevealed": false,
+                    "offers": [
+                      {
+                        "at": 3.0,
+                        "drink": "gin",
+                        "id": "order-1-offer-1",
+                        "responseId": "accept"
+                      }
+                    ],
+                    "orderId": "order-1",
+                    "outcome": "served",
+                    "reason": "delivered",
+                    "trustAfter": 2,
+                    "trustBefore": 1,
+                    "waitSeconds": 3.0
+                  }
+                ],
+                "familiarity": 1,
+                "firstNumber": 1,
+                "summary": {
+                  "lost": 0,
+                  "served": 1,
+                  "unserved": 0,
+                  "visits": 1
+                },
+                "trust": 2
+              },
+              "noor": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "oscar": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "remy": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "rowan": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "sora": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "theo": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "yuna": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              }
+            },
+            "result": "",
+            "seats": [
+              {
+                "cupId": "",
+                "customerId": "nico",
+                "dirtyCupIds": [],
+                "id": "seat-1",
+                "kind": "bar",
+                "orderId": "order-2",
+                "state": "Occupied"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-2",
+                "kind": "bar",
+                "orderId": "",
+                "state": "Empty"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-6",
+                "kind": "bar",
+                "orderId": "",
+                "state": "Empty"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-7",
+                "kind": "bar",
+                "orderId": "",
+                "state": "Empty"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-8",
+                "kind": "bar",
+                "orderId": "",
+                "state": "Empty"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-9",
+                "kind": "bar",
+                "orderId": "",
+                "state": "Empty"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-3",
+                "kind": "table",
+                "orderId": "",
+                "state": "Empty"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-4",
+                "kind": "table",
+                "orderId": "",
+                "state": "Empty"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-5",
+                "kind": "table",
+                "orderId": "",
+                "state": "Empty"
+              }
+            ],
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "commonDay1Mode": "authored",
+      "condition": "agent",
+      "confirmedDrink": "gin",
+      "context": {
+        "action": "suggest",
+        "affinity": "preferred",
+        "asked": false,
+        "clue": "I like clean, botanical flavors.",
+        "drink": "Gin & Tonic",
+        "flavor": "botanical, crisp and sparkling",
+        "originalDrink": "Sparkling Water",
+        "playerText": "Would you try Gin & Tonic for a change?",
+        "preferences": {
+          "disliked": [],
+          "liked": [
+            "botanical",
+            "light"
+          ]
+        },
+        "traits": {
+          "archetype": "curious",
+          "explanationNeed": 0.0,
+          "familiarityNeed": 0.0,
+          "novelty": 3.0,
+          "pressureSensitivity": 1.0
+        },
+        "transcript": [],
+        "turnsRemaining": 2,
+        "verifiedHistory": [
+          {
+            "day": 1,
+            "drink": "Gin & Tonic",
+            "feedback": "liked",
+            "outcome": "served"
+          }
+        ]
+      },
+      "day1History": [
+        {
+          "confirmed": true,
+          "conversation": [
+            {
+              "action": "suggest",
+              "at": 3.0,
+              "decision": "accept",
+              "drink": "gin",
+              "eventIds": [],
+              "id": "order-1-dialogue-1",
+              "playerId": 1,
+              "playerText": "Would you try Gin & Tonic for a change?",
+              "text": "That sounds interesting. Let me try it!"
+            }
+          ],
+          "customerId": "nico",
+          "day": 1,
+          "drink": "gin",
+          "familiarityAfter": 1,
+          "familiarityBefore": 0,
+          "feedback": "liked",
+          "id": "order-1-outcome",
+          "nameRevealed": false,
+          "offers": [
+            {
+              "at": 3.0,
+              "drink": "gin",
+              "id": "order-1-offer-1",
+              "responseId": "accept"
+            }
+          ],
+          "orderId": "order-1",
+          "outcome": "served",
+          "reason": "delivered",
+          "trustAfter": 2,
+          "trustBefore": 1,
+          "waitSeconds": 3.0
+        }
+      ],
+      "day2Transcript": [
+        {
+          "action": "suggest",
+          "at": 6.0,
+          "decision": "accept",
+          "drink": "gin",
+          "eventIds": [],
+          "id": "order-2-dialogue-1",
+          "playerId": 1,
+          "playerText": "Would you try Gin & Tonic for a change?",
+          "text": "That sounds interesting. Let me try it!"
+        }
+      ],
+      "firstChoices": [
+        {
+          "id": "ask",
+          "text": "What matters most to you in a drink tonight?"
+        },
+        {
+          "drink": "gin",
+          "id": "suggest",
+          "text": "Would you try Gin & Tonic for a change?"
+        }
+      ],
+      "opening": {
+        "eventIds": [],
+        "playerId": 1,
+        "responseId": "opening",
+        "speaker": "customer",
+        "stage": "choice",
+        "text": "I like clean, botanical flavors. A Sparkling Water, perhaps?"
+      },
+      "requests": [
+        {
+          "context": {
+            "conversation": {
+              "action": "suggest",
+              "affinity": "preferred",
+              "asked": false,
+              "clue": "I like clean, botanical flavors.",
+              "drink": "Gin & Tonic",
+              "flavor": "botanical, crisp and sparkling",
+              "originalDrink": "Sparkling Water",
+              "playerText": "Would you try Gin & Tonic for a change?",
+              "preferences": {
+                "disliked": [],
+                "liked": [
+                  "botanical",
+                  "light"
+                ]
+              },
+              "traits": {
+                "archetype": "curious",
+                "explanationNeed": 0.0,
+                "familiarityNeed": 0.0,
+                "novelty": 3.0,
+                "pressureSensitivity": 1.0
+              },
+              "transcript": [],
+              "turnsRemaining": 2,
+              "verifiedHistory": [
+                {
+                  "day": 1,
+                  "drink": "Gin & Tonic",
+                  "feedback": "liked",
+                  "outcome": "served"
+                }
+              ]
+            },
+            "kind": "conversation",
+            "restrictions": {
+              "alcoholFree": false
+            },
+            "tone": "upbeat and casual"
+          },
+          "customer_id": "nico",
+          "decisions": [
+            "accept",
+            "hesitate",
+            "decline"
+          ],
+          "encounter_id": "order-2",
+          "eventIds": [],
+          "expressions": {
+            "accept": "That sounds interesting. Let me try it!",
+            "decline": "That does not suit what I want. My original choice, please.",
+            "explain_preference": "I enjoy discovering a different flavor. What would you recommend?",
+            "hesitate": "I prefer my usual choice. What makes this suitable for me?",
+            "keep": "Sure, that works for me!"
+          },
+          "request_id": "godot-1796078029-4302103-1",
+          "state_version": 1
+        }
+      ],
+      "returnMemory": {
+        "drink": "gin",
+        "feedback": "liked",
+        "id": "order-1-outcome",
+        "outcome": "served",
+        "text": "On day 1, you served me Gin & Tonic. I liked it."
+      },
+      "session": {
+        "arrivalSeed": 2468,
+        "build": "godot-0.3.0",
+        "buildHash": "4f8b16eb46732bf11a4457728eb2af0cf4161ca3a43f18d819abf4ee504f7802",
+        "buildHashBasis": "native-source-manifest-v1",
+        "comparison": {
+          "condition": "agent",
+          "conditionOrder": 2,
+          "delaySamplesMs": [
+            3000
+          ],
+          "delayScheduleAlgorithm": "sha256-slot-v1",
+          "delayScheduleSeed": 1357,
+          "pairId": "HPAIR-01",
+          "responseDelayMode": "matched",
+          "scenarioSeed": 2468
+        },
+        "configurationHash": "0d079b74108cd006846d2eb713d259748a001b2f997011d94cc182d9b5c0e8c7",
+        "controllers": [
+          "keyboard",
+          "keyboard"
+        ],
+        "evidenceKind": "godot-session",
+        "pendingReplies": [],
+        "promptHash": "1328a2ec654c46ee26145b5fd8e48610e0e1ce58550f176088ee62ef124f38ba",
+        "records": [
+          {
+            "activeMs": 0,
+            "day": 1,
+            "drink": "water",
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "recipe_tutorial_seen"
+          },
+          {
+            "action": {
+              "type": "tutorial-next"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "activeMs": 0,
+            "day": 1,
+            "drink": "gin",
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "recipe_tutorial_seen"
+          },
+          {
+            "action": {
+              "type": "tutorial-next"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "menu": [
+                "water",
+                "gin"
+              ],
+              "type": "menu"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "ingredient": "gin",
+              "quantity": 4,
+              "type": "draft"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "ingredient": "tonic",
+              "quantity": 4,
+              "type": "draft"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "ingredient": "lime_slice",
+              "quantity": 4,
+              "type": "draft"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "ingredient": "soda",
+              "quantity": 4,
+              "type": "draft"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "type": "ready"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "activeMs": 0,
+            "day": 1,
+            "frame": 0,
+            "type": "bar_opened"
+          },
+          {
+            "action": {
+              "type": "ready"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 2,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "frame": 0,
+            "orderId": "order-1",
+            "seatId": "seat-1",
+            "seatedAt": 3.0,
+            "type": "customer_seat_chosen"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "customerNumber": 1,
+            "day": 1,
+            "drink": "water",
+            "frame": 0,
+            "orderId": "order-1",
+            "type": "customer_arrived"
+          },
+          {
+            "activeMs": 0,
+            "clue": "I like clean, botanical flavors.",
+            "customerId": "nico",
+            "frame": 0,
+            "orderId": "order-1",
+            "type": "customer_clue"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "frame": 0,
+            "orderId": "order-1",
+            "playerId": 1,
+            "type": "conversation_started"
+          },
+          {
+            "activeMs": 0,
+            "at": 3.0,
+            "customerId": "nico",
+            "drink": "gin",
+            "frame": 0,
+            "id": "order-1-offer-1",
+            "orderId": "order-1",
+            "responseId": "accept",
+            "type": "customer_offer"
+          },
+          {
+            "action": "suggest",
+            "activeMs": 0,
+            "at": 3.0,
+            "customerId": "nico",
+            "decision": "accept",
+            "drink": "gin",
+            "eventIds": [],
+            "frame": 0,
+            "id": "order-1-dialogue-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "playerText": "Would you try Gin & Tonic for a change?",
+            "text": "That sounds interesting. Let me try it!",
+            "type": "conversation_turn"
+          },
+          {
+            "action": "received",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": "",
+            "itemId": "",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 1,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 4,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 4,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "glass",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": 1,
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 2,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 4,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 4,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "iced",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": 1,
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 3,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 4,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 4,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "activeMs": 0,
+            "frame": 0,
+            "ingredient": "gin",
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "stage": 3,
+            "type": "ingredient_added"
+          },
+          {
+            "action": "added_gin",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": 1,
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 3,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 4,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "activeMs": 0,
+            "frame": 0,
+            "ingredient": "tonic",
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "stage": 3,
+            "type": "ingredient_added"
+          },
+          {
+            "action": "measured",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": 1,
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 4,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "placed",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": "slot-1",
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 4,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "built",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": "slot-1",
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 5,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "poured",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": "slot-1",
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 6,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "garnished",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": "slot-1",
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 7,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "picked_up",
+            "activeMs": 0,
+            "cash": 80,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": 1,
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 7,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "feedback": "liked",
+            "frame": 0,
+            "orderId": "order-1",
+            "type": "customer_feedback"
+          },
+          {
+            "activeMs": 0,
+            "confirmed": true,
+            "conversation": [
+              {
+                "action": "suggest",
+                "at": 3.0,
+                "decision": "accept",
+                "drink": "gin",
+                "eventIds": [],
+                "id": "order-1-dialogue-1",
+                "playerId": 1,
+                "playerText": "Would you try Gin & Tonic for a change?",
+                "text": "That sounds interesting. Let me try it!"
+              }
+            ],
+            "customerId": "nico",
+            "day": 1,
+            "drink": "gin",
+            "familiarityAfter": 1,
+            "familiarityBefore": 0,
+            "feedback": "liked",
+            "frame": 0,
+            "id": "order-1-outcome",
+            "nameRevealed": false,
+            "offers": [
+              {
+                "at": 3.0,
+                "drink": "gin",
+                "id": "order-1-offer-1",
+                "responseId": "accept"
+              }
+            ],
+            "orderId": "order-1",
+            "outcome": "served",
+            "reason": "delivered",
+            "trustAfter": 2,
+            "trustBefore": 1,
+            "type": "relationship_outcome",
+            "waitSeconds": 3.0
+          },
+          {
+            "action": "delivered",
+            "activeMs": 0,
+            "cash": 95,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": "customer",
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 8,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "reason": "no_dirty_cup",
+            "type": "interaction_missed"
+          },
+          {
+            "activeMs": 0,
+            "frame": 0,
+            "itemIds": [
+              "drink-1"
+            ],
+            "orderId": "order-1",
+            "seatId": "seat-1",
+            "type": "seat_dirty"
+          },
+          {
+            "action": "dirty_cup_collected",
+            "activeMs": 0,
+            "cash": 95,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": 1,
+            "itemId": "drink-1",
+            "orderId": "order-1",
+            "playerId": 1,
+            "prepStep": 8,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "action": "washed",
+            "activeMs": 0,
+            "cash": 95,
+            "customerId": "",
+            "frame": 0,
+            "holder": "washed",
+            "itemId": "drink-1",
+            "orderId": "",
+            "playerId": 1,
+            "prepStep": 0,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          },
+          {
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "type": "pos_opened"
+          },
+          {
+            "activeMs": 0,
+            "cash": 85,
+            "closedAtSeconds": 13.0,
+            "day": 1,
+            "dirtySeats": 0,
+            "endShiftRequested": true,
+            "endedEarly": true,
+            "frame": 0,
+            "lost": 0,
+            "overtimeSeconds": 0.0,
+            "profit": -15,
+            "purchases": 20,
+            "rent": 10,
+            "sales": 15,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "tips": 0,
+            "type": "shift_settled",
+            "unadmitted": 2,
+            "unserved": 0,
+            "waste": {}
+          },
+          {
+            "action": {
+              "type": "end-shift"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "type": "next"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "activeMs": 0,
+            "day": 2,
+            "drink": "daiquiri",
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "recipe_tutorial_seen"
+          },
+          {
+            "action": {
+              "type": "tutorial-next"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "menu": [
+                "water",
+                "gin"
+              ],
+              "type": "menu"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "action": {
+              "type": "ready"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 1,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "activeMs": 0,
+            "day": 2,
+            "frame": 0,
+            "type": "bar_opened"
+          },
+          {
+            "action": {
+              "type": "ready"
+            },
+            "activeMs": 0,
+            "frame": 0,
+            "playerId": 2,
+            "source": "human",
+            "type": "week_action"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "frame": 0,
+            "orderId": "order-2",
+            "seatId": "seat-1",
+            "seatedAt": 3.0,
+            "type": "customer_seat_chosen"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "customerNumber": 2,
+            "day": 2,
+            "drink": "water",
+            "frame": 0,
+            "orderId": "order-2",
+            "type": "customer_arrived"
+          },
+          {
+            "activeMs": 0,
+            "clue": "I like clean, botanical flavors.",
+            "customerId": "nico",
+            "frame": 0,
+            "orderId": "order-2",
+            "type": "customer_clue"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "frame": 0,
+            "orderId": "order-2",
+            "playerId": 1,
+            "type": "conversation_started"
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "day": 2,
+            "frame": 0,
+            "latencyMs": null,
+            "orderId": "order-2",
+            "patienceExemptMs": 0,
+            "pendingMs": 0,
+            "phase": "service",
+            "promptHash": "7fda3003d8c17d9a2090189397f77a94ae9f92ef0b72d3f5cc16bcd3ecf76880",
+            "providerOutcome": null,
+            "providerResponseId": null,
+            "replyKind": "conversation",
+            "requestId": "godot-1796078029-4302103-1",
+            "requestedModel": "gpt-5.6-luna",
+            "resolvedModel": null,
+            "scheduleKey": [
+              2,
+              1,
+              "conversation",
+              1
+            ],
+            "scheduledAtShiftMs": 6000,
+            "scheduledDelayMs": 3000,
+            "type": "customer_reply_scheduled",
+            "usage": {}
+          },
+          {
+            "activeMs": 0,
+            "customerId": "nico",
+            "day": 2,
+            "frame": 0,
+            "latencyMs": null,
+            "orderId": "order-2",
+            "patienceExemptMs": 0,
+            "pendingMs": 0,
+            "phase": "service",
+            "promptHash": "7fda3003d8c17d9a2090189397f77a94ae9f92ef0b72d3f5cc16bcd3ecf76880",
+            "providerOutcome": null,
+            "providerResponseId": null,
+            "replyKind": "conversation",
+            "requestId": "godot-1796078029-4302103-1",
+            "requestedModel": "gpt-5.6-luna",
+            "resolvedModel": null,
+            "scheduleKey": [
+              2,
+              1,
+              "conversation",
+              1
+            ],
+            "scheduledAtShiftMs": 6000,
+            "scheduledDelayMs": 3000,
+            "type": "customer_agent_request",
+            "usage": {}
+          },
+          {
+            "activeMs": 0,
+            "authoredDecision": "accept",
+            "customerId": "nico",
+            "day": 2,
+            "decision": "accept",
+            "decisionChanged": false,
+            "displayedAtShiftMs": 6000,
+            "frame": 0,
+            "latencyMs": 16,
+            "matchedDelayMiss": false,
+            "orderId": "order-2",
+            "patienceExemptMs": 3000,
+            "pendingMs": 3000,
+            "phase": "service",
+            "promptHash": "7fda3003d8c17d9a2090189397f77a94ae9f92ef0b72d3f5cc16bcd3ecf76880",
+            "providerOutcome": "network-error",
+            "providerResponseId": null,
+            "reason": "network-error",
+            "replyKind": "conversation",
+            "replySource": "authored-fallback",
+            "requestId": "godot-1796078029-4302103-1",
+            "requestedModel": "gpt-5.6-luna",
+            "resolvedModel": null,
+            "responseId": "accept",
+            "scheduleKey": [
+              2,
+              1,
+              "conversation",
+              1
+            ],
+            "scheduledAtShiftMs": 6000,
+            "scheduledDelayMs": 3000,
+            "type": "customer_agent_fallback",
+            "usage": {},
+            "validation": "unavailable"
+          },
+          {
+            "activeMs": 0,
+            "at": 6.0,
+            "customerId": "nico",
+            "drink": "gin",
+            "frame": 0,
+            "id": "order-2-offer-1",
+            "orderId": "order-2",
+            "responseId": "accept",
+            "type": "customer_offer"
+          },
+          {
+            "action": "suggest",
+            "activeMs": 0,
+            "at": 6.0,
+            "customerId": "nico",
+            "decision": "accept",
+            "drink": "gin",
+            "eventIds": [],
+            "frame": 0,
+            "id": "order-2-dialogue-1",
+            "orderId": "order-2",
+            "playerId": 1,
+            "playerText": "Would you try Gin & Tonic for a change?",
+            "text": "That sounds interesting. Let me try it!",
+            "type": "conversation_turn"
+          },
+          {
+            "action": "received",
+            "activeMs": 0,
+            "cash": 85,
+            "customerId": "nico",
+            "frame": 0,
+            "holder": "",
+            "itemId": "",
+            "orderId": "order-2",
+            "playerId": 1,
+            "prepStep": 1,
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            },
+            "type": "interaction"
+          }
+        ],
+        "runConfiguration": {
+          "customerMode": "agent",
+          "customerProvider": {
+            "inputUsdPerMillion": 0.2,
+            "model": "gpt-5.6-luna",
+            "outputUsdPerMillion": 1.2,
+            "reasoningEffort": "none"
+          },
+          "dailyCustomers": 3,
+          "days": 2,
+          "dialoguePilot": true,
+          "engine": "Godot",
+          "map": "compact-colliders-v1",
+          "native": true
+        },
+        "schemaVersion": 21,
+        "sessionId": "godot-1796078029-4302103",
+        "startedAt": "2026-11-30T22:33:49",
+        "summary": {
+          "dualInteractions": 0,
+          "dualMoveSeconds": 0.0,
+          "service": {
+            "cash": 85,
+            "day": 2,
+            "items": [
+              {
+                "consumed": {
+                  "gin": 1,
+                  "tonic": 1
+                },
+                "customerId": "nico",
+                "deliveredBy": 1,
+                "deliveredTo": "nico",
+                "dirty": false,
+                "holder": "washed",
+                "id": "drink-1",
+                "invalid": false,
+                "orderId": "order-1",
+                "prepStep": 8,
+                "preparedBy": 1,
+                "recipe": "gin"
+              }
+            ],
+            "ledger": [
+              {
+                "amount": -20,
+                "balance": 80,
+                "day": 1,
+                "id": 1,
+                "reference": "purchase-1",
+                "type": "purchase"
+              },
+              {
+                "amount": 15,
+                "balance": 95,
+                "day": 1,
+                "id": 2,
+                "reference": "order-1",
+                "type": "sale"
+              },
+              {
+                "amount": -10,
+                "balance": 85,
+                "day": 1,
+                "id": 3,
+                "reference": "rent-1",
+                "type": "rent"
+              },
+              {
+                "amount": 0,
+                "balance": 85,
+                "day": 2,
+                "id": 4,
+                "reference": "purchase-2",
+                "type": "purchase"
+              }
+            ],
+            "orders": [
+              {
+                "admittedAt": 0.0,
+                "arrivalSlot": 1,
+                "attempts": 1,
+                "confirmedAt": 3.0,
+                "consumed": {
+                  "gin": 1,
+                  "tonic": 1
+                },
+                "conversation": {
+                  "asked": false,
+                  "decision": "accept",
+                  "memory": {},
+                  "originalDrink": "water",
+                  "owner": 1,
+                  "phase": "ready",
+                  "proposedDrink": "gin",
+                  "revision": 1,
+                  "transcript": [
+                    {
+                      "action": "suggest",
+                      "at": 3.0,
+                      "decision": "accept",
+                      "drink": "gin",
+                      "eventIds": [],
+                      "id": "order-1-dialogue-1",
+                      "playerId": 1,
+                      "playerText": "Would you try Gin & Tonic for a change?",
+                      "text": "That sounds interesting. Let me try it!"
+                    }
+                  ],
+                  "turns": 1
+                },
+                "customerId": "nico",
+                "customerNumber": 1,
+                "customerRoute": [
+                  {
+                    "x": 1200.0,
+                    "y": 380.0
+                  },
+                  {
+                    "x": 676.0,
+                    "y": 380.0
+                  },
+                  {
+                    "x": 676.0,
+                    "y": 445.0
+                  }
+                ],
+                "customerWaitBonus": 0.0,
+                "day": 1,
+                "dialogue": {
+                  "eventIds": [],
+                  "playerId": 1,
+                  "responseId": "accept",
+                  "speaker": "customer",
+                  "stage": "confirmed",
+                  "text": "That sounds interesting. Let me try it!"
+                },
+                "discarded": {},
+                "drink": "gin",
+                "feedback": "liked",
+                "finishedDrinkingAt": 13.0,
+                "id": "order-1",
+                "ingredients": {
+                  "gin": 1,
+                  "tonic": 1
+                },
+                "itemId": "drink-1",
+                "offers": [
+                  {
+                    "at": 3.0,
+                    "drink": "gin",
+                    "id": "order-1-offer-1",
+                    "responseId": "accept"
+                  }
+                ],
+                "owner": 0,
+                "patienceBudget": 110,
+                "prepStep": 8,
+                "price": 15.0,
+                "recipe": "Gin & Tonic",
+                "regularId": "nico",
+                "relationshipRecorded": true,
+                "requestObserved": true,
+                "resolvedAt": 3.0,
+                "seatId": "seat-1",
+                "seatedAt": 3.0,
+                "status": "paid",
+                "stepChangedAt": 3.0,
+                "walkStartedAt": 0.0,
+                "waterPatienceBonus": 0.0
+              },
+              {
+                "admittedAt": 0.0,
+                "arrivalSlot": 1,
+                "attempts": 0,
+                "confirmedAt": 6.001,
+                "consumed": {},
+                "conversation": {
+                  "asked": false,
+                  "decision": "accept",
+                  "memory": {
+                    "drink": "gin",
+                    "feedback": "liked",
+                    "id": "order-1-outcome",
+                    "outcome": "served",
+                    "text": "On day 1, you served me Gin & Tonic. I liked it."
+                  },
+                  "originalDrink": "water",
+                  "owner": 1,
+                  "phase": "ready",
+                  "proposedDrink": "gin",
+                  "revision": 1,
+                  "transcript": [
+                    {
+                      "action": "suggest",
+                      "at": 6.0,
+                      "decision": "accept",
+                      "drink": "gin",
+                      "eventIds": [],
+                      "id": "order-2-dialogue-1",
+                      "playerId": 1,
+                      "playerText": "Would you try Gin & Tonic for a change?",
+                      "text": "That sounds interesting. Let me try it!"
+                    }
+                  ],
+                  "turns": 1
+                },
+                "customerId": "nico",
+                "customerNumber": 2,
+                "customerReplyPending": false,
+                "customerRoute": [
+                  {
+                    "x": 1200.0,
+                    "y": 380.0
+                  },
+                  {
+                    "x": 676.0,
+                    "y": 380.0
+                  },
+                  {
+                    "x": 676.0,
+                    "y": 445.0
+                  }
+                ],
+                "customerWaitBonus": 3.0,
+                "day": 2,
+                "dialogue": {
+                  "eventIds": [],
+                  "playerId": 1,
+                  "responseId": "accept",
+                  "speaker": "customer",
+                  "stage": "confirmed",
+                  "text": "That sounds interesting. Let me try it!"
+                },
+                "discarded": {},
+                "drink": "gin",
+                "id": "order-2",
+                "ingredients": {
+                  "gin": 1,
+                  "tonic": 1
+                },
+                "itemId": "",
+                "offers": [
+                  {
+                    "at": 6.0,
+                    "drink": "gin",
+                    "id": "order-2-offer-1",
+                    "responseId": "accept"
+                  }
+                ],
+                "owner": 0,
+                "patienceBudget": 110,
+                "prepStep": 1,
+                "price": 15.0,
+                "recipe": "Gin & Tonic",
+                "regularId": "nico",
+                "requestObserved": true,
+                "seatId": "seat-1",
+                "seatedAt": 3.0,
+                "status": "open",
+                "stepChangedAt": 6.001,
+                "walkStartedAt": 0.0,
+                "waterPatienceBonus": 0.0
+              }
+            ],
+            "payments": [
+              {
+                "amount": 15.0,
+                "customerId": "nico",
+                "itemId": "drink-1",
+                "orderId": "order-1",
+                "playerId": 1,
+                "recipe": "gin",
+                "seatId": "seat-1"
+              }
+            ],
+            "phase": "service",
+            "receipts": [
+              {
+                "cash": 85,
+                "closedAtSeconds": 13.0,
+                "day": 1,
+                "dirtySeats": 0,
+                "endShiftRequested": true,
+                "endedEarly": true,
+                "lost": 0,
+                "overtimeSeconds": 0.0,
+                "profit": -15,
+                "purchases": 20,
+                "rent": 10,
+                "sales": 15,
+                "stock": {
+                  "bitters": 0,
+                  "campari": 0,
+                  "cherry": 0,
+                  "coffee_beans": 0,
+                  "coffee_liqueur": 0,
+                  "espresso": 0,
+                  "gin": 3,
+                  "lime": 0,
+                  "lime_slice": 4,
+                  "mint": 0,
+                  "orange": 0,
+                  "plain_water": 0,
+                  "rum": 0,
+                  "salt": 0,
+                  "soda": 4,
+                  "sugar": 0,
+                  "sugar_cube": 0,
+                  "syrup": 0,
+                  "tequila": 0,
+                  "tonic": 3,
+                  "triple_sec": 0,
+                  "vermouth": 0,
+                  "vodka": 0,
+                  "whiskey": 0
+                },
+                "tips": 0,
+                "unadmitted": 2,
+                "unserved": 0,
+                "waste": {}
+              }
+            ],
+            "relationships": {
+              "ava": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "cleo": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "eden": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "felix": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "hugo": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "iris": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "jules": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "kai": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "lena": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "leo": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "milo": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "mina": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "nico": {
+                "discovered": true,
+                "encounters": [
+                  {
+                    "confirmed": true,
+                    "conversation": [
+                      {
+                        "action": "suggest",
+                        "at": 3.0,
+                        "decision": "accept",
+                        "drink": "gin",
+                        "eventIds": [],
+                        "id": "order-1-dialogue-1",
+                        "playerId": 1,
+                        "playerText": "Would you try Gin & Tonic for a change?",
+                        "text": "That sounds interesting. Let me try it!"
+                      }
+                    ],
+                    "customerId": "nico",
+                    "day": 1,
+                    "drink": "gin",
+                    "familiarityAfter": 1,
+                    "familiarityBefore": 0,
+                    "feedback": "liked",
+                    "id": "order-1-outcome",
+                    "nameRevealed": false,
+                    "offers": [
+                      {
+                        "at": 3.0,
+                        "drink": "gin",
+                        "id": "order-1-offer-1",
+                        "responseId": "accept"
+                      }
+                    ],
+                    "orderId": "order-1",
+                    "outcome": "served",
+                    "reason": "delivered",
+                    "trustAfter": 2,
+                    "trustBefore": 1,
+                    "waitSeconds": 3.0
+                  }
+                ],
+                "familiarity": 1,
+                "firstNumber": 1,
+                "summary": {
+                  "lost": 0,
+                  "served": 1,
+                  "unserved": 0,
+                  "visits": 1
+                },
+                "trust": 2
+              },
+              "noor": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "oscar": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "remy": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "rowan": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "sora": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "theo": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              },
+              "yuna": {
+                "discovered": false,
+                "encounters": [],
+                "familiarity": 0,
+                "firstNumber": 0,
+                "summary": {
+                  "lost": 0,
+                  "served": 0,
+                  "unserved": 0,
+                  "visits": 0
+                },
+                "trust": 1
+              }
+            },
+            "result": "",
+            "seats": [
+              {
+                "cupId": "",
+                "customerId": "nico",
+                "dirtyCupIds": [],
+                "id": "seat-1",
+                "kind": "bar",
+                "orderId": "order-2",
+                "state": "Occupied"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-2",
+                "kind": "bar",
+                "orderId": "",
+                "state": "Empty"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-6",
+                "kind": "bar",
+                "orderId": "",
+                "state": "Empty"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-7",
+                "kind": "bar",
+                "orderId": "",
+                "state": "Empty"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-8",
+                "kind": "bar",
+                "orderId": "",
+                "state": "Empty"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-9",
+                "kind": "bar",
+                "orderId": "",
+                "state": "Empty"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-3",
+                "kind": "table",
+                "orderId": "",
+                "state": "Empty"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-4",
+                "kind": "table",
+                "orderId": "",
+                "state": "Empty"
+              },
+              {
+                "cupId": "",
+                "customerId": "",
+                "dirtyCupIds": [],
+                "id": "seat-5",
+                "kind": "table",
+                "orderId": "",
+                "state": "Empty"
+              }
+            ],
+            "stock": {
+              "bitters": 0,
+              "campari": 0,
+              "cherry": 0,
+              "coffee_beans": 0,
+              "coffee_liqueur": 0,
+              "espresso": 0,
+              "gin": 3,
+              "lime": 0,
+              "lime_slice": 4,
+              "mint": 0,
+              "orange": 0,
+              "plain_water": 0,
+              "rum": 0,
+              "salt": 0,
+              "soda": 4,
+              "sugar": 0,
+              "sugar_cube": 0,
+              "syrup": 0,
+              "tequila": 0,
+              "tonic": 3,
+              "triple_sec": 0,
+              "vermouth": 0,
+              "vodka": 0,
+              "whiskey": 0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "settings": {
+    "inputUsdPerMillion": 0.2,
+    "model": "gpt-5.6-luna",
+    "outputUsdPerMillion": 1.2,
+    "reasoningEffort": "none"
+  },
+  "timeUtc": "2026-11-30T22:33:53"
+}

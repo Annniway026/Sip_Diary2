@@ -1,0 +1,9 @@
+# Evaluation ledger and scope reflection — November 30, 2026
+
+Creator requests: replace LIVE-EVALUATION's misleading Not run row with four actual records (HPAIR01 network failure, correction, HPAIR02 Ava, Nov28 smoke); explicitly connect the observed Agent first-accept decision skipping the memory-recall step to creator selection of conversational drink discovery in proposed scope lock.
+
+Documentation only. Read manifest/implementation contract, GDD/config, HPAIR evidence/traces, tracker and existing Nov28 design/DRINK-DISCOVERY-SPEC.md. Preserve date/provenance: redesign draft predates HPAIR02; November30 finding supports its scope selection/refinement, not its original creation. Trace shows automated branch, not observed human cognition; label creator interpretation. No model-history causal/human-benefit claim, gate approval or implementation inferred.
+
+Write scope: evidence/LIVE-EVALUATION.md, evidence/AVA-HISTORY-PAIR-2026-11-30.md, PRODUCTION-TRACKER.md, GDD/config, README/review index/status, risks/latest PPP, discovery spec's status/rationale note, this task/handoff; mirror to course copy. No runtime/source/test/raw JSON changes, no live calls/spending/push/merge. Scope entry states planned work, dependencies/owner/due/acceptance and trigger/action fallback; current playable remains unchanged. Maintain required distinctions for actual costs versus estimates/unknown billing. Four-row total known estimates $0.0013394, plus unknown failed-attempt billing; no invoice/account total claim. Nov28 smoke row must mention earlier unknown-cost network failure so neither failure is hidden.
+
+Validate four-row count/amounts/local file links/mirror equality/diff checks. Fresh independent reviewer does not repair target; correct findings and re-review. No native rerun needed for prose-only edits; preserve historical tests and current unfinished capacity/gate/participant checks.

@@ -1,5 +1,7 @@
 # P03 — Shared order, item ownership, and atomic service
 
+> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](PRODUCTION-TRACKER.md).
+
 Build: `p03-0.3.0`. Implemented November 19, 2026. **P03 accepted: creator reported the manual test passed; supplied keyboard-session JSON reviewed. All 16 automated checks pass.** See [session evidence and coverage](evidence/P03-keyboard-test.md). Physical gamepad testing remains pending.
 
 Run `npm start`, open `http://127.0.0.1:4173`, select P2's input mode, and click the bar. Run `npm test` for deterministic verification. No packages or network services are required.
