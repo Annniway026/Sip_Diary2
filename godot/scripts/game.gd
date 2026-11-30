@@ -1,20 +1,30 @@
 extends RefCounted
 ## Authoritative native domain. Input and presentation may only send commands.
 signal customer_request(request: Dictionary)
+signal record_emitted(record: Dictionary)
 const Geometry = preload("res://scripts/geometry.gd")
 const Conversation = preload("res://scripts/conversation.gd")
+const Comparison = preload("res://scripts/comparison.gd")
+const Provider = preload("res://scripts/customer_provider.gd")
+const BuildIdentity = preload("res://scripts/build_identity.gd")
+const BUILD = "godot-0.3.0"
+var build_identity=BuildIdentity.get_identity()
 var PRICES={"gin":2,"whiskey":2,"tonic":1,"soda":1,"garnish":1}
+var ingredient_names: Dictionary={}
+var garnish_ingredients: Array=[]
 var MENU={"gin":{"name":"Gin & Tonic","price":15,"recipe":{"gin":1,"tonic":1,"garnish":1}},"whiskey":{"name":"Whiskey Highball","price":15,"recipe":{"whiskey":1,"soda":1,"garnish":1}},"water":{"name":"Sparkling Water","price":5,"recipe":{"soda":1}}}
 var map = Geometry.new()
 var profiles: Dictionary = {}
 var relationships: Dictionary = {}
 var players: Array = []
 var phase="planning"
+var tutorial_page=0
 var day=1
 var total_days=7
 var pilot=true
 var customer_mode="authored"
 var provider_available=false
+var provider_configuration: Dictionary={}
 var seconds=0.0
 var elapsed=0.0
 var frame=0
@@ -47,7 +57,10 @@ var seed_value=1
 var random_state=1
 var session_id=""
 var started_at=""
+var comparison: Dictionary={}
+var comparison_turns: Dictionary={}
 var pending: Dictionary={}
+var closed_requests: Dictionary={}
 var call_counts: Dictionary={}
 var attempts=0
 var request_sequence=0
@@ -61,7 +74,12 @@ func _init(days: int=7,dialogue_pilot: bool=true,seed_number: int=1):
 		var catalog=JSON.parse_string(FileAccess.get_file_as_string("res://data/drinks/menu.json"))
 		MENU=catalog.drinks
 		PRICES=catalog.ingredientPrices
-		menu=MENU.keys()
+		ingredient_names=catalog.ingredientNames
+		garnish_ingredients=catalog.garnishIngredients
+		for drink in MENU:
+			for key in MENU[drink].recipe: MENU[drink].recipe[key]=int(MENU[drink].recipe[key])
+		menu=unlocked_drinks()
+		phase="tutorial"
 	else: menu=["gin","water"]
 	for key in PRICES: stock[key]=0; draft[key]=0
 	for i in range(2): players.append({"id":i+1,"position":map.SPAWNS[i],"held":false,"passHeld":false,"pickupHeld":false,"choiceHeld":false,"count":0})
@@ -83,6 +101,7 @@ func random_value() -> float:
 
 func emit_event(type: String,detail: Dictionary={}):
 	records.append(detail.duplicate(true).merged({"type":type,"frame":frame,"activeMs":roundi(elapsed*1000)}))
+	record_emitted.emit(records.back())
 
 func active() -> bool: return phase in ["service","overtime"]
 func cost() -> int:
@@ -128,12 +147,23 @@ func command(action: Dictionary,player_id: int=1,source: String="human") -> Dict
 		else:
 			var seen={}
 			for key in m:
-				if not MENU.has(key) or seen.has(key): why="invalid_menu"
+				if not MENU.has(key) or seen.has(key): why="invalid_menu"; break
+				if pilot and int(MENU[key].unlockDay)>day: why="locked_drink"; break
 				seen[key]=true
 			if why=="" and m!=menu:
 				menu=m.duplicate()
 				if type=="menu": edit_plan(); human_edited=human_edited or source=="human"
 				else: emit_event("menu_changed",{"playerId":player_id,"menu":menu.duplicate(),"appliesTo":"new_arrivals"})
+	elif type in ["tutorial-next","tutorial-back"]:
+		if phase!="tutorial" or not player_id in [1,2]: why="tutorial_only"
+		elif type=="tutorial-back":
+			if tutorial_page==0: why="first_tutorial_card"
+			else: tutorial_page-=1
+		else:
+			var drinks=new_drinks()
+			emit_event("recipe_tutorial_seen",{"day":day,"drink":drinks[tutorial_page],"playerId":player_id,"source":source})
+			if tutorial_page+1==drinks.size(): phase="planning"
+			else: tutorial_page+=1
 	elif type=="ready":
 		if phase!="planning" or not player_id in [1,2]: why="invalid_ready"
 		elif action.get("revision",revision)!=revision: why="stale_plan"
@@ -148,6 +178,10 @@ func command(action: Dictionary,player_id: int=1,source: String="human") -> Dict
 		else:
 			day+=1; phase="planning"; seconds=0; next_arrival=0; pos_owner=0; ended_early=false; human_edited=false; edit_plan()
 			for k in draft: draft[k]=0
+			if pilot:
+				menu=unlocked_drinks()
+				tutorial_page=0
+				phase="tutorial"
 	elif type=="pos-close":
 		if pos_owner!=player_id: why="terminal_required"
 		else: pos_owner=0; emit_event("pos_closed",{"playerId":player_id})
@@ -155,7 +189,7 @@ func command(action: Dictionary,player_id: int=1,source: String="human") -> Dict
 		if pos_owner!=player_id or not active() or not map.nearby_pos(players[player_id-1].position): why="terminal_required"
 		else:
 			for o in queue.duplicate(): depart(o,"early_close",seconds)
-			advance_seats(true); ended_early=true; settle()
+			advance_seats(true); ended_early=true; flush_replies(); settle()
 	elif type=="recommend":
 		var o=find_order(action.get("orderId",""))
 		var d=action.get("drink","")
@@ -173,7 +207,7 @@ func command(action: Dictionary,player_id: int=1,source: String="human") -> Dict
 		if phase!="service" or o.is_empty() or not o in queue or o.status!="open" or o.prepStep!=0: why="cannot_decline"
 		else:
 			if o.seatId!="": dirty_seat(seat_state(o.seatId),o,false)
-			o.status="declined"; o.resolvedAt=seconds; queue.erase(o); record_encounter(o)
+			o.status="declined"; o.resolvedAt=seconds; queue.erase(o); discard_reply(o.id,"stale-state"); record_encounter(o)
 	else: why="invalid_action"
 	if why!="": emit_event("command_rejected",{"playerId":player_id,"action":type,"reason":why}); return {"ok":false,"reason":why}
 	emit_event("week_action",{"playerId":player_id,"source":source,"action":action.duplicate(true)})
@@ -191,12 +225,51 @@ func affinity(id: String,drink: String) -> String:
 	if p.flavorTags.liked.any(func(t):return t in tags): return "preferred"
 	return "compatible"
 
+func new_drinks(for_day: int=0) -> Array:
+	if not pilot: return []
+	var unlock_day=day if for_day==0 else for_day
+	return MENU.keys().filter(func(key):return int(MENU[key].unlockDay)==unlock_day)
+
+func unlocked_drinks() -> Array:
+	if not pilot: return MENU.keys()
+	var drinks=[]
+	for unlock_day in range(1,day+1):
+		drinks.append_array(new_drinks(unlock_day))
+	return drinks
+
 func menu_options() -> Array:
 	if not pilot: return [["gin","water"],["whiskey","water"],["gin","whiskey","water"]]
-	return [["daiquiri","margarita","mojito","water"],["negroni","old-fashioned","espresso-martini","water"],MENU.keys()]
+	var unlocked=unlocked_drinks()
+	if unlocked.size()==2: return [unlocked]
+	return [unlocked.slice(0,2),["water",unlocked.back()],unlocked]
+
+func unlocked_ingredients() -> Array:
+	var unlocked=unlocked_drinks()
+	return PRICES.keys().filter(func(k):return unlocked.any(func(d):return MENU[d].recipe.has(k)))
 
 func planning_ingredients() -> Array:
 	return PRICES.keys().filter(func(k):return menu.any(func(d):return MENU[d].recipe.has(k)))
+
+func ingredient_name(key: String) -> String:
+	return ingredient_names.get(key,key.replace("_"," "))
+
+func stage_ingredients(drink: String,index: int) -> Dictionary:
+	var required={}
+	var entry=MENU[drink]
+	for k in entry.recipe:
+		var finish=int(entry.get("garnishRecipe",{}).get(k,entry.recipe[k] if k in garnish_ingredients else 0))
+		var amount=finish if index==6 else int(entry.recipe[k])-finish
+		if amount>0: required[k]=amount
+	return required
+
+func remaining_ingredients(c: Dictionary,o: Dictionary,index: int) -> Dictionary:
+	var required=stage_ingredients(o.drink,index)
+	var base=stage_ingredients(o.drink,3) if index==6 else {}
+	var remaining={}
+	for k in required:
+		var amount=int(required[k])+int(base.get(k,0))-int(c.consumed.get(k,0))
+		if amount>0: remaining[k]=amount
+	return remaining
 
 func legal(id: String,drink: String) -> String:
 	if not drink in menu: return "unavailable"
@@ -237,7 +310,7 @@ func admit():
 		if not sampled in preferred:
 			drink=preferred[0] if not preferred.is_empty() else sampled if sampled in choices else choices[0]
 	serial+=1; next_arrival+=1
-	var o={"id":"order-%d" % serial,"customerId":id,"regularId":id,"customerNumber":serial,"day":day,"drink":drink,"status":"open","prepStep":0,"consumed":{},"discarded":{},"attempts":0,"stepChangedAt":seconds,"owner":0,"itemId":"","admittedAt":seconds,"patienceBudget":110,"waterPatienceBonus":0.0,"customerWaitBonus":0.0,"offers":[],"seatId":"","requestObserved":false}
+	var o={"id":"order-%d" % serial,"customerId":id,"regularId":id,"customerNumber":serial,"arrivalSlot":next_arrival,"day":day,"drink":drink,"status":"open","prepStep":0,"consumed":{},"discarded":{},"attempts":0,"stepChangedAt":seconds,"owner":0,"itemId":"","admittedAt":seconds,"patienceBudget":110,"waterPatienceBonus":0.0,"customerWaitBonus":0.0,"offers":[],"seatId":"","requestObserved":false}
 	update_recipe(o); orders.append(o); queue.append(o); assign_seat(o)
 	emit_event("customer_arrived",{"day":day,"orderId":o.id,"customerId":id,"customerNumber":serial,"drink":drink})
 
@@ -280,9 +353,28 @@ func patience(o: Dictionary) -> Dictionary:
 
 func advance(dt: float):
 	if not active(): return
+	var target=minf(150.0,snappedf(seconds+dt,0.000000001))
+	# Visit in-frame display opportunities before later deadlines. The interval
+	# still checks closing and expiry first when they coincide with a display.
+	while true:
+		var boundary=target
+		for task in pending.values():
+			if task.has("displayAt") and task.displayAt>seconds:
+				boundary=minf(boundary,task.displayAt)
+		advance_interval(boundary-seconds)
+		if boundary==target: break
+
+func advance_interval(dt: float):
 	for id in pending:
 		var task=pending[id]
-		if not task.has("result") and now_ms.call()-task.started<3000: find_order(id).customerWaitBonus+=dt
+		if not current_reply(find_order(id),task): continue
+		var exempt=0.0
+		if task.delayMs!=null:
+			exempt=clampf(minf(task.displayAt,120.0)-seconds,0.0,dt)
+		elif not task.has("result") and now_ms.call()-task.started<Comparison.MAX_DELAY_MS:
+			exempt=clampf(120.0-seconds,0.0,dt)
+		find_order(id).customerWaitBonus+=exempt
+		task.exemptSeconds+=exempt
 	seconds=minf(150,snappedf(seconds+dt,0.000000001))
 	advance_seats(seconds>=150)
 	if phase=="service" and seconds>=120:
@@ -304,7 +396,7 @@ func depart(o: Dictionary,reason: String,at: float):
 	var c=find_item(o.itemId)
 	if not c.is_empty(): c.holder="discarded"
 	if o.seatId!="": dirty_seat(seat_state(o.seatId),o,false)
-	queue.erase(o); record_encounter(o)
+	queue.erase(o); discard_reply(o.id,"stale-state"); record_encounter(o)
 	emit_event("customer_departed",{"orderId":o.id,"customerId":o.customerId,"reason":reason})
 
 func finish_tick():
@@ -588,6 +680,22 @@ func resolve_order(p: Dictionary,o: Dictionary,c: Dictionary,intent: Dictionary,
 		if c.orderId!=o.id or c.id!=o.itemId or c.customerId!=o.customerId or t.orderId!=o.id or t.customerId!=o.customerId or t.state!="Occupied": miss(p,"wrong_customer"); return
 		if seconds<o.seatedAt: miss(p,"customer_walking"); return
 		if c.get("invalid",false) or c.recipe!=o.drink: miss(p,"wrong_drink"); return
+	if pilot and index in [3,6]:
+		var remaining=remaining_ingredients(c,o,index)
+		if not remaining.is_empty():
+			var ingredient=intent.get("ingredient","")
+			if not PRICES.has(ingredient): miss(p,"select_ingredient"); return
+			if not remaining.has(ingredient): miss(p,"wrong_or_already_added_ingredient"); return
+			if stock[ingredient]<1: miss(p,"out_of_stock_"+ingredient); return
+			stock[ingredient]-=1
+			c.consumed[ingredient]=c.consumed.get(ingredient,0)+1
+			o.consumed[ingredient]=o.consumed.get(ingredient,0)+1
+			emit_event("ingredient_added",{"playerId":p.id,"orderId":o.id,"itemId":c.id,"ingredient":ingredient,"stage":index})
+			if not remaining_ingredients(c,o,index).is_empty():
+				interaction(p,"added_"+ingredient,o,c); return
+		c.recipe=o.drink; c.prepStep=index+1; o.prepStep=index+1; o.stepChangedAt=seconds
+		if index==6: o.status="prepared"
+		interaction(p,"measured" if index==3 else "garnished",o,c); return
 	var recipe=intent.get("recipe",o.drink) if index==3 else c.get("recipe",o.drink)
 	if index==3 and not MENU.has(recipe): miss(p,"invalid_recipe"); return
 	var required={}
@@ -617,31 +725,88 @@ func resolve_order(p: Dictionary,o: Dictionary,c: Dictionary,intent: Dictionary,
 			o.feedback="liked" if affinity=="preferred" else "disliked" if affinity=="disliked" else "neutral"
 			emit_event("customer_feedback",{"orderId":o.id,"customerId":o.customerId,"feedback":o.feedback})
 		record_encounter(o)
-	interaction(p,["received","glass","iced","measured","shaken","poured","garnished","delivered"][index],o,c)
+	var completed=["received","glass","iced","measured","shaken","poured","garnished","delivered"][index]
+	if pilot and index==4:
+		completed={"build":"built","shake":"shaken","stir":"stirred"}[MENU[o.drink].mixing]
+	interaction(p,completed,o,c)
 
 func fingerprint(o: Dictionary) -> String:
 	return JSON.stringify([day,phase,menu,o.status,o.prepStep,o.drink,o.get("dialogue",{}),o.offers,o.get("conversation",{})])
 
 func request_reply(o: Dictionary,kind: String,fallback: Dictionary,context: Dictionary):
-	if customer_mode!="agent": commit_reply(o,kind,context,fallback); return
-	var reason=""
-	if not provider_available: reason="provider-not-configured"
-	elif attempts>=84 or call_counts.get(o.id,0)>=(3 if kind=="conversation" else 2): reason="call-cap"
-	if reason!="": emit_event("customer_agent_fallback",{"orderId":o.id,"reason":reason}); commit_reply(o,kind,context,fallback); return
 	if pending.has(o.id): return
-	attempts+=1; request_sequence+=1; call_counts[o.id]=call_counts.get(o.id,0)+1
-	var request={"request_id":"%s-%d" % [session_id,request_sequence],"customer_id":o.customerId,"encounter_id":o.id,"state_version":request_sequence,"eventIds":fallback.eventIds.duplicate(),"decisions":context.get("decisions",[fallback.responseId]),"expressions":context.get("expressions",{fallback.responseId:fallback.text}),"context":{"tone":profiles[o.customerId].interaction.tone,"restrictions":profiles[o.customerId].preferences.hardRestrictions.duplicate(),"kind":kind}}
-	if kind=="conversation":
-		request.context.conversation={"traits":profiles[o.customerId].conversation.duplicate(),"playerText":context.choice.text,"action":context.choice.id,"drink":MENU[context.drink].name,"affinity":affinity(o.customerId,context.drink)}
-	pending[o.id]={"request":request,"fingerprint":fingerprint(o),"fallback":fallback.duplicate(true),"kind":kind,"context":context.duplicate(true),"started":now_ms.call()}
+	var reason=""
+	if customer_mode=="agent":
+		if not provider_available: reason="provider-not-configured"
+		elif attempts>=84 or call_counts.get(o.id,0)>=(3 if kind=="conversation" else 2): reason="call-cap"
+	var sends_request=customer_mode=="agent" and reason==""
+	var matched=not comparison.is_empty()
+	if not matched and not sends_request:
+		if reason!="": emit_event("customer_agent_fallback",{"orderId":o.id,"reason":reason,"day":day,"phase":phase,"replyKind":kind,"requestId":null,"latencyMs":null,"validation":"not-requested","replySource":"authored-fallback","matchedDelayMiss":false})
+		commit_reply(o,kind,context,fallback)
+		return
+
+	var task={"orderId":o.id,"day":day,"phase":phase,"customerId":o.customerId,"fingerprint":fingerprint(o),"fallback":fallback.duplicate(true),"kind":kind,"context":context.duplicate(true),"started":now_ms.call(),"startedAt":seconds,"exemptSeconds":0.0,"delayMs":null,"skipReason":reason}
+	if matched:
+		# Use the encounter slot and its turn, independent of request order and provider behavior.
+		var slot_key="%s/%s" % [o.id,kind]
+		var turn=comparison_turns.get(slot_key,0)+1
+		comparison_turns[slot_key]=turn
+		task.delayMs=Comparison.delay_ms(comparison,day,o.arrivalSlot,kind,turn)
+		task.displayAt=snappedf(seconds+task.delayMs/1000.0,0.000000001)
+		task.scheduleKey=[day,o.arrivalSlot,kind,turn]
+	if sends_request:
+		attempts+=1; request_sequence+=1; call_counts[o.id]=call_counts.get(o.id,0)+1
+		var request={"request_id":"%s-%d" % [session_id,request_sequence],"customer_id":o.customerId,"encounter_id":o.id,"state_version":request_sequence,"eventIds":fallback.eventIds.duplicate(),"decisions":context.get("decisions",[fallback.responseId]),"expressions":context.get("expressions",{fallback.responseId:fallback.text}),"context":{"tone":profiles[o.customerId].interaction.tone,"restrictions":profiles[o.customerId].preferences.hardRestrictions.duplicate(),"kind":kind}}
+		if kind=="conversation": request.context.conversation=Conversation.agent_context(self,o,context)
+		task.request=request
+		task.promptHash=JSON.stringify(Provider.messages(request)).sha256_text()
+	pending[o.id]=task
 	o.customerReplyPending=true
-	emit_event("customer_agent_request",{"orderId":o.id,"requestId":request.request_id})
-	customer_request.emit(request.duplicate(true))
+	if matched: emit_event("customer_reply_scheduled",reply_details(task))
+	if sends_request:
+		emit_event("customer_agent_request",reply_details(task))
+		customer_request.emit(task.request.duplicate(true))
 
 func receive_reply(order_id: String,response: Dictionary,request_id: String=""):
-	if not pending.has(order_id): return
-	if request_id!="" and pending[order_id].request.request_id!=request_id: return
-	pending[order_id].result=response.duplicate(true); pending[order_id].completed=now_ms.call()
+	var task=pending.get(order_id,{})
+	if task.has("request") and (request_id=="" or task.request.request_id==request_id):
+		if task.has("result"): return
+		task.result=response.duplicate(true)
+		task.completed=now_ms.call()
+		return
+	if not closed_requests.has(request_id) or closed_requests[request_id].orderId!=order_id: return
+	task=closed_requests[request_id]
+	closed_requests.erase(request_id)
+	task.result=response.duplicate(true)
+	task.completed=now_ms.call()
+	var detail=reply_details(task)
+	detail.reason=task.closedReason
+	detail.validation="discarded"
+	detail.matchedDelayMiss=task.closedReason=="matched-delay-miss"
+	emit_event("customer_agent_late_result",detail)
+
+func reply_details(task: Dictionary) -> Dictionary:
+	var reported=task.get("result",{})
+	return {"orderId":task.orderId,"customerId":task.customerId,"day":task.day,"phase":task.phase,"replyKind":task.kind,"requestId":task.get("request",{}).get("request_id"),"promptHash":task.get("promptHash"),"scheduledDelayMs":task.delayMs,"scheduleKey":task.get("scheduleKey"),"scheduledAtShiftMs":roundi(task.displayAt*1000) if task.has("displayAt") else null,"pendingMs":roundi((task.get("closedAt",seconds)-task.startedAt)*1000),"patienceExemptMs":roundi(task.exemptSeconds*1000),"latencyMs":reported.get("latencyMs",task.completed-task.started if task.has("completed") else null),"providerResponseId":reported.get("providerResponseId"),"requestedModel":reported.get("requestedModel",provider_configuration.get("model") if task.has("request") else null),"resolvedModel":reported.get("resolvedModel"),"providerOutcome":reported.get("reason","reply" if reported.has("reply") else null),"usage":reported.get("usage",{}).duplicate()}
+
+func close_reply(id: String,task: Dictionary,reason: String):
+	pending.erase(id)
+	find_order(id).customerReplyPending=false
+	task.closedAt=seconds
+	if task.has("request") and not task.has("result"):
+		task.closedReason=reason
+		closed_requests[task.request.request_id]=task
+
+func discard_reply(id: String,reason: String):
+	if not pending.has(id): return
+	var task=pending[id]
+	close_reply(id,task,reason)
+	var detail=reply_details(task)
+	detail.reason=reason
+	detail.validation="discarded"
+	detail.matchedDelayMiss=false
+	emit_event("customer_agent_discarded",detail)
 
 func validate_reply(reply: Dictionary,request: Dictionary) -> bool:
 	var fields=["request_id","customer_id","encounter_id","state_version","response_id","referenced_event_ids","dialogue"]
@@ -660,22 +825,44 @@ func validate_reply(reply: Dictionary,request: Dictionary) -> bool:
 	guard.compile("(?i)[0-9${}<>\\[\\]\\n\\r]|\\b(last|previous|yesterday|remember|remembered|ago|served|paid|promis\\w*|always|never|discount|free|price|dollars?|refund)\\b|上次|昨天|记得|记忆|以前|曾经|免费|折扣|承诺")
 	return guard.search(reply.dialogue)==null
 
+func current_reply(o: Dictionary,task: Dictionary) -> bool:
+	return o in queue and o.status=="open" and o.prepStep==0 and fingerprint(o)==task.fingerprint
+
 func flush_replies():
 	for id in pending.keys():
 		var task=pending[id]
 		var o=find_order(id)
-		if not o in queue or o.status!="open" or o.prepStep!=0 or fingerprint(o)!=task.fingerprint:
-			pending.erase(id); o.customerReplyPending=false; emit_event("customer_agent_discarded",{"orderId":id,"reason":"stale-state"}); continue
-		var timeout=task.get("completed",now_ms.call())-task.started>=3000
-		if not task.has("result") and not timeout: continue
-		pending.erase(id); o.customerReplyPending=false
+		if not current_reply(o,task):
+			discard_reply(id,"stale-state")
+			continue
+		# Presentation uses active shift time; the provider cap uses wall time.
+		var matched=task.delayMs!=null
+		var has_result=task.has("result")
+		var wall_timeout=task.get("completed",now_ms.call())-task.started>=Comparison.MAX_DELAY_MS
+		if matched and seconds<task.displayAt: continue
+		if not matched and not has_result and not wall_timeout: continue
+
+		var requested=task.has("request")
 		var reply=task.fallback
-		var reason="deadline" if timeout else task.result.get("reason","")
-		if reason=="":
-			var candidate=task.result.get("reply",{})
-			if validate_reply(candidate,task.request): reply={"text":candidate.dialogue,"responseId":candidate.response_id,"eventIds":candidate.referenced_event_ids}
-			else: reason="unsupported-dialogue"
-		emit_event("customer_agent_fallback" if reason!="" else "customer_agent_reply",{"orderId":id,"reason":reason,"requestId":task.request.request_id,"usage":task.get("result",{}).get("usage",{}),"latencyMs":now_ms.call()-task.started})
+		var reason=task.skipReason
+		var validation="not-requested"
+		var matched_miss=false
+		if requested:
+			var provider_reason=task.get("result",{}).get("reason","")
+			matched_miss=matched and (not has_result or wall_timeout or provider_reason=="deadline")
+			reason="matched-delay-miss" if matched_miss else "deadline" if wall_timeout else provider_reason
+			validation="rejected" if reason in ["invalid-usage-or-output",""] else "unavailable"
+			if reason=="":
+				var candidate=task.result.get("reply",{})
+				if validate_reply(candidate,task.request):
+					validation="accepted"
+					reply={"text":candidate.dialogue,"responseId":candidate.response_id,"eventIds":candidate.referenced_event_ids}
+				else: reason="unsupported-dialogue"
+		close_reply(id,task,reason)
+		var detail=reply_details(task)
+		detail.merge({"reason":reason,"validation":validation,"matchedDelayMiss":matched_miss,"responseId":reply.responseId,"decision":reply.responseId,"authoredDecision":task.fallback.responseId,"decisionChanged":reply.responseId!=task.fallback.responseId,"replySource":"agent" if validation=="accepted" else "authored-fallback" if reason!="" else "scripted","displayedAtShiftMs":roundi(seconds*1000)})
+		var event="customer_scripted_reply" if detail.replySource=="scripted" else "customer_agent_fallback" if reason!="" else "customer_agent_reply"
+		emit_event(event,detail)
 		commit_reply(o,task.kind,task.context,reply)
 
 func commit_reply(o: Dictionary,kind: String,context: Dictionary,reply: Dictionary):
@@ -688,7 +875,12 @@ func commit_reply(o: Dictionary,kind: String,context: Dictionary,reply: Dictiona
 	o.stepChangedAt=seconds
 
 func export_session(controllers: Array) -> Dictionary:
-	return serializable({"schemaVersion":20,"build":"godot-0.2.0","evidenceKind":"godot-session","sessionId":session_id,"startedAt":started_at,"arrivalSeed":seed_value,"controllers":controllers.duplicate(),"runConfiguration":{"engine":"Godot","native":true,"days":total_days,"dialoguePilot":pilot,"customerMode":customer_mode,"map":"compact-colliders-v1","dailyCustomers":3},"summary":{"dualMoveSeconds":dual_seconds,"dualInteractions":dual_interactions,"service":{"day":day,"phase":phase,"cash":cash,"stock":stock,"orders":orders,"items":items,"seats":seats,"ledger":ledger,"payments":payments,"receipts":receipts,"relationships":relationships,"result":result}},"records":records})
+	var configuration={"engine":"Godot","native":true,"days":total_days,"dialoguePilot":pilot,"customerMode":customer_mode,"map":"compact-colliders-v1","dailyCustomers":3}
+	var comparison_metadata={"condition":"agent" if customer_mode=="agent" else "scripted","scenarioSeed":seed_value,"pairId":comparison.get("pairId"),"conditionOrder":comparison.get("conditionOrder"),"responseDelayMode":"natural" if comparison.is_empty() else "matched","delayScheduleSeed":comparison.get("delayScheduleSeed"),"delaySamplesMs":comparison.get("delaySamplesMs",[]),"delayScheduleAlgorithm":null if comparison.is_empty() else "sha256-slot-v1"}
+	if not provider_configuration.is_empty(): configuration.customerProvider=provider_configuration
+	var configuration_hash=JSON.stringify([BUILD,configuration,controllers,comparison_metadata,profiles,MENU,PRICES]).sha256_text()
+	var outstanding=pending.values().map(func(task): return reply_details(task))
+	return serializable({"schemaVersion":21,"build":BUILD,"buildHash":build_identity.hash,"buildHashBasis":build_identity.basis,"configurationHash":configuration_hash,"promptHash":Provider.prompt_template_hash(),"comparison":comparison_metadata,"pendingReplies":outstanding,"evidenceKind":"godot-session","sessionId":session_id,"startedAt":started_at,"arrivalSeed":seed_value,"controllers":controllers.duplicate(),"runConfiguration":configuration,"summary":{"dualMoveSeconds":dual_seconds,"dualInteractions":dual_interactions,"service":{"day":day,"phase":phase,"cash":cash,"stock":stock,"orders":orders,"items":items,"seats":seats,"ledger":ledger,"payments":payments,"receipts":receipts,"relationships":relationships,"result":result}},"records":records})
 
 func serializable(value):
 	if value is Vector2: return {"x":value.x,"y":value.y}

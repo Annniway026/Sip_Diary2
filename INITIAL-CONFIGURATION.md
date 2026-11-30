@@ -1,5 +1,7 @@
 # SipDiary 2 — Update Configuration Document
 
+**November 30 native update:** The Personality Pilot uses `unlockDay` in [the native drink catalog](godot/data/drinks/menu.json) to set the shared recipe cards, active menu options, and available ingredients. [Unlock sequence and rules](agent-team/tasks/daily-drink-unlocks.md).
+
 ## Changes since G1 — November 28, 2026 (current status)
 
 Current target: **pure Godot/GDScript `godot-0.2.0`, schema 20**, checkpoint `9472241`. This section supersedes older runtime/status statements below; those entries retain dated development history. [Review/evidence matrix](G2-G3-REVIEW.md) · [native instructions](godot/README.md) · [proposed production baseline](PRODUCTION-TRACKER.md).
@@ -8,7 +10,7 @@ Current target: **pure Godot/GDScript `godot-0.2.0`, schema 20**, checkpoint `94
 - Verified histories, Nico/Theo/Ava dialogue pilot, Scripted/Agent modes and bounded native HTTP customer adapter are implemented. Engine-owned legal outcomes, timeout/stale-result/budget fallback remain separate from model prose. No real provider contribution is established by mocked checks.
 - Pilot now has six cocktails plus Sparkling Water; Standard retains the original catalog for parity. [Six-cocktail validation](evidence/GODOT-SIX-COCKTAILS-2026-11-28.md) records 245 domain and 20 synthetic scene checks; [native evidence](evidence/GODOT-NATIVE-2026-11-28.md) records baseline parity, week simulations and renders. These support rule correctness, not external-player experience.
 - Prototype findings led to seat-based delivery, persistent cleaning, collision-aware routes and explicit dialogue agreement. Creator mixed-play traces informed earlier coordination changes; no qualifying outside-course playtest is recorded. The claim that generated customer expression improves the next shared decision remains an open hypothesis.
-- Still missing: real model/scripted comparison with cost/failures, consented external log, two tailored starter executions and routed human-decided handoff, remote passing CI evidence, recording and designated course-main submission. Physical two-person/gamepad acceptance is pending.
+- Still missing: real model/scripted comparison with cost/failures, consented external log, final creator decision on the v1.0.0 starter pair/H001 handoff (actual execution status linked below), remote passing CI evidence, recording and designated course-main submission. Physical two-person/gamepad acceptance is pending.
 - Proposed scope keeps the implemented service/history loop. Progressive drink unlocks, acquired-clue recommendation redesign and full tutorial are deferred. G2/G3 instructor decisions and remaining human hours are unknown; this is Update, not an approved Final baseline.
 
 **Native migration update · November 28, 2026:** The current target is pure Godot/GDScript with a pixel-art UI. The creator confirmed same-keyboard two-player and keyboard + P2 gamepad acceptance. [Native run/controls/tests](godot/README.md) and [migration evidence](evidence/GODOT-NATIVE-2026-11-28.md) supersede historical browser-only or engine-migration exclusions below. Physical-device and live model acceptance remain pending.
@@ -66,7 +68,7 @@ Current controls: P1 WASD/E/Q and P2 arrows/Enter/Slash or candidate standard ga
 
 **Deterministic checks:** `.github/workflows/deterministic-tests.yml` now declares checks on each PR and push to `main`. It is a local workflow file until published; no passing GitHub Actions run or PR check is claimed. Capture that run in the designated final repository before recording.
 
-**Production agents:** [Coverage map](agent-team/coverage-map.md) and [starter adaptation contract](agent-team/starter-agent-contracts.md). The actual two midterm starter-agent configurations and independent execution evidence have not been located in this repository. Proposed names/permissions do not establish executable delegation. At least one actual agent must ship as an executable extension artifact per reader Section 5.2; its manifest, launch/invocation path, configuration version, and evidence must be added before claiming completion. Do not conflate the in-game customer with the production implementation/reviewer pair.
+**Production agents — November 29 update:** Actual Midterm implementation and course reviewer sources are located and adapted as team v1.0.0. See [coverage](agent-team/coverage-map.md), [provenance/contracts](agent-team/starter-agent-contracts.md), [manifest](agent-team/manifest.json), [executable run guide](agent-team/README.md), and [actual H001 route](agent-team/handoffs/H001-pressure-review.md). Desktop implementation/native checks executed; independent review and creator decision are recorded in H001. Both launcher preparation paths passed; actual CLI startup failed on user-level state access and is not counted as review. The original reader extension-format acceptance, remote CI and recording remain unverified. Runtime customer agents remain separate.
 
 **Evaluation:** [Live evaluation record and proposed bounds](evidence/LIVE-EVALUATION.md), [external playtest log](evidence/INITIAL-PLAYTEST-LOG.md), and [handoff record scaffold](agent-team/handoffs/H001-pressure-review.md). Each is marked pending where no run, consent, or human decision exists.
 
@@ -325,7 +327,7 @@ Current local P04 commands are `npm start` and `npm test` with Node.js 22+. Ther
 
 | ID | Open item | Resolve by / accountable owner |
 | --- | --- | --- |
-| CFG-01 | Section 5.2 inspected November 25; executable artifacts/manifests, real handoff and evidence still pending | Before graded submission / creator |
+| CFG-01 | Nov 29: v1.0.0 manifest/contracts/launcher supplied; actual native H001 evidence linked above; creator decision, original reader extension-format acceptance and remote evidence pending | Before graded submission / creator |
 | CFG-02 | Input hardware and final mappings | First technical spike / creator |
 | CFG-03 | Initial trust and complete acceptance/return rule tables | Before agent integration / creator |
 | CFG-04 | Arrival schedule and recipe-quality acceptance | After usability pilot, before comparison / creator |

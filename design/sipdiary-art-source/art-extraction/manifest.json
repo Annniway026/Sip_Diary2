@@ -1,0 +1,440 @@
+{
+  "version": 1,
+  "method": "AI-assisted separation and inpainting from flattened reference images. Not original PSD layers or pixel-exact masks.",
+  "coordinates": "Pixel rectangles, top-left origin; alpha-silhouette bounding boxes plus 10px padding, PNG pixels unchanged.",
+  "backgrounds": [
+    {
+      "file": "backgrounds/prep-clean.png",
+      "width": 1774,
+      "height": 887,
+      "method": "inpainted clean plate"
+    },
+    {
+      "file": "backgrounds/lounge-clean.png",
+      "width": 1671,
+      "height": 941,
+      "method": "inpainted clean plate"
+    }
+  ],
+  "foreground": {
+    "file": "layers/lounge-counter.png",
+    "width": 1671,
+    "height": 941,
+    "anchor": "full canvas, overlay on lounge-clean with identical dimensions",
+    "method": "AI-reconstructed transparent foreground"
+  },
+  "atlases": [
+    {
+      "id": "prep-tools",
+      "file": "atlases/prep-tools.png",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "frames": [
+        {
+          "name": "whiskey",
+          "label": "威士忌瓶",
+          "rect": {
+            "x": 102,
+            "y": 41,
+            "width": 151,
+            "height": 279
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "gin",
+          "label": "金酒瓶",
+          "rect": {
+            "x": 411,
+            "y": 28,
+            "width": 118,
+            "height": 299
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "tonic",
+          "label": "汤力水瓶",
+          "rect": {
+            "x": 726,
+            "y": 47,
+            "width": 110,
+            "height": 281
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "soda",
+          "label": "苏打水瓶",
+          "rect": {
+            "x": 1031,
+            "y": 84,
+            "width": 114,
+            "height": 239
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "highball-glass",
+          "label": "高球杯",
+          "rect": {
+            "x": 104,
+            "y": 366,
+            "width": 133,
+            "height": 242
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "rocks-glass",
+          "label": "古典杯",
+          "rect": {
+            "x": 382,
+            "y": 402,
+            "width": 176,
+            "height": 193
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "martini-glass",
+          "label": "马天尼杯",
+          "rect": {
+            "x": 685,
+            "y": 369,
+            "width": 192,
+            "height": 239
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "coupe-glass",
+          "label": "碟形杯",
+          "rect": {
+            "x": 1002,
+            "y": 381,
+            "width": 187,
+            "height": 220
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "shaker",
+          "label": "雪克壶",
+          "rect": {
+            "x": 93,
+            "y": 650,
+            "width": 155,
+            "height": 283
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "ice-scoop",
+          "label": "冰铲",
+          "rect": {
+            "x": 385,
+            "y": 668,
+            "width": 175,
+            "height": 255
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "bar-spoon",
+          "label": "吧勺",
+          "rect": {
+            "x": 741,
+            "y": 649,
+            "width": 83,
+            "height": 282
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "ice-tongs",
+          "label": "冰夹",
+          "rect": {
+            "x": 1033,
+            "y": 650,
+            "width": 129,
+            "height": 276
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "ice-cube",
+          "label": "单块冰",
+          "rect": {
+            "x": 96,
+            "y": 1031,
+            "width": 145,
+            "height": 149
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "lime-wedge",
+          "label": "青柠角",
+          "rect": {
+            "x": 373,
+            "y": 1034,
+            "width": 194,
+            "height": 146
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "lemon-wheel",
+          "label": "柠檬片",
+          "rect": {
+            "x": 683,
+            "y": 1008,
+            "width": 195,
+            "height": 187
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "tool-stand",
+          "label": "空工具架",
+          "rect": {
+            "x": 964,
+            "y": 976,
+            "width": 264,
+            "height": 239
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "garnish-and-lounge",
+      "file": "atlases/garnish-and-lounge.png",
+      "width": 1448,
+      "height": 1086,
+      "columns": 4,
+      "rows": 3,
+      "frames": [
+        {
+          "name": "lemon-tub",
+          "label": "柠檬盒",
+          "rect": {
+            "x": 43,
+            "y": 66,
+            "width": 285,
+            "height": 243
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "lime-tub",
+          "label": "青柠盒",
+          "rect": {
+            "x": 405,
+            "y": 66,
+            "width": 284,
+            "height": 243
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "orange-tub",
+          "label": "橙片盒",
+          "rect": {
+            "x": 766,
+            "y": 66,
+            "width": 285,
+            "height": 243
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "cherry-tub",
+          "label": "樱桃盒",
+          "rect": {
+            "x": 1129,
+            "y": 66,
+            "width": 284,
+            "height": 243
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "mint-tub",
+          "label": "薄荷盒",
+          "rect": {
+            "x": 43,
+            "y": 428,
+            "width": 285,
+            "height": 243
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "olive-tub",
+          "label": "橄榄盒",
+          "rect": {
+            "x": 405,
+            "y": 428,
+            "width": 284,
+            "height": 243
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "cash-register",
+          "label": "收银机",
+          "rect": {
+            "x": 745,
+            "y": 403,
+            "width": 323,
+            "height": 289
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "menu-stack",
+          "label": "酒单叠",
+          "rect": {
+            "x": 1111,
+            "y": 453,
+            "width": 312,
+            "height": 191
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "chair-back",
+          "label": "前排椅背",
+          "rect": {
+            "x": 12,
+            "y": 789,
+            "width": 336,
+            "height": 257
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "ice-pile",
+          "label": "冰堆",
+          "rect": {
+            "x": 380,
+            "y": 831,
+            "width": 322,
+            "height": 183
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "round-bottle",
+          "label": "圆形装饰酒瓶",
+          "rect": {
+            "x": 799,
+            "y": 761,
+            "width": 211,
+            "height": 298
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "blue-bottle",
+          "label": "蓝色装饰酒瓶",
+          "rect": {
+            "x": 1183,
+            "y": 772,
+            "width": 166,
+            "height": 287
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        }
+      ]
+    }
+  ]
+}

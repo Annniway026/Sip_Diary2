@@ -8,29 +8,37 @@
     "content_language": "en",
     "quantity_policy": "Preserve original measures; no inferred amounts or unit conversions."
   },
-  "gameplayNote": "Flavor tags, prices and integer stock units are authored game abstractions, not IBA measures. Original records are preserved in source. Shared preparation stages abstract shake/stir/build.",
+  "gameplayNote": "Prices and integer stock portions are authored game abstractions, not converted IBA measures. Add each ingredient separately. Mojito uses one mint portion in the drink and one at finishing. Optional source garnishes are mandatory in the game recipe.",
   "ingredientPrices": {
-    "gin": 2,
-    "whiskey": 2,
-    "tonic": 1,
-    "soda": 1,
-    "garnish": 1,
     "rum": 2,
     "lime": 1,
     "sugar": 1,
     "tequila": 2,
     "triple_sec": 1,
+    "salt": 1,
     "mint": 1,
+    "soda": 1,
+    "lime_slice": 1,
+    "gin": 2,
+    "tonic": 1,
     "campari": 1,
     "vermouth": 1,
+    "orange": 1,
+    "whiskey": 2,
+    "sugar_cube": 1,
     "bitters": 1,
+    "plain_water": 1,
+    "cherry": 1,
     "vodka": 2,
     "coffee_liqueur": 1,
-    "espresso": 1
+    "espresso": 1,
+    "syrup": 1,
+    "coffee_beans": 1
   },
   "drinks": {
     "daiquiri": {
       "name": "Daiquiri",
+      "unlockDay": 2,
       "price": 15,
       "recipe": {
         "rum": 1,
@@ -111,12 +119,13 @@
     },
     "margarita": {
       "name": "Margarita",
+      "unlockDay": 3,
       "price": 16,
       "recipe": {
         "tequila": 1,
         "triple_sec": 1,
         "lime": 1,
-        "garnish": 1
+        "salt": 1
       },
       "tags": [
         "citrus",
@@ -192,14 +201,15 @@
     },
     "mojito": {
       "name": "Mojito",
+      "unlockDay": 7,
       "price": 17,
       "recipe": {
         "rum": 1,
         "lime": 1,
-        "mint": 1,
+        "mint": 2,
         "sugar": 1,
         "soda": 1,
-        "garnish": 1
+        "lime_slice": 1
       },
       "tags": [
         "mint",
@@ -291,16 +301,21 @@
             ]
           }
         ]
+      },
+      "garnishRecipe": {
+        "mint": 1,
+        "lime_slice": 1
       }
     },
     "negroni": {
       "name": "Negroni",
+      "unlockDay": 4,
       "price": 17,
       "recipe": {
         "gin": 1,
         "campari": 1,
         "vermouth": 1,
-        "garnish": 1
+        "orange": 1
       },
       "tags": [
         "botanical",
@@ -376,12 +391,15 @@
     },
     "old-fashioned": {
       "name": "Old Fashioned",
+      "unlockDay": 6,
       "price": 16,
       "recipe": {
         "whiskey": 1,
-        "sugar": 1,
+        "sugar_cube": 1,
         "bitters": 1,
-        "garnish": 1
+        "plain_water": 1,
+        "orange": 1,
+        "cherry": 1
       },
       "tags": [
         "oak",
@@ -466,13 +484,14 @@
     },
     "espresso-martini": {
       "name": "Espresso Martini",
+      "unlockDay": 5,
       "price": 18,
       "recipe": {
         "vodka": 1,
         "coffee_liqueur": 1,
         "espresso": 1,
-        "sugar": 1,
-        "garnish": 1
+        "syrup": 1,
+        "coffee_beans": 1
       },
       "tags": [
         "coffee",
@@ -556,6 +575,7 @@
     },
     "water": {
       "name": "Sparkling Water",
+      "unlockDay": 1,
       "price": 5,
       "recipe": {
         "soda": 1
@@ -569,6 +589,56 @@
       "flavor": "crisp, sparkling and alcohol-free",
       "mixing": "build",
       "alcoholFree": true
+    },
+    "gin": {
+      "name": "Gin & Tonic",
+      "unlockDay": 1,
+      "price": 15,
+      "recipe": {
+        "gin": 1,
+        "tonic": 1
+      },
+      "tags": [
+        "botanical",
+        "sparkling",
+        "light"
+      ],
+      "flavor": "botanical, crisp and sparkling",
+      "mixing": "build",
+      "alcoholFree": false
     }
-  }
+  },
+  "ingredientNames": {
+    "rum": "White rum",
+    "lime": "Lime juice",
+    "sugar": "Cane sugar",
+    "tequila": "Tequila",
+    "triple_sec": "Triple sec",
+    "salt": "Rim salt",
+    "mint": "Mint sprigs",
+    "soda": "Soda water",
+    "lime_slice": "Lime slice",
+    "gin": "Gin",
+    "tonic": "Tonic water",
+    "campari": "Campari",
+    "vermouth": "Red vermouth",
+    "orange": "Orange slice",
+    "whiskey": "Whiskey",
+    "sugar_cube": "Sugar cube",
+    "bitters": "Bitters",
+    "plain_water": "Plain water",
+    "cherry": "Cherry",
+    "vodka": "Vodka",
+    "coffee_liqueur": "Coffee liqueur",
+    "espresso": "Espresso",
+    "syrup": "Sugar syrup",
+    "coffee_beans": "Coffee beans"
+  },
+  "garnishIngredients": [
+    "salt",
+    "lime_slice",
+    "orange",
+    "cherry",
+    "coffee_beans"
+  ]
 }

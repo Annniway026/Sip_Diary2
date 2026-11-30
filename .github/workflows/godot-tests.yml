@@ -28,7 +28,11 @@ jobs:
           engine=.tools/godot/Godot_v4.5.2-stable_linux.x86_64
           "$engine" --headless --path godot --editor --import --quit 2>&1 | tee .tools/import.txt
           if rg 'SCRIPT ERROR:|^ERROR:' .tools/import.txt; then exit 1; fi
-          for runner in run_tests.gd ui_smoke.gd; do
-            "$engine" --headless --path godot --script "res://tests/$runner" 2>&1 | tee ".tools/$runner.txt"
+          for runner in run_tests.gd ui_smoke.gd pressure_review.gd; do
+            args=()
+            if [[ "$runner" == ui_smoke.gd ]]; then
+              args=(-- --comparison=res://tests/fixtures/p08-comparison.json)
+            fi
+            "$engine" --headless --path godot --script "res://tests/$runner" "${args[@]}" 2>&1 | tee ".tools/$runner.txt"
             if rg 'SCRIPT ERROR:|^ERROR:|FAIL:' ".tools/$runner.txt"; then exit 1; fi
           done

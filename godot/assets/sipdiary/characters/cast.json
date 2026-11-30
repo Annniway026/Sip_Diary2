@@ -1,0 +1,155 @@
+{
+  "characters": [
+    {
+      "look": 0,
+      "normal": {
+        "resource": "characters/guest-01",
+        "width": 318,
+        "height": 724,
+        "sha256": "186e42d20e9afaf0d4db09dd60575d6d33a0671963e5c965339572b7f04e16fa"
+      },
+      "angry": {
+        "resource": "characters/impatient/guest-01",
+        "width": 318,
+        "height": 724,
+        "sha256": "b03e2ebeaada9a105ae02fd134818d4d25c4c5fe1ac51043cd7c25fe904d1f85"
+      }
+    },
+    {
+      "look": 1,
+      "normal": {
+        "resource": "characters/guest-02",
+        "width": 212,
+        "height": 704,
+        "sha256": "f052319ce4e270e2d9fe167ca0a5e6e09c4264fe82f4d77ed55d80883b71be78"
+      },
+      "angry": {
+        "resource": "characters/impatient/guest-02",
+        "width": 212,
+        "height": 704,
+        "sha256": "e007c881ca9b224d7d7eba014749582824433f0ef2edaf200b0310f960adcb7e"
+      }
+    },
+    {
+      "look": 2,
+      "normal": {
+        "resource": "characters/guest-03",
+        "width": 286,
+        "height": 716,
+        "sha256": "ce4e04122c08e65dec91c450a654bfe2efeeba1f2033b7b68585713ddababc5d"
+      },
+      "angry": {
+        "resource": "characters/impatient/guest-03",
+        "width": 286,
+        "height": 716,
+        "sha256": "1c5cd58ea1754159eea6e886870d18abe38d8238009c257023a0d5b0175f6939"
+      }
+    },
+    {
+      "look": 3,
+      "normal": {
+        "resource": "characters/guest-04",
+        "width": 223,
+        "height": 717,
+        "sha256": "0013474355fd037b81abc6acb8540327ed81f70a67d32cdd9e1121a589b2f2f3"
+      },
+      "angry": {
+        "resource": "characters/impatient/guest-04",
+        "width": 223,
+        "height": 717,
+        "sha256": "ddb8b7222df497e4c995307a35944b6435aeb097c81b3d94d675fe654ee7dc51"
+      }
+    },
+    {
+      "look": 4,
+      "normal": {
+        "resource": "characters/guest-05",
+        "width": 275,
+        "height": 715,
+        "sha256": "09f974c2f8bc11c45806b4655025210f5d57d9c296db5ec0f1140b75ad67b57d"
+      },
+      "angry": {
+        "resource": "characters/impatient/guest-05",
+        "width": 275,
+        "height": 715,
+        "sha256": "24b40389a4cb14296270e784e66e4598b4beb17c161667d10c725f88068f0ec1"
+      }
+    },
+    {
+      "look": 5,
+      "normal": {
+        "resource": "characters/guest-06",
+        "width": 941,
+        "height": 1672,
+        "sha256": "571e5900c6a6c2b125543cfb3ab0e16697b0725ddfa9dae10af86b42da76819f"
+      },
+      "angry": {
+        "resource": "characters/impatient/guest-06",
+        "width": 887,
+        "height": 1774,
+        "sha256": "9931c034fb14b2ba10bcb86ad841b9362ac37acc317bf31d435c2f2944c0c2d5"
+      }
+    },
+    {
+      "look": 6,
+      "normal": {
+        "resource": "characters/guest-07",
+        "width": 887,
+        "height": 1774,
+        "sha256": "bfb7a3ee60b37aa25ea393df6db07a2c5f2cd7f6fde56241c899fd22bbb38a9d"
+      },
+      "angry": {
+        "resource": "characters/impatient/guest-07",
+        "width": 897,
+        "height": 1754,
+        "sha256": "7d8f69a4566089fb115a8772fccdcd5a5d1ab0fb23189cbccbbc91767f74a5e9"
+      }
+    },
+    {
+      "look": 7,
+      "normal": {
+        "resource": "characters/guest-08",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "3125441a4054ac8b8077d357a8f239718455e3c43c16128efc7361aa46ef0559"
+      },
+      "angry": {
+        "resource": "characters/impatient/guest-08",
+        "width": 887,
+        "height": 1774,
+        "sha256": "e96825f881ab39c95b1f568ac145beb7389edeb479c25f6a0a191aa60c98beae"
+      }
+    },
+    {
+      "look": 8,
+      "normal": {
+        "resource": "characters/guest-09",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "f41f35d583d7763f2810f43e6c0930e237e88574ec4d4009b110675d2ec47df2"
+      },
+      "angry": {
+        "resource": "characters/impatient/guest-09",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "fb3205a6fcecc77fea3ac740d333ae7a7e44484d60d13a22ce69c7bfc90e7cdc"
+      }
+    },
+    {
+      "look": 9,
+      "normal": {
+        "resource": "characters/guest-10",
+        "width": 887,
+        "height": 1774,
+        "sha256": "f0b6c51828b9a942bdf6a23315a2ee4907baccc2829f3aa52a5f18bf6a22ef7b"
+      },
+      "angry": {
+        "resource": "characters/impatient/guest-10",
+        "width": 887,
+        "height": 1774,
+        "sha256": "64b7fb9e65661ce59a4387653dd4063ad22db10a939fcf2a869095801836ec6d"
+      }
+    }
+  ],
+  "source": "Original five plus character-extraction-2026-11-04 transparent cutouts, copied unchanged."
+}

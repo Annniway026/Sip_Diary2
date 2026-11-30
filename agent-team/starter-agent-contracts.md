@@ -1,41 +1,25 @@
-# SipDiary 2 — Starter Agent Adaptation Contracts
+# SipDiary 2 — Starter Agent Adaptation Record
 
-Dated November 25, 2026. Status: **draft contracts, not executable configurations or evidence of two agent runs**. Locate and adapt the actual midterm implementation agent and independent reviewer rather than inventing their prior identities. No subagent was run for this requirements audit.
+Version 1.0.0, November 29, 2026. Supersedes the November 25 draft contracts.
 
-## Required configuration record for each actual starter
+The actual starter sources have now been located:
 
-Record name, native executable artifact/path and invocation, common manifest/version, model/settings, tools and write policy, named context sources, memory, prohibited actions, output/recipient, evaluation and failure rules, human override, timeout/retry/spending limits, and an actual use trace. At least one actual agent must ship as an executable extension artifact under reader Section 5.2. Merely linking this prose does not meet that requirement.
+- Implementation: `../Midterm/course-submission/midterms/annniway026/AGENTS.md` (project-specific Midterm instructions).
+- Independent review: `../Midterm/course-submission/.claude/agents/rules-reviewer.md` (course starter).
+- Source role descriptions: `../Midterm/course-submission/agent-config.json` `agent_team` entries. The reusable rule-change skill is a procedure, not a third independent agent.
 
-## Proposed Implementation Agent contract
+## Adaptation
 
-- **Roles/purpose:** Tech Lead support. Implement one assigned SipDiary 2 issue, starting with pressure, verified service history, or customer validation.
-- **Context:** Update GDD/configuration, assigned tracker task, relevant `src/` and `test/` files, prior accepted evidence. No unrelated single-player assumptions or hidden credentials.
-- **Tools/permissions:** Read project files and use terminal for scoped test/preview commands. Write only assigned source/tests and the sender artifact in `agent-team/handoffs/`. Documentation changes require task scope. No direct pushes, merges, dependency installs, external communications, or spending without creator authorization.
-- **Knowledge/memory:** Task-local notes and explicit project evidence. Do not treat remembered conversations as test results. Do not fabricate game state or playtest observations.
-- **Output and recipient:** Small inspectable patch, relevant test command/results, failure cases and limitations, implementation note for Independent Reviewer.
-- **Acceptance:** Specified rule invariants and task criteria pass; no world state authority moves into the customer model. Reviewer independently checks the patch.
-- **Failure/limits:** Stop on ambiguous game-rule changes or unsafe integration, report exact problem and smallest proposal. Respect creator/runtime limits; record model/usage if billed. Exact run budget and invocation remain open until the actual starter is found.
-- **Human boundary:** Creator accepts design, scope, credentials, publication and final integration. The agent recommends changes only.
+The implementation role now targets native Godot/GDScript and its authoritative game state, scoped tests and offline native checks. The reviewer retains fresh-context independent evidence/rule/test/boundary checks. Its CLI mode uses read-only sandbox; the desktop adaptation permits only the documented offline test command writing ignored cache/log files. It cannot edit the reviewed implementation. Cocos paths and Python Garden Door paths are replaced with current native paths.
 
-## Proposed Independent Reviewer contract
+[Manifest](manifest.json) records configuration version, entrypoint, host/model policy, permissions, context, limits, logging, human override and evaluation. [Implementation contract](implementation.md) and [reviewer contract](reviewer.md) define prompts, task memory, recipients and failures. [Run guide](README.md) documents invocation and its limitations. The executable artifact is `tools/run-development-agent.ps1`; configuration alone is not counted as execution.
 
-- **Roles/purpose:** QA support. Independently examine the Implementation Agent's output against the game-specific acceptance, especially conflicting ownership, expiry/delivery ties, rent/payment duplication, hidden-history leakage and fallback.
-- **Context:** Assigned handoff, patch/diff, referenced rules, tests, traces and configuration. It must identify missing evidence rather than infer a pass from a sender's summary.
-- **Tools/permissions:** Read source/docs/evidence and run deterministic project tests without model keys/network calls. Write only its review report under `agent-team/handoffs/`. Do not edit production source, accept its own implementation, publish, contact participants, or make live calls.
-- **Knowledge/memory:** Handoff-local evidence and durable review notes. The reviewer is a separate invocation/context from the implementer, not a second paragraph of its own self-review.
-- **Output and recipient:** Reproduced pass/fail findings, exact paths/steps, limits, and accept/revise recommendation to creator/implementer.
-- **Acceptance:** Evidence establishes the assigned cases; omitted cases remain pending. A test suite pass alone does not establish usability or current live model behavior.
-- **Failure/limits:** If it cannot run a check, mark unverified and explain. Actual execution configuration/version/budget remains open; never report a run that did not occur.
-- **Human boundary:** Creator makes the accept/revise/reject decision and authorizes integration. Instructor alone approves course gates.
+## Actual first use
 
-## Additional agents and origin notes
+[H001 sender output](handoffs/H001-implementation.md) records the desktop implementation pass and exact native verification. [H001 route](handoffs/H001-pressure-review.md) records actual independent reviewer output once returned. Both CLI entrypoints passed prepared-only checks; a real CLI review attempt failed at user-level Codex state initialization with access denied. That failure is retained in `runs/20261129-235207-546-reviewer-fc4fc144/` and is not called a completed review. The first actual independent review uses a fresh desktop delegated context, with its report persisted separately.
 
-No added production agent is asserted by this audit. If a new agent becomes necessary, add an origin note tied to **two dated occurrences of the same friction**, with links, the gap it addresses, its proposed contract, and the creator decision. An anticipated risk is not an observed second occurrence. If no agent is added, show an actual starter-agent gap and a dated result/plan instead of inventing an origin story.
+The creator retains accept/revise/reject and final integration. No merge, publication, human playtest, live customer trial, remote CI success, recording or course approval is inferred. Original reader Section 5.2 extension-format acceptance remains unverified in this run; the local executable artifact and real desktop delegation are inspectable.
 
-## Still required before recording
+## Adding agents
 
-- [ ] Locate both midterm starter artifacts and preserve accurate identity/provenance.
-- [ ] Tailor native configurations, actual tools/write restrictions, model settings and executable manifest.
-- [ ] Run one implementation task and an independent review with traceable outputs.
-- [ ] Route the outputs through a real handoff and record the creator's actual decision.
-- [ ] Update coverage-map rows to name the agents only after configuration and use are evidenced.
+No additional production role is introduced. Before adding a role, document two dated occurrences of the same observed friction, the gap, proposed permissions and creator decision. The independent reviewer is the adapted starter role, not an invented new role.

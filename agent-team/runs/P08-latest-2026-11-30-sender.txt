@@ -1,0 +1,15 @@
+Command: pwsh -File tools/test-godot.ps1
+Exit: 0
+Headless import: passed
+
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+WEEK pilot=false ticks=16887 payments=21 cash=140 result=Successful week
+WEEK pilot=true ticks=17067 payments=21 cash=161 result=Successful week
+GODOT NATIVE: 377 checks / 0 failures
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+GODOT UI: 85 checks / 0 failures (synthetic input; physical devices pending)
+Godot Engine v4.5.2.stable.official.6ce3de25a - https://godotengine.org
+
+PRESSURE REVIEW: 21 checks / 0 failures

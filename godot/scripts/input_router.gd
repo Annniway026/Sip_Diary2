@@ -5,6 +5,8 @@ var pad_id=-1
 var blocked: Array = [true,true]
 var recipes: Array = ["gin","gin"]
 var recipe_choices: Array = ["gin","whiskey","water"]
+var ingredients: Array=["",""]
+var ingredient_choices: Array=[]
 const KEYS = [[KEY_A,KEY_D,KEY_W,KEY_S,KEY_E,KEY_Q,KEY_R,KEY_F,KEY_G],[KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_ENTER,KEY_SLASH,KEY_SHIFT,KEY_KP_1,KEY_KP_2]]
 var right_shift=false
 
@@ -19,8 +21,14 @@ func clear():
 	right_shift=false
 
 func cycle_recipe(player: int):
+	if not ingredient_choices.is_empty():
+		cycle_ingredient(player,1); return
 	var choices=recipe_choices
 	recipes[player]=choices[(choices.find(recipes[player])+1)%choices.size()]
+
+func cycle_ingredient(player: int,direction: int):
+	if ingredient_choices.is_empty(): return
+	ingredients[player]=ingredient_choices[posmod(ingredient_choices.find(ingredients[player])+direction,ingredient_choices.size())]
 
 func sample(player: int) -> Dictionary:
 	var input=Game.neutral()
@@ -41,6 +49,7 @@ func sample(player: int) -> Dictionary:
 		input["pass"]=Input.is_physical_key_pressed(k[5])
 		input.pickup=Input.is_physical_key_pressed(k[6]) if player==0 else right_shift
 		input.choice=1 if Input.is_physical_key_pressed(k[7]) or player==1 and Input.is_physical_key_pressed(KEY_K) else 2 if Input.is_physical_key_pressed(k[8]) or player==1 and Input.is_physical_key_pressed(KEY_L) else 0
+	input.ingredient=ingredients[player]
 	if blocked[player]:
 		if not input.interact and not input["pass"] and not input.pickup and input.choice==0 and input.move.length()<0.1: blocked[player]=false
 		return Game.neutral()

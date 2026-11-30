@@ -9,6 +9,7 @@ func planning(game,modes: Array):
 		if modes[i]=="agent": agents.append(i+1)
 	if agents.is_empty(): return
 	if game.phase=="settlement" and agents.size()==2: game.command({"type":"next"},agents[0],"agent"); return
+	if game.phase=="tutorial" and agents.size()==2: game.command({"type":"tutorial-next"},agents[0],"agent"); return
 	if game.phase!="planning":
 		if agents.size()==2 and game.phase=="service":
 			for o in game.queue:
@@ -16,7 +17,7 @@ func planning(game,modes: Array):
 					game.command({"type":"decline","orderId":o.id},agents[0],"agent"); return
 		return
 	if not game.human_edited and not (agents.size()==1 and (3-agents[0]) in game.ready):
-		var target_menu=game.MENU.keys() if game.pilot else ["gin","water"]
+		var target_menu=game.unlocked_drinks() if game.pilot else ["gin","water"]
 		if game.menu!=target_menu: game.command({"type":"menu","menu":target_menu},agents[0],"agent"); return
 		for k in game.PRICES:
 			var need=0
@@ -94,7 +95,11 @@ func input(game,id: int,modes: Array) -> Dictionary:
 	if cup.holder is String and cup.holder.begins_with("slot-"):
 		var target=game.map.by_id(cup.holder)
 		if cup.preparedBy==id and game.seconds-o.stepChangedAt<3 and other.position.distance_to(target.point)<210: return Game.neutral()
-		return act(game,p,target,index==7)
+		var answer=act(game,p,target,index==7)
+		if game.pilot and index==6:
+			var remaining=game.remaining_ingredients(cup,o,index)
+			if not remaining.is_empty(): answer.ingredient=remaining.keys()[0]
+		return answer
 	if not is_same(cup.holder,id): return Game.neutral()
 	if index>=4 and index<=6:
 		for slot in game.map.slots:
@@ -103,4 +108,7 @@ func input(game,id: int,modes: Array) -> Dictionary:
 	var target=game.map.by_id(o.seatId if index==7 else game.map.STEPS[index])
 	var answer=act(game,p,target)
 	answer.recipe=o.drink
+	if game.pilot and index==3:
+		var remaining=game.remaining_ingredients(cup,o,index)
+		if not remaining.is_empty(): answer.ingredient=remaining.keys()[0]
 	return answer

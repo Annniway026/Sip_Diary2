@@ -1,0 +1,75 @@
+{
+  "method": "Lossless rectangular slicing of original RGBA pixels; no generation, repainting, rescaling or alpha modification.",
+  "source": {
+    "width": 2172,
+    "height": 724,
+    "sha256": "9b62b4112a9207caf4cce409fd4a235fd4c36b6a1528b81d66a7fdf6a4a3141b"
+  },
+  "characters": [
+    {
+      "index": 0,
+      "file": "guest-01.png",
+      "rect": {
+        "x": 178,
+        "y": 0,
+        "width": 318,
+        "height": 724
+      },
+      "resource": "characters/guest-01",
+      "sourcePixelsPreserved": true,
+      "sha256": "186e42d20e9afaf0d4db09dd60575d6d33a0671963e5c965339572b7f04e16fa"
+    },
+    {
+      "index": 1,
+      "file": "guest-02.png",
+      "rect": {
+        "x": 571,
+        "y": 16,
+        "width": 212,
+        "height": 704
+      },
+      "resource": "characters/guest-02",
+      "sourcePixelsPreserved": true,
+      "sha256": "f052319ce4e270e2d9fe167ca0a5e6e09c4264fe82f4d77ed55d80883b71be78"
+    },
+    {
+      "index": 2,
+      "file": "guest-03.png",
+      "rect": {
+        "x": 905,
+        "y": 5,
+        "width": 286,
+        "height": 716
+      },
+      "resource": "characters/guest-03",
+      "sourcePixelsPreserved": true,
+      "sha256": "ce4e04122c08e65dec91c450a654bfe2efeeba1f2033b7b68585713ddababc5d"
+    },
+    {
+      "index": 3,
+      "file": "guest-04.png",
+      "rect": {
+        "x": 1286,
+        "y": 3,
+        "width": 223,
+        "height": 717
+      },
+      "resource": "characters/guest-04",
+      "sourcePixelsPreserved": true,
+      "sha256": "0013474355fd037b81abc6acb8540327ed81f70a67d32cdd9e1121a589b2f2f3"
+    },
+    {
+      "index": 4,
+      "file": "guest-05.png",
+      "rect": {
+        "x": 1643,
+        "y": 6,
+        "width": 275,
+        "height": 715
+      },
+      "resource": "characters/guest-05",
+      "sourcePixelsPreserved": true,
+      "sha256": "09f974c2f8bc11c45806b4655025210f5d57d9c296db5ec0f1140b75ad67b57d"
+    }
+  ]
+}

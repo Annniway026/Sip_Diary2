@@ -1,0 +1,678 @@
+{
+  "head": "115e958a2a8bf5bfdc4e31c5553ce7f2865a1cce",
+  "worktree": "dirty",
+  "files": [
+    {
+      "path": "agent-team/manifest.json",
+      "sha256": "8f23f82c9b31ccfce3004aa7d9c60049ca68781154f43bc04f048b74690f5a88"
+    },
+    {
+      "path": "agent-team/tasks/P08-comparison.md",
+      "sha256": "adf699aa914c2dc4b657ccce439d21c8d3ddfdb9f4ce6e76253acaefdb2b0d05"
+    },
+    {
+      "path": "godot/assets/audio/bankrupt.mp3",
+      "sha256": "8ab47fec3b82e6f9c9f343fbf0f4e8f6e7e3a01596b8c1c45feca8385b3eb132"
+    },
+    {
+      "path": "godot/assets/audio/bankrupt.mp3.import",
+      "sha256": "8d8ce1391daccfdfffb19241bfd27d2f6c49bf37af16f2f2dbec60728ebf3962"
+    },
+    {
+      "path": "godot/assets/audio/CREDITS.md",
+      "sha256": "073f9ad512e5db4f96d548157b7ce7016a1df467c4a9b110d295fb7548607d01"
+    },
+    {
+      "path": "godot/assets/audio/money_counter.mp3",
+      "sha256": "ae6702f67ca39475db2f82ea71cb93e681049785813e12b0dd5b801485a45ee7"
+    },
+    {
+      "path": "godot/assets/audio/money_counter.mp3.import",
+      "sha256": "66ff7c2bc14cac4bb4eb8931c6075303017f40607417951971062168727fd8cb"
+    },
+    {
+      "path": "godot/assets/audio/put-ice-cubes-in-glass.mp3",
+      "sha256": "f9805550393c0d712add44e03ffa7a4fe45afc63098e2245c4a87e480d8d9c5f"
+    },
+    {
+      "path": "godot/assets/audio/put-ice-cubes-in-glass.mp3.import",
+      "sha256": "623b2527f43ea30e0b611cec3620652e78cf2906881b2b0e0f8d82a28b3222a0"
+    },
+    {
+      "path": "godot/assets/audio/rooftop-evening.mp3",
+      "sha256": "a38968be3f4fd1b1b8f364e34e9e703bf8af0d8dfc86bd9d4571e30d08e7ffdf"
+    },
+    {
+      "path": "godot/assets/audio/rooftop-evening.mp3.import",
+      "sha256": "0f9f99257c65d8a5a681e0d3a1e04ab4457f6e1103bd8c454e7b0dd31220ecc6"
+    },
+    {
+      "path": "godot/assets/audio/stir_4s.mp3",
+      "sha256": "f70ac500d24a78c653d0db4d98e79e6c0cf0a06d94cdf608cbbd217b1c49832f"
+    },
+    {
+      "path": "godot/assets/audio/stir_4s.mp3.import",
+      "sha256": "6ae2ebf0d5426245ee003bf02dc4bc67fde3ac85f7cbe973f7649f20cf8327c0"
+    },
+    {
+      "path": "godot/assets/audio/tada.mp3",
+      "sha256": "5fa556d6ad2870239a757092fa57f00e64140df10f5d77d2a0b4cb0b59be9ce7"
+    },
+    {
+      "path": "godot/assets/audio/tada.mp3.import",
+      "sha256": "6f435012b532bd237170c4aad8872e3abf476d52cdef7f17ac57c6671e15a46d"
+    },
+    {
+      "path": "godot/assets/font/LICENSE.txt",
+      "sha256": "1a8042375e0223603d6f5916b3c4e2289865dc8dbf559d19c39e10baf8dd9ca9"
+    },
+    {
+      "path": "godot/assets/font/sip-pixel.fnt",
+      "sha256": "4723f44319afb128d49a71ef63650a6a28b555c231a13efd9c0454509e976173"
+    },
+    {
+      "path": "godot/assets/font/sip-pixel.fnt.import",
+      "sha256": "051d5be9f0b5bd6aff6674cd44226f816b808d7e9ba3eaca622fa3b0697a1c89"
+    },
+    {
+      "path": "godot/assets/font/sip-pixel.png",
+      "sha256": "38fd8046efe36221ef419994290f844ec007a6d7e4cb11cf33c4b749630a4066"
+    },
+    {
+      "path": "godot/assets/font/sip-pixel.png.import",
+      "sha256": "ec85ae4549f07388ede2d0a21d1d5acba821f1a16ee06ff29d22bb54a45493ee"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/handdrawn/characters.png",
+      "sha256": "0b137d00b74bdd4c0c2a4012db188e8ac12ff13e475d9063677ced4cdf6dba2d"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/handdrawn/characters.png.import",
+      "sha256": "b07cc145eac64db326be48ff4b6d72998794e12271590e2afbbbf65af511b8d0"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/handdrawn/map-source.png",
+      "sha256": "ae9a9de038e7ede41f705fea6c16c64f5177cb63ad4b2b35d1a147e152f88ef2"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/handdrawn/map-source.png.import",
+      "sha256": "669c68a6b55e3b92128a7faa810a520a84b6e90b233ce1d20082dc58d73f3c23"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/handdrawn/provenance.json",
+      "sha256": "27133efae5790df210a6f3534209f5a91812a1342ffe7a2b08fba8b9638e5a86"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/handdrawn/settlement-source.png",
+      "sha256": "ab9f564c750111fb8938cd79cf33b928f32f9eee4b7d0c277c1625284fed1d6a"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/handdrawn/settlement-source.png.import",
+      "sha256": "160641bc44658b6c0e1d0e33262b05a87ccde6bdf83db94db66eec3eccdad4eb"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/handdrawn/setup-source.png",
+      "sha256": "c8067781ab6426515ebdf8cb95f43d4e30afcbc06440796bf9597a437ff6ce23"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/handdrawn/setup-source.png.import",
+      "sha256": "f9815043adf383ed9a14aa21ce04184b9f1ff01f00abb7d75e374081599c70e1"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/bar-spoon.png",
+      "sha256": "25c4de651540afccd6926d320e969c27a288d86e1832f98b4526de3111999444"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/bar-spoon.png.import",
+      "sha256": "7fd3755ae78e35b040c55ae5fedf0946308501621e0027c549b0d602afb85215"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/extra-props.png",
+      "sha256": "8a628fc7c6294bdbef848d22d8a8db6defd815e726b43e7071cab947515b0f0e"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/extra-props.png.import",
+      "sha256": "0376fb2f33861ee04f8c3f45d89fad9a9cccd9b2e8527a6cfffb4c0cb7f611ba"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/garnish-and-lounge.png",
+      "sha256": "5251ea9db42087dfe74ef005887494f7dd74e2f4d6cbcfec1ae9ef0400baf177"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/garnish-and-lounge.png.import",
+      "sha256": "119b0bdac72b733e998f1b9c4f28f6b853a4cf36d3e9d7f15a38b0ce66a89b23"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/gin-designed.png",
+      "sha256": "56b47d319be175d9c537e889f33c9650220c5a8178a1cce7bbc34086cc5ada0b"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/gin-designed.png.import",
+      "sha256": "cae70a9cb25789fdaa2425309c738b306d570565798d6e4ce59f73c758f16d74"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/lounge-background.png",
+      "sha256": "c6b6561b7421772926b158bf6cfb68add1093293735605a8858c6fa7a4369880"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/lounge-background.png.import",
+      "sha256": "d99d227aacd3849c93a812c9a28fcbf5703e3d0fdfb6b42e3e6b5a965e69f4ed"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/lounge-foreground.png",
+      "sha256": "4c65c92c9222cb9bd3bed86867a26c90bcf39a694fa14c65106e398445b95c27"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/lounge-foreground.png.import",
+      "sha256": "329ccbedc4e19b28d31e58a064dcaf2ee1c7439d37be4b3b97eda6aa6d0beda7"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/manifest.json",
+      "sha256": "9e2742a4ac34d237b588ec19716b9c3c145196872c31ba336fa12d9f6492f338"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/prep-background.png",
+      "sha256": "d557f687ff090753cbddb3bf504a38f44b779ad41a5d1a9157bfee0f81334fcf"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/prep-background.png.import",
+      "sha256": "ab833b45ce2427f9ab7c904babae1e1ae989acb7d21b52093cadde669bc9a26f"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/prep-tools.png",
+      "sha256": "2d3ad11120db955e05b231f43c2d83b554a243016759307a9bf026a2230de543"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/prep-tools.png.import",
+      "sha256": "344401eb10051a7ceb7f3f34a9add3f86777f7deb820307b18e8eaa7e3208b9d"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/whiskey-designed.png",
+      "sha256": "85590189086952c15e29064662d8f92d3ebb720cacfc4d6106f9b87f97b2492d"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/raster/whiskey-designed.png.import",
+      "sha256": "c754d5c2b93ac07b66e99362ff1627e7838c70a1bb78f98a0003ca32f9d7fe88"
+    },
+    {
+      "path": "godot/assets/sipdiary/art/source.json",
+      "sha256": "2d605fc0cd583b3581ed29c6a10dc0005b5a0d30b245e7763153c2566e1f2ef4"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/cast.json",
+      "sha256": "f5f28fbaf216e3abf00c45eed2239052dd60b71b129b983dfb80d484c597da24"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-01.png",
+      "sha256": "186e42d20e9afaf0d4db09dd60575d6d33a0671963e5c965339572b7f04e16fa"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-01.png.import",
+      "sha256": "2f821a81839c73fefadcfae235d19dee50e58397446088ae8bdda358f84f99aa"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-02.png",
+      "sha256": "f052319ce4e270e2d9fe167ca0a5e6e09c4264fe82f4d77ed55d80883b71be78"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-02.png.import",
+      "sha256": "784d92a8dc2b8ff1e92ed0279aab9462143fa9b318891caaa3fac960651fc55c"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-03.png",
+      "sha256": "ce4e04122c08e65dec91c450a654bfe2efeeba1f2033b7b68585713ddababc5d"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-03.png.import",
+      "sha256": "8a1ebcb8225e1e82d10030dbf351f17f3568347029d8530bc7dc7decec0e137b"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-04.png",
+      "sha256": "0013474355fd037b81abc6acb8540327ed81f70a67d32cdd9e1121a589b2f2f3"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-04.png.import",
+      "sha256": "74d4abdae6ed639fb72ba12a1700b2a196dd8120472ca01a3e5713c1aa135e15"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-05.png",
+      "sha256": "09f974c2f8bc11c45806b4655025210f5d57d9c296db5ec0f1140b75ad67b57d"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-05.png.import",
+      "sha256": "4e27d741c2a0072fd0d625f5fc6bbb5cf228234e1e4af2243a0c751d0bc9694d"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-06.png",
+      "sha256": "571e5900c6a6c2b125543cfb3ab0e16697b0725ddfa9dae10af86b42da76819f"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-06.png.import",
+      "sha256": "1be214ccb5e14cb204ab544b28975fa9d8958008fae131688e254c16f820ce5f"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-07.png",
+      "sha256": "bfb7a3ee60b37aa25ea393df6db07a2c5f2cd7f6fde56241c899fd22bbb38a9d"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-07.png.import",
+      "sha256": "e469751300ff0906d2bbfe7bab84ef3a9130cf4653c5a711dbefdc2aa0c12796"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-08.png",
+      "sha256": "3125441a4054ac8b8077d357a8f239718455e3c43c16128efc7361aa46ef0559"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-08.png.import",
+      "sha256": "77edc98bfa8a99c9eaa229a83c8ee11a5fff3f35f8bb3e94796e1b7f2429987b"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-09.png",
+      "sha256": "f41f35d583d7763f2810f43e6c0930e237e88574ec4d4009b110675d2ec47df2"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-09.png.import",
+      "sha256": "c09085734a265d506a74fd01b7af48d7037138055b18f63f60c8e8b762c646d4"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-10.png",
+      "sha256": "f0b6c51828b9a942bdf6a23315a2ee4907baccc2829f3aa52a5f18bf6a22ef7b"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/guest-10.png.import",
+      "sha256": "31750d1de09eca4ec20759197589d55b46e51edc4a1579076e78177e577ae436"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-01.png",
+      "sha256": "b03e2ebeaada9a105ae02fd134818d4d25c4c5fe1ac51043cd7c25fe904d1f85"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-01.png.import",
+      "sha256": "a80a76681d4682aa5c1fcc54c747edb54a8419a13b872bf3da2316a789ecd536"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-02.png",
+      "sha256": "e007c881ca9b224d7d7eba014749582824433f0ef2edaf200b0310f960adcb7e"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-02.png.import",
+      "sha256": "b1d26db41b784bccdc4a73c5e6d68f09ad480f1db362a26e1ab1eb12ba0d83d4"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-03.png",
+      "sha256": "1c5cd58ea1754159eea6e886870d18abe38d8238009c257023a0d5b0175f6939"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-03.png.import",
+      "sha256": "be6c0715aa560a57cdfbab49b18920ce08a1638693a4aa71f367abb78ff52412"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-04.png",
+      "sha256": "ddb8b7222df497e4c995307a35944b6435aeb097c81b3d94d675fe654ee7dc51"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-04.png.import",
+      "sha256": "e4a3cba67a6432418951585ec9201d9dbe4de26c1cdf759e645fdefe83ed3ee3"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-05.png",
+      "sha256": "24b40389a4cb14296270e784e66e4598b4beb17c161667d10c725f88068f0ec1"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-05.png.import",
+      "sha256": "05ade90abd11de86cc625e2753ced146147061347efdceccc5786c27d0b45510"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-06.png",
+      "sha256": "9931c034fb14b2ba10bcb86ad841b9362ac37acc317bf31d435c2f2944c0c2d5"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-06.png.import",
+      "sha256": "fccaf4b9dcf5b495d3c7a3d8af0ee60b0e07e1ea1a0b55c662513bc63ad663c1"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-07.png",
+      "sha256": "7d8f69a4566089fb115a8772fccdcd5a5d1ab0fb23189cbccbbc91767f74a5e9"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-07.png.import",
+      "sha256": "e0dc5491dda612d5a26c3187c8c6ffc168d15294ecccbcd8cb3cf373e499c0e6"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-08.png",
+      "sha256": "e96825f881ab39c95b1f568ac145beb7389edeb479c25f6a0a191aa60c98beae"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-08.png.import",
+      "sha256": "2e756bc4b4f54ed751dc3612f0eb26c2304c2001c207c7143e4d947d9ff6f11a"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-09.png",
+      "sha256": "fb3205a6fcecc77fea3ac740d333ae7a7e44484d60d13a22ce69c7bfc90e7cdc"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-09.png.import",
+      "sha256": "5176fa0f06b1a799874b03827e4dbb68f1e43addb28d137790ef67d8cd1ad7b3"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-10.png",
+      "sha256": "64b7fb9e65661ce59a4387653dd4063ad22db10a939fcf2a869095801836ec6d"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/guest-10.png.import",
+      "sha256": "b383833eab50340c5ca0c0c66a3c5e8971b4141bef83492f8db71855c46d4b3a"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/impatient/manifest.json",
+      "sha256": "fbde0daa6dbedf17099050db29041ea7deb41d7398c54a28f27f5a58e37576d6"
+    },
+    {
+      "path": "godot/assets/sipdiary/characters/manifest.json",
+      "sha256": "a9ed6cd6582ec7686f36480caba65d6d5bcbf6e0d1fde0b956ed9fe77cfebed5"
+    },
+    {
+      "path": "godot/assets/sipdiary/fonts/noto-sans-sc-LICENSE.txt",
+      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9"
+    },
+    {
+      "path": "godot/assets/sipdiary/fonts/noto-sans-sc.ttf",
+      "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da"
+    },
+    {
+      "path": "godot/assets/sipdiary/fonts/noto-sans-sc.ttf.import",
+      "sha256": "e2c92a76a09589fe16502adde42a3132fb318b79481522e4cc815f25b7cc8c3a"
+    },
+    {
+      "path": "godot/assets/sipdiary/fonts/permanent-marker-LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "godot/assets/sipdiary/fonts/permanent-marker.ttf",
+      "sha256": "28f82c8a7943cb8e9d599f8554da1d4fc75dbcf69b9885ad6c0611d20c6946c5"
+    },
+    {
+      "path": "godot/assets/sipdiary/fonts/permanent-marker.ttf.import",
+      "sha256": "067bb3a1c46e0f1d145200cb520104767546c40b4348b245878067699fa985ec"
+    },
+    {
+      "path": "godot/data/customers/ava.json",
+      "sha256": "47a7d169022153999865c46c7939812a571492d41deb6bdd768e76e53f085bfe"
+    },
+    {
+      "path": "godot/data/customers/cleo.json",
+      "sha256": "52b0bb411f1c1bd55fbeae6b2ad3a9388e9a758f02759ba13cdba1fe3ff6eadd"
+    },
+    {
+      "path": "godot/data/customers/eden.json",
+      "sha256": "57f2cfd9318e888ff405fa688bd72a065525a9c82e7da9cb59b7c44f13c8aa94"
+    },
+    {
+      "path": "godot/data/customers/felix.json",
+      "sha256": "c5f7249904dfb7edca2ad41ebb8858835ac5eb4fa9b0dc4c10ffa67c27f0e9c6"
+    },
+    {
+      "path": "godot/data/customers/hugo.json",
+      "sha256": "795beec69986e597c514e80216ae118d44c354f1228fadd050a4fd2ea2151ac5"
+    },
+    {
+      "path": "godot/data/customers/iris.json",
+      "sha256": "0d0adb2cf85e3d555f89a477ffa5b1ed21dc716a62bff2ecd190713980746cc2"
+    },
+    {
+      "path": "godot/data/customers/jules.json",
+      "sha256": "03126e352fd8767f14dc8c4117aff1dbd78f31cb435af263e4fd54c808aef2a4"
+    },
+    {
+      "path": "godot/data/customers/kai.json",
+      "sha256": "ebb0102959b8f08bfa62ede8498695b7cb679d925ed548bb8cc8c8d06738049a"
+    },
+    {
+      "path": "godot/data/customers/lena.json",
+      "sha256": "86265996bd6a2e0a95953c30353f2f88db24328253f5004efd9d024a8cfa7943"
+    },
+    {
+      "path": "godot/data/customers/leo.json",
+      "sha256": "f3b7e6f4209f7914130b42380e2c678527b13e52ea861c81406f26412e66396f"
+    },
+    {
+      "path": "godot/data/customers/milo.json",
+      "sha256": "073eb6bc16be2680deb9c43c4d0734127dd0e311184babfb71c43f70d4f07232"
+    },
+    {
+      "path": "godot/data/customers/mina.json",
+      "sha256": "ee8c76da910548d14b20b59285adea0ca9d3fda7537679dabae8a3bb9fe8e008"
+    },
+    {
+      "path": "godot/data/customers/nico.json",
+      "sha256": "e8515521af9bf20e6d135e0e5dcdecd8c0f5a412d5b30b03be9eacee971e9f19"
+    },
+    {
+      "path": "godot/data/customers/noor.json",
+      "sha256": "6c72f877cb19cf11a80046af1155f29a326feb39376f59b51bff4bc93fead4ed"
+    },
+    {
+      "path": "godot/data/customers/oscar.json",
+      "sha256": "3e32bfe460600ff66e4e5e598959620362d6c0623e36fee8d1093160522f5464"
+    },
+    {
+      "path": "godot/data/customers/profile.schema.json",
+      "sha256": "e9382f43a6abff4cd1f73f141fbd8c4211d2541c8149ca9cc0929be88a7f50e7"
+    },
+    {
+      "path": "godot/data/customers/remy.json",
+      "sha256": "d1a22b2b4a9474008686c37d10ef14731618cd5de9435177951ea11218f0828c"
+    },
+    {
+      "path": "godot/data/customers/rowan.json",
+      "sha256": "ecb60e1742b805dd52b95270e126b6460629ee7d41be300ea30352808a22cb3a"
+    },
+    {
+      "path": "godot/data/customers/sora.json",
+      "sha256": "a889cd80e12d28639f47d287360956a970cded16263e7c910873fb3a9eea578e"
+    },
+    {
+      "path": "godot/data/customers/theo.json",
+      "sha256": "4b40949456a7ee53f7c601fc17c5e4baa5b0983a3a89b3b8bcc878f951f6d4a8"
+    },
+    {
+      "path": "godot/data/customers/walkin.json",
+      "sha256": "97ab604c466bb2360a022670129fad680235cb9c0661d38b4e1372062348158a"
+    },
+    {
+      "path": "godot/data/customers/yuna.json",
+      "sha256": "104c8dd2e5e3a52f484b0b7bf32e1519a639f0bc495e6a3822ba816e23567208"
+    },
+    {
+      "path": "godot/data/drinks/menu.json",
+      "sha256": "9cf9c0701c6eefffd6a0d7b2116b94aff88fad13bbd38714ee49c6cbb60bed5d"
+    },
+    {
+      "path": "godot/project.godot",
+      "sha256": "ad3882862dd27180ee780f87826c56f6932174426a86a47ef6a559a57016cbcf"
+    },
+    {
+      "path": "godot/scenes/main.tscn",
+      "sha256": "b51bdfed8692311f4c817f899da71f9da9973dd7deee2c1e398f63a394368ed9"
+    },
+    {
+      "path": "godot/scripts/agent.gd",
+      "sha256": "52e973537a83a5396acdc37acbd6c1d4f0524abe2c2310b3ddb44bed235ab671"
+    },
+    {
+      "path": "godot/scripts/agent.gd.uid",
+      "sha256": "699fd1d3042c2c58ae5eeb43181fd165b66ed3c3f8bee199a0b3f6b3446109bb"
+    },
+    {
+      "path": "godot/scripts/bar_art.gd",
+      "sha256": "ec949cbfc27c0e7381e3ac7df9bf779a4bc3cd8556a3c128069943d55566a171"
+    },
+    {
+      "path": "godot/scripts/bar_art.gd.uid",
+      "sha256": "73fd19cb6b27da7a1985c2c955684111135a8b8094efa1f5bdd89165f6bd0f44"
+    },
+    {
+      "path": "godot/scripts/bar_audio.gd",
+      "sha256": "0e40bc6cc5bf0e937d9f8544f5a29459ba1f7a6e67a5e244b144a20e23402f05"
+    },
+    {
+      "path": "godot/scripts/bar_audio.gd.uid",
+      "sha256": "6f745299a8320959fa6ab4426d3ffa78e3afabdba23f73419c486f6e5de0cea7"
+    },
+    {
+      "path": "godot/scripts/build_identity.gd",
+      "sha256": "63a45c8b3f719e138f39c0b678baaeea53de6dadc5b87b3d0ef5b38b99e3da96"
+    },
+    {
+      "path": "godot/scripts/build_identity.gd.uid",
+      "sha256": "1e7bdaefdd9e241256f252cada9d8e9976c3c5390fb0659f85936c73984ee770"
+    },
+    {
+      "path": "godot/scripts/comparison.gd",
+      "sha256": "2c38b7d4572a59b3dc9e3df5fe52abba1633e71c7c78278b0f00cb167899409e"
+    },
+    {
+      "path": "godot/scripts/comparison.gd.uid",
+      "sha256": "1b4388cb980b243195510f195c636ffec4377305622627e7d16ba8907c044ad4"
+    },
+    {
+      "path": "godot/scripts/conversation.gd",
+      "sha256": "4d7d22bd55ebd857aa9a75791fb12f3b5c61ba6a6bb1f493750d9c77887dd04c"
+    },
+    {
+      "path": "godot/scripts/conversation.gd.uid",
+      "sha256": "1d725b10d130020c70793c8a802980da11f8d902ed90f85c464f64d01adfdbaf"
+    },
+    {
+      "path": "godot/scripts/customer_provider.gd",
+      "sha256": "f74ac11e552bd7edf970c34e250ee441411c48bf3f912b37bf61d2750ec42969"
+    },
+    {
+      "path": "godot/scripts/customer_provider.gd.uid",
+      "sha256": "4508216f92cbfaf96616e5ecf2e30899ad4c2ad2c1948e83e41c9a64ae3d6ac8"
+    },
+    {
+      "path": "godot/scripts/game.gd",
+      "sha256": "db77677f0820d1bf7e45f1ef822a867ab633013f6baeceffd81565ba47387a5d"
+    },
+    {
+      "path": "godot/scripts/game.gd.uid",
+      "sha256": "a448a525b0a8e9299bf319222d0d44d1a36e26ccdc2cc1733d11bb755c01282e"
+    },
+    {
+      "path": "godot/scripts/geometry.gd",
+      "sha256": "fd5db4d402914b11b0655dcd5751bc19e2bf873c83c7bf1214cac1de2e8dba1d"
+    },
+    {
+      "path": "godot/scripts/geometry.gd.uid",
+      "sha256": "d399ffa101ac6d812eaead159e90f978649933a81786a43f7087d5d79855ac59"
+    },
+    {
+      "path": "godot/scripts/input_router.gd",
+      "sha256": "69f385b5287419467d3ee856fcdef7687990284d7ee963c17705903e88187888"
+    },
+    {
+      "path": "godot/scripts/input_router.gd.uid",
+      "sha256": "4dcb03e30bf838ec8caabfb01ace5a1affdfc77b05503d2d81dd4bceddc85cba"
+    },
+    {
+      "path": "godot/scripts/main.gd",
+      "sha256": "5b15ba0afaf7437096242c459f1a49d958efe3e37ff89153812375a8487ed6bd"
+    },
+    {
+      "path": "godot/scripts/main.gd.uid",
+      "sha256": "283df23fca2f243bb39e595ffde1b7c89d5bd2e62a9e5acb430e774a39d9670a"
+    },
+    {
+      "path": "godot/scripts/sip_audio_cues.gd",
+      "sha256": "39ac6d9f7e1f54acceb53688736558b8e9bbf362d3e1f2381868fbb94e4e5873"
+    },
+    {
+      "path": "godot/scripts/sip_audio_cues.gd.uid",
+      "sha256": "1edf7797e7e7c9f71fcf43efd99ca5956cf57202b5c2e423762757622659f73f"
+    },
+    {
+      "path": "godot/tests/agent_live.gd",
+      "sha256": "2f987a70966578cf3af699f46dbf345c8a3ed7f6e93bac0719999a9937f36d8c"
+    },
+    {
+      "path": "godot/tests/agent_live.gd.uid",
+      "sha256": "e29d1cfb4a35751fd1d64e1d4fd18d7b5e60084cf43acda94c0b408e737353d3"
+    },
+    {
+      "path": "godot/tests/compile.gd",
+      "sha256": "fcf13a26edeb82816e138950d744d90a3db30a322e95592448db4a50af494a79"
+    },
+    {
+      "path": "godot/tests/compile.gd.uid",
+      "sha256": "52e867224602d0edf4d0e35bcc8a885cab2ddd5f81c39e15b992aa20e091c4b8"
+    },
+    {
+      "path": "godot/tests/fixtures/p08-comparison.json",
+      "sha256": "f8654c1927392b3bdfe328c96235911f4e9e418baea2be7ef66c08c9a9fbef4c"
+    },
+    {
+      "path": "godot/tests/fixtures/web-service.json",
+      "sha256": "a693b29b38fb978bd66998e6ba944477b11c0d3a15243d01b92444ee635d5aad"
+    },
+    {
+      "path": "godot/tests/parity.gd",
+      "sha256": "b5939f65cab6867a3f23bdeabd39e2994a622a9acd6d4dde106b881a5aa1539a"
+    },
+    {
+      "path": "godot/tests/parity.gd.uid",
+      "sha256": "4dcb2a045c35d3bf182a991366936aa3c7b0121e26d149911e5df1c2338d3530"
+    },
+    {
+      "path": "godot/tests/pressure_review.gd",
+      "sha256": "48f6107313d21571c9ef583ce9d607c46ea17ca3ec2d3371dc9a28f05ffbd44c"
+    },
+    {
+      "path": "godot/tests/pressure_review.gd.uid",
+      "sha256": "69145666da5202f412256d118899c22fb25aa1f00c5b1840607b44e386c6892e"
+    },
+    {
+      "path": "godot/tests/run_parity.gd",
+      "sha256": "d343443056446e6b3b000bc9c4758b94bccdcbeb338f4133285b14f6418adc68"
+    },
+    {
+      "path": "godot/tests/run_parity.gd.uid",
+      "sha256": "1299ba5f6877f5d9fc4fec1d1146341489bb04edc22fb5e912db0f4cb34c9ec5"
+    },
+    {
+      "path": "godot/tests/run_tests.gd",
+      "sha256": "ca8db42d6849ed35d770b6150a48c770b62fdcd369b8484d6de71f83dbeb5edb"
+    },
+    {
+      "path": "godot/tests/run_tests.gd.uid",
+      "sha256": "4b2fd1f5afc1215bd2605e202eb50c7c55be1b7929655dc171c7547e759c6543"
+    },
+    {
+      "path": "godot/tests/ui_smoke.gd",
+      "sha256": "f98e30f1b2d2e1e5b0d8e1f5603e84f6f673d7a2a4e48aea6655c7c0c4983b7b"
+    },
+    {
+      "path": "godot/tests/ui_smoke.gd.uid",
+      "sha256": "3bc71c9db3a2d1199e8f4d60d5afde5c43da7159ddef36a93d18cce9f5ff0b38"
+    },
+    {
+      "path": "INITIAL-CONFIGURATION.md",
+      "sha256": "add9e67e8980a9531f88ac770e89d5a3839e2336fddb33bca8e6c7d18b5f2872"
+    },
+    {
+      "path": "INITIAL-GDD.md",
+      "sha256": "e852e83cb606d3ff52b68ca4f82608c86ee5e39fe3163c5bcae979e7095d0835"
+    },
+    {
+      "path": "INITIAL-PROJECT-PLAN.md",
+      "sha256": "149dcf4120243c88119805a3e3766c39ab9896375faa034eafce8f578fd24fc8"
+    },
+    {
+      "path": "tools/run-godot.ps1",
+      "sha256": "1cf65e0ba0c6811449b58a7c4847b53c72752faddab621c8836c3c9b2b6e6aee"
+    },
+    {
+      "path": "tools/test-godot.ps1",
+      "sha256": "66fcb07e2f41f2360660a9ec41a9e02e919763216d9516f5327861e5939ae82b"
+    }
+  ]
+}

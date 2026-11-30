@@ -5,6 +5,7 @@ const Conversation=preload("res://scripts/conversation.gd")
 const Router=preload("res://scripts/input_router.gd")
 const Parity=preload("res://tests/parity.gd")
 const Provider=preload("res://scripts/customer_provider.gd")
+const Comparison=preload("res://scripts/comparison.gd")
 var failures: Array=[]
 var checks=0
 
@@ -14,7 +15,9 @@ func check(condition: bool,label: String):
 
 func _initialize():
 	Parity.new().run(check)
+	test_daily_unlocks()
 	test_cocktail_menu()
+	test_individual_ingredients()
 	test_plan()
 	test_input()
 	test_service()
@@ -22,18 +25,65 @@ func _initialize():
 	test_water_and_dirty()
 	test_conversation()
 	test_provider()
+	test_matched_comparison()
+	test_matched_rejections()
+	test_matched_boundary_order()
+	test_agent_dialogue_impact()
 	test_map()
 	test_week(false)
 	test_week(true)
 	print("GODOT NATIVE: %d checks / %d failures" % [checks,failures.size()])
 	quit(0 if failures.is_empty() else 1)
 
-func stocked(pilot: bool=false):
+func stocked(pilot: bool=false,fixture_day: int=1):
 	var g=Game.new(7,pilot,1)
+	if pilot:
+		g.day=fixture_day
+		g.menu=g.unlocked_drinks()
+		finish_tutorial(g)
 	for k in g.stock: g.stock[k]=20
 	g.command({"type":"ready"},1); g.command({"type":"ready"},2)
 	g.advance(0); g.advance(3)
 	return g
+
+func finish_tutorial(g):
+	for drink in g.new_drinks():
+		g.command({"type":"tutorial-next"})
+
+func test_daily_unlocks():
+	var g=Game.new()
+	var lessons=[["water","gin"],["daiquiri"],["margarita"],["negroni"],["espresso-martini"],["old-fashioned"],["mojito"]]
+	var unlocked=[]
+	for i in range(lessons.size()):
+		var today=lessons[i]
+		unlocked.append_array(today)
+		check(g.day==i+1 and g.phase=="tutorial" and g.tutorial_page==0 and g.new_drinks()==today and g.menu==unlocked,"day opens on its new recipes / day %d" % (i+1))
+		g.advance(200)
+		var denied=g.command({"type":"ready"},2)
+		check(not denied.ok and g.ready.is_empty() and g.seconds==0 and g.queue.is_empty(),"tutorial blocks opening and leaves service clock idle / day %d" % g.day)
+		if g.day==1:
+			check(not g.command({"type":"tutorial-back"}).ok,"first card cannot be rewound")
+			g.command({"type":"tutorial-next"})
+			check(g.phase=="tutorial" and g.tutorial_page==1,"first card continues to the second recipe before planning")
+			g.command({"type":"tutorial-back"})
+			check(g.tutorial_page==0,"tutorial allows revisiting previous card")
+		finish_tutorial(g)
+		check(g.phase=="planning" and not g.command({"type":"tutorial-next"}).ok,"final card opens planning exactly once / day %d" % g.day)
+		if i+1<lessons.size():
+			var future_menu=["water",lessons[i+1][0]]
+			check(g.command({"type":"menu","menu":future_menu}).get("reason")=="locked_drink" and g.menu==unlocked and g.revision==i,"planning rejects future drink without changing plan / day %d" % g.day)
+		g.command({"type":"ready"},1); g.command({"type":"ready"},2)
+		g.advance(3)
+		check(not g.queue.is_empty() and g.queue.all(func(o):return o.drink in unlocked),"arrivals request unlocked drinks / day %d" % g.day)
+		use(g,2,"pos")
+		if i+1<lessons.size():
+			var future_menu=["water",lessons[i+1][0]]
+			check(g.command({"type":"pos-menu","menu":future_menu},2).get("reason")=="locked_drink" and g.menu==unlocked,"POS rejects future drink / day %d" % g.day)
+			var original=g.queue[0].drink
+			check(g.command({"type":"pos-menu","menu":["water","gin"]},2).ok and g.queue[0].drink==original,"POS accepts starter menu and preserves existing ticket / day %d" % g.day)
+		g.command({"type":"end-shift"},2)
+		if i+1<lessons.size(): g.command({"type":"next"})
+	check(g.phase=="result" and g.day==7,"seven-day progression ends on the final result")
 
 func use(g,id: int,target: String,action: String="interact",recipe: String="gin",extra: Dictionary={}):
 	g.players[id-1].position=g.map.by_id(target).point
@@ -47,28 +97,67 @@ func confirm(g,id: int=1):
 	return o
 
 func prepare(g,o,id: int=1,recipe: String="gin"):
-	use(g,id,"glass"); use(g,id,"ice"); use(g,id,"materials","interact",recipe)
+	use(g,id,"glass"); use(g,id,"ice")
+	if g.pilot:
+		while o.prepStep==3:
+			var remaining=g.remaining_ingredients(g.find_item(o.itemId),o,3)
+			use(g,id,"materials","interact",recipe,{"ingredient":remaining.keys()[0]})
+	else: use(g,id,"materials","interact",recipe)
 	use(g,id,"slot-1","pickup")
-	for i in range(3): use(g,id,"slot-1")
+	use(g,id,"slot-1"); use(g,id,"slot-1")
+	if g.pilot:
+		var remaining=g.remaining_ingredients(g.find_item(o.itemId),o,6)
+		if remaining.is_empty(): use(g,id,"slot-1")
+		while o.prepStep==6:
+			remaining=g.remaining_ingredients(g.find_item(o.itemId),o,6)
+			use(g,id,"slot-1","interact",recipe,{"ingredient":remaining.keys()[0]})
+	else: use(g,id,"slot-1")
 	use(g,id,"slot-1","pickup")
+
+func test_individual_ingredients():
+	var g=stocked(true,7)
+	var o=g.queue[0]
+	o.drink="mojito"; g.update_recipe(o); o.prepStep=1
+	use(g,1,"glass"); use(g,1,"ice")
+	var before=g.stock.duplicate()
+	use(g,1,"materials","interact","mojito")
+	check(o.prepStep==3 and g.stock==before,"whole recipe cannot bypass individual selection")
+	use(g,1,"materials","interact","mojito",{"ingredient":"vodka"})
+	check(g.stock==before,"wrong ingredient rejected without stock loss")
+	g.stock.rum=0
+	use(g,1,"materials","interact","mojito",{"ingredient":"rum"})
+	check(g.find_item(o.itemId).consumed.is_empty(),"out of stock ingredient leaves cup unchanged")
+	g.stock.rum=20
+	use(g,1,"materials","interact","mojito",{"ingredient":"rum"})
+	check(o.prepStep==3 and g.stock.rum==19 and g.stock.lime==20,"one press consumes only one selected portion")
+	use(g,1,"materials","interact","mojito",{"ingredient":"rum"})
+	check(g.stock.rum==19,"duplicate ingredient cannot be added")
+	g.players[1].position=g.players[0].position
+	use(g,1,"materials","pass")
+	check(g.held_by(2).consumed.rum==1,"partial ingredients follow a passed cup")
+	while o.prepStep==3:
+		var remaining=g.remaining_ingredients(g.find_item(o.itemId),o,3)
+		use(g,2,"materials","interact","mojito",{"ingredient":remaining.keys()[0]})
+	check(g.stock.mint==19 and o.prepStep==4,"base mint is separate from finishing mint")
+	use(g,2,"slot-1","pickup"); use(g,2,"slot-1"); use(g,2,"slot-1")
+	use(g,2,"slot-1","interact","mojito",{"ingredient":"lime_slice"})
+	check(o.prepStep==6,"garnishing waits for every finishing material")
+	use(g,2,"slot-1","interact","mojito",{"ingredient":"mint"})
+	check(o.prepStep==7 and g.stock.mint==18,"finishing mint consumes its own portion")
 
 func test_cocktail_menu():
 	var catalog=Game.new()
-	check(catalog.MENU.size()==7 and catalog.menu.size()==7,"six IBA cocktails plus non-alcoholic water available")
-	check(not catalog.command({"type":"menu","menu":["gin","water"]}).ok,"legacy recipe cannot enter IBA menu")
+	check(catalog.MENU.size()==8 and catalog.menu==["water","gin"],"eight pilot recipes with two starters")
 	for id in catalog.MENU:
 		if id=="water": continue
 		var entry=catalog.MENU[id]
-		check(entry.source.slug==id and entry.source.ingredients.size()>=3 and entry.source.method!="","IBA recipe and provenance retained / "+id)
+		if id!="gin":
+			check(entry.source.slug==id and entry.source.ingredients.size()>=3 and entry.source.method!="","IBA recipe and provenance retained / "+id)
 		check(not catalog.allowed("theo",id) if catalog.profiles.theo.preferences.hardRestrictions.alcoholFree else true,"restriction guard / "+id)
 		for customer in catalog.profiles:
 			if catalog.profiles[customer].preferences.hardRestrictions.alcoholFree:
 				check(not catalog.allowed(customer,id) and catalog.allowed(customer,"water"),"alcohol-free restriction / "+customer+" / "+id)
-		var g=Game.new()
-		g.command({"type":"menu","menu":[id,"water"]})
-		for k in g.stock: g.stock[k]=20
-		g.command({"type":"ready"},1); g.command({"type":"ready"},2)
-		g.advance(0); g.advance(3)
+		var g=stocked(true,int(entry.unlockDay))
 		var o=g.queue[0]
 		# Fixture assigns an explicit request so every recipe is exercised independently of preference sampling.
 		o.drink=id; g.update_recipe(o)
@@ -79,11 +168,14 @@ func test_cocktail_menu():
 		prepare(g,o,1,id); use(g,1,o.seatId)
 		check(g.payments.size()==1 and o.status=="paid" and g.payments[0].amount==entry.price,"full preparation and sale / "+id)
 		check(o.consumed==entry.recipe,"stock consumption matches game recipe / "+id)
-		check(Conversation.memory(g,o).text.contains(entry.name),"verified memory supports imported drink / "+id)
+		var mixing_action={"build":"built","shake":"shaken","stir":"stirred"}[entry.mixing]
+		check(g.records.any(func(e):return e.type=="interaction" and e.action==mixing_action),"mix feedback matches the recipe card / "+id)
+		check(Conversation.memory(g,o).text.contains(entry.name),"verified memory supports pilot drink / "+id)
 		for k in entry.recipe: check(g.stock[k]==20-entry.recipe[k],"ingredient deducted once / "+id+" / "+k)
 
 func test_plan():
 	var g=Game.new()
+	finish_tutorial(g)
 	check(g.profiles.size()==21,"all customer profiles bundled natively")
 	g.command({"type":"ready"},1)
 	var rev=g.revision
@@ -102,6 +194,7 @@ func test_plan():
 	var policy=Agent.new()
 	for modes in [["agent","keyboard"],["keyboard","agent"]]:
 		var mixed=Game.new()
+		finish_tutorial(mixed)
 		mixed.command({"type":"draft","ingredient":"soda","quantity":2},1)
 		for i in range(20): policy.planning(mixed,modes)
 		check(mixed.phase=="planning" and mixed.ready==[modes.find("agent")+1] and mixed.draft.soda==2,"mixed agent respects human edits and only confirms itself")
@@ -287,9 +380,188 @@ func test_provider():
 	check(not p.validate_reply(extra,request),"foreign customer memory rejected")
 	var provider=Provider.new()
 	check(provider.valid_count(10,160) and not provider.valid_count(1.5,160) and not provider.valid_count(-1,160) and not provider.valid_count(161,160),"native usage limits reject fractional, negative and over-cap accounting")
+	var envelope={"id":"mock-envelope","model":"mock-resolved","usage":{"prompt_tokens":88,"completion_tokens":10},"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}
+	var observed={"requestedModel":"mock-requested"}
+	provider.read_response(request,JSON.stringify(envelope),observed,2.0,4.0,0.005)
+	check(observed.reason=="invalid-usage-or-output" and not observed.has("reply") and observed.resolvedModel=="mock-resolved" and observed.providerResponseId=="mock-envelope" and observed.usage.inputTokens==88 and is_equal_approx(observed.usage.costUsd,0.000216),"adapter retains reported use and estimated cost when response content is invalid")
 	provider.free()
 	p.request_reply(po,"arrival",{"text":"A water, please.","responseId":"first_request","eventIds":[]},{})
 	check(p.records.any(func(e):return e.type=="customer_agent_fallback" and e.reason=="call-cap"),"visit cap survives mode changes within encounter")
+
+func matched_game(condition: String,available: bool=true):
+	var g=stocked(true)
+	g.comparison=Comparison.parse({"scenarioSeed":1,"delayScheduleSeed":2001,"delaySamplesMs":[1200,1600,2000],"pairId":"pair-01","conditionOrder":1})
+	g.customer_mode=condition
+	g.provider_available=available
+	g.advance(15)
+	return g
+
+func ask_first_guest(g):
+	var o=g.queue[0]
+	use(g,1,o.seatId)
+	use(g,1,o.seatId,"choose","gin",{"choice":1,"choiceOrderId":o.id,"choiceRevision":0})
+	return o
+
+func comparison_reply(request: Dictionary,line: String="I enjoy a crisp flavor tonight.") -> Dictionary:
+	return {"reply":{"request_id":request.request_id,"customer_id":request.customer_id,"encounter_id":request.encounter_id,"state_version":request.state_version,"response_id":"explain_preference","referenced_event_ids":[],"dialogue":line},"providerResponseId":"mock-response","requestedModel":"mock-model","resolvedModel":"mock-model-version","usage":{"inputTokens":100,"outputTokens":30,"costUsd":0.0001,"costBasis":"estimated-from-reported-tokens"}}
+
+func test_matched_comparison():
+	var authored=matched_game("authored")
+	var agent=matched_game("agent")
+	var unavailable=matched_game("agent",false)
+	var clock=[0]
+	agent.now_ms=func(): return clock[0]
+	agent.provider_configuration={"model":"mock-model","inputUsdPerMillion":0.2,"outputUsdPerMillion":1.2,"reasoningEffort":"none"}
+	var ao=ask_first_guest(authored)
+	var go=ask_first_guest(agent)
+	var uo=ask_first_guest(unavailable)
+	var schedule=authored.pending[ao.id]
+	var delay=float(schedule.delayMs)/1000.0
+	check(schedule.scheduleKey==[1,1,"conversation",1] and schedule.delayMs in authored.comparison.delaySamplesMs,"comparison delay is selected from supplied samples by stable slot")
+	check(schedule.delayMs==agent.pending[go.id].delayMs and schedule.delayMs==unavailable.pending[uo.id].delayMs and unavailable.attempts==0 and authored.attempts==0,"both conditions and unavailable provider use the same schedule without extra requests")
+	var request=agent.pending[go.id].request
+	check(agent.export_session([]).pendingReplies[0].requestedModel=="mock-model","configured model is known while a provider request is pending")
+	clock[0]=120
+	agent.receive_reply(go.id,comparison_reply(request),request.request_id)
+	var pending_export=agent.export_session([]).pendingReplies
+	check(pending_export.size()==1 and pending_export[0].latencyMs==120 and pending_export[0].usage.outputTokens==30,"partial exports include observed usage while the reply is still buffered")
+	var patient=agent.patience(go).seconds
+	var other=agent.patience(agent.queue[1]).seconds
+	for g in [authored,agent,unavailable]: g.advance(delay-0.05)
+	check(ao.conversation.turns==0 and go.conversation.turns==0 and uo.conversation.turns==0,"authored and early generated replies remain buffered")
+	use(agent,1,go.seatId,"choose","gin",{"choice":2,"choiceOrderId":go.id,"choiceRevision":0})
+	check(agent.records.any(func(e): return e.type=="interaction_missed" and e.reason=="customer_reply_pending") and go.conversation.turns==0 and agent.attempts==1,"pending duplicate choice cannot create a second request or advance the conversation")
+	check(is_equal_approx(agent.patience(go).seconds,patient) and is_equal_approx(agent.patience(agent.queue[1]).seconds,other-delay+0.05),"early reply still exempts only the waiting guest while shift and other guest advance")
+	clock[0]=roundi(delay*1000)
+	for g in [authored,agent,unavailable]: g.advance(0.05)
+	check(ao.conversation.turns==1 and go.conversation.turns==1 and uo.conversation.turns==1 and not ao.customerReplyPending and not go.customerReplyPending and not uo.customerReplyPending,"all conditions publish once at the same simulated opportunity")
+	var scripted_event=authored.records.filter(func(e): return e.type=="customer_scripted_reply")[0]
+	var agent_event=agent.records.filter(func(e): return e.type=="customer_agent_reply")[0]
+	var unavailable_event=unavailable.records.filter(func(e): return e.type=="customer_agent_fallback")[0]
+	check(scripted_event.displayedAtShiftMs==agent_event.displayedAtShiftMs and agent_event.displayedAtShiftMs==unavailable_event.displayedAtShiftMs and agent_event.patienceExemptMs==schedule.delayMs and scripted_event.patienceExemptMs==schedule.delayMs and unavailable_event.patienceExemptMs==schedule.delayMs,"display and exemption timing agree in all conditions")
+	check(agent_event.latencyMs==120 and agent_event.pendingMs==schedule.delayMs and agent_event.usage.inputTokens==100 and agent_event.usage.outputTokens==30 and agent_event.usage.costBasis=="estimated-from-reported-tokens" and agent_event.providerResponseId=="mock-response" and agent_event.resolvedModel=="mock-model-version","usage keeps actual observed callback timing separate from scheduled display")
+	check(agent_event.promptHash==JSON.stringify(Provider.messages(request)).sha256_text() and agent_event.phase=="service" and agent_event.validation=="accepted","request event joins the exact prompt digest, request phase, and outcome")
+	var exported=agent.export_session(["keyboard","keyboard"])
+	var other_build=Game.new().export_session([])
+	check(exported.buildHash.length()==64 and exported.buildHashBasis=="native-source-manifest-v1" and other_build.buildHash==exported.buildHash and other_build.configurationHash!=exported.configurationHash,"source build identity is reproducible independently of configuration")
+	check(exported.runConfiguration.customerProvider==agent.provider_configuration,"agent export records model, normalized rates and reasoning settings")
+	check(exported.schemaVersion==21 and exported.build==Game.BUILD and exported.promptHash==Provider.prompt_template_hash() and exported.configurationHash.length()==64,"export identifies schema, build, and reproducibility hashes")
+	check(exported.comparison.scenarioSeed==1 and exported.comparison.delayScheduleSeed==2001 and exported.comparison.delaySamplesMs==[1200,1600,2000] and exported.comparison.pairId=="pair-01" and exported.comparison.conditionOrder==1 and exported.comparison.condition=="agent" and exported.comparison.responseDelayMode=="matched","export identifies the comparison inputs and condition")
+	check(Game.new().export_session([]).comparison.responseDelayMode=="natural" and Comparison.parse({"scenarioSeed":1,"delayScheduleSeed":1,"delaySamplesMs":[3001]}).is_empty(),"ordinary play uses natural delay and invalid comparison data is rejected")
+
+func test_matched_rejections():
+	var agent=matched_game("agent")
+	var clock=[0]
+	agent.now_ms=func(): return clock[0]
+	var o=ask_first_guest(agent)
+	var task=agent.pending[o.id]
+	clock[0]=task.delayMs
+	agent.advance(float(task.delayMs)/1000.0)
+	var misses=agent.records.filter(func(e): return e.type=="customer_agent_fallback")
+	check(misses.size()==1 and misses[0].matchedDelayMiss and misses[0].latencyMs==null and misses[0].usage.is_empty(),"missed display falls back with unknown usage and latency")
+	clock[0]+=20
+	agent.advance(0.1)
+	agent.receive_reply(o.id,comparison_reply(task.request),task.request.request_id)
+	agent.receive_reply(o.id,comparison_reply(task.request),task.request.request_id)
+	agent.advance(0.1)
+	var late=agent.records.filter(func(e): return e.type=="customer_agent_late_result")
+	check(late.size()==1 and late[0].validation=="discarded" and late[0].usage.outputTokens==30 and late[0].requestId==misses[0].requestId and late[0].pendingMs==misses[0].pendingMs and o.conversation.turns==1,"late usage retained once and generated answer cannot replace fallback")
+	var rejected=matched_game("agent")
+	var r=ask_first_guest(rejected)
+	task=rejected.pending[r.id]
+	rejected.receive_reply(r.id,comparison_reply(task.request,"Yesterday you served me a free drink."),task.request.request_id)
+	rejected.advance(float(task.delayMs)/1000.0)
+	var invalid=rejected.records.filter(func(e): return e.type=="customer_agent_fallback")
+	check(invalid.size()==1 and invalid[0].reason=="unsupported-dialogue" and invalid[0].validation=="rejected" and not invalid[0].matchedDelayMiss and invalid[0].usage.outputTokens==30,"invalid early content is refused without losing observed usage")
+	var closing=matched_game("authored")
+	closing.seconds=119.8
+	var c=ask_first_guest(closing)
+	closing.advance(0.2)
+	check(c.status=="departed" and c.conversation.turns==0 and not c.customerReplyPending and closing.pending.is_empty() and closing.phase=="overtime","closing cancels an unfinished scheduled reply without applying it")
+
+func test_matched_boundary_order():
+	for exact in [false,true]:
+		var closing=matched_game("authored")
+		closing.comparison.delaySamplesMs=[5]
+		closing.advance((119.995 if exact else 119.99)-closing.seconds)
+		var waiting=ask_first_guest(closing)
+		check(waiting.customerId=="theo" and waiting.customerReplyPending,"closing case reaches a live unconfirmed guest through normal interactions")
+		closing.step([],1.0/60.0)
+		var displayed=closing.records.filter(func(e): return e.type=="customer_scripted_reply")
+		if exact:
+			check(displayed.is_empty() and waiting.conversation.turns==0 and waiting.departureReason=="closing","shift closing takes precedence over a display scheduled at the exact boundary")
+		else:
+			check(displayed.size()==1 and displayed[0].displayedAtShiftMs==119995 and waiting.conversation.turns==1 and closing.records.any(func(e): return e.type=="shift_closed"),"reply scheduled before closing displays in a frame that crosses closing")
+
+	for exact in [false,true]:
+		var service=matched_game("authored")
+		service.comparison.delaySamplesMs=[5]
+		var another=service.queue[1]
+		another.patienceBudget=0.005 if exact else 0.012
+		ask_first_guest(service)
+		service.step([],1.0/60.0)
+		var types=service.records.map(func(event): return event.type)
+		var reply=types.find("customer_scripted_reply")
+		var expiry=types.find("customer_departed")
+		check(reply>=0 and expiry>=0 and (expiry<reply if exact else reply<expiry),"personal expiry wins a tie and follows a strictly earlier same-frame reply")
+
+func inject_decision(g,o: Dictionary,decision: String,line: String):
+	var req=g.pending[o.id].request
+	g.receive_reply(o.id,{"reply":{"request_id":req.request_id,"customer_id":req.customer_id,"encounter_id":req.encounter_id,"state_version":req.state_version,"response_id":decision,"referenced_event_ids":req.eventIds.duplicate(),"dialogue":line}},req.request_id)
+	g.advance(0)
+
+func test_agent_dialogue_impact():
+	var provider=Provider.new()
+	var outcomes={}
+	for decision in ["accept","hesitate","decline"]:
+		var g=stocked(true)
+		g.customer_mode="agent"; g.provider_available=true
+		var o=g.queue[0]
+		o.customerId="theo"
+		use(g,1,o.seatId)
+		use(g,1,o.seatId,"choose","gin",{"choice":1,"choiceOrderId":o.id,"choiceRevision":0})
+		inject_decision(g,o,"explain_preference","I want a light flavor. Can you explain the ingredients?")
+		var original=o.drink
+		var choice=Conversation.choices(g,o)[0]
+		use(g,1,o.seatId,"choose","gin",{"choice":1,"choiceOrderId":o.id,"choiceRevision":1})
+		var req=g.pending[o.id].request
+		var context=req.context.conversation
+		check(req.decisions==["accept","hesitate","decline"],"live cautious guest retains meaningful decision / "+decision)
+		check(context.transcript.size()==1 and context.transcript[0].customer.contains("light flavor") and context.preferences==g.profiles.theo.preferences.flavorTags,"model receives dialogue and actual tastes / "+decision)
+		check(provider.input_within_cap(provider.messages(req)),"richer dialogue fits reserved input / "+decision)
+		var lines={"accept":"The light flavor sounds right. I will try your suggestion.","hesitate":"Does the citrus overpower the other flavors?","decline":"That flavor does not appeal to me. My original choice, please."}
+		inject_decision(g,o,decision,lines[decision])
+		check(o.dialogue.text==lines[decision] and o.conversation.decision==decision,"generated response reaches visible dialogue / "+decision)
+		check(o.drink==(choice.drink if decision=="accept" else original),"model decision controls actual order / "+decision)
+		outcomes[decision]=o.conversation.phase
+		if decision=="hesitate":
+			use(g,1,o.seatId,"choose","gin",{"choice":1,"choiceOrderId":o.id,"choiceRevision":2})
+			var final_request=g.pending[o.id].request
+			check(final_request.decisions==["accept","decline"],"last model turn must resolve rather than loop")
+			check(final_request.context.conversation.transcript.size()==2 and provider.input_within_cap(provider.messages(final_request)),"final turn includes both exchanges within input cap")
+			final_request.context.conversation.verifiedHistory=[{"day":1,"drink":"Espresso Martini","outcome":"served","feedback":"disliked"},{"day":2,"drink":"Old Fashioned","outcome":"served","feedback":"liked"}]
+			check(provider.input_within_cap(provider.messages(final_request)),"full transcript plus service memory fits reserved input")
+		else:
+			use(g,1,o.seatId)
+			check(o.prepStep==1 and o.drink==(choice.drink if decision=="accept" else original),"confirmed ticket preserves model-selected order / "+decision)
+		check(g.records.any(func(e):return e.type=="customer_agent_reply" and e.get("decision")==decision and e.has("authoredDecision")),"export records actual and authored decision / "+decision)
+	check(outcomes.accept=="ready" and outcomes.decline=="ready" and outcomes.hesitate=="hesitant","same player action produces different playable model branches")
+	var g=stocked(true)
+	var o=g.queue[0]
+	use(g,1,o.seatId)
+	var choice={"id":"suggest","drink":"water","text":"Try water."}
+	g.profiles[o.customerId].preferences.hardRestrictions.alcoholFree=true
+	for drink in g.menu:
+		if drink=="water": continue
+		choice.drink=drink
+		check(Conversation.turn(g,o,choice).decisions==["decline"],"model cannot override alcohol restriction / "+drink)
+	var own={"day":1,"drink":"water","outcome":"served","feedback":"liked"}
+	g.relationships[o.customerId].encounters.append(own)
+	var t=Conversation.turn(g,o,{"id":"ask","text":"What matters tonight?"})
+	var context=Conversation.agent_context(g,o,t)
+	check(context.verifiedHistory.size()==1 and context.verifiedHistory[0].feedback=="liked","own verified service outcome reaches model context")
+	check(not JSON.stringify(context).contains("trustBefore"),"model context excludes unrelated internal ledger fields")
+	provider.free()
 
 func test_map():
 	var g=Game.new()

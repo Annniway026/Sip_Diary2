@@ -1,5 +1,7 @@
 # SipDiary 2 — Update Game Design Document
 
+**November 30 native update:** The default Personality Pilot unlocks eight drinks across seven days. New drinks have illustrated preparation cards before each day's planning. [Unlock sequence and rules](agent-team/tasks/daily-drink-unlocks.md) supersede the November 28 deferral for drink progression and recipe cards.
+
 ## Changes since G1 — November 28, 2026 (current status)
 
 Current target: **pure Godot/GDScript `godot-0.2.0`, schema 20**, checkpoint `9472241`. This section supersedes older runtime/status statements below; those entries retain dated development history. [Review/evidence matrix](G2-G3-REVIEW.md) · [native instructions](godot/README.md) · [proposed production baseline](PRODUCTION-TRACKER.md).

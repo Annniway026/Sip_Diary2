@@ -1,0 +1,6 @@
+{
+  "tool": "built-in image_gen",
+  "output": "assets/resources/art/raster/extra-props.png",
+  "prompt": "Use case: stylized-concept. Generate ONE transparent RGBA 2 by 2 game prop atlas to match the exact warm hand-painted illustrated bar style of the supplied reference: delicate dark brown outlines, rosy silver reflections, soft cream highlights, muted purple shadows, slightly textured painted surfaces. All four objects isolated with real alpha, generous spacing and no baked background/shadow/text/labels. Equal 2x2 cells, each one object only. TOP LEFT: empty stainless steel double-ended bartender jigger standing upright, large open cup above narrow waist and smaller inverted cup below, no measurement numerals or lettering. TOP RIGHT: empty shallow oval dark rose metal serving tray viewed obliquely from front and slightly above, no glass on it. BOTTOM LEFT: empty transparent glass tip jar with a wide open mouth and rounded shoulders, subtly rosy reflections, no lid and no lettering. BOTTOM RIGHT: small stack of gold coins in the same perspective. No scenery, no characters, no labels, no watermark. Match source art, not flat vector icons or photorealism.",
+  "purpose": "Add a text-free jigger, serving tray, tip jar and gold coins missing from the original reference image; other images come from the previously extracted asset pack."
+}

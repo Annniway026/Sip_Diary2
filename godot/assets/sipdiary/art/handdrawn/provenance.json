@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-30",
+  "tool": "built-in image_gen",
+  "reference": "Current Godot captures and creator-reviewed previews in this conversation",
+  "usage": "Texture regions calibrated by scripts/bar_art.gd; actors/UI/state drawn independently",
+  "assets": [
+    {
+      "file": "map-source.png",
+      "generated_source": "exec-9d1ffcf9-cc22-4456-ab77-b81374beb048.png",
+      "sha256": "ae9a9de038e7ede41f705fea6c16c64f5177cb63ad4b2b35d1a147e152f88ef2",
+      "prompt": "Use case: precise-object-edit. Productionize this exact approved game art for use as a STATIC ENVIRONMENT layer, preserve its warm hand-drawn plum outline rose/cream/sage palette and all existing furniture positions/sizes EXACTLY. REMOVE ALL THREE PEOPLE completely, inpaint the exact floor/counter behind them. REMOVE the LARGE FLOATING DIALOGUE BOX at upper left AND its leader line, revealing the full first dining table matching the other two. There must now be EXACTLY THREE visible dining tables horizontally across upper room, each with one candle, same original positions, no new furniture. REMOVE every global HUD element at the top (six rounded fields, thin strip), guest patience bar, two footer strips. Inpaint clean plain muted plum/rose background outside room. KEEP nine bottles and their shelf above room in original position. Preserve unchanged map room rectangle and tiles, all counters and open central passage, four horizontal bar cells, two right vertical bar cells and POS, central five-slot bench, left glass and ice stations, bottom ingredients/sink/water, their exact positions/footprints. Do not move or enlarge the map. The sole changes are removing transient UI and people, restoring underlying static environment. No words, letters, numbers, icons, extra controls, extra furniture or watermarks. Output same full 16:9 dimensions. This is a source for extracting furniture texture regions and clean floor patches, so empty floor must be uninterrupted where the people were."
+    },
+    {
+      "file": "characters.png",
+      "generated_source": "exec-415ae457-71b3-465c-85eb-f33db93b1f3e.png",
+      "sha256": "0b137d00b74bdd4c0c2a4012db188e8ac12ff13e475d9063677ced4cdf6dba2d",
+      "prompt": "Create a production-ready TRANSPARENT RGBA sprite sheet of the THREE small chibi characters visible in this approved game map. One single horizontal row of THREE equal square cells, character centered in each cell. Each whole sprite exactly same scale, head/top and shoes/bottom aligned. Full body facing directly front, arms at sides, no objects. LEFT: mint green bartender, brown hair, cream apron, dark pants, simple green cap. CENTER: rose pink bartender, brown hair, cream apron, dark pants, simple rose cap. RIGHT: brown-haired customer in cream shirt, brown pants, no cap. Match precisely cute rounded plump 2D hand-drawn map art, consistent clean medium deep-plum #6E3E4B contours, flat soft muted colors with 1–2 light/shadow blocks and warm highlights, no pixel edges. Tiny friendly eyes, simplified features. TRUE transparent background across all three cells, no floor or ground shadows, no backdrop, no checkerboard baked in. No extra characters, no extra rows, no labels/text/numbers, no furniture. Leave generous empty margins all around each character; each sprite maximum 70% cell width and 88% cell height. This sheet is for runtime characters that move independently of the map."
+    },
+    {
+      "file": "setup-source.png",
+      "generated_source": "exec-b36dfda2-bf86-4b98-bbca-d9579880e03d.png",
+      "sha256": "c8067781ab6426515ebdf8cb95f43d4e30afcbc06440796bf9597a437ff6ce23",
+      "prompt": "User-reviewed current-layout setup preview from this conversation; copied unchanged."
+    },
+    {
+      "file": "settlement-source.png",
+      "generated_source": "exec-a5ffd417-b353-496f-95d1-a0bb4c195c60.png",
+      "sha256": "ab9f564c750111fb8938cd79cf33b928f32f9eee4b7d0c277c1625284fed1d6a",
+      "prompt": "User-reviewed current-layout settlement preview from this conversation; copied unchanged."
+    }
+  ]
+}

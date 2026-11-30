@@ -63,6 +63,11 @@ static func turn(game,o: Dictionary,choice: Dictionary) -> Dictionary:
 		var persuasive=game.affinity(o.customerId,drink)!="disliked" and (p.conversation.familiarityNeed<2 or c.asked or choice.id=="recall" or (c.memory.get("feedback","")=="liked" and c.memory.get("drink","")==drink))
 		decisions=(["accept","hesitate","decline"] if choice.id=="explain" and c.turns<2 else ["accept","decline"]) if persuasive else ["decline"]
 		fallback="accept" if persuasive else "decline"
+	# Personality guides the model, rather than predetermining its answer.
+	# Authored fallback keeps its original policy; only mechanical constraints
+	# limit a live decision. The final turn must resolve the order.
+	if choice.id in ["suggest","explain","clarify","recall"] and drink in game.menu and game.allowed(o.customerId,drink):
+		decisions=["accept","hesitate","decline"] if c.turns<2 else ["accept","decline"]
 	var expressions={
 		"explain_preference":"I enjoy discovering a different flavor. What would you recommend?" if style=="curious" else "I need a clear flavor description. I would rather avoid bitterness." if style=="cautious" else "I prefer a familiar choice. Please give me a reason that fits my tastes.",
 		"accept":"That sounds interesting. Let me try it!" if style=="curious" else "That explanation helps. I am willing to try it." if style=="cautious" else "That fits what I want. I can make a change tonight.",
@@ -70,6 +75,17 @@ static func turn(game,o: Dictionary,choice: Dictionary) -> Dictionary:
 		"decline":"I would rather stay with my original choice. Please leave it there." if style=="habitual" else "That does not suit what I want. My original choice, please.",
 		"keep":"Sure, that works for me!" if style=="curious" else "Thank you for respecting my choice."}
 	return {"choice":choice.duplicate(true),"drink":drink,"decisions":decisions,"fallback":fallback,"expressions":expressions,"memory":c.memory if choice.id=="recall" else {}}
+
+static func agent_context(game,o: Dictionary,t: Dictionary) -> Dictionary:
+	var c=o.conversation
+	var p=game.profiles[o.customerId]
+	var transcript=[]
+	for entry in c.transcript.slice(-2):
+		transcript.append({"player":entry.playerText.left(100),"customer":entry.text.left(100),"decision":entry.decision})
+	var history=[]
+	for entry in game.relationships[o.customerId].encounters.slice(-2):
+		history.append({"day":entry.day,"drink":game.MENU[entry.drink].name,"outcome":entry.outcome,"feedback":entry.get("feedback","")})
+	return {"traits":p.conversation.duplicate(),"preferences":p.preferences.flavorTags.duplicate(true),"clue":p.interaction.publicClue,"playerText":t.choice.text,"action":t.choice.id,"originalDrink":game.MENU[c.originalDrink].name,"drink":game.MENU[t.drink].name,"flavor":flavor(game,t.drink),"affinity":game.affinity(o.customerId,t.drink),"asked":c.asked,"turnsRemaining":2-c.turns,"transcript":transcript,"verifiedHistory":history}
 
 static func apply(game,o: Dictionary,t: Dictionary,reply: Dictionary):
 	var c=o.conversation

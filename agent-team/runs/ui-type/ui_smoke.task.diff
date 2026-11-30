@@ -1,0 +1,97 @@
+diff --git a/agent-team/runs/ui-type/ui_smoke.before.gd b/godot/tests/ui_smoke.gd
+index 6efc558..72ebb94 100644
+--- a/agent-team/runs/ui-type/ui_smoke.before.gd
++++ b/godot/tests/ui_smoke.gd
+@@ -33,7 +33,7 @@ func tap(code: int):
+ 	await key(code,false)
+ 
+ func labelled_buttons(fragment: String) -> Array:
+-	return app.buttons.filter(func(b):return fragment in b.get("label",""))
++	return app.buttons.filter(func(b):return fragment.to_lower() in b.get("label","").to_lower())
+ 
+ func check_visible_patience(label: String):
+ 	var feedback=app.guest_feedback()
+@@ -55,6 +55,32 @@ func check_visible_patience(label: String):
+ 	check(complete,"%s: each waiting guest exposes authoritative patience and an identifying label" % label)
+ 	check(visible,"%s: all patience indicators stay visible outside floating cards and controls" % label)
+ 
++func check_typography():
++	var body_font=app.font.base_font if app.font is FontVariation else app.font
++	check(body_font.resource_path.ends_with("sipdiary/fonts/noto-sans-sc.ttf") and app.font.has_char(97),"SipDiary1 sans-serif font includes real lowercase glyphs")
++	var thin=FontVariation.new()
++	thin.base_font=body_font
++	thin.variation_opentype={0x77676874:100.0}
++	check(app.font.get_string_size("Hello World",HORIZONTAL_ALIGNMENT_LEFT,-1,20).x>thin.get_string_size("Hello World",HORIZONTAL_ALIGNMENT_LEFT,-1,20).x,"body text applies regular weight instead of the font's thin default")
++	var exact="I prefer Gin & Tonic. Do you have something milder?"
++	check(app.display_text(exact)==exact,"dialogue retains natural authored case and punctuation")
++	check(app.font.get_string_size("iii",HORIZONTAL_ALIGNMENT_LEFT,-1,12).x<app.font.get_string_size("WWW",HORIZONTAL_ALIGNMENT_LEFT,-1,12).x,"interface uses proportional lowercase typography")
++	var original="A crisp taste. "+"Wide words WWW and narrow words iii. ".repeat(10)+"Unbroken".repeat(30)
++	var pages=app.dialogue_text_pages(original)
++	var fits=pages.size()>1
++	var reconstructed=""
++	for page in pages:
++		var lines=page.split("\n",false)
++		fits=fits and lines.size()<=3
++		for line in lines:
++			fits=fits and app.font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x<=280.1
++			reconstructed+=line.replace(" ","")
++	check(fits and reconstructed==original.replace(" ",""),"small dialogue pages preserve every character and fit measured text width, including long tokens")
++	var exact_lines=app.wrap_lines("First line\nSecond line",280,12)
++	check(exact_lines==["First line","Second line"],"explicit dialogue line breaks remain readable")
++	await redraw()
++	var natural_labels=app.buttons.filter(func(b):return b.label.to_lower()=="open the doors" and b.label!=b.label.to_upper())
++	check(natural_labels.size()==1,"primary setup action uses natural sentence case")
+ func check_compact_setup():
+ 	await redraw()
+ 	check(app.buttons.size()==4 and labelled_buttons("OPEN THE DOORS").size()==1,"setup presents controllers, settings and one start action")
+@@ -93,7 +119,21 @@ func check_floating_conversations():
+ 	if cards.size()==2:
+ 		check(not cards[0].rect.intersects(cards[1].rect) and Rect2(0,44,960,462).encloses(cards[0].rect) and Rect2(0,44,960,462).encloses(cards[1].rect),"simultaneous floating cards fit the service viewport without overlap")
+ 	check(labelled_buttons("ASK ABOUT TASTES").size()==2,"floating cards expose each player's legal choices")
++	var compact=cards.size()==2
++	var contained=true
++	for card in cards:
++		compact=compact and card.rect.size.x<=320 and card.rect.size.y<=145 and card.rect.get_area()<340*206*0.65
++		var has_choice=false
++		for b in app.buttons:
++			if (card.player==1 and ("[F]" in b.label or "[G]" in b.label)) or (card.player==2 and ("[K]" in b.label or "[L]" in b.label)):
++				has_choice=true
++				contained=contained and card.rect.encloses(b.rect)
++		contained=contained and has_choice
++	check(compact,"dialogue boxes materially shrink while retaining two simultaneous exchanges")
++	check(contained,"each compact dialogue retains its own visible keyed choice controls")
+ 	check_visible_patience("two conversations and a third ungreeted guest")
++	var view=app.compact_dialogue(first)
++	check(view.text==first.dialogue.text and view.choices.size()==2 and not view.pending,"compact dialogue uses current engine reply and legal choices without duplicate transcript content")
+ 	var original_pages=app.dialogue_pages.duplicate()
+ 	await tap(KEY_T)
+ 	check(app.dialogue_pages[0]==original_pages[0]+1 and app.dialogue_pages[1]==original_pages[1],"P1 dialogue paging leaves the partner's page unchanged")
+@@ -105,6 +145,7 @@ func check_floating_conversations():
+ 	await key(KEY_F,true); tick(); await key(KEY_F,false)
+ 	await redraw()
+ 	check(first.get("customerReplyPending",false) and labelled_buttons("ASK ABOUT TASTES").size()==1,"pending reply hides only its owner's choices")
++	check(app.compact_dialogue(first).pending and app.compact_dialogue(first).choices.is_empty(),"compact pending view never offers an unavailable reply")
+ 	app.click_choice(1,first.id,first.conversation.revision,2); tick()
+ 	check(first.conversation.turns==0 and JSON.stringify(second.conversation)==second_before,"extra choice while pending cannot replace the committed request or affect the partner")
+ 	var queued_before=app.queued_choices.duplicate(true)
+@@ -175,7 +216,8 @@ func run():
+ 	app.set_physics_process(false)
+ 	await process_frame
+ 	app.focused=true
+-	check(not app.started and app.font!=null,"native setup and bitmap font load")
++	check(not app.started and app.font!=null,"native setup and interface font load")
++	await check_typography()
+ 	await check_compact_setup()
+ 	var audio=app.bar_audio
+ 	check(audio.music.stream.loop and audio.music.stream.get_length()>0 and audio.effects.size()==15,"original recordings and ported cues load in native setup")
+@@ -325,3 +367,10 @@ func run():
+ 	app.queue_free(); await process_frame
+ 	print("GODOT UI: %d checks / %d failures (synthetic input; physical devices pending)" % [checks,failures])
+ 	quit(0 if failures==0 else 1)
++
++
++
++
++
++
++

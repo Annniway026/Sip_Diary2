@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "expression": "normal",
+    "tool": "built-in imagegen",
+    "source": "originals/normal-lineup.png",
+    "prompt": "Use case: background-extraction. Edit target: the attached five-character lineup. Extract ONLY the leftmost woman with dark updo, black blazer, burgundy top, cream trousers and handbag. Preserve the exact original character identity, relaxed expression, pose, clothes, accessories, colors, linework and illustrated style. Do not redesign. Remove all other characters and the pale background, replacing background with genuine transparency, including openings around arms and accessories. One single full-body character, head to shoes fully visible, centered with small transparent padding, no text, no shadows, no extra objects. Asset for a game character. Return a portrait PNG with alpha."
+  },
+  {
+    "id": 1,
+    "expression": "angry",
+    "tool": "built-in imagegen",
+    "source": "originals/angry-lineup.png",
+    "prompt": "Use case: background-extraction. Edit target: the attached five-character lineup. Extract ONLY the leftmost woman with dark updo, black blazer, burgundy top, cream trousers and handbag. Preserve the exact original character identity, angry expression, pose, clothes, accessories, colors, linework and illustrated style. Do not redesign. Remove all other characters and the pale background, replacing background with genuine transparency, including openings around arms and accessories. One single full-body character, head to shoes fully visible, centered with small transparent padding, no text, no shadows, no extra objects. Asset for a game character. Return a portrait PNG with alpha."
+  },
+  {
+    "id": 2,
+    "expression": "normal",
+    "tool": "built-in imagegen",
+    "source": "originals/normal-lineup.png",
+    "prompt": "Use case: background-extraction. Edit target: the attached five-character lineup. Extract ONLY the second from left muscular bearded tattooed man with sunglasses on head, leather vest and boots. Preserve the exact original character identity, relaxed expression, pose, clothes, accessories, colors, linework and illustrated style. Do not redesign. Remove all other characters and the pale background, replacing background with genuine transparency, including openings around arms and accessories. One single full-body character, head to shoes fully visible, centered with small transparent padding, no text, no shadows, no extra objects. Asset for a game character. Return a portrait PNG with alpha."
+  },
+  {
+    "id": 2,
+    "expression": "angry",
+    "tool": "built-in imagegen",
+    "source": "originals/angry-lineup.png",
+    "prompt": "Use case: background-extraction. Edit target: the attached five-character lineup. Extract ONLY the second from left muscular bearded tattooed man with sunglasses on head, leather vest and boots. Preserve the exact original character identity, angry expression, pose, clothes, accessories, colors, linework and illustrated style. Do not redesign. Remove all other characters and the pale background, replacing background with genuine transparency, including openings around arms and accessories. One single full-body character, head to shoes fully visible, centered with small transparent padding, no text, no shadows, no extra objects. Asset for a game character. Return a portrait PNG with alpha."
+  },
+  {
+    "id": 3,
+    "expression": "normal",
+    "tool": "built-in imagegen",
+    "source": "originals/normal-lineup.png",
+    "prompt": "Use case: background-extraction. Edit target: the attached five-character lineup. Extract ONLY the middle person with lavender asymmetric hair, glasses, patterned cardigan, purple trousers and art tote. Preserve the exact original character identity, relaxed expression, pose, clothes, accessories, colors, linework and illustrated style. Do not redesign. Remove all other characters and the pale background, replacing background with genuine transparency, including openings around arms and accessories. One single full-body character, head to shoes fully visible, centered with small transparent padding, no text, no shadows, no extra objects. Asset for a game character. Return a portrait PNG with alpha."
+  },
+  {
+    "id": 3,
+    "expression": "angry",
+    "tool": "built-in imagegen",
+    "source": "originals/angry-lineup.png",
+    "prompt": "Use case: background-extraction. Edit target: the attached five-character lineup. Extract ONLY the middle person with lavender asymmetric hair, glasses, patterned cardigan, purple trousers and art tote. Preserve the exact original character identity, angry expression, pose, clothes, accessories, colors, linework and illustrated style. Do not redesign. Remove all other characters and the pale background, replacing background with genuine transparency, including openings around arms and accessories. One single full-body character, head to shoes fully visible, centered with small transparent padding, no text, no shadows, no extra objects. Asset for a game character. Return a portrait PNG with alpha."
+  },
+  {
+    "id": 4,
+    "expression": "normal",
+    "tool": "built-in imagegen",
+    "source": "originals/normal-lineup.png",
+    "prompt": "Use case: background-extraction. Edit target: the attached five-character lineup. Extract ONLY the fourth from left dark-skinned woman with high curly ponytail, headphones, yellow jacket, dark leggings and sneakers. Preserve the exact original character identity, relaxed expression, pose, clothes, accessories, colors, linework and illustrated style. Do not redesign. Remove all other characters and the pale background, replacing background with genuine transparency, including openings around arms and accessories. One single full-body character, head to shoes fully visible, centered with small transparent padding, no text, no shadows, no extra objects. Asset for a game character. Return a portrait PNG with alpha."
+  },
+  {
+    "id": 4,
+    "expression": "angry",
+    "tool": "built-in imagegen",
+    "source": "originals/angry-lineup.png",
+    "prompt": "Use case: background-extraction. Edit target: the attached five-character lineup. Extract ONLY the fourth from left dark-skinned woman with high curly ponytail, headphones, yellow jacket, dark leggings and sneakers. Preserve the exact original character identity, angry expression, pose, clothes, accessories, colors, linework and illustrated style. Do not redesign. Remove all other characters and the pale background, replacing background with genuine transparency, including openings around arms and accessories. One single full-body character, head to shoes fully visible, centered with small transparent padding, no text, no shadows, no extra objects. Asset for a game character. Return a portrait PNG with alpha."
+  },
+  {
+    "id": 5,
+    "expression": "normal",
+    "tool": "built-in imagegen",
+    "source": "originals/normal-lineup.png",
+    "prompt": "Use case: background-extraction. Edit target: the attached five-character lineup. Extract ONLY the rightmost elderly white-haired bearded man with round glasses, tweed jacket, burgundy vest and walking cane. Preserve the exact original character identity, relaxed expression, pose, clothes, accessories, colors, linework and illustrated style. Do not redesign. Remove all other characters and the pale background, replacing background with genuine transparency, including openings around arms and accessories. One single full-body character, head to shoes fully visible, centered with small transparent padding, no text, no shadows, no extra objects. Asset for a game character. Return a portrait PNG with alpha."
+  },
+  {
+    "id": 5,
+    "expression": "angry",
+    "tool": "built-in imagegen",
+    "source": "originals/angry-lineup.png",
+    "prompt": "Use case: background-extraction. Edit target: the attached five-character lineup. Extract ONLY the rightmost elderly white-haired bearded man with round glasses, tweed jacket, burgundy vest and walking cane. Preserve the exact original character identity, angry expression, pose, clothes, accessories, colors, linework and illustrated style. Do not redesign. Remove all other characters and the pale background, replacing background with genuine transparency, including openings around arms and accessories. One single full-body character, head to shoes fully visible, centered with small transparent padding, no text, no shadows, no extra objects. Asset for a game character. Return a portrait PNG with alpha."
+  }
+]

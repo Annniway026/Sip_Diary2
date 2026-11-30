@@ -1,0 +1,17 @@
+# UI typography implementation · 2026-11-30
+
+Task: `agent-team/tasks/UI-typography.md`; development manifest/team v1.0.0. Base SHA `115e958a2a8bf5bfdc4e31c5553ce7f2865a1cce`. Input tree extensively dirty before work; authoritative presentation baseline is `agent-team/runs/ui-type/main.before.gd`. This worker edited only `godot/scripts/main.gd` and this handoff. Parent owns tests, README, execution evidence and independent review.
+
+Source: creator request for SipDiary1 natural typography and smaller minimal conversations; INITIAL-GDD §9 continuous simultaneous service, §9.3 patience visibility, §9.4 bounded readable dialogue and §§10–11 authoritative outcomes; INITIAL-CONFIGURATION current native/pilot status and engine-owned legal outcomes. No gameplay rule changes.
+
+Changes: bundled Noto Sans SC via FontVariation regular wght400 (numeric OpenType tag0x77676874), grayscale antialiasing. Raw sfnt metadata inspection found OS/2 weight100 and fvar wght100/default100/max900; choosing400 avoids rendering the bundled variable default Thin. Display helper preserves authored case/punctuation. Interface literals and fixture presentation labels use natural case while authoritative IDs and dialogue remain untouched. Proportional measured wrapping handles explicit newlines and long unspaced tokens; current dialogue pages fit280px and three12px lines.
+
+Floating cards are300×132 (39,600px² versus prior70,040px²,56.5% prior area), with small player cue, current guest dialogue, legal keyed choices and concise paging/pending/confirm controls. Removed transcript pane, decorative conversation header, repeated memory pane and filler prompts. Shared diary, all guest patience strip and modal button suppression remain. `compact_dialogue` supplies actual render data and suppresses unavailable choices while pending; choices still come from Conversation and queue authoritative revision/order IDs. `--screen=long-dialogue` adds an explicitly synthetic authored capture line and `--screen=standard-dialogue` selects Standard mode for offline capture.
+
+Validation responsibility: parent runs `pwsh -File tools/test-godot.ps1`, rendered setup/planning/service dual/long/settlement/late ingredients, and fresh-context independent review. Parent reported UI84/0 for initial main patch before final font400 correction; this is not represented here as final-font test evidence. Worker inspected baseline diff, relevant rules, native tests and font metadata. An initial optional fontTools metadata query failed because module is unavailable; direct Python standard-library sfnt parsing succeeded, with no dependency installation. Native/live/hardware/human acceptance not performed by this worker. No credentials, model calls, provider changes, installation, push, publish, merge or creator approval.
+
+Inherited model/settings; resolved model identifier unavailable. Source frozen for parent validation/review; blocking findings must return for correction, then independent re-review.
+
+Parent validation found Godot ignores string variation keys; corrected to numeric OpenType wght tag0x77676874. Parent owns effective-weight regression, probe and rerender.
+
+Parent Standard capture exposed a pilot-only conversation dereference in the new capture fixture. Guarded pilot choose with o.has(conversation); Standard fixture now advances its existing greet/listen flow via an authoritative interact action. Standard core display retains current text, no Conversation choices, and Use confirm cue. No game.gd changes.
