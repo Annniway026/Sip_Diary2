@@ -1,5 +1,7 @@
 # P06 — Regulars, verified history, recommendations and diary
 
+> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](PRODUCTION-TRACKER.md).
+
 **JSON profile revision:** Current build `p06-0.9.1` moves all static profile definitions into validated customer JSON files and adds an isolated customer-agent context builder. Existing P06 behavior is preserved. [Profile design and usage](CUSTOMER-PROFILES.md). Profile validation and 74 tests pass; actual browser JSON-module startup passes. The original implementation evidence below refers to `p06-0.9.0`.
 
 Implemented November 27, 2026. Build `p06-0.9.0`, export schema **10**, relationship rules `regular-history-v1`. This extends the current P05 greeting/listening/confirmation, numbered customers, five-slot workbench and unlimited shared planning. Implementation and automated acceptance are complete; creator gameplay acceptance remains pending. Customer-model requests, validators, provider fallback and comparison switching belong to P07.

@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -10,7 +11,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   final:
-    name: Agent team and your tests
+    name: Agent team
     runs-on: ${{ vars.CI_RUNNER == 'self-hosted' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","course-lxd","conductor1"]') || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
@@ -34,12 +35,43 @@ jobs:
             echo "The generated team files are out of date. Run python -m team render and commit the result."
             exit 1
           fi
-      # Replace the command below with your game's test command.
-      - name: Your tests
-        run: echo "Add your game's test command here"
       - uses: actions/upload-artifact@v4
         if: hashFiles('agent-team/board.html') != ''
         with:
           name: team-board
           path: agent-team/board.html
+          retention-days: 14
+
+  native:
+    name: Native Godot tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Get pinned official Godot Standard
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sipdiary-godot"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/sipdiary-godot.zip" https://github.com/godotengine/godot-builds/releases/download/4.5.2-stable/Godot_v4.5.2-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/sipdiary-godot.zip" -d "$RUNNER_TEMP/sipdiary-godot"
+          chmod +x "$RUNNER_TEMP/sipdiary-godot/Godot_v4.5.2-stable_linux.x86_64"
+      - name: Import and run offline native checks
+        shell: pwsh
+        working-directory: SipDiary2
+        run: |
+          $taskEngine = Join-Path $env:RUNNER_TEMP 'sipdiary-godot/Godot_v4.5.2-stable_linux.x86_64'
+          ./tools/test-godot.ps1 -Godot $taskEngine
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-godot-logs
+          path: |
+            SipDiary2/.tools/import-output.txt
+            SipDiary2/.tools/import.log
+            SipDiary2/.tools/*.gd.txt
+            SipDiary2/.tools/*.gd.log
+          if-no-files-found: warn
           retention-days: 14

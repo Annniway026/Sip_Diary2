@@ -1,5 +1,7 @@
 # SipDiary 2 — Godot migration and pixel UI rebuild
 
+> **Historical migration/design checkpoint; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](PRODUCTION-TRACKER.md).
+
 日期：2026-11-28（America/New_York）
 状态：纯 Godot 原生可玩版本 `godot-0.1.0` 已实现；自动化与原生渲染检查已完成，真实双人设备验收待进行。详见 [运行说明](godot/README.md) 与 [原生证据](evidence/GODOT-NATIVE-2026-11-28.md)。
 

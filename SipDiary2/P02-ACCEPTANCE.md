@@ -1,5 +1,7 @@
 # P02 — Simultaneous local input spike
 
+> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](PRODUCTION-TRACKER.md).
+
 Implementation date: November 19, 2026. Build: `p02-0.2.0`.
 
 Status: **Keyboard acceptance passed (creator report + reviewed session JSON); physical gamepad acceptance pending.** Instructor feedback has not arrived. The creator authorized this bounded P02 spike; this does not record a course G1 approval. See the [November 19 keyboard evidence review](evidence/P02-keyboard-test.md).
