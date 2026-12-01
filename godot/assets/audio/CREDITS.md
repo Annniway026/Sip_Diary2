@@ -13,4 +13,4 @@ Source project: `Midterm/course-submission/midterms/annniway026`. Recordings are
 
 `scripts/sip_audio_cues.gd` adapts tones and filtered noise from the original `assets/scripts/InteractionAudio.ts` for the native game. Pouring and stirring are discrete Godot actions, so their cues play once per accepted action.
 
-The Suno generation date, plan and permitted-use evidence, and the individual Pixabay item URLs, authors and download evidence remain unverified. See [INITIAL-GDD.md](../../../INITIAL-GDD.md) for the external distribution criteria.
+The Suno generation date, plan and permitted-use evidence, and the individual Pixabay item URLs, authors and download evidence remain unverified. See [INITIAL-GDD.md](../../../docs/gdd/INITIAL-GDD.md) for the external distribution criteria.

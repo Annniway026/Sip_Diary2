@@ -12,4 +12,4 @@ This is evidence for the existing Web implementation only. No Godot implementati
 - `Get-Command godot*` found no Godot executable on PATH. A local Godot cache directory exists, which does not establish an executable version or working native project.
 - No packages, fonts, Godot binaries or art assets were installed. No provider key was configured and no live model expense was incurred by these tests.
 
-The [migration plan](../GODOT-MIGRATION.md) defines new native acceptance. Previous Web results are reference evidence and must not be relabeled as Godot results.
+The [migration plan](../docs/gdd/GODOT-MIGRATION.md) defines new native acceptance. Previous Web results are reference evidence and must not be relabeled as Godot results.

@@ -1,23 +1,23 @@
 # SipDiary 2 — Initial Project Plan
 
-> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](PRODUCTION-TRACKER.md).
+> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](../status/SUBMISSION-STATUS.md), [GDD](../gdd/INITIAL-GDD.md), [configuration](../gdd/INITIAL-CONFIGURATION.md), [tracker](../status/PRODUCTION-TRACKER.md).
 
-**Native migration update · November 28, 2026:** The current target is pure Godot/GDScript with a pixel-art UI. The creator confirmed same-keyboard two-player and keyboard + P2 gamepad acceptance. [Native run/controls/tests](godot/README.md) and [migration evidence](evidence/GODOT-NATIVE-2026-11-28.md) supersede historical browser-only or engine-migration exclusions below. Physical-device and live model acceptance remain pending.
+**Native migration update · November 28, 2026:** The current target is pure Godot/GDScript with a pixel-art UI. The creator confirmed same-keyboard two-player and keyboard + P2 gamepad acceptance. [Native run/controls/tests](../../godot/README.md) and [migration evidence](../../evidence/GODOT-NATIVE-2026-11-28.md) supersede historical browser-only or engine-migration exclusions below. Physical-device and live model acceptance remain pending.
 
-**November 28 P07 implementation (`p07-0.15.0`, export schema 16):** Agent customers now use a private local model adapter, constrained dialogue selection, strict reply validation, three-second fallback, stale-result rejection, personal patience suspension and enforced request/token/cost bounds. Scripted mode needs no credentials. [P07 setup, decisions and acceptance](P07-ACCEPTANCE.md). Automated mocked-provider and HTTP checks pass; live model/pricing preflight and human acceptance remain pending. This supersedes earlier “P07 not connected” descriptions below and does not imply instructor approval.
+**November 28 P07 implementation (`p07-0.15.0`, export schema 16):** Agent customers now use a private local model adapter, constrained dialogue selection, strict reply validation, three-second fallback, stale-result rejection, personal patience suspension and enforced request/token/cost bounds. Scripted mode needs no credentials. [P07 setup, decisions and acceptance](../acceptance/P07-ACCEPTANCE.md). Automated mocked-provider and HTTP checks pass; live model/pricing preflight and human acceptance remain pending. This supersedes earlier “P07 not connected” descriptions below and does not imply instructor approval.
 
-**November 27 P06 implementation:** Regular profiles, verified history, trust/return tables, legal recommendations and public diary are implemented in `p06-0.9.0`. [Acceptance and evidence](P06-ACCEPTANCE.md): 69 automated checks pass; browser UI smoke passes; creator relationship/readability acceptance pending. P07 customer-model integration remains planned. Existing work is preserved; this is not instructor gate approval.
+**November 27 P06 implementation:** Regular profiles, verified history, trust/return tables, legal recommendations and public diary are implemented in `p06-0.9.0`. [Acceptance and evidence](../acceptance/P06-ACCEPTANCE.md): 69 automated checks pass; browser UI smoke passes; creator relationship/readability acceptance pending. P07 customer-model integration remains planned. Existing work is preserved; this is not instructor gate approval.
 
 ## November 25, 2026 update: combined G2/G3 review
 
-This file preserves the historical G1 plan and the P02–P04 notes. The current dated task plan and proposed scope lock now live in [PRODUCTION-TRACKER.md](PRODUCTION-TRACKER.md), with [Risk Register](RISK-REGISTER.md), [weekly PPP](production/PPP-2026-11-25.md), and [review/evidence index](G2-G3-REVIEW.md). Historical statements below about unknown G2/G3 dates or all tasks being Planned are superseded by that update.
+This file preserves the historical G1 plan and the P02–P04 notes. The current dated task plan and proposed scope lock now live in [PRODUCTION-TRACKER.md](../status/PRODUCTION-TRACKER.md), with [Risk Register](../status/RISK-REGISTER.md), [weekly PPP](../../production/PPP-2026-11-25.md), and [review/evidence index](../status/G2-G3-REVIEW.md). Historical statements below about unknown G2/G3 dates or all tasks being Planned are superseded by that update.
 
 The supplied assignment sets the combined review on November 30, decisions by December 1, Alpha December 2, Beta December 4, and Gold recording December 5. It does not state the post cutoff time. The project plan becomes Final at instructor G3 approval, not when this draft is written. Existing P04 changes and this documentation update remain uncommitted; do not confuse working-tree status with the last push to course `main`.
 
 Version: 0.1 · November 15, 2026  
 Status: Initial plan for the two-player cooperative prototype  
 Repository: https://github.com/Annniway026/Sip_Diary2  
-Related documents: [Initial GDD](INITIAL-GDD.md), [Initial Configuration Document](INITIAL-CONFIGURATION.md)
+Related documents: [Initial GDD](../gdd/INITIAL-GDD.md), [Initial Configuration Document](../gdd/INITIAL-CONFIGURATION.md)
 
 ## 1. Objective and baseline
 
@@ -27,11 +27,11 @@ This project has its own repository and scope. The earlier single-player SipDiar
 
 The human creator owns delivery, design decisions, integration, participant contact, and approval. Development-assistance roles can help with critique, implementation, testing, and documentation, subject to human review.
 
-**November 19 implementation note:** The creator authorized proceeding with the bounded P02 input spike while instructor feedback remains pending. P02 now has a runnable browser scaffold and automated checks. Keyboard acceptance passed per the creator and the [reviewed session log](evidence/P02-keyboard-test.md); physical gamepad acceptance remains pending. See [P02 acceptance and evidence](P02-ACCEPTANCE.md). This does not resolve P01 or record a G1 approval. The task table below preserves the original planning baseline.
+**November 19 implementation note:** The creator authorized proceeding with the bounded P02 input spike while instructor feedback remains pending. P02 now has a runnable browser scaffold and automated checks. Keyboard acceptance passed per the creator and the [reviewed session log](../../evidence/P02-keyboard-test.md); physical gamepad acceptance remains pending. See [P02 acceptance and evidence](../acceptance/P02-ACCEPTANCE.md). This does not resolve P01 or record a G1 approval. The task table below preserves the original planning baseline.
 
 ## 2. Gate dates and course checkpoints
 
-**November 19 P03 completion note:** The creator reported P03 testing passed. The browser scaffold implements a single shared order, direct/tray handoff, atomic recipe deduction, ownership markers, and one-time payment. All 16 automated checks pass. The [reviewed keyboard session](evidence/P03-keyboard-test.md) confirms P1 preparation/passing, P2 tray handling/delivery, consistent ownership, and one $12 payment. P03 is accepted for the keyboard path; physical gamepad testing remains pending. See [P03 acceptance](P03-ACCEPTANCE.md). P05–P12 remain planned; this note does not record instructor gate approval.
+**November 19 P03 completion note:** The creator reported P03 testing passed. The browser scaffold implements a single shared order, direct/tray handoff, atomic recipe deduction, ownership markers, and one-time payment. All 16 automated checks pass. The [reviewed keyboard session](../../evidence/P03-keyboard-test.md) confirms P1 preparation/passing, P2 tray handling/delivery, consistent ownership, and one $12 payment. P03 is accepted for the keyboard path; physical gamepad testing remains pending. See [P03 acceptance](../acceptance/P03-ACCEPTANCE.md). P05–P12 remain planned; this note does not record instructor gate approval.
 
 Dates below come from the supplied assignment unless explicitly marked open. No official G2/G3 dates were provided; do not treat relative work windows as course deadlines.
 
@@ -143,6 +143,6 @@ If generation adds no useful player benefit, keep the verified relationship syst
 
 No Asana task creation, repository upload, recording publication, or gate approval is implied by this plan.
 
-**November 21 P04 implementation:** Stock purchase drafts, two Ready confirmations, three recipes, active menu, cash ledger, receipts, and seven-day outcomes are implemented. The scripted week reconciles $100 opening cash + $210 sales - $56 purchases - $70 rent = $184 ending cash ($84 profit). All 21 automated checks pass. Human acceptance remains pending; see [P04 acceptance](P04-ACCEPTANCE.md). Planning and service closing are manual pending P05.
+**November 21 P04 implementation:** Stock purchase drafts, two Ready confirmations, three recipes, active menu, cash ledger, receipts, and seven-day outcomes are implemented. The scripted week reconciles $100 opening cash + $210 sales - $56 purchases - $70 rent = $184 ending cash ($84 profit). All 21 automated checks pass. Human acceptance remains pending; see [P04 acceptance](../acceptance/P04-ACCEPTANCE.md). Planning and service closing are manual pending P05.
 
-**November 25 creator acceptance:** P04 passed per creator report, with follow-up requests for random customer orders from the player-defined menu and a front-counter arrival marker. Both are implemented in p04-0.4.4; follow-up playtest pending. See [P04 acceptance](P04-ACCEPTANCE.md).
+**November 25 creator acceptance:** P04 passed per creator report, with follow-up requests for random customer orders from the player-defined menu and a front-counter arrival marker. Both are implemented in p04-0.4.4; follow-up playtest pending. See [P04 acceptance](../acceptance/P04-ACCEPTANCE.md).

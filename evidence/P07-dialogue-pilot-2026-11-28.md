@@ -1,6 +1,6 @@
 # Three-personality dialogue pilot verification
 
-November 28, 2026. Build `p07-0.17.0`, export schema 18. Scope and limitations: [pilot acceptance](../P07-DIALOGUE-PILOT.md).
+November 28, 2026. Build `p07-0.17.0`, export schema 18. Scope and limitations: [pilot acceptance](../docs/acceptance/P07-DIALOGUE-PILOT.md).
 
 - Full regression at the initial 120-test revision: 118 passed in the restricted sandbox. Both remaining HTTP tests failed only with loopback `EACCES`; `node --test test/serve.test.js` passed both with loopback permission.
 - Final dedicated dialogue suite: 13 passed, covering personality divergence, ask-first persuasion, respectful exit, explicit confirmation and recipe updates, ownership/range/revision/duplicate guards, real delivery and next-day recall, truthful memory wording, keyboard/gamepad input, no preparation/cleanup via reply keys, generated mock reactions, invalid-response fallback, stale/late replies, a three-turn model conversation and private provider visit limits.

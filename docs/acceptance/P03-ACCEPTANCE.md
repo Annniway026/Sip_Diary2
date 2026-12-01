@@ -1,14 +1,14 @@
 # P03 — Shared order, item ownership, and atomic service
 
-> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](PRODUCTION-TRACKER.md).
+> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](../status/SUBMISSION-STATUS.md), [GDD](../gdd/INITIAL-GDD.md), [configuration](../gdd/INITIAL-CONFIGURATION.md), [tracker](../status/PRODUCTION-TRACKER.md).
 
-Build: `p03-0.3.0`. Implemented November 19, 2026. **P03 accepted: creator reported the manual test passed; supplied keyboard-session JSON reviewed. All 16 automated checks pass.** See [session evidence and coverage](evidence/P03-keyboard-test.md). Physical gamepad testing remains pending.
+Build: `p03-0.3.0`. Implemented November 19, 2026. **P03 accepted: creator reported the manual test passed; supplied keyboard-session JSON reviewed. All 16 automated checks pass.** See [session evidence and coverage](../../evidence/P03-keyboard-test.md). Physical gamepad testing remains pending.
 
 Run `npm start`, open `http://127.0.0.1:4173`, select P2's input mode, and click the bar. Run `npm test` for deterministic verification. No packages or network services are required.
 
 If the canvas is blank after updating from P02, stop the old server with Ctrl+C, run `npm start` again, then refresh. The server's asset allowlist must include `/src/service.js`. Clicking the canvas focuses keyboard input and shows a ready message; station actions use the keyboard/gamepad, not mouse clicks. A startup failure now shows a visible restart instruction.
 
-The interface, accessibility labels, automated tests, and P02/P03 manual test instructions are in English. The [interface screenshot](evidence/P03-interface-fixed.jpg) was refreshed after translation and browser verification; it illustrates the English build rather than the creator's earlier acceptance session. Historical session JSON and its recorded hashes remain unchanged.
+The interface, accessibility labels, automated tests, and P02/P03 manual test instructions are in English. The [interface screenshot](../../evidence/P03-interface-fixed.jpg) was refreshed after translation and browser verification; it illustrates the English build rather than the creator's earlier acceptance session. Historical session JSON and its recorded hashes remain unchanged.
 
 ## Bounded service slice
 
@@ -47,7 +47,7 @@ JavaScript syntax checks passed. A local HTTP smoke check outside the network sa
 | Atomic inventory deduction | Last recipe contested; either missing ingredient rejects without partial deduction; 10,000 seeded adversarial action batches check nonnegative stock, unique payment, cash reconciliation, and consistent ownership |
 | Input regression | Seven retained P02 core tests; app pause/focus and JSON export checks |
 
-The automated app test uses a simulated DOM. Separately, the creator supplied a real browser keyboard-session capture and reported P03 passed. It confirms P1 preparation and passing, P2 tray placement/pickup and delivery, consistent ownership, zero remaining recipe stock, and exactly one $12 payment. Conflicting-input cases and reverse roles are established by automated tests; this capture contains no rejected actions. Physical gamepad results and a recording were not supplied. See the [reviewed P03 evidence](evidence/P03-keyboard-test.md).
+The automated app test uses a simulated DOM. Separately, the creator supplied a real browser keyboard-session capture and reported P03 passed. It confirms P1 preparation and passing, P2 tray placement/pickup and delivery, consistent ownership, zero remaining recipe stock, and exactly one $12 payment. Conflicting-input cases and reverse roles are established by automated tests; this capture contains no rejected actions. Physical gamepad results and a recording were not supplied. See the [reviewed P03 evidence](../../evidence/P03-keyboard-test.md).
 
 ## Two-person browser acceptance
 

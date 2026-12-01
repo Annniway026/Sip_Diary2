@@ -1,6 +1,6 @@
 # Customer profile system
 
-> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](PRODUCTION-TRACKER.md).
+> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](../status/SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](../status/PRODUCTION-TRACKER.md).
 
 Build `p06-0.10.0` · profile format `schemaVersion: 1` · catalog `customer-profiles-v2`.
 
@@ -12,30 +12,30 @@ The eight daily arrival opportunities remain. Profiles sharing a slot rotate in 
 
 | Profile | Gin / Highball preference | Alcohol-free | Style | Suggestions per visit |
 | --- | --- | --- | --- | --- |
-| [Rowan](src/data/customers/rowan.json) | disliked / preferred | No | cautious | 3 |
-| [Mina](src/data/customers/mina.json) | preferred / compatible | No | curious | 3 |
-| [Jules](src/data/customers/jules.json) | restricted / restricted | Yes | firm | 3 |
-| [Nico](src/data/customers/nico.json) | preferred / compatible | No | curious | 3 |
-| [Ava](src/data/customers/ava.json) | compatible / preferred | No | direct | 2 |
-| [Theo](src/data/customers/theo.json) | disliked / preferred | No | cautious | 1 |
-| [Iris](src/data/customers/iris.json) | restricted / restricted | Yes | firm | 1 |
-| [Leo](src/data/customers/leo.json) | preferred / preferred | No | curious | 3 |
-| [Sora](src/data/customers/sora.json) | preferred / disliked | No | direct | 2 |
-| [Milo](src/data/customers/milo.json) | disliked / preferred | No | firm | 1 |
-| [Eden](src/data/customers/eden.json) | restricted / restricted | Yes | firm | 0 |
-| [Kai](src/data/customers/kai.json) | preferred / compatible | No | curious | 3 |
-| [Noor](src/data/customers/noor.json) | compatible / preferred | No | cautious | 1 |
-| [Remy](src/data/customers/remy.json) | preferred / preferred | No | curious | 3 |
-| [Lena](src/data/customers/lena.json) | restricted / restricted | Yes | firm | 2 |
-| [Oscar](src/data/customers/oscar.json) | compatible / preferred | No | direct | 1 |
-| [Yuna](src/data/customers/yuna.json) | preferred / disliked | No | cautious | 1 |
-| [Felix](src/data/customers/felix.json) | preferred / compatible | No | curious | 3 |
-| [Cleo](src/data/customers/cleo.json) | restricted / restricted | Yes | firm | 0 |
-| [Hugo](src/data/customers/hugo.json) | disliked / preferred | No | cautious | 1 |
+| [Rowan](../../src/data/customers/rowan.json) | disliked / preferred | No | cautious | 3 |
+| [Mina](../../src/data/customers/mina.json) | preferred / compatible | No | curious | 3 |
+| [Jules](../../src/data/customers/jules.json) | restricted / restricted | Yes | firm | 3 |
+| [Nico](../../src/data/customers/nico.json) | preferred / compatible | No | curious | 3 |
+| [Ava](../../src/data/customers/ava.json) | compatible / preferred | No | direct | 2 |
+| [Theo](../../src/data/customers/theo.json) | disliked / preferred | No | cautious | 1 |
+| [Iris](../../src/data/customers/iris.json) | restricted / restricted | Yes | firm | 1 |
+| [Leo](../../src/data/customers/leo.json) | preferred / preferred | No | curious | 3 |
+| [Sora](../../src/data/customers/sora.json) | preferred / disliked | No | direct | 2 |
+| [Milo](../../src/data/customers/milo.json) | disliked / preferred | No | firm | 1 |
+| [Eden](../../src/data/customers/eden.json) | restricted / restricted | Yes | firm | 0 |
+| [Kai](../../src/data/customers/kai.json) | preferred / compatible | No | curious | 3 |
+| [Noor](../../src/data/customers/noor.json) | compatible / preferred | No | cautious | 1 |
+| [Remy](../../src/data/customers/remy.json) | preferred / preferred | No | curious | 3 |
+| [Lena](../../src/data/customers/lena.json) | restricted / restricted | Yes | firm | 2 |
+| [Oscar](../../src/data/customers/oscar.json) | compatible / preferred | No | direct | 1 |
+| [Yuna](../../src/data/customers/yuna.json) | preferred / disliked | No | cautious | 1 |
+| [Felix](../../src/data/customers/felix.json) | preferred / compatible | No | curious | 3 |
+| [Cleo](../../src/data/customers/cleo.json) | restricted / restricted | Yes | firm | 0 |
+| [Hugo](../../src/data/customers/hugo.json) | disliked / preferred | No | cautious | 1 |
 
 ## JSON structure
 
-Every field below is required. Unknown fields are rejected. [profile.schema.json](src/data/customers/profile.schema.json) describes the complete structure for editor tooling; the runtime validator supports the keywords used by that checked-in schema and adds cross-field checks.
+Every field below is required. Unknown fields are rejected. [profile.schema.json](../../src/data/customers/profile.schema.json) describes the complete structure for editor tooling; the runtime validator supports the keywords used by that checked-in schema and adds cross-field checks.
 
 | Section / field | Meaning and use |
 | --- | --- |
@@ -70,11 +70,11 @@ For example, Mina's preference section is:
 }
 ```
 
-The three drink keys are recipe IDs, not display labels. Matching checks hard restrictions first. Preferred/compatible/disliked acceptance still uses the shared engine trust thresholds of 0/2/3. Trust changes stay in `TRUST_RULES`; paired-day arrival rotation is separate in [relationships.js](src/relationships.js); profiles cannot add payments, change stock or declare past service. Water remains preferred for every profile so all current valid menus have a legal request. Adding recipes or new restriction types requires extending the schema and engine rules together.
+The three drink keys are recipe IDs, not display labels. Matching checks hard restrictions first. Preferred/compatible/disliked acceptance still uses the shared engine trust thresholds of 0/2/3. Trust changes stay in `TRUST_RULES`; paired-day arrival rotation is separate in [relationships.js](../../src/relationships.js); profiles cannot add payments, change stock or declare past service. Water remains preferred for every profile so all current valid menus have a legal request. Adding recipes or new restriction types requires extending the schema and engine rules together.
 
 ## Reading and matching
 
-[customer-profiles.js](src/customer-profiles.js) validates the catalog at module load and freezes it recursively. Existing profiles can be edited in JSON without editing JavaScript. Templates are literal substitutions; they do not execute expressions or interpret text as instructions.
+[customer-profiles.js](../../src/customer-profiles.js) validates the catalog at module load and freezes it recursively. Existing profiles can be edited in JSON without editing JavaScript. Templates are literal substitutions; they do not execute expressions or interpret text as instructions.
 
 ```js
 import { getCustomerProfile, matchCustomerPreference } from './src/customer-profiles.js';
@@ -95,7 +95,7 @@ const legal = legalResponses(world.service, world.service.order, 'whiskey');
 
 Static profiles contain authored preferences and settings. Per-week familiarity, trust, visited encounters and service outcomes remain live engine state in `service.relationships`. They are never written back into the authored JSON. Starting another week resets that state.
 
-Use [customer-context.js](src/customer-context.js) to build a detached, JSON-serializable view for a future customer agent:
+Use [customer-context.js](../../src/customer-context.js) to build a detached, JSON-serializable view for a future customer agent:
 
 ```js
 import { buildCustomerContext } from './src/customer-context.js';
@@ -125,4 +125,4 @@ The projection excludes other customers' histories, trust numbers, reserved/futu
 
 `npm test`: **74 checks passed**, including the existing P06 week/pressure/history suite, all four JSON profiles against the schema, invalid-data cases, matching, own-customer context isolation, verified-history projection, mutation isolation, and HTTP MIME types for every profile/schema/module. `npm run validate:customers` also checks filename/ID alignment and file-to-registry completeness.
 
-Actual browser smoke at `http://127.0.0.1:4174/` loaded the JSON module graph, started `p06-0.9.1`, recorded `customerProfiles: customer-profiles-v1`, confirmed both human planning votes and reached the first service arrival with no captured console errors. This checks profile loading and startup; human two-day relationship/readability acceptance remains pending as recorded in [P06 acceptance](P06-ACCEPTANCE.md).
+Actual browser smoke at `http://127.0.0.1:4174/` loaded the JSON module graph, started `p06-0.9.1`, recorded `customerProfiles: customer-profiles-v1`, confirmed both human planning votes and reached the first service arrival with no captured console errors. This checks profile loading and startup; human two-day relationship/readability acceptance remains pending as recorded in [P06 acceptance](../acceptance/P06-ACCEPTANCE.md).

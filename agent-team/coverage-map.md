@@ -18,4 +18,4 @@ Updated November 30, 2026. Team configuration 1.0.0 adapts the located Midterm i
 
 The instructor is Gate Approver. Peers/external participants supply observations, not production approval. In-game customer agents cannot access repository/development tools. Execution evidence is recorded per invocation in H001; CLI initialization failure, recorded personal CI versus pending course CI, and separate pending decisions remain explicit.
 
-See [starter contracts](starter-agent-contracts.md), [routed handoff](handoffs/H001-pressure-review.md), [updated configuration](../INITIAL-CONFIGURATION.md), and [tracker T05/T07](../PRODUCTION-TRACKER.md).
+See [starter contracts](starter-agent-contracts.md), [routed handoff](handoffs/H001-pressure-review.md), [updated configuration](../docs/gdd/INITIAL-CONFIGURATION.md), and [tracker T05/T07](../docs/status/PRODUCTION-TRACKER.md).

@@ -1,6 +1,6 @@
 # SipDiary 2 development pair
 
-**Current status — November 30:** Team v1.0.0 has actual desktop implementation/fresh-review evidence and a recorded H001 creator accept. Personal CI links are recorded in H001; root course CI repair is local/reviewed, remote course run pending. P08 creator acceptance and gate decisions remain separate. No additional role added. [Submission status](../SUBMISSION-STATUS.md).
+**Current status — November 30:** Team v1.0.0 has actual desktop implementation/fresh-review evidence and a recorded H001 creator accept. Personal CI links are recorded in H001; root course CI repair is local/reviewed, remote course run pending. P08 creator acceptance and gate decisions remain separate. No additional role added. [Submission status](../docs/status/SUBMISSION-STATUS.md).
 
 Team version 1.0.0: Implementation Agent (Tech Lead support) -> fresh Independent Reviewer (QA support) -> creator decision. See [manifest](manifest.json), [implementation](implementation.md), [reviewer](reviewer.md) and [H001](handoffs/H001-pressure-review.md). Runtime customers and teammate policies are separate systems.
 

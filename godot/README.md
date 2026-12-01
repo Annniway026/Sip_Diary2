@@ -111,7 +111,7 @@ Export with F5 or Save. Schema 21 adds comparison metadata, a build fingerprint,
 
 ## Tests and evidence
 
-[Current submission status](../SUBMISSION-STATUS.md) records the imported-game local 377/0 + 85/0 + 21/0 run, historical independent P08 review, personal CI links and locally repaired/unpublished course root workflow. These are distinct evidence claims.
+[Current submission status](../docs/status/SUBMISSION-STATUS.md) records the imported-game local 377/0 + 85/0 + 21/0 run, historical independent P08 review, personal CI links and locally repaired/unpublished course root workflow. These are distinct evidence claims.
 
 ```powershell
 .\tools\test-godot.ps1

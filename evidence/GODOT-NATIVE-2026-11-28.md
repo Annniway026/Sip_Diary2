@@ -58,4 +58,4 @@ The source project opens in Godot with F5, or `tools/run-godot.ps1`. The PCK can
 - Real model success, genuine token/cost accounting and latency. The native optional HTTP adapter is implemented; no paid calls were made. Missing configuration and mock lifecycle behavior are covered.
 - Creator visual/readability approval, actual 2560×1440 display, optimized template-based release and remote CI run.
 
-No instructor approval, external-participant playtest or physical-device pass is inferred from automated results. See [native run/control instructions](../godot/README.md) and [migration matrix](../GODOT-MIGRATION.md).
+No instructor approval, external-participant playtest or physical-device pass is inferred from automated results. See [native run/control instructions](../godot/README.md) and [migration matrix](../docs/gdd/GODOT-MIGRATION.md).

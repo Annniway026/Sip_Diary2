@@ -1,12 +1,12 @@
 # P04 - Purchases, menu, ledger, and seven-day flow
 
-> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](PRODUCTION-TRACKER.md).
+> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](../status/SUBMISSION-STATUS.md), [GDD](../gdd/INITIAL-GDD.md), [configuration](../gdd/INITIAL-CONFIGURATION.md), [tracker](../status/PRODUCTION-TRACKER.md).
 
 Build `p04-0.4.0`, November 21, 2026. Implemented; human acceptance pending.
 
 ## Preparation expansion before P05 — p04-0.5.0-prep
 
-**Expanded Agent/Agent run reviewed:** [Full trace analysis](evidence/P04-expanded-agent-week-2026-11-25.md) confirms all eight stages, 14 paid orders, 14 finished-drink tray handoffs and consistent ingredient/ledger updates, with no recorded failed interaction. The week ends below target at $95 cash / -$5 profit (12 water orders, two cocktails). P1 performs 112 actions and P2 28; no unfinished drink is transferred. This supports the captured route but leaves business-policy, work distribution, variant/failure and human-acceptance questions open.
+**Expanded Agent/Agent run reviewed:** [Full trace analysis](../../evidence/P04-expanded-agent-week-2026-11-25.md) confirms all eight stages, 14 paid orders, 14 finished-drink tray handoffs and consistent ingredient/ledger updates, with no recorded failed interaction. The week ends below target at $95 cash / -$5 profit (12 water orders, two cocktails). P1 performs 112 actions and P2 28; no unfinished drink is transferred. This supports the captured route but leaves business-policy, work distribution, variant/failure and human-acceptance questions open.
 
 The creator requested an eight-step preparation loop and expanded map after accepting P04. This expansion is implemented; human acceptance of the new loop remains pending. It does not mark P05 complete.
 
@@ -39,11 +39,11 @@ Follow-up check: choose Highball + Water, buy supplies, Ready both players, and 
 
 ## Current acceptance override — p04-0.4.3
 
-**Mixed-control run reviewed:** A supplied complete P1-keyboard/P2-Agent log supports seven days, 49 paid orders, 47 cooperative tray deliveries and two human direct deliveries, consistent stock/ledger and $506 cash/$406 profit. It also records 43 rejected human attempts; functional completion is not a friction-free usability result. [Detailed review and observations](evidence/P04-human-agent-week-2026-11-25.md). Reverse-control/hardware/external-participant and subjective acceptance remain open.
+**Mixed-control run reviewed:** A supplied complete P1-keyboard/P2-Agent log supports seven days, 49 paid orders, 47 cooperative tray deliveries and two human direct deliveries, consistent stock/ledger and $506 cash/$406 profit. It also records 43 rejected human attempts; functional completion is not a friction-free usability result. [Detailed review and observations](../../evidence/P04-human-agent-week-2026-11-25.md). Reverse-control/hardware/external-participant and subjective acceptance remain open.
 
-**Complete Agent/Agent run reviewed:** The creator-supplied schema-6 browser log supports seven days, 14 tray handoffs/deliveries, unique payments/rent, $184 final cash/$84 profit and correct sampled return/delivery directions. See [full-week review and source hash](evidence/P04-agent-week-2026-11-25.md). This accepts the captured automatic route; it does not close human/keyboard/gamepad or outside-course experience acceptance.
+**Complete Agent/Agent run reviewed:** The creator-supplied schema-6 browser log supports seven days, 14 tray handoffs/deliveries, unique payments/rent, $184 final cash/$84 profit and correct sampled return/delivery directions. See [full-week review and source hash](../../evidence/P04-agent-week-2026-11-25.md). This accepts the captured automatic route; it does not close human/keyboard/gamepad or outside-course experience acceptance.
 
-Initial browser style/Canvas smoke passed: [observed setup, Start, bar/avatars and reset](evidence/P04-browser-smoke-2026-11-25.md). Remaining manual cases below concern actual gameplay and physical input, not an uninspected screenshot claim.
+Initial browser style/Canvas smoke passed: [observed setup, Start, bar/avatars and reset](../../evidence/P04-browser-smoke-2026-11-25.md). Remaining manual cases below concern actual gameplay and physical input, not an uninspected screenshot claim.
 
 This section supersedes the historical v0.4.2 task/intent UI instructions below. The creator requested removal of pre-session task definitions and all task/next-plan/destination displays, and reported a plain-text page. Controller choices remain; fixed-tray anti-following behavior is preserved internally.
 
@@ -59,7 +59,7 @@ This section supersedes the historical v0.4.2 task/intent UI instructions below.
 
 Current build: **`p04-0.4.2`**, export schema **5**. Start by selecting P1 and P2 independently as Human/Keyboard or Agent, then choose who prepares and who delivers; P2 also has optional human gamepad. Start locks controllers until New week. Tasks may swap between orders. No purchases, simulation frames, or session export occur before starting.
 
-The local policy `local-service-agent-v2` is deterministic and makes no model calls. It uses fixed MIX/TRAY/SERVE tasks, visible intentions, and separate tray approaches instead of following the holder. The maker returns to MIX after handoff. With one Agent, the operator controls shared planning/orders/closing and the Agent readies after the human. With two Agents, both readies and daily management are automatic: two orders/day, normal tray handoff/delivery, seven receipts, $184 final cash / $84 profit. This does not establish fellowship or live model behavior. See [reported coordination problem and fix](evidence/P04-agent-coordination-2026-11-25.md).
+The local policy `local-service-agent-v2` is deterministic and makes no model calls. It uses fixed MIX/TRAY/SERVE tasks, visible intentions, and separate tray approaches instead of following the holder. The maker returns to MIX after handoff. With one Agent, the operator controls shared planning/orders/closing and the Agent readies after the human. With two Agents, both readies and daily management are automatic: two orders/day, normal tray handoff/delivery, seven receipts, $184 final cash / $84 profit. This does not establish fellowship or live model behavior. See [reported coordination problem and fix](../../evidence/P04-agent-coordination-2026-11-25.md).
 
 Run `npm test`: **30 passing deterministic checks**, including four controller combinations, task reversal/swap guards, fixed tray targets, post-pass return to MIX, yielding to human preparation, input isolation, mixed handoffs, setup/reset/export/intent metadata, pause, and a complete automatic week. This is local automated evidence; manual/browser and physical controller acceptance are separate.
 

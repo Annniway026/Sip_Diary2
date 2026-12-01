@@ -4,7 +4,7 @@ Status: original draft 2026-11-28; creator-selected planned scope replacement on
 
 ## November30 evidence and creator selection
 
-[HPAIR-02](../evidence/AVA-HISTORY-PAIR-2026-11-30.md) shows Agent immediate acceptance versus Scripted hesitation followed by the player recalling a liked previous drink. The creator interprets that automated recall bypass as undermining the intended player memory-use opportunity, and selects/refines this existing draft for [T19 proposed scope lock](../PRODUCTION-TRACKER.md#november-30-scope-revision--hpair-02-reflection). The draft predates the run; the finding motivates adoption/refinement, not original authorship. The planned fixed target/legal clue/player guess keeps the inference with the player. This is an intended remedy, not implemented behavior or measured human benefit. Runtime godot-0.3.0 remains the recommendation prototype.
+[HPAIR-02](../evidence/AVA-HISTORY-PAIR-2026-11-30.md) shows Agent immediate acceptance versus Scripted hesitation followed by the player recalling a liked previous drink. The creator interprets that automated recall bypass as undermining the intended player memory-use opportunity, and selects/refines this existing draft for [T19 proposed scope lock](../docs/status/PRODUCTION-TRACKER.md#november-30-scope-revision--hpair-02-reflection). The draft predates the run; the finding motivates adoption/refinement, not original authorship. The planned fixed target/legal clue/player guess keeps the inference with the player. This is an intended remedy, not implemented behavior or measured human benefit. Runtime godot-0.3.0 remains the recommendation prototype.
 
 ## 0. Goal in one sentence
 

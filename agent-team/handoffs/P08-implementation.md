@@ -2,7 +2,7 @@
 
 Task: [P08 native comparison timing and usage telemetry](../tasks/P08-comparison.md). Development-team manifest and implementation contract v1.0.0. Invocation: desktop delegation to `/root/implementation` from `/root`. The resolved development model and reasoning identifiers were unavailable. HEAD at assignment: `115e958a2a8bf5bfdc4e31c5553ce7f2865a1cce`. The worktree was already dirty, including the game, provider, scene and test files below. Scoped changes were made on that worktree.
 
-Rules: [Initial Project Plan](../../INITIAL-PROJECT-PLAN.md) P08, [GDD](../../INITIAL-GDD.md) §9.6 and §§15–16, and [Initial Configuration](../../INITIAL-CONFIGURATION.md) §§8–10.
+Rules: [Initial Project Plan](../../docs/history/INITIAL-PROJECT-PLAN.md) P08, [GDD](../../docs/gdd/INITIAL-GDD.md) §9.6 and §§15–16, and [Initial Configuration](../../docs/gdd/INITIAL-CONFIGURATION.md) §§8–10.
 
 - The standard Setup starts in natural timing. The optional `--comparison=<path>` startup flag loads and validates fixed seeds and an operator-supplied 1–3000 ms schedule. Select Scripted or Agent through the existing Setup row. Both conditions draw the sample from the same day, arrival slot, reply kind and turn. The documentation example uses synthetic inputs.
 - The domain owns the pending interval, the display threshold in active shift time, the guest-specific patience exemption, stale-state rejection and authored fallback. The adapter retains its wall-time cap. An observable result after a missed opportunity supplies telemetry only. The scene suppresses condition-specific in-service provider status during matched runs and uses the same pending UI.

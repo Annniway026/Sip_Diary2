@@ -1,10 +1,10 @@
 # P02 — Simultaneous local input spike
 
-> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](PRODUCTION-TRACKER.md).
+> **Historical plan / Web reference; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](../status/SUBMISSION-STATUS.md), [GDD](../gdd/INITIAL-GDD.md), [configuration](../gdd/INITIAL-CONFIGURATION.md), [tracker](../status/PRODUCTION-TRACKER.md).
 
 Implementation date: November 19, 2026. Build: `p02-0.2.0`.
 
-Status: **Keyboard acceptance passed (creator report + reviewed session JSON); physical gamepad acceptance pending.** Instructor feedback has not arrived. The creator authorized this bounded P02 spike; this does not record a course G1 approval. See the [November 19 keyboard evidence review](evidence/P02-keyboard-test.md).
+Status: **Keyboard acceptance passed (creator report + reviewed session JSON); physical gamepad acceptance pending.** Instructor feedback has not arrived. The creator authorized this bounded P02 spike; this does not record a course G1 approval. See the [November 19 keyboard evidence review](../../evidence/P02-keyboard-test.md).
 
 This document records the historical P02 input baseline. The current app extends it with P03 service actions; follow [P03 acceptance](P03-ACCEPTANCE.md) to test the current build. The seven P02 core regression tests retain the original independent station acknowledgements. All interface text, test assertions, and manual test instructions are now in English.
 
@@ -53,7 +53,7 @@ If a shared keyboard loses key combinations due to keyboard rollover/ghosting, u
 - `npm test` covers same-frame movement and two distinct station interactions; keyboard + simulated standard gamepad; independent edge triggers; held-button suppression; deadzone/D-pad/disconnect; range failure; movement normalization; and overlap interval logging.
 - A simulated DOM test exercises the actual app event wiring, screen text, pause/focus, and exported JSON. This is **automated simulation**, not a rendered browser or physical gamepad result.
 - Automated result on November 19: **8/8 tests passed** on Node.js 22.9.0. JavaScript syntax checks passed. After restarting the preview outside the network sandbox, HTTP checks returned 200 for the page and all three assets; `/.git/config` returned 404.
-- Assistant browser verification was initially blocked by local connectivity and detected user input. The creator subsequently reported keyboard testing passed and supplied `P02_test.json`; review confirms simultaneous movement and two same-frame dual interactions. See the [evidence review](evidence/P02-keyboard-test.md).
+- Assistant browser verification was initially blocked by local connectivity and detected user input. The creator subsequently reported keyboard testing passed and supplied `P02_test.json`; review confirms simultaneous movement and two same-frame dual interactions. See the [evidence review](../../evidence/P02-keyboard-test.md).
 - Physical gamepad testing remains pending. No recording or participant count was supplied. The keyboard result is accepted from the creator's report with log support; it does not establish gamepad compatibility.
 
 | Item | Result / evidence |

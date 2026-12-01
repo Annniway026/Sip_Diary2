@@ -1,6 +1,6 @@
 # SipDiary 2 — Starter Agent Adaptation Record
 
-**Current status — November 30:** Team v1.0.0 has actual desktop implementation/fresh-review evidence and a recorded H001 creator accept. Personal CI links are recorded in H001; root course CI repair is local/reviewed, remote course run pending. P08 creator acceptance and gate decisions remain separate. No additional role added. [Submission status](../SUBMISSION-STATUS.md).
+**Current status — November 30:** Team v1.0.0 has actual desktop implementation/fresh-review evidence and a recorded H001 creator accept. Personal CI links are recorded in H001; root course CI repair is local/reviewed, remote course run pending. P08 creator acceptance and gate decisions remain separate. No additional role added. [Submission status](../docs/status/SUBMISSION-STATUS.md).
 
 Version 1.0.0, November 29, 2026. Supersedes the November 25 draft contracts.
 

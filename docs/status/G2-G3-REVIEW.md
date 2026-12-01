@@ -1,6 +1,6 @@
 # SipDiary 2 — Combined G2/G3 Review Index
 
-Updated November 30, 2026 (America/New_York). The native First Playable is implemented. The G2/G3 evidence package is incomplete.
+Updated December 1, 2026 (America/New_York). The native First Playable is implemented. The G2/G3 recording is posted: [recording](https://drive.google.com/file/d/1Oc2fPLxuyWskakBLH9-psWZ0rdyW1R_n/view?usp=sharing). Remaining evidence gaps are tracked in SUBMISSION-STATUS.
 
 Current game build `godot-0.3.0`, export schema 21, source checkpoint `d0cf4f7`; later documentation edits are separate. Daily recipe cards and unlocks, hand-drawn art, and native audio are integrated. The creator now selects the existing drink-discovery draft as planned scope replacement T19 after HPAIR-02 revealed an explicit memory-recall bypass; implementation/G3 approval remain pending. Personal CI passes are recorded in H001. A local course import and reviewed root CI repair exist; course remote main/run remain unverified. [Current status](SUBMISSION-STATUS.md). [Current production tracker](PRODUCTION-TRACKER.md)
 
@@ -19,7 +19,7 @@ The evidence matrix and remaining gaps now live in one place: **[SUBMISSION-STAT
 
 ## Recording outline: target 4 minutes 30 seconds
 
-This is a capture plan, not a finished recording or narrated result.
+This was the capture plan. The finished recording is [here](https://drive.google.com/file/d/1Oc2fPLxuyWskakBLH9-psWZ0rdyW1R_n/view?usp=sharing).
 
 | Time | Show on screen | Narration evidence |
 | --- | --- | --- |
@@ -35,13 +35,12 @@ If a required evidence item remains absent, state that limitation and request th
 
 ## Post and review checklist
 
-- [ ] Confirm actual post deadline and timezone; November 30 is the review date, not a supplied post cutoff.
+- [x] Graded repository confirmed: `columbia-university-ai-games/final-annniway026`; each gate grades the last push to `main` before that gate's recording deadline.
 - [x] Local course import exists under a separate worktree; remote main still requires verification.
 - [ ] Pin build/config/prompt versions and publish the complete evidence on course `main` before cutoff.
-- [ ] README links the recording when produced, Update documents, coverage, actual handoff/origin notes, playtest log, tracker, PPP, risks, CI, and evaluation.
-- [ ] Post one SipDiary thread with recording and repository links.
-- [ ] By Monday November 30, reply to three classmates with fewer than three replies; watch each recording and inspect one repository claim on GitHub. Do not clone/run their tools or agent files.
-- [ ] Check the course repository's Gate decisions issue by December 1 for separate G2/G3 decisions. If Hold, do the named correction and reply in that issue.
+- [x] README links the recording, Update documents, coverage, actual handoff/origin notes, playtest log, tracker, PPP, risks, CI, and evaluation.
+- [x] By Monday November 30, reply to three classmates with fewer than three replies; watch each recording and inspect one repository claim on GitHub. Do not clone/run their tools or agent files.
+- [ ] Check the "Gate decisions" issue in `columbia-university-ai-games/final-annniway026` by December 1 for separate G2/G3 decisions. If Hold, do the named correction and reply in that issue.
 - [ ] Record G3-approved baseline before describing the project plan as Final.
 
 ## Milestones

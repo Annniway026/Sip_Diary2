@@ -1,9 +1,9 @@
 # SipDiary 2 — Godot migration and pixel UI rebuild
 
-> **Historical migration/design checkpoint; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](PRODUCTION-TRACKER.md).
+> **Historical migration/design checkpoint; status pointer updated November 30, 2026.** Current target is native godot-0.3.0/schema 21 at source d0cf4f7. The dated rules/results below apply to their original snapshots; native daily unlocks/cards, starter execution/H001 acceptance and ten-call live smoke are now recorded. Current scope/evidence: [submission status](../status/SUBMISSION-STATUS.md), [GDD](INITIAL-GDD.md), [configuration](INITIAL-CONFIGURATION.md), [tracker](../status/PRODUCTION-TRACKER.md).
 
 日期：2026-11-28（America/New_York）
-状态：纯 Godot 原生可玩版本 `godot-0.1.0` 已实现；自动化与原生渲染检查已完成，真实双人设备验收待进行。详见 [运行说明](godot/README.md) 与 [原生证据](evidence/GODOT-NATIVE-2026-11-28.md)。
+状态：纯 Godot 原生可玩版本 `godot-0.1.0` 已实现；自动化与原生渲染检查已完成，真实双人设备验收待进行。详见 [运行说明](../../godot/README.md) 与 [原生证据](../../evidence/GODOT-NATIVE-2026-11-28.md)。
 
 本次需求把引擎迁移与美术重制纳入项目范围，取代旧计划中对应的排除项。保留当前工作区的 `p07-0.17.0` / schema 18 玩法，包括未提交的三人对话试点。旧 Web 版本在迁移期间保留为规则参照与回归工具，Godot 成为目标运行端。课程批准、真人验收和线上模型验收仍各自记录，不能由此次范围变更推定通过。
 
@@ -35,7 +35,7 @@
 | 动效 | 角色 idle 2 帧 / 2fps；行走 4 帧 / 8fps；互动反馈 3 帧 / 12fps；按钮按下偏移 1px，面板切换不超过 120ms。动效只读规则事件，不能借动画回调扣库存/付款 |
 | 辅助选项 | Reduced Motion 关闭闪烁、飘字和行走弹跳，保留静态状态变化；耐心用长度、图标与文本同时表达；暂停/失焦停止模拟及动画 |
 
-视觉参考为 [像素界面布局板](design/godot-pixel-board.svg)。它是早期排版/色板提案，不是运行截图。实际字体、面板、像素角色与设施已进入 Godot；[原生画面](evidence/godot/service.png) 是实际引擎渲染。最终美术审阅仍待用户验收。
+视觉参考为 [像素界面布局板](../../design/godot-pixel-board.svg)。它是早期排版/色板提案，不是运行截图。实际字体、面板、像素角色与设施已进入 Godot；[原生画面](../../evidence/godot/service.png) 是实际引擎渲染。最终美术审阅仍待用户验收。
 
 ## 3. 屏幕与双人流程
 
@@ -147,7 +147,7 @@ godot/
 
 ## 9. 当前证据与完成定义
 
-本次检查见 [迁移前基线](evidence/GODOT-MIGRATION-BASELINE-2026-11-28.md)。目前已实现纯 Godot 内核、像素呈现、原生输入、顾客对话/记忆、可选原生模型适配器、JSON导出与PCK打包。原生自动化与实际渲染已检查；真实双人设备、真人七日、线上模型与最终美术接受度仍待验收，详见原生证据。
+本次检查见 [迁移前基线](../../evidence/GODOT-MIGRATION-BASELINE-2026-11-28.md)。目前已实现纯 Godot 内核、像素呈现、原生输入、顾客对话/记忆、可选原生模型适配器、JSON导出与PCK打包。原生自动化与实际渲染已检查；真实双人设备、真人七日、线上模型与最终美术接受度仍待验收，详见原生证据。
 
 完成迁移必须同时满足：Godot 原生启动和完整七日循环；本表所有保留规则在新运行端有证据；全流程像素视觉一致；主要输入设备经真人双人验收；离线无 Node 依赖（若选择纯 Godot 路线）；Agent 私有服务与打包/运行依赖清楚记录。直到这些条件满足，README 不应把迁移描述为已完成。
 

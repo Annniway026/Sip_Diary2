@@ -2,20 +2,20 @@
 
 ## Changes since G1 — November 30, 2026 (current status)
 
-Current target: **native Godot/GDScript godot-0.3.0, schema 21**, game source checkpoint **d0cf4f7**, Godot 4.5.2 Standard. [Current submission status](SUBMISSION-STATUS.md) indexes evidence and remaining gaps.
+Current target: **native Godot/GDScript godot-0.3.0, schema 21**, game source checkpoint **d0cf4f7**, Godot 4.5.2 Standard. [Current submission status](../status/SUBMISSION-STATUS.md) indexes evidence and remaining gaps.
 
 - Shared untimed planning, two local input streams, seated dialogue, multi-cup preparation/passing, solid furniture/navigation, delivery/cleaning, POS, stock/ledger and seven-day results are implemented. Nico/Theo/Ava, verified history, Scripted/Agent, native HTTP fallback, matched delays and usage exports are implemented.
-- Default Pilot has **seven cocktails plus water**, unlocked across seven days with illustrated cards. [Unlock rules](agent-team/tasks/daily-drink-unlocks.md). Hand-drawn art, native fonts/UI and audio are integrated. Full interactive tutorial remains excluded. Conversational drink discovery is now creator-selected planned replacement T19; current runtime still uses persuasion.
-- Team v1.0.0 is tailored and has actually executed H001 with fresh review; **creator acceptance is recorded November 30**. [H001 decision](agent-team/handoffs/H001-pressure-review.md). No new development role added; CLI startup failure is separately disclosed.
-- November 28 real-model smoke accepted ten replies, 1,038–2,331 ms, $0.001131 estimated token cost. Earlier network-error billing unknown. Fresh encounters do not establish history-informed player benefit. [Live ledger](evidence/LIVE-EVALUATION.md).
-- [P08 independent review](agent-team/handoffs/P08-latest-2026-11-30.md) passed 377 domain + 85 scene + 21 pressure checks on its recorded worktree. [Course CI repair](agent-team/handoffs/course-ci.md) subsequently tested the imported d0cf4f7 game with the same zero-failure counts. Personal CI links are recorded in H001; course root CI repair is local/reviewed, remote run pending.
+- Default Pilot has **seven cocktails plus water**, unlocked across seven days with illustrated cards. [Unlock rules](../../agent-team/tasks/daily-drink-unlocks.md). Hand-drawn art, native fonts/UI and audio are integrated. Full interactive tutorial remains excluded. Conversational drink discovery is now creator-selected planned replacement T19; current runtime still uses persuasion.
+- Team v1.0.0 is tailored and has actually executed H001 with fresh review; **creator acceptance is recorded November 30**. [H001 decision](../../agent-team/handoffs/H001-pressure-review.md). No new development role added; CLI startup failure is separately disclosed.
+- November 28 real-model smoke accepted ten replies, 1,038–2,331 ms, $0.001131 estimated token cost. Earlier network-error billing unknown. Fresh encounters do not establish history-informed player benefit. [Live ledger](../../evidence/LIVE-EVALUATION.md).
+- [P08 independent review](../../agent-team/handoffs/P08-latest-2026-11-30.md) passed 377 domain + 85 scene + 21 pressure checks on its recorded worktree. [Course CI repair](../../agent-team/handoffs/course-ci.md) subsequently tested the imported d0cf4f7 game with the same zero-failure counts. Personal CI links are recorded in H001; course root CI repair is local/reviewed, remote run pending.
 - PT-01 outside-course session is now recorded (Standard Human/Agent, Scripted guests); controls/Agent dominance/repetition findings route to T16–T18. Still needed: retest, real history-informed Agent/Scripted contribution evidence, formal paired ledger, recording/post, verified course main/CI, actual available hours and G2/G3 decisions. No Final baseline or hardware/human acceptance inferred.
 
-**November30 creator reflection / planned scope update:** [HPAIR-02](evidence/AVA-HISTORY-PAIR-2026-11-30.md) shows the Agent can choose differently, but immediate acceptance bypasses the authored branch's explicit player memory-recall turn. This automated branch motivates selecting/refining the existing [conversational drink-discovery draft](design/DRINK-DISCOVERY-SPEC.md) in [T19 scope lock](PRODUCTION-TRACKER.md#november-30-scope-revision--hpair-02-reflection): fixed engine target, validated dialogue/memory clues, player-owned guess/confirmation. Draft existed Nov28; selection rationale is Nov30. Not implemented or instructor-approved; no human/model-memory causal benefit claimed.
+**November30 creator reflection / planned scope update:** [HPAIR-02](../../evidence/AVA-HISTORY-PAIR-2026-11-30.md) shows the Agent can choose differently, but immediate acceptance bypasses the authored branch's explicit player memory-recall turn. This automated branch motivates selecting/refining the existing [conversational drink-discovery draft](../../design/DRINK-DISCOVERY-SPEC.md) in [T19 scope lock](../status/PRODUCTION-TRACKER.md#november-30-scope-revision--hpair-02-reflection): fixed engine target, validated dialogue/memory clues, player-owned guess/confirmation. Draft existed Nov28; selection rationale is Nov30. Not implemented or instructor-approved; no human/model-memory causal benefit claimed.
 
 ## 1. Document status and design authority
 
-This living GDD describes the current native First Playable and unproven experience hypotheses. [game.gd](godot/scripts/game.gd) owns outcomes; native data owns content. Implementation corrections below document existing behavior, not new rules. Creator/instructor retain scope and gate decisions. The [pre-update version at d0cf4f7](https://github.com/Annniway026/Sip_Diary2/blob/d0cf4f720aad061bf76df8ce2b54ea3167d775f7/INITIAL-GDD.md) preserves earlier Web checkpoints and G1 proposals. Current production work lives in [the tracker](PRODUCTION-TRACKER.md).
+This living GDD describes the current native First Playable and unproven experience hypotheses. [game.gd](../../godot/scripts/game.gd) owns outcomes; native data owns content. Implementation corrections below document existing behavior, not new rules. Creator/instructor retain scope and gate decisions. The [pre-update version at d0cf4f7](https://github.com/Annniway026/Sip_Diary2/blob/d0cf4f720aad061bf76df8ce2b54ea3167d775f7/INITIAL-GDD.md) preserves earlier Web checkpoints and G1 proposals. Current production work lives in [the tracker](../status/PRODUCTION-TRACKER.md).
 
 ## 2. The X and high concept
 
@@ -98,7 +98,7 @@ The bar has a customer counter, preparation area, serving tray, and cleanup poin
 
 ## 8. Menu, stock, and economy
 
-The default Pilot has seven cocktails plus Sparkling Water, introduced across seven days. [Unlock rules](agent-team/tasks/daily-drink-unlocks.md) record the sequence; [menu.json](godot/data/drinks/menu.json) owns exact portions/prices/preparation/garnishes and unlockDay. Illustrated cards precede untimed planning. Future recipes are refused in Planning/POS; current tickets retain agreed recipes after menu edits. Standard keeps its reference flow.
+The default Pilot has seven cocktails plus Sparkling Water, introduced across seven days. [Unlock rules](../../agent-team/tasks/daily-drink-unlocks.md) record the sequence; [menu.json](../../godot/data/drinks/menu.json) owns exact portions/prices/preparation/garnishes and unlockDay. Illustrated cards precede untimed planning. Future recipes are refused in Planning/POS; current tickets retain agreed recipes after menu edits. Standard keeps its reference flow.
 
 Current game.gd uses whole game dollars/portions: opening cash 100, zero purchased stock, daily rent 10, success at seven days with net profit at least 30. Recipes/costs vary by catalog; the original one-spirit/one-mixer draft is not the expanded Pilot. Glasses/ice are free. Actual measurement/garnishing consume portions; discards/unfinished orders record waste without charging twice.
 
@@ -122,7 +122,7 @@ Current native admissions have **110 active seconds base patience** (`game.gd`),
 
 At wait greater than or equal to the applicable budget, expiry takes precedence: only delivery strictly before deadline pays. Late/repeated delivery cannot repost payment, consume ingredients again or duplicate relationship outcomes. The accepted H001 before/equal/after regression distinguishes these cases.
 
-Only the guest awaiting a response receives its recorded pending-time exemption; shift/overtime and others continue. Complimentary water at 50% patience or below adds 20 seconds once per visit, uses a separate cup and does not complete/pay the formal order. Closing/overtime limits remain. [H001 evidence](agent-team/handoffs/H001-pressure-review.md) · [native guide](godot/README.md).
+Only the guest awaiting a response receives its recorded pending-time exemption; shift/overtime and others continue. Complimentary water at 50% patience or below adds 20 seconds once per visit, uses a separate cup and does not complete/pay the formal order. Closing/overtime limits remain. [H001 evidence](../../agent-team/handoffs/H001-pressure-review.md) · [native guide](../../godot/README.md).
 
 ### 9.4 Arrivals and difficulty progression
 
@@ -156,7 +156,7 @@ Apply the same pending-state rule in the scripted condition. For comparison sess
 
 ## 10. Customers, preference, and memory
 
-Default Pilot has **Nico (curious), Theo (cautious), Ava (habitual)** returning daily. [conversation.gd](godot/scripts/conversation.gd) and native profiles define turns, restrictions and authored choices; Standard retains its reference roster. Accept can change the agreed drink; hesitate asks for clarification; decline keeps the original. Hard restrictions and unlocked menu remain binding.
+Default Pilot has **Nico (curious), Theo (cautious), Ava (habitual)** returning daily. [conversation.gd](../../godot/scripts/conversation.gd) and native profiles define turns, restrictions and authored choices; Standard retains its reference roster. Accept can change the agreed drink; hesitate asks for clarification; decline keeps the original. Hard restrictions and unlocked menu remain binding.
 
 The engine owns trust/familiarity and verified outcomes. The Pilot model receives its own last two verified service outcomes plus bounded recent conversation/legal choices. Prose never becomes historical fact. Separate memory presentation uses exact engine records. Cross-week relationships are excluded. The original Rowan/Mina/Jules design examples remain in the archive.
 
@@ -213,11 +213,11 @@ Use the existing bar artwork where compatible with simultaneous readability. Reu
 
 ## 14. Scope and cut order
 
-The [tracker baseline](PRODUCTION-TRACKER.md#baseline-record) proposes one native bar, two local players, seven shifts, seven cocktails plus water/daily cards, integrated art/audio, three regulars, finite stock/shared ledger, verified history, bounded Agent/Scripted modes and exports.
+The [tracker baseline](../status/PRODUCTION-TRACKER.md#baseline-record) proposes one native bar, two local players, seven shifts, seven cocktails plus water/daily cards, integrated art/audio, three regulars, finite stock/shared ledger, verified history, bounded Agent/Scripted modes and exports.
 
 Excluded: online play, decoration/staff, further art/music expansion, voice/campaign, save/resume, cross-week relationships and full interactive tutorial. Implemented recipe cards are not the excluded full tutorial. Unlocks are completed scope, not deferred work.
 
-[Fallbacks F01–F10](PRODUCTION-TRACKER.md#fallbacks-with-triggers-and-actions) retain explicit triggers/actions. Input/content reductions require the applicable trigger and scope decision; protect cooperation/history-informed choice. G3 approval, not this update, will identify the Final baseline.
+[Fallbacks F01–F10](../status/PRODUCTION-TRACKER.md#fallbacks-with-triggers-and-actions) retain explicit triggers/actions. Input/content reductions require the applicable trigger and scope decision; protect cooperation/history-informed choice. G3 approval, not this update, will identify the Final baseline.
 
 ## 15. Evaluation and acceptance criteria
 
@@ -245,15 +245,15 @@ Interpretation limits: richer prose may attract attention without changing decis
 
 ## 16. Latency and cost budgets
 
-Implemented [customer_provider.gd](godot/scripts/customer_provider.gd)/game.gd limits: **3-second deadline; 84 attempts/process; at most 3 Pilot conversation / 2 Standard calls per visit; 2,400 input / 160 output tokens; $0.25 reserved spend; no retries**. Reservations survive Back to Setup and are not refunded on errors. These replace the 1,000-input/94-attempt draft; documentation alignment raises no runtime limit.
+Implemented [customer_provider.gd](../../godot/scripts/customer_provider.gd)/game.gd limits: **3-second deadline; 84 attempts/process; at most 3 Pilot conversation / 2 Standard calls per visit; 2,400 input / 160 output tokens; $0.25 reserved spend; no retries**. Reservations survive Back to Setup and are not refunded on errors. These replace the 1,000-input/94-attempt draft; documentation alignment raises no runtime limit.
 
 Input checking uses a conservative UTF-8-byte upper bound including prompt overhead. Usage and token-derived costs are logged when returned; unknown usage remains unknown. Cap/configuration/errors/stale/late results use authored continuation. Natural and matched-delay sessions stay distinct.
 
-November 28 smoke: ten accepted replies, 1,038–2,331 ms, $0.001131 estimated token cost at recorded configured rates. This is not invoice total, p95 guarantee or player-benefit evidence. Earlier network-error billing is unknown. [Live ledger](evidence/LIVE-EVALUATION.md) preserves historical settings and the proposed formal suite. No additional spend is authorized/performed here.
+November 28 smoke: ten accepted replies, 1,038–2,331 ms, $0.001131 estimated token cost at recorded configured rates. This is not invoice total, p95 guarantee or player-benefit evidence. Earlier network-error billing is unknown. [Live ledger](../../evidence/LIVE-EVALUATION.md) preserves historical settings and the proposed formal suite. No additional spend is authorized/performed here.
 
 ## 17. Risk profile
 
-The maintained [Risk Register](RISK-REGISTER.md) supersedes G1 ratings. Technology remains High despite working offline integration because course remote CI, hardware, formal live history/failure cases and packaging remain open. Audience/mechanics are High without external/contribution evidence. H001 execution/acceptance reduces team execution uncertainty; remaining creator capacity and course-format integration keep team risk open. Rating rationales cite dated evidence there.
+The maintained [Risk Register](../status/RISK-REGISTER.md) supersedes G1 ratings. Technology remains High despite working offline integration because course remote CI, hardware, formal live history/failure cases and packaging remain open. Audience/mechanics are High without external/contribution evidence. H001 execution/acceptance reduces team execution uncertainty; remaining creator capacity and course-format integration keep team risk open. Rating rationales cite dated evidence there.
 
 ## 18. References, reuse, and attribution
 
@@ -272,13 +272,13 @@ The first two rows are design comparisons, not claims of permission to copy. No 
 
 ## 19. Development-agent coverage and human decisions
 
-Actual team v1.0.0: Implementation Agent (Tech Lead support) → fresh Independent Reviewer (QA support) → creator. [Manifest](agent-team/manifest.json), [contracts/provenance](agent-team/starter-agent-contracts.md), [run guide](agent-team/README.md), [coverage](agent-team/coverage-map.md) define tools/write boundaries/context, host-model policy, failure rules and human-covered roles.
+Actual team v1.0.0: Implementation Agent (Tech Lead support) → fresh Independent Reviewer (QA support) → creator. [Manifest](../../agent-team/manifest.json), [contracts/provenance](../../agent-team/starter-agent-contracts.md), [run guide](../../agent-team/README.md), [coverage](../../agent-team/coverage-map.md) define tools/write boundaries/context, host-model policy, failure rules and human-covered roles.
 
 H001 independently reproduced 288 domain + 24 UI + 21 pressure checks; creator accept is recorded November 30. CLI initialization failed separately; desktop review is not CLI inference. P08/course CI recommendations remain distinct from creator acceptance. No new development role was added; runtime guests/local teammates have no development permissions. The root course team format is not initialized by the CI repair.
 
 ## 20. Work plan and gate dependencies
 
-[Tracker](PRODUCTION-TRACKER.md) supplies current tasks/acceptance/dependencies/fallbacks through Gold. Review November 30; separate G2/G3 decisions by December 1; Alpha December 2; Beta December 4; Gold recording December 5. Actual capacity/cutoff remain unknown; the old 22h + 6h estimate has not been recalculated after completed work. [Latest PPP](production/PPP-2026-11-30.md).
+[Tracker](../status/PRODUCTION-TRACKER.md) supplies current tasks/acceptance/dependencies/fallbacks through Gold. Review November 30; separate G2/G3 decisions by December 1; Alpha December 2; Beta December 4; Gold recording December 5. Actual capacity/cutoff remain unknown; the old 22h + 6h estimate has not been recalculated after completed work. [Latest PPP](../../production/PPP-2026-11-30.md).
 
 Priorities: external observation, real contribution evidence, course main/CI verification, current documentation, actual recording/post. No new major subsystem assumed. Instructor G3 decision makes the accepted plan Final.
 
@@ -321,4 +321,4 @@ Gate approval is separate from the course grade. A failed agent hypothesis is an
 - [ ] Three Braintrust replies by November 30; Gate decisions check by December 1.
 - [ ] Actual capacity and accepted scope before labeling the plan Final.
 
-See [review checklist](G2-G3-REVIEW.md). G1 deck/reply checklist is historical in the archive.
+See [review checklist](../status/G2-G3-REVIEW.md). G1 deck/reply checklist is historical in the archive.
