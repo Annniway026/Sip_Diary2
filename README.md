@@ -18,7 +18,7 @@ Native first playable **`godot-0.3.0`, schema 21**, game source checkpoint **`d0
 | Initial playtest log | [PT-01](evidence/INITIAL-PLAYTEST-LOG.md) — outside-course participant, findings F1–F3 → T16–T18 |
 | Agent vs scripted evidence | [HPAIR-02 (Ava)](evidence/AVA-HISTORY-PAIR-2026-11-30.md) · [HPAIR-01 (Nico)](evidence/HISTORY-PAIR-2026-11-30.md) |
 | Budgeted live evaluation | [evidence/LIVE-EVALUATION.md](evidence/LIVE-EVALUATION.md) |
-| Deterministic CI | [Course Final workflow](.github/workflows/final.yml) (agent team + native Godot) · [Native workflow](.github/workflows/godot-tests.yml) · [Web reference workflow](.github/workflows/deterministic-tests.yml) · passing run links in [H001](dev-agent-history/handoffs/H001-pressure-review.md) |
+| Deterministic CI | [Course Final workflow](.github/workflows/final.yml) (agent team + native Godot) · [Native workflow](.github/workflows/godot-tests.yml) · [Web reference workflow](.github/workflows/deterministic-tests.yml) · course Actions passed on `c9df789` (Final #5, Native Godot checks #1, Deterministic tests #1) · personal run links in [H001](dev-agent-history/handoffs/H001-pressure-review.md) |
 | Tracker / scope lock / fallbacks | [PRODUCTION-TRACKER.md](docs/status/PRODUCTION-TRACKER.md) |
 | Weekly PPP | [production/PPP-2026-11-30.md](production/PPP-2026-11-30.md) |
 | Risk register | [RISK-REGISTER.md](docs/status/RISK-REGISTER.md) |
