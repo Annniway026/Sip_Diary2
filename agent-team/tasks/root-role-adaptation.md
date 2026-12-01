@@ -1,0 +1,7 @@
+# Root starter-role adaptation — November 30, 2026
+
+User request: replace course example roles at the root with actual SipDiary 2 development responsibilities and expose existing handoff evidence to course tooling. Base course HEAD 62e5f23; root initialized outputs were already untracked. Existing nested contracts/evidence remain immutable inputs.
+
+Write scope: root agent-team/roles/tech.md, roles/qa.md, other-roles.md, README.md, tasks/root-role-adaptation.md, root course-format handoff indexes, root README.md, and generated artifacts written only by python -m team render. No game/runtime/test/tooling/CI or nested evidence changes. No new role, origin note, live run, historical observation or approval is claimed. No credentials, installs, push or merge.
+
+Acceptance: both starter roles name native Godot/GDScript, correct course-root paths, domain/knowledge/accounting rules, verification command, independent-review boundary and creator authority; original H001 route and creator decision are linked in root course-format handoffs with migration provenance. Regenerate all assistant/board artifacts; current-date validate has no example/unset-role warnings. Probe 2026-12-05 separately and disclose unmet G4 floor instead of changing thresholds or inventing an agent/origin. Render must be stable and generated files must match sources. Fresh reviewer inspects without repairing. Native tests are omitted for role/documentation-only work; course checks and validation are applicable.

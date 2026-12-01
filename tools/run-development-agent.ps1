@@ -14,13 +14,13 @@ function Resolve-ProjectFile([string]$Path) {
     if ($resolved -match '[\\/]\.tools[\\/]|[\\/]\.git[\\/]') { throw 'Private/tool-state input is prohibited.' }
     return $resolved
 }
-$taskManifestPath = Resolve-ProjectFile 'agent-team/manifest.json'
+$taskManifestPath = Resolve-ProjectFile 'dev-agent-history/manifest.json'
 $taskManifest = Get-Content -LiteralPath $taskManifestPath -Raw | ConvertFrom-Json
 $taskContract = Resolve-ProjectFile $taskManifest.roles.$Role.contract
 $taskInput = Resolve-ProjectFile $TaskFile
 $taskInstructions = Resolve-ProjectFile 'AGENTS.md'
 $taskRunId = (Get-Date -Format 'yyyyMMdd-HHmmss-fff') + '-' + $Role + '-' + [guid]::NewGuid().ToString('N').Substring(0,8)
-$taskRunDir = Join-Path $taskRoot "agent-team/runs/$taskRunId"
+$taskRunDir = Join-Path $taskRoot "dev-agent-history/runs/$taskRunId"
 New-Item -ItemType Directory -Path $taskRunDir -Force | Out-Null
 $taskPrompt = @"
 Execute the assigned $Role task in this repository. Follow the role and project instructions below. Use no network/apps/credentials or live customer calls. Do not delegate. Model inference by this development invocation is permitted. Never merge or fabricate human decisions. For review, report to stdout only; do not edit any files or run cache-writing tests.

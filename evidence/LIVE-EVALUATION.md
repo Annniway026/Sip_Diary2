@@ -1,6 +1,6 @@
 # SipDiary 2 — Budgeted Live Evaluation
 
-Status reconciled November 30, 2026 (America/New_York); measurements below are dated November 28 and November 30. Status: **ten-reply native smoke plus two accepted history-pair replies recorded; larger formal suite remains planned**. Ten November 28 smoke replies plus two November 30 history-pair replies have been accepted; their evidence and costs are separated below. Current game is godot-0.3.0/schema 21 at d0cf4f7. The [recorded 377/85/21 offline checks and course CI repair](../agent-team/handoffs/course-ci.md) are separate from the live runs below; neither offline tests nor configuration alone count as live results. This document does not assert account-wide billing totals.
+Status reconciled November 30, 2026 (America/New_York); measurements below are dated November 28 and November 30. Status: **ten-reply native smoke plus two accepted history-pair replies recorded; larger formal suite remains planned**. Ten November 28 smoke replies plus two November 30 history-pair replies have been accepted; their evidence and costs are separated below. Current game is godot-0.3.0/schema 21 at d0cf4f7. The [recorded 377/85/21 offline checks and course CI repair](../dev-agent-history/handoffs/course-ci.md) are separate from the live runs below; neither offline tests nor configuration alone count as live results. This document does not assert account-wide billing totals.
 
 ## HPAIR-02 — Ava history gate live pair completed
 

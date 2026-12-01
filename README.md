@@ -9,15 +9,16 @@ Native first playable **`godot-0.3.0`, schema 21**, game source checkpoint **`d0
 | Submission item | Where it lives |
 | --- | --- |
 | 3–5 minute played recording | [G2/G3 recording (Google Drive)](https://drive.google.com/file/d/1Oc2fPLxuyWskakBLH9-psWZ0rdyW1R_n/view?usp=sharing) |
-| Graded repository | `columbia-university-ai-games/final-annniway026` (private course repo; game under `SipDiary2/`). Each gate grades the last push to `main` before that gate's recording deadline |
+| Graded repository | `columbia-university-ai-games/final-annniway026` (private course repo; the game is at the repository root). Each gate grades the last push to `main` before that gate's recording deadline |
 | Update GDD / Configuration (dated "Changes since G1" at top) | [GDD](docs/gdd/INITIAL-GDD.md) · [Configuration](docs/gdd/INITIAL-CONFIGURATION.md) |
-| Coverage map | [agent-team/coverage-map.md](agent-team/coverage-map.md) |
-| Starter agents and origin | [Team guide](agent-team/README.md) · [manifest](agent-team/manifest.json) · [implementation](agent-team/implementation.md) / [reviewer](agent-team/reviewer.md) · [provenance](agent-team/starter-agent-contracts.md) |
-| Routed handoff with creator decision | [H001](agent-team/handoffs/H001-pressure-review.md) (creator accept, November 30) · other handoffs in [agent-team/handoffs/](agent-team/handoffs/) |
+| Coverage map | [dev-agent-history/coverage-map.md](dev-agent-history/coverage-map.md) |
+| Starter agents and origin | [Team guide](dev-agent-history/README.md) · [manifest](dev-agent-history/manifest.json) · [implementation](dev-agent-history/implementation.md) / [reviewer](dev-agent-history/reviewer.md) · [provenance](dev-agent-history/starter-agent-contracts.md) |
+| Course agent team (format read by course tooling and CI) | [agent-team/](agent-team/README.md) — Tech Lead and QA roles, course-format handoffs; see [team/README.md](team/README.md) |
+| Routed handoff with creator decision | [H001](dev-agent-history/handoffs/H001-pressure-review.md) (creator accept, November 30) · other handoffs in [dev-agent-history/handoffs/](dev-agent-history/handoffs/) |
 | Initial playtest log | [PT-01](evidence/INITIAL-PLAYTEST-LOG.md) — outside-course participant, findings F1–F3 → T16–T18 |
 | Agent vs scripted evidence | [HPAIR-02 (Ava)](evidence/AVA-HISTORY-PAIR-2026-11-30.md) · [HPAIR-01 (Nico)](evidence/HISTORY-PAIR-2026-11-30.md) |
 | Budgeted live evaluation | [evidence/LIVE-EVALUATION.md](evidence/LIVE-EVALUATION.md) |
-| Deterministic CI | [Native workflow](.github/workflows/godot-tests.yml) · [Web reference workflow](.github/workflows/deterministic-tests.yml) · passing run links in [H001](agent-team/handoffs/H001-pressure-review.md) |
+| Deterministic CI | [Course Final workflow](.github/workflows/final.yml) (agent team + native Godot) · [Native workflow](.github/workflows/godot-tests.yml) · [Web reference workflow](.github/workflows/deterministic-tests.yml) · passing run links in [H001](dev-agent-history/handoffs/H001-pressure-review.md) |
 | Tracker / scope lock / fallbacks | [PRODUCTION-TRACKER.md](docs/status/PRODUCTION-TRACKER.md) |
 | Weekly PPP | [production/PPP-2026-11-30.md](production/PPP-2026-11-30.md) |
 | Risk register | [RISK-REGISTER.md](docs/status/RISK-REGISTER.md) |
@@ -57,7 +58,7 @@ Each row links to that build's acceptance record. Superseded builds are kept as 
 | p07-0.17.0 | Nov 28 | Three-personality dialogue pilot | [P07-DIALOGUE-PILOT.md](docs/acceptance/P07-DIALOGUE-PILOT.md) |
 | godot-0.1.0 | Nov 28 | Native Godot migration, pixel UI | [GODOT-MIGRATION.md](docs/gdd/GODOT-MIGRATION.md) · [evidence](evidence/GODOT-NATIVE-2026-11-28.md) |
 | godot-0.2.0 | Nov 28 | Six IBA cocktails | [evidence](evidence/GODOT-SIX-COCKTAILS-2026-11-28.md) |
-| godot-0.3.0 | Nov 30 | Daily recipe unlocks/cards, hand-drawn art, native audio, P08 matched comparison | [SUBMISSION-STATUS.md](docs/status/SUBMISSION-STATUS.md) · [P08 verification](agent-team/handoffs/P08-latest-2026-11-30.md) |
+| godot-0.3.0 | Nov 30 | Daily recipe unlocks/cards, hand-drawn art, native audio, P08 matched comparison | [SUBMISSION-STATUS.md](docs/status/SUBMISSION-STATUS.md) · [P08 verification](dev-agent-history/handoffs/P08-latest-2026-11-30.md) |
 
 ## Project documents
 
@@ -75,3 +76,19 @@ Each row links to that build's acceptance record. Superseded builds are kept as 
 This repository does not include reference-game media or code. Potential reuse from the earlier SipDiary requires individual compatibility and provenance review. See [GDD Section 18](docs/gdd/INITIAL-GDD.md#18-references-reuse-and-attribution) for the detailed source and terms register.
 
 Audio sources and their outstanding provenance checks are listed in [godot/assets/audio/CREDITS.md](godot/assets/audio/CREDITS.md); fonts carry their licenses in `godot/assets/`.
+
+## Repository layout and course tooling
+
+This repository is both the course final repository (`columbia-university-ai-games/final-annniway026`) and the personal repository (`Annniway026/Sip_Diary2`); both share the same `main`. Until December 1 the course repository kept the game under `SipDiary2/`; it now lives at the root, and Git history from both repositories is preserved.
+
+- `godot/` native game · `tools/` run/test scripts · `docs/` GDD, status and acceptance records · `evidence/` dated test and playtest evidence · `production/` weekly PPPs · `design/` art sources and specs · `slides/` decks · `src/`, `test/`, `index.html` frozen Web rules reference.
+- `agent-team/` is the course-format production team. Run `python -m team validate` and `python -m team render` from the repository root after editing role files; generated files must be committed. The [course tool guide](team/README.md) defines the format; `tests/` holds its checks.
+- `dev-agent-history/` keeps the original development-agent contracts, launcher manifest, tasks, handoffs and run logs (H001, P08 and others).
+
+## Classmates' repositories
+
+Read classmates' repositories on GitHub. Keep their tools and your coding assistant out of any clone of their repository, since its code and agent files would run on your machine.
+
+## Handing in
+
+Your last push to `main` before each recording deadline is what the course reviews. Gate decisions appear in the "Gate decisions" issue.

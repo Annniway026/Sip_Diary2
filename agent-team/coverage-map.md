@@ -1,21 +1,18 @@
-# SipDiary 2 — Development Role Coverage
+# Coverage map
 
-Updated November 30, 2026. Team configuration 1.0.0 adapts the located Midterm implementation and course reviewer artifacts. Creator remains accountable; agents provide scoped assistance. Actual H001 use and November 30 creator accept are recorded in the handoff; P08 acceptance remains separately pending.
+| Role | Covered by | Artifact | Purpose | Tools | Writes | Outputs | Handoffs | Status | Approval boundary |
+|---|---|---|---|---|---|---|---|---|---|
+| producer | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| design | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| tech | agent | .claude/agents/team-tech.md, .agents/skills/team-tech/SKILL.md | Implements SipDiary 2 native Godot systems while preserving engine-owned deadlines, stock, ownership, payments and service history. | Read, Grep, Glob, Edit, Write, Bash | task-listed native code/tests/docs and root handoff notes | technical risk per concept; Initial Configuration Document; feasibility and agent boundary; build status; playable build; build to share with a playtester; first playable and traces; integration and deployment check; integration estimate; Update Configuration Document; Alpha and Beta status; fixes to verify; Alpha build; Final Configuration Document; release build; tagged Gold candidate; build notes; engineering section of the AAR | producer, student, qa, release, bi, design, art, narrative | tailored | You recommend; the student decides; the instructor approves gates. You never approve a gate, merge a pull request, or change a deadline. |
+| art | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| narrative | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| qa | agent | .claude/agents/team-qa.md, .agents/skills/team-qa/SKILL.md | Independently checks SipDiary 2 native rules, refused actions, accounting and model knowledge boundaries against cited evidence. | Read, Grep, Glob, Bash | none during independent review; parent captures report; tests only under a separate assignment | early failure cases; failure cases; reproducible failures; open blockers; defect summary; test plan; verification plan; triaged bug list with severities; triaged bugs; bug counts by severity; release check results; verified-fix record; QA notes for the AAR | producer, student, tech | tailored | You recommend; the student decides; the instructor approves gates. You never approve a gate, merge a pull request, or change a deadline. |
+| bi | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| release | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
-| Development role | Current coverage | Proposed delegation / evidence gap |
-| --- | --- | --- |
-| Executive Producer | I do this myself | Creator retains scope, resources, commitments, and acceptance |
-| Creative Director | I do this myself | Creator chooses intended experience and creative decisions |
-| Producer | I do this myself | Maintain dated tracker, PPP, risks, and instructor decision links |
-| Design Lead | I do this myself | Define pressure and recommendation test, observe outside-course player |
-| Tech Lead | Creator accountable; Implementation Agent assists | Version 1.0.0 configured; desktop H001 implementation and native checks executed; see sender output |
-| Art Lead | I do this myself | Maintain integrated hand-drawn scene/characters and native fonts/UI; readability acceptance pending |
-| Narrative | I do this myself | Bound regular profiles/history lines; Implementation Agent may integrate only approved rules |
-| Audio | I do this myself | Integrated music/five recordings/procedural cues; physical listening and distribution provenance pending |
-| QA | Creator accountable; Independent Reviewer assists | Version 1.0.0 configured; actual fresh-context H001 review reproduced all 333 checks, no blocking findings; creator accept recorded November 30 |
-| Business Intelligence (BI) | I do this myself | Record actions, comparison outcomes, latency/cost and limitations; no model self-grading as player evidence |
-| Publishing and Release | I do this myself | Resolve course repository, PR CI, launch guide, evidence index and capture |
+Warnings:
 
-The instructor is Gate Approver. Peers/external participants supply observations, not production approval. In-game customer agents cannot access repository/development tools. Execution evidence is recorded per invocation in H001; CLI initialization failure, recorded personal CI versus pending course CI, and separate pending decisions remain explicit.
+- floor: 2 agents and 0 origin notes; G4 needs 3 and 1
 
-See [starter contracts](starter-agent-contracts.md), [routed handoff](handoffs/H001-pressure-review.md), [updated configuration](../docs/gdd/INITIAL-CONFIGURATION.md), and [tracker T05/T07](../docs/status/PRODUCTION-TRACKER.md).
+Agents: 2 of 3 by G4. Origin notes: 0 of 1 by G4.

@@ -1,0 +1,76 @@
+name: Final
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  final:
+    name: Agent team
+    runs-on: ${{ vars.CI_RUNNER == 'self-hosted' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","course-lxd","conductor1"]') || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Team tests
+        run: python -m unittest discover -s tests -p "test_team_*.py" -v
+      - name: Validate your agent team
+        run: python -m team validate
+      - name: Render your agent team
+        run: python -m team render --today from-team-json
+      - name: Generated files are committed
+        run: |
+          git add -N .
+          if ! git diff --exit-code; then
+            echo "The generated team files are out of date. Run python -m team render and commit the result."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('agent-team/board.html') != ''
+        with:
+          name: team-board
+          path: agent-team/board.html
+          retention-days: 14
+
+  native:
+    name: Native Godot tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Get pinned official Godot Standard
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sipdiary-godot"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/sipdiary-godot.zip" https://github.com/godotengine/godot-builds/releases/download/4.5.2-stable/Godot_v4.5.2-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/sipdiary-godot.zip" -d "$RUNNER_TEMP/sipdiary-godot"
+          chmod +x "$RUNNER_TEMP/sipdiary-godot/Godot_v4.5.2-stable_linux.x86_64"
+      - name: Import and run offline native checks
+        shell: pwsh
+        run: |
+          $taskEngine = Join-Path $env:RUNNER_TEMP 'sipdiary-godot/Godot_v4.5.2-stable_linux.x86_64'
+          ./tools/test-godot.ps1 -Godot $taskEngine
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-godot-logs
+          path: |
+            .tools/import-output.txt
+            .tools/import.log
+            .tools/*.gd.txt
+            .tools/*.gd.log
+          if-no-files-found: warn
+          retention-days: 14

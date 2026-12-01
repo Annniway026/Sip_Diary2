@@ -1,6 +1,6 @@
 # HPAIR-02 — Ava's liked-service decision gate
 
-November 30, 2026. **Live pair completed after explicit creator payload/destination approval: 51 checks / 0 failures / 1 accepted model reply. Scripted first hesitates; Agent immediately accepts.** [Task/settings](../agent-team/tasks/ava-history-pair.md) · [offline trace](history-pair/HPAIR-02-ava-dry.json).
+November 30, 2026. **Live pair completed after explicit creator payload/destination approval: 51 checks / 0 failures / 1 accepted model reply. Scripted first hesitates; Agent immediately accepts.** [Task/settings](../dev-agent-history/tasks/ava-history-pair.md) · [offline trace](history-pair/HPAIR-02-ava-dry.json).
 
 ## Frozen scenario and actual history
 
@@ -23,7 +23,7 @@ The model is **not locked** to the authored decision: conversation.gd explicitly
 
 - `pwsh -File tools/test-godot-ava-history.ps1`: **51 checks / 0 failures / 0 live calls**, exit0. The offline Agent-labeled condition uses unavailable-provider authored fallback; it is not a real Agent result.
 - `pwsh -File tools/test-godot.ps1`: import passed, **377 domain + 85 scene + 21 pressure**, zero failures, exit0, Godot4.5.2. Both automated weeks completed.
-- Fresh reviewer `/root/ava_history_preflight` inspected task, Ava/base harness, wrapper, source/rules and dry artifact; **no blocking findings**. No repairs or independent executions by reviewer. [Handoff](../agent-team/handoffs/ava-history-pair.md).
+- Fresh reviewer `/root/ava_history_preflight` inspected task, Ava/base harness, wrapper, source/rules and dry artifact; **no blocking findings**. No repairs or independent executions by reviewer. [Handoff](../dev-agent-history/handoffs/ava-history-pair.md).
 - Inherited telemetry limitation: provider.finish currently overwrites direct HTTP latency with null; distinguish recorded lifecycle wall time/display/pending time from provider-measured HTTP latency. No runtime fix is authorized here.
 - Before the later explicit approval, requested elevated live command was rejected **before process execution**. No live JSON/provider dispatch was produced. Auto-review reason: the new Ava payload and OpenAI destination require explicit user authorization. No workaround or indirect run attempted.
 

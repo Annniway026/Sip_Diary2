@@ -3,3 +3,7 @@ godot/.godot/
 godot/build/
 godot/test-output/
 sites/
+__pycache__/
+*.pyc
+.env
+.DS_Store
