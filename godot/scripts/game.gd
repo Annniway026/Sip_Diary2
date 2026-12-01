@@ -550,15 +550,22 @@ func resolve(intents: Array):
 			if c.get("kind","")=="shaker": resolve_shaker(p,c,intent,here,snapshot,changed_orders); continue
 			if action=="shake": miss(p,"shaking_needs_the_shaker"); continue
 			# A seat in reach keeps priority for E (greet, serve, collect); the bench is used from its own side.
-			if action=="interact" and here=="work" and map.nearby_seat(p.position).is_empty() and not c.get("dirty",false) and c.get("kind","")!="courtesy":
+			if action=="interact" and here=="work" and map.nearby_seat(p.position).is_empty():
+				# Any held item can be put on and taken from the workbench with E.
+				var bench=map.nearby(p.position,map.slots)
+				if not c.is_empty() and (c.get("dirty",false) or c.get("kind","")=="courtesy"):
+					if bench.is_empty(): miss(p,"out_of_range"); continue
+					if items.any(func(item):return is_same(item.holder,bench.id)): miss(p,"slot_occupied"); continue
+					c.holder=bench.id; interaction(p,"placed",{},c); continue
 				if c.is_empty():
-					var bench=map.nearby(p.position,map.slots)
 					var on_bench={}
 					for old in snapshot:
 						if is_same(old.holder,bench.get("id","")): on_bench=find_item(old.id); break
-					if on_bench.get("kind","")=="shaker":
+					var loose=on_bench.get("dirty",false) or on_bench.get("kind","") in ["shaker","courtesy"]
+					if loose:
 						if not is_same(on_bench.holder,bench.id): miss(p,"cup_transferred_this_frame"); continue
-						on_bench.holder=p.id; interaction(p,"shaker_picked_up",find_order(on_bench.orderId),on_bench); continue
+						on_bench.holder=p.id
+						interaction(p,"shaker_picked_up" if on_bench.get("kind","")=="shaker" else "picked_up",find_order(on_bench.get("orderId","")),on_bench); continue
 				# On the workbench E takes or places; R adds and Q shakes.
 				action="pickup"; intent=intent.merged({"action":"pickup"},true)
 		var area=map.nearby(p.position,map.stations)

@@ -148,6 +148,10 @@ func shaker_turn(game,p: Dictionary,s: Dictionary) -> Dictionary:
 func pilot_input(game,id: int,p: Dictionary,other: Dictionary,own: Dictionary,modes: Array) -> Dictionary:
 	var s=game.shaker_item()
 	if own.get("kind","")=="shaker": return shaker_turn(game,p,own)
+	if own.is_empty():
+		# Dirty cups left on the workbench keep their seat dirty: take them to the sink.
+		for item in game.items:
+			if item.get("dirty",false) and item.holder is String and item.holder.begins_with("slot-"): return act(game,p,game.map.by_id(item.holder))
 	var o={}
 	if not own.is_empty(): o=game.find_order(own.orderId)
 	else:

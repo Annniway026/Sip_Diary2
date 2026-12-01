@@ -795,7 +795,7 @@ func draw_service():
 	for c in game.items:
 		if c.holder is String and c.holder.begins_with("slot-"):
 			if c.get("kind","")=="shaker": draw_shaker(world(game.map.by_id(c.holder).rect.get_center())+Vector2(3,-11),c)
-			else: draw_cup(world(game.map.by_id(c.holder).rect.get_center())+Vector2(3,-9))
+			else: draw_cup(world(game.map.by_id(c.holder).rect.get_center())+Vector2(3,-9),MINT if c.get("recipe","")=="tap-water" else AMBER,c.get("dirty",false))
 	if not reduced_motion:
 		for f in flash:
 			var p=game.players[f.player-1]
