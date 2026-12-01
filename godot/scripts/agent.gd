@@ -40,6 +40,7 @@ func towards(game,p: Dictionary,target: Dictionary) -> Dictionary:
 func act(game,p: Dictionary,target: Dictionary,kind: String="interact") -> Dictionary:
 	var at=false
 	if target.id.begins_with("seat-"): at=game.map.nearby_seat(p.position).get("id","")==target.id
+	elif target.id.begins_with("ing-"): at=game.map.shelf_at(p.position).get("id","")==target.id
 	elif target.id.begins_with("slot-"): at=game.map.nearby(p.position,game.map.slots).get("id","")==target.id and game.map.nearby(p.position,game.map.stations).get("id","")=="work"
 	else: at=game.map.nearby(p.position,game.map.stations).get("id","")==target.id
 	if not at: return towards(game,p,target)
@@ -123,9 +124,10 @@ func place(game,p: Dictionary) -> Dictionary:
 	var slot=free_slot(game)
 	return act(game,p,slot) if not slot.is_empty() else Game.neutral()
 
-func with_ingredient(answer: Dictionary,remaining: Dictionary) -> Dictionary:
-	if not remaining.is_empty(): answer.ingredient=remaining.keys()[0]
-	return answer
+func fetch(game,p: Dictionary,remaining: Dictionary) -> Dictionary:
+	# Walk to the next needed ingredient's shelf spot and press R there.
+	if remaining.is_empty(): return Game.neutral()
+	return act(game,p,game.map.by_id("ing-"+String(remaining.keys()[0])),"pickup")
 
 func shaken_drink(game,o: Dictionary) -> bool:
 	return game.MENU[o.drink].get("mixing","")=="shake"
@@ -135,7 +137,7 @@ func shaker_turn(game,p: Dictionary,s: Dictionary) -> Dictionary:
 	var o=game.find_order(s.orderId) if s.orderId!="" else game.shaker_candidate()
 	if o.is_empty(): return place(game,p)
 	var index=int(o.prepStep)
-	if index==3: return with_ingredient(act(game,p,game.map.by_id("materials"),"pickup"),game.shaker_remaining(o,s))
+	if index==3: return fetch(game,p,game.shaker_remaining(o,s))
 	if index==4:
 		var shake=Game.neutral(); shake["pass"]=not p.passHeld
 		return shake
@@ -172,7 +174,6 @@ func pilot_input(game,id: int,p: Dictionary,other: Dictionary,own: Dictionary,mo
 	var shake=shaken_drink(game,o)
 	if cup.holder is String and cup.holder.begins_with("slot-"):
 		var target=game.map.by_id(cup.holder)
-		if index==6: return with_ingredient(act(game,p,target,"pickup"),game.remaining_ingredients(cup,o,6))
 		if shake and index in [3,4,5]:
 			if s.holder is int: return Game.neutral()
 			if s.orderId!="" and s.orderId!=o.id and not game.shaker_stale(s): return Game.neutral()
@@ -182,7 +183,7 @@ func pilot_input(game,id: int,p: Dictionary,other: Dictionary,own: Dictionary,mo
 	if index==2: return act(game,p,game.map.by_id("ice"),"pickup")
 	if index==3:
 		if shake: return place(game,p)
-		return with_ingredient(act(game,p,game.map.by_id("materials"),"pickup"),game.remaining_ingredients(cup,o,3))
+		return fetch(game,p,game.remaining_ingredients(cup,o,3))
 	if index in [4,5]: return place(game,p)
-	if index==6: return with_ingredient(act(game,p,game.map.by_id("work"),"pickup"),game.remaining_ingredients(cup,o,6))
+	if index==6: return fetch(game,p,game.remaining_ingredients(cup,o,6))
 	return act(game,p,game.map.by_id(o.seatId))

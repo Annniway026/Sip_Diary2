@@ -103,24 +103,22 @@ func last_miss(g) -> String:
 	return ""
 
 func prepare_pilot(g,o,id: int=1):
-	# T18 keys: E take/place/pour/serve ("interact"), R add, Q shake.
+	# T18 keys: E take/place/pour/serve ("interact"), R add at the ingredient's shelf spot, Q shake.
 	use(g,id,"glass"); use(g,id,"ice","add")
 	if g.MENU[o.drink].mixing=="shake":
 		use(g,id,"slot-1")
 		use(g,id,g.shaker_item().holder)
 		while o.prepStep==3:
-			use(g,id,"materials","add",o.drink,{"ingredient":g.shaker_remaining(o,g.shaker_item()).keys()[0]})
-		for i in range(g.SHAKES_REQUIRED): use(g,id,"materials","shake")
+			use(g,id,"ing-"+g.shaker_remaining(o,g.shaker_item()).keys()[0],"add",o.drink)
+		for i in range(g.SHAKES_REQUIRED): use(g,id,"ice","shake")
 		use(g,id,"slot-1")
 		use(g,id,g.SHAKER_HOME)
-		while o.prepStep==6:
-			use(g,id,"slot-1","add",o.drink,{"ingredient":g.remaining_ingredients(g.find_item(o.itemId),o,6).keys()[0]})
 		use(g,id,"slot-1")
 	else:
 		while o.prepStep==3:
-			use(g,id,"materials","add",o.drink,{"ingredient":g.remaining_ingredients(g.find_item(o.itemId),o,3).keys()[0]})
-		while o.prepStep==6:
-			use(g,id,"work","add",o.drink,{"ingredient":g.remaining_ingredients(g.find_item(o.itemId),o,6).keys()[0]})
+			use(g,id,"ing-"+g.remaining_ingredients(g.find_item(o.itemId),o,3).keys()[0],"add",o.drink)
+	while o.prepStep==6:
+		use(g,id,"ing-"+g.remaining_ingredients(g.find_item(o.itemId),o,6).keys()[0],"add",o.drink)
 
 func prepare(g,o,id: int=1,recipe: String="gin"):
 	if g.pilot: prepare_pilot(g,o,id); return
@@ -149,33 +147,36 @@ func test_individual_ingredients():
 	check(o.prepStep==2 and last_miss(g)=="press_R_to_add","ice needs the add key (R)")
 	use(g,1,"ice","add")
 	var before=g.stock.duplicate()
-	use(g,1,"materials","add","mojito")
-	check(o.prepStep==3 and g.stock==before,"whole recipe cannot bypass individual selection")
-	use(g,1,"materials","interact","mojito",{"ingredient":"rum"})
+	use(g,1,"work","add","mojito")
+	check(o.prepStep==3 and g.stock==before,"R away from any ingredient adds nothing")
+	use(g,1,"ing-lime","add","mojito",{"ingredient":"rum"})
+	check(g.stock.lime==19 and g.stock.rum==20,"the shelf spot decides the ingredient, not a selection")
+	g.stock.lime=20; g.find_item(o.itemId).consumed.erase("lime"); o.consumed.erase("lime")
+	use(g,1,"ing-rum","interact","mojito")
 	check(g.stock==before and last_miss(g)=="press_R_to_add","E does not add ingredients")
-	use(g,1,"materials","add","mojito",{"ingredient":"vodka"})
+	use(g,1,"ing-vodka","add","mojito")
 	check(g.stock==before,"wrong ingredient rejected without stock loss")
 	g.stock.rum=0
-	use(g,1,"materials","add","mojito",{"ingredient":"rum"})
+	use(g,1,"ing-rum","add","mojito")
 	check(g.find_item(o.itemId).consumed.is_empty(),"out of stock ingredient leaves cup unchanged")
 	g.stock.rum=20
-	use(g,1,"materials","add","mojito",{"ingredient":"rum"})
+	use(g,1,"ing-rum","add","mojito")
 	check(o.prepStep==3 and g.stock.rum==19 and g.stock.lime==20,"one press consumes only one selected portion")
-	use(g,1,"materials","add","mojito",{"ingredient":"rum"})
+	use(g,1,"ing-rum","add","mojito")
 	check(g.stock.rum==19,"duplicate ingredient cannot be added")
 	g.players[1].position=g.players[0].position
-	use(g,1,"materials","pass")
+	use(g,1,"ice","pass")
 	check(is_same(g.find_item(o.itemId).holder,1) and last_miss(g)=="shaking_needs_the_shaker","Pilot has no pass action; Q only shakes")
 	use(g,1,"slot-1"); use(g,2,"slot-1")
 	check(g.held_by(2).consumed.rum==1 and g.handoffs==1,"partial ingredients follow a cup handed off through the workbench")
 	while o.prepStep==3:
 		var remaining=g.remaining_ingredients(g.find_item(o.itemId),o,3)
-		use(g,2,"materials","add","mojito",{"ingredient":remaining.keys()[0]})
+		use(g,2,"ing-"+remaining.keys()[0],"add","mojito")
 	check(g.stock.mint==19 and o.prepStep==6,"base mint is separate from finishing mint; built drink skips shaker steps")
 	check(g.records.any(func(e):return e.type=="interaction" and e.action=="built" and e.orderId==o.id),"built feedback after the last base ingredient")
-	use(g,2,"work","add","mojito",{"ingredient":"lime_slice"})
+	use(g,2,"ing-lime_slice","add","mojito")
 	check(o.prepStep==6,"garnishing waits for every finishing material")
-	use(g,2,"work","add","mojito",{"ingredient":"mint"})
+	use(g,2,"ing-mint","add","mojito")
 	check(o.prepStep==7 and g.stock.mint==18 and o.status=="prepared","finishing mint consumes its own portion while holding the glass")
 
 func shaker_ready(day: int,drink: String):
@@ -186,53 +187,62 @@ func shaker_ready(day: int,drink: String):
 	return [g,o]
 
 func test_shaker():
+	var early=stocked(true,1)
+	var eo=early.queue[0]
+	eo.drink="gin"; early.update_recipe(eo); eo.prepStep=1
+	use(early,1,"glass"); use(early,1,"ice","add")
+	use(early,1,"ing-rum","add","gin")
+	check(early.stock.rum==20 and last_miss(early)=="ingredient_not_unlocked_yet","a locked ingredient spot cannot be used")
+	check(early.map.by_id("materials").is_empty() and early.map.shelves.size()==24,"Pilot replaces the Ingredients station with 24 shelf spots")
 	var standard=Game.new(7,false,1)
+	check(not standard.map.by_id("materials").is_empty() and standard.map.shelves.is_empty(),"Standard keeps its Ingredients station")
 	check(standard.shaker_item().is_empty(),"Standard flow has no shaker")
 	var setup=shaker_ready(2,"daiquiri"); var g=setup[0]; var o=setup[1]
 	var s=g.shaker_item()
 	check(s.holder==g.SHAKER_HOME and g.items.filter(func(c):return c.get("kind","")=="shaker").size()==1,"one shared shaker starts on the workbench")
 	var glass=g.find_item(o.itemId)
 	var before=g.stock.duplicate()
-	use(g,1,"materials","add","daiquiri",{"ingredient":"rum"})
+	use(g,1,"ing-rum","add","daiquiri")
 	check(g.stock==before and glass.consumed.is_empty() and last_miss(g)=="shaken_drink_goes_in_the_shaker","shaken-drink ingredients cannot go into the glass")
 	use(g,1,"slot-1")
 	check(glass.holder=="slot-1","E places the glass on the workbench")
-	use(g,1,"materials","shake")
+	use(g,1,"ice","shake")
 	check(last_miss(g)=="shaking_needs_the_shaker","Q without the shaker is refused")
 	use(g,1,g.SHAKER_HOME)
 	check(is_same(s.holder,1),"E picks up the shaker")
 	use(g,1,"glass")
 	check(is_same(s.holder,1) and last_miss(g)=="put_the_shaker_on_the_workbench","the shaker cannot take a glass")
-	use(g,1,"materials","shake")
+	use(g,1,"ice","shake")
 	check(s.progress==0 and last_miss(g)=="fill_the_shaker_first","an empty shaker cannot be shaken")
-	use(g,1,"materials","add","daiquiri",{"ingredient":"vodka"})
+	use(g,1,"ing-vodka","add","daiquiri")
 	check(g.stock==before and s.orderId=="","wrong ingredient is refused and does not claim the shaker")
 	var required=g.stage_ingredients("daiquiri",3)
 	while o.prepStep==3:
-		use(g,1,"materials","add","daiquiri",{"ingredient":g.shaker_remaining(o,s).keys()[0]})
+		use(g,1,"ing-"+g.shaker_remaining(o,s).keys()[0],"add","daiquiri")
 	check(o.prepStep==4 and s.orderId==o.id and s.consumed==required and glass.consumed.is_empty(),"R fills the shaker one ingredient at a time")
 	use(g,1,"slot-1")
 	check(glass.recipe=="" and last_miss(g)=="shake_first_with_Q","pouring before shaking is refused")
-	for i in range(g.SHAKES_REQUIRED-1): use(g,1,"materials","shake")
+	for i in range(g.SHAKES_REQUIRED-1): use(g,1,"ice","shake")
 	check(s.progress==g.SHAKES_REQUIRED-1 and not s.shaken and o.prepStep==4,"each Q press fills the shake bar")
-	use(g,1,"materials","shake")
+	use(g,1,"ice","shake")
 	check(s.shaken and o.prepStep==5,"the last press finishes shaking")
-	use(g,1,"materials","shake")
+	use(g,1,"ice","shake")
 	check(s.progress==g.SHAKES_REQUIRED and last_miss(g)=="already_shaken_pour_with_E","extra presses do nothing")
 	use(g,1,"slot-1")
 	check(glass.recipe=="daiquiri" and glass.consumed==required and s.consumed.is_empty() and s.orderId=="","E pours into the order's glass and empties the shaker")
 	check(o.prepStep==(6 if not g.stage_ingredients("daiquiri",6).is_empty() else 7),"pouring continues to finishing")
 	use(g,1,"slot-2")
 	check(s.holder=="slot-2","E puts the shaker down on a free slot")
+	use(g,1,"slot-1")
 	while o.prepStep==6:
-		use(g,1,"slot-1","add","daiquiri",{"ingredient":g.remaining_ingredients(glass,o,6).keys()[0]})
-	use(g,1,"slot-1"); use(g,1,o.seatId)
+		use(g,1,"ing-"+g.remaining_ingredients(glass,o,6).keys()[0],"add","daiquiri")
+	use(g,1,o.seatId)
 	check(o.status=="paid" and g.payments.size()==1 and o.consumed==g.MENU["daiquiri"].recipe,"shaken drink pays once with exact stock use")
 	# A built drink never uses the shaker.
 	var built=shaker_ready(2,"gin"); var bg=built[0]; var bo=built[1]
 	use(bg,1,"slot-1"); use(bg,1,bg.SHAKER_HOME)
 	var gin_before=bg.stock.gin
-	use(bg,1,"materials","add","gin",{"ingredient":"gin"})
+	use(bg,1,"ing-gin","add","gin")
 	check(bg.stock.gin==gin_before and bg.shaker_item().orderId=="" and last_miss(bg)=="no_shaken_drink_with_an_iced_glass","built-drink ingredients cannot go into the shaker")
 	# Two players reach for the shaker in the same frame.
 	var race=shaker_ready(2,"daiquiri"); var rg=race[0]
@@ -243,15 +253,15 @@ func test_shaker():
 	# Emptying a partly filled shaker at the sink records waste and lets the order refill.
 	var sink=shaker_ready(2,"daiquiri"); var sg=sink[0]; var so=sink[1]
 	use(sg,1,"slot-1"); use(sg,1,sg.SHAKER_HOME)
-	use(sg,1,"materials","add","daiquiri",{"ingredient":"rum"})
+	use(sg,1,"ing-rum","add","daiquiri")
 	use(sg,1,"sink")
 	check(sg.shaker_item().consumed.is_empty() and sg.shaker_item().orderId=="" and so.prepStep==3 and so.discarded.get("rum",0)==1,"sink empties the shaker and records the waste")
 	# A shaker left with a lost order must be emptied before reuse.
 	var lost=shaker_ready(2,"daiquiri"); var lg=lost[0]; var lo=lost[1]
 	use(lg,1,"slot-1"); use(lg,1,lg.SHAKER_HOME)
-	use(lg,1,"materials","add","daiquiri",{"ingredient":"rum"})
+	use(lg,1,"ing-rum","add","daiquiri")
 	lg.depart(lo,"patience",lg.seconds)
-	use(lg,1,"materials","add","daiquiri",{"ingredient":"lime"})
+	use(lg,1,"ing-lime","add","daiquiri")
 	check(last_miss(lg)=="empty_the_old_shaker_at_the_sink" and lg.shaker_item().consumed.size()==1,"stale shaker contents block new ingredients")
 	use(lg,1,"sink")
 	check(lg.shaker_item().orderId=="" and lo.discarded.is_empty(),"lost-order waste is not counted twice")
@@ -282,7 +292,7 @@ func test_shaker():
 	# A new day starts with a clean shaker.
 	var nd=shaker_ready(2,"daiquiri"); var ng=nd[0]
 	use(ng,1,"slot-1"); use(ng,1,ng.SHAKER_HOME)
-	use(ng,1,"materials","add","daiquiri",{"ingredient":"rum"})
+	use(ng,1,"ing-rum","add","daiquiri")
 	use(ng,1,"pos"); ng.command({"type":"end-shift"},1); ng.command({"type":"end-shift"},1); ng.command({"type":"next"})
 	check(ng.shaker_item().consumed.is_empty() and ng.shaker_item().orderId=="","next day resets the shaker contents")
 

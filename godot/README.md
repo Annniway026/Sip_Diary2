@@ -52,17 +52,18 @@ Pilot (default) controls since `godot-0.4.0` (T18). Three action keys:
 | --- | --- | --- | --- |
 | Move / select planning row | WASD | Arrows | Left stick / D-pad |
 | **Take / place / pour / serve / talk** — greet and confirm, take a glass, pick up or put down a glass or the shaker on the workbench, pour the shaker into the order's glass, deliver, wash | E | Enter | South / A |
-| **Add** — ice, the selected ingredient (into the glass, or into the shaker for shaken drinks), garnish; spare water glass at Glasses | R | **Right** Shift | West / X |
+| **Add** — stand at an ingredient on the shelves and press to add it (into the glass, or into the shaker for shaken drinks); also ice at Ice, garnish (carry the glass to it), spare water glass at Glasses | R | **Right** Shift | West / X |
 | **Shake** — press repeatedly while holding the filled shaker (8 presses) | Q | Slash | East / B |
 | Dialogue option 1 / 2 | F / G | Numpad 1 / 2 **or K / L** | LB / RB |
-| Previous / next material (Pilot) | V / C | I / O (Numpad 0: next) | North / Y: next |
 | Cycle recipes (Standard) | C | Numpad 0 **or O** | North / Y |
 | Read next dialogue/memory page | T | P | Right stick click |
 | Shared diary | J | J | Back / View |
 | Pause / resume | Esc | Esc | Start / Menu |
 | Export JSON | F5 or Save button | Same shared entry | Save button |
 
-Shaker rules: one shared shaker starts on workbench slot 5. Shaken drinks (Daiquiri, Margarita, Espresso Martini): take a glass and add ice, put the glass on the workbench, pick up the shaker, add each ingredient with R at Ingredients, shake with Q, then press E facing the glass to pour. Stirred and built drinks go straight into the glass. Wrong containers are refused with a hint; an emptied shaker (E at the sink) records waste. Any held item — order glass, shaker, spare or filled water glass, dirty cup — can be put on a free workbench slot and picked up again with E; hand-offs go through the workbench (there is no Pass in Pilot). Within reach of a seat, E always greets, serves or collects. Standard keeps its original E use / R take-place / Q pass flow.
+Ingredient shelves: every ingredient has its own spot and icon. Bottles (spirits, liqueurs, bitters, tonic, soda) stand on the back bar under the left counter; fruit and pantry items (lime, sugar, salt, orange, espresso, syrup, coffee beans, sugar cubes, water, cherry, mint, lime slices) on the front shelf where the Ingredients station used to be. Only unlocked ingredients appear, always in the same spot. The spot you would use is outlined in your colour and named; R adds that ingredient. There are no ingredient selection keys in Pilot.
+
+Shaker rules: one shared shaker starts on workbench slot 5. Shaken drinks (Daiquiri, Margarita, Espresso Martini): take a glass and add ice, put the glass on the workbench, pick up the shaker, add each ingredient with R at its shelf spot, shake with Q, then press E facing the glass to pour. Stirred and built drinks go straight into the glass. Wrong containers are refused with a hint; an emptied shaker (E at the sink) records waste. Any held item — order glass, shaker, spare or filled water glass, dirty cup — can be put on a free workbench slot and picked up again with E; hand-offs go through the workbench (there is no Pass in Pilot). Within reach of a seat, E always greets, serves or collects. Standard keeps its original E use / R take-place / Q pass flow.
 
 Within POS: operator up/down + confirm selects the menu/End Shift/Close. B closes the panel. Esc closes POS first, otherwise pauses. Standard mode retains shared 1/2/3 recommendations and Backspace declines the first unconfirmed request; the pilot uses owned dialogue choices instead.
 

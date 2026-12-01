@@ -87,7 +87,9 @@ func _init(days: int=7,dialogue_pilot: bool=true,seed_number: int=1):
 	for key in PRICES: stock[key]=0; draft[key]=0
 	for i in range(2): players.append({"id":i+1,"position":map.SPAWNS[i],"held":false,"passHeld":false,"pickupHeld":false,"choiceHeld":false,"count":0})
 	for t in map.seats: seats.append({"id":t.id,"kind":t.kind,"state":"Empty","customerId":"","orderId":"","cupId":"","dirtyCupIds":[]})
-	if pilot: items.append(new_shaker())
+	if pilot:
+		items.append(new_shaker())
+		map.use_shelves()
 	var dir=DirAccess.open("res://data/customers")
 	if dir:
 		for name in dir.get_files():
@@ -545,8 +547,16 @@ func resolve(intents: Array):
 		for old in snapshot:
 			if is_same(old.holder,p.id): c=find_item(old.id); break
 		if c.is_empty() and not held_by(p.id).is_empty(): miss(p,"cup_transferred_this_frame"); continue
+		var shelf={}
 		if pilot:
 			var here=map.nearby(p.position,map.stations).get("id","")
+			if action=="add":
+				# R adds the ingredient you stand next to; there is no selection key in Pilot.
+				shelf=map.shelf_at(p.position)
+				intent=intent.merged({"ingredient":shelf.get("ingredient","")},true)
+				if not shelf.is_empty():
+					if not shelf.ingredient in unlocked_ingredients(): miss(p,"ingredient_not_unlocked_yet"); continue
+					here="materials"
 			if c.get("kind","")=="shaker": resolve_shaker(p,c,intent,here,snapshot,changed_orders); continue
 			if action=="shake": miss(p,"shaking_needs_the_shaker"); continue
 			# A seat in reach keeps priority for E (greet, serve, collect); the bench is used from its own side.
@@ -569,6 +579,7 @@ func resolve(intents: Array):
 				# On the workbench E takes or places; R adds and Q shakes.
 				action="pickup"; intent=intent.merged({"action":"pickup"},true)
 		var area=map.nearby(p.position,map.stations)
+		if not shelf.is_empty(): area={"id":"materials","shelf":shelf.id}
 		var area_id=area.get("id","")
 		var seat=map.nearby_seat(p.position)
 		if c.get("dirty",false):
@@ -674,6 +685,7 @@ func resolve_order(p: Dictionary,o: Dictionary,c: Dictionary,intent: Dictionary,
 		if index in [1,7] and action!="interact": miss(p,"press_E_here"); return
 		if index==0 and action=="add": miss(p,"press_E_to_talk"); return
 		if index==3 and MENU[o.drink].get("mixing","")=="shake": miss(p,"shaken_drink_goes_in_the_shaker"); return
+		if index==6 and not holding: miss(p,"carry_the_glass_to_the_garnish"); return
 	if index==0:
 		if area_id!=o.seatId: miss(p,"wrong_station"); return
 		if seconds<o.seatedAt: miss(p,"customer_walking"); return
@@ -707,7 +719,7 @@ func resolve_order(p: Dictionary,o: Dictionary,c: Dictionary,intent: Dictionary,
 		o.dialogue.stage="confirmed"; o.confirmedAt=seconds; o.prepStep=1; o.stepChangedAt=seconds
 		interaction(p,"received",o); return
 	if action=="choose": miss(p,"no_dialogue_choices"); return
-	var target=o.seatId if index==7 else map.STEPS[index]
+	var target=o.seatId if index==7 else "materials" if pilot and index==6 else map.STEPS[index]
 	if area_id!=target: miss(p,"wrong_station"); return
 	if index>=4 and index<=6 and not (pilot and index==6 and holding):
 		var slot=map.nearby(p.position,map.slots)
@@ -998,7 +1010,7 @@ func resolve_shaker(p: Dictionary,s: Dictionary,intent: Dictionary,here: String,
 		else: interaction(p,"shaking",o,s)
 		return
 	if action=="add":
-		if here!="materials": miss(p,"add_ingredients_at_ingredients"); return
+		if here!="materials": miss(p,"stand_next_to_an_ingredient"); return
 		if stale: miss(p,"empty_the_old_shaker_at_the_sink"); return
 		if o.is_empty():
 			o=shaker_candidate()

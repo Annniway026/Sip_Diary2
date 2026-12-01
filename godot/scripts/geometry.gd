@@ -5,6 +5,11 @@ const SPAWNS = [Vector2(280, 610), Vector2(900, 610)]
 const STEPS = ["counter", "glass", "ice", "materials", "work", "work", "work", "counter"]
 var stations: Array = []
 var slots: Array = []
+## Pilot ingredient shelves: one spot per ingredient (T18). Bottles on the back bar under the
+## left counter; fruit and pantry on the front shelf, replacing the single Ingredients station.
+const BACK_BAR = ["gin","rum","tequila","triple_sec","campari","vermouth","vodka","coffee_liqueur","whiskey","bitters","tonic","soda"]
+const FRONT_SHELF = ["lime","sugar","salt","orange","espresso","syrup","coffee_beans","sugar_cube","plain_water","cherry","mint","lime_slice"]
+var shelves: Array = []
 var seats: Array = []
 var colliders: Array = []
 var pos: Dictionary
@@ -34,6 +39,32 @@ func _init():
 	for s in stations:
 		if s.id != "work": colliders.append(s)
 	build_graph()
+
+func use_shelves():
+	stations = stations.filter(func(s): return s.id != "materials")
+	shelves.clear()
+	for i in range(BACK_BAR.size()):
+		var x = 52+i*30
+		var back = fixture("ing-"+BACK_BAR[i], "", x+15, 596, Rect2(x,544,30,30))
+		back.merge({"ingredient":BACK_BAR[i],"shelf":"back"})
+		shelves.append(back)
+	for i in range(FRONT_SHELF.size()):
+		var x = 264+i*28
+		var front = fixture("ing-"+FRONT_SHELF[i], "", x+14, 782, Rect2(x,804,28,56))
+		front.merge({"ingredient":FRONT_SHELF[i],"shelf":"front"})
+		shelves.append(front)
+	# Back-bar spots sit on the existing counter collider; front spots become the wall shelf.
+	colliders = colliders.filter(func(c): return c.id != "materials") + shelves.filter(func(s): return s.shelf == "front")
+	graph.clear(); grid.clear(); paths.clear()
+	build_graph()
+
+func shelf_at(p: Vector2) -> Dictionary:
+	# Nearest ingredient spot, unless a station is closer (Ice, Glasses keep working).
+	var cell = nearby(p, shelves)
+	if cell.is_empty(): return {}
+	var station = nearby(p, stations)
+	if not station.is_empty() and distance(p, station.rect) < distance(p, cell.rect): return {}
+	return cell
 
 func fixture(id: String, label: String, x: float, y: float, rect: Rect2) -> Dictionary:
 	return {"id":id,"label":label,"point":Vector2(x,y),"rect":rect}
@@ -84,7 +115,7 @@ func nearby_pos(p: Vector2) -> bool:
 	return work_area(p) and p.distance_to(pos.point)<=28
 
 func by_id(id: String) -> Dictionary:
-	for a in stations+slots+seats+[pos]:
+	for a in stations+slots+seats+[pos]+shelves:
 		if a.id==id: return a
 	return {}
 

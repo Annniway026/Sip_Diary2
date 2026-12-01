@@ -274,15 +274,9 @@ func run():
 	await key(KEY_SHIFT,true,KEY_LOCATION_RIGHT)
 	check(app.router.sample(1).pickup,"right Shift drives P2 pickup")
 	await key(KEY_SHIFT,false,KEY_LOCATION_RIGHT)
-	var ingredient=app.router.ingredients[1]
-	await key(KEY_O,true); await key(KEY_O,false)
-	check(app.router.ingredients[1]!=ingredient and app.router.ingredients[0]==ingredient,"P2 selects material independently")
-	await key(KEY_I,true); await key(KEY_I,false)
-	check(app.router.ingredients[1]==ingredient,"P2 previous material reverses selection")
-	await key(KEY_C,true); await key(KEY_C,false)
-	check(app.router.sample(0).ingredient!=ingredient,"P1 keyboard selection reaches action frame")
-	await key(KEY_V,true); await key(KEY_V,false)
-	check(app.router.ingredients[0]==ingredient,"P1 previous material reverses selection")
+	var selection=app.router.ingredients.duplicate()
+	for k in [KEY_O,KEY_I,KEY_C,KEY_V]: await key(k,true); await key(k,false)
+	check(app.router.ingredients==selection and app.router.ingredient_choices.is_empty(),"Pilot has no ingredient selection keys (V/C, I/O)")
 	var order=app.game.queue[0]
 	order.drink="gin"; app.game.update_recipe(order); order.prepStep=1
 	await key(KEY_C,true); await key(KEY_C,false)
@@ -297,11 +291,11 @@ func run():
 	check(order.prepStep==3 and audio.effects.ice.playing,"accepted ice action plays the original recording")
 	await key(KEY_F7,true); await key(KEY_F7,false)
 	check(not audio.effects_enabled and not audio.effects.ice.playing and audio.music_enabled and not audio.music.stream_paused,"F7 stops effects independently of music")
-	app.game.players[0].position=app.game.map.by_id("materials").point
+	app.game.players[0].position=app.game.map.by_id("ing-gin").point
 	tick(); await key(KEY_E,true); tick(); await key(KEY_E,false); tick()
 	check(app.game.held_by(1).consumed.is_empty(),"real keyboard E does not add materials (T18)")
 	tick(); await key(KEY_R,true); tick(); await key(KEY_R,false); tick()
-	check(order.prepStep==3 and app.game.held_by(1).consumed.get("gin",0)==1,"real keyboard R adds exactly the selected material")
+	check(order.prepStep==3 and app.game.held_by(1).consumed.get("gin",0)==1,"real keyboard R adds the ingredient the player stands at")
 	check(not audio.effects.measure.playing,"muted effects ignore a successful ingredient addition")
 	app.game.players[0].position=app.game.map.pos.point
 	app.game.resolve([{"playerId":1,"action":"interact"}])
@@ -321,7 +315,7 @@ func run():
 	await redraw()
 	check(app.buttons.size()==1 and labelled_buttons("NEXT DAY").size()==1,"daily settlement exposes only the core next-day action")
 	await key(KEY_ENTER,true); tick(); await key(KEY_ENTER,false); tick()
-	check(app.game.phase=="tutorial" and app.game.day==2 and app.game.new_drinks()==["daiquiri"] and "rum" in app.router.ingredient_choices and not "mint" in app.router.ingredient_choices,"settlement routes into the next day's card and updates the shelf")
+	check(app.game.phase=="tutorial" and app.game.day==2 and app.game.new_drinks()==["daiquiri"] and "rum" in app.game.unlocked_ingredients() and not "mint" in app.game.unlocked_ingredients(),"settlement routes into the next day's card and updates the shelf")
 	finish_tutorial()
 	app.game.total_days=2
 	app.game.command({"type":"ready"},1); app.game.command({"type":"ready"},2)

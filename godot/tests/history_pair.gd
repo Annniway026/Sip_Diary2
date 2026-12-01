@@ -45,18 +45,21 @@ func plan(g,buy: bool):
 	g.advance(0); g.advance(3)
 
 func prepare(g,o):
-	use(g,"glass"); use(g,"ice")
+	# T18 Pilot flow: E take/place/pour/serve, R add at each ingredient's shelf spot, Q shake.
+	use(g,"glass"); use(g,"ice","add")
 	var guard=0
+	if g.MENU[o.drink].mixing=="shake":
+		use(g,"slot-1"); use(g,g.shaker_item().holder)
+		while o.prepStep==3 and guard<12:
+			use(g,"ing-"+String(g.shaker_remaining(o,g.shaker_item()).keys()[0]),"add"); guard+=1
+		for i in range(g.SHAKES_REQUIRED): use(g,"ice","shake")
+		use(g,"slot-1"); use(g,g.SHAKER_HOME); use(g,"slot-1")
 	while o.prepStep==3 and guard<12:
-		var remaining=g.remaining_ingredients(g.find_item(o.itemId),o,3)
-		if remaining.is_empty(): break
-		use(g,"materials","interact",{"ingredient":remaining.keys()[0]}); guard+=1
-	use(g,"slot-1","pickup"); use(g,"slot-1"); use(g,"slot-1")
+		use(g,"ing-"+String(g.remaining_ingredients(g.find_item(o.itemId),o,3).keys()[0]),"add"); guard+=1
 	guard=0
 	while o.prepStep==6 and guard<12:
-		var remaining=g.remaining_ingredients(g.find_item(o.itemId),o,6)
-		use(g,"slot-1","interact",{} if remaining.is_empty() else {"ingredient":remaining.keys()[0]}); guard+=1
-	use(g,"slot-1","pickup"); use(g,o.seatId)
+		use(g,"ing-"+String(g.remaining_ingredients(g.find_item(o.itemId),o,6).keys()[0]),"add"); guard+=1
+	use(g,o.seatId)
 
 func wait_reply(g,o):
 	var started=Time.get_ticks_msec()
