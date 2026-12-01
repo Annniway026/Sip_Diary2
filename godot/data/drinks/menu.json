@@ -115,7 +115,8 @@
             ]
           }
         ]
-      }
+      },
+      "base": "rum"
     },
     "margarita": {
       "name": "Margarita",
@@ -197,7 +198,8 @@
             ]
           }
         ]
-      }
+      },
+      "base": "tequila"
     },
     "mojito": {
       "name": "Mojito",
@@ -305,7 +307,8 @@
       "garnishRecipe": {
         "mint": 1,
         "lime_slice": 1
-      }
+      },
+      "base": "rum"
     },
     "negroni": {
       "name": "Negroni",
@@ -387,7 +390,8 @@
             ]
           }
         ]
-      }
+      },
+      "base": "gin"
     },
     "old-fashioned": {
       "name": "Old Fashioned",
@@ -480,7 +484,8 @@
             ]
           }
         ]
-      }
+      },
+      "base": "whiskey"
     },
     "espresso-martini": {
       "name": "Espresso Martini",
@@ -571,7 +576,8 @@
             ]
           }
         ]
-      }
+      },
+      "base": "vodka"
     },
     "water": {
       "name": "Sparkling Water",
@@ -588,7 +594,8 @@
       ],
       "flavor": "crisp, sparkling and alcohol-free",
       "mixing": "build",
-      "alcoholFree": true
+      "alcoholFree": true,
+      "base": "none"
     },
     "gin": {
       "name": "Gin & Tonic",
@@ -605,7 +612,8 @@
       ],
       "flavor": "botanical, crisp and sparkling",
       "mixing": "build",
-      "alcoholFree": false
+      "alcoholFree": false,
+      "base": "gin"
     }
   },
   "ingredientNames": {

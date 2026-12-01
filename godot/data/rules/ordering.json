@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "note": "Guess-the-drink ordering rules (T19). Edit values here; the engine reads them at start-up for Pilot mode.",
+  "maxAsks": 3,
+  "askPatienceCost": 10,
+  "basePatience": 110,
+  "tipMaxRate": 0.2,
+  "garnishErrorTipPenalty": 0.25
+}

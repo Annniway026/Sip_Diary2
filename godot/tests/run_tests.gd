@@ -33,11 +33,15 @@ func _initialize():
 	test_map()
 	test_week(false)
 	test_week(true)
+	test_guess()
+	test_week(true,true)
 	print("GODOT NATIVE: %d checks / %d failures" % [checks,failures.size()])
 	quit(0 if failures.is_empty() else 1)
 
-func stocked(pilot: bool=false,fixture_day: int=1):
+func stocked(pilot: bool=false,fixture_day: int=1,guess: bool=false):
 	var g=Game.new(7,pilot,1)
+	# Earlier Pilot tests cover the recommendation flow (P08/HPAIR evidence); T19 tests pass guess=true.
+	g.ordering="guess" if guess else "recommend"
 	if pilot:
 		g.day=fixture_day
 		g.menu=g.unlocked_drinks()
@@ -597,7 +601,7 @@ func test_matched_comparison():
 	var other_build=Game.new().export_session([])
 	check(exported.buildHash.length()==64 and exported.buildHashBasis=="native-source-manifest-v1" and other_build.buildHash==exported.buildHash and other_build.configurationHash!=exported.configurationHash,"source build identity is reproducible independently of configuration")
 	check(exported.runConfiguration.customerProvider==agent.provider_configuration,"agent export records model, normalized rates and reasoning settings")
-	check(exported.schemaVersion==21 and exported.build==Game.BUILD and exported.promptHash==Provider.prompt_template_hash() and exported.configurationHash.length()==64,"export identifies schema, build, and reproducibility hashes")
+	check(exported.schemaVersion==22 and exported.build==Game.BUILD and exported.promptHash==Provider.prompt_template_hash() and exported.configurationHash.length()==64,"export identifies schema, build, and reproducibility hashes")
 	check(exported.comparison.scenarioSeed==1 and exported.comparison.delayScheduleSeed==2001 and exported.comparison.delaySamplesMs==[1200,1600,2000] and exported.comparison.pairId=="pair-01" and exported.comparison.conditionOrder==1 and exported.comparison.condition=="agent" and exported.comparison.responseDelayMode=="matched","export identifies the comparison inputs and condition")
 	check(Game.new().export_session([]).comparison.responseDelayMode=="natural" and Comparison.parse({"scenarioSeed":1,"delayScheduleSeed":1,"delaySamplesMs":[3001]}).is_empty(),"ordinary play uses natural delay and invalid comparison data is rejected")
 
@@ -726,8 +730,167 @@ func test_map():
 	var before=Vector2(300,620)
 	check(g.map.move(before,Vector2(-200,0)).x>218,"long movement cannot tunnel through glass cabinet")
 
-func test_week(pilot: bool):
+func guess_order(day: int,target: String):
+	var g=stocked(true,day,true)
+	var o=g.queue[0]
+	o.targetDrink=target; o.drink=target; g.update_recipe(o)
+	return [g,o]
+
+func take(g,o,clue_ids: Array=[]):
+	# Greet, optionally replace the revealed clues with a known set, then take the order (E).
+	use(g,1,o.seatId)
+	if not clue_ids.is_empty():
+		o.clues=[]
+		for id in clue_ids:
+			var parts=id.split(":")
+			g.reveal_clue(o,{"type":parts[0],"value":parts[1],"id":id})
+	use(g,1,o.seatId)
+
+func mix(g,o,id: int,drink: String,shaken=null,skip: String=""):
+	use(g,id,"glass"); use(g,id,"ice","add")
+	var shake=g.MENU[drink].mixing=="shake" if shaken==null else shaken
+	var base=g.stage_ingredients(drink,3)
+	var garnish=g.stage_ingredients(drink,6)
+	if shake:
+		use(g,id,"slot-1"); use(g,id,g.shaker_item().holder)
+		for k in base:
+			for n in range(base[k]): use(g,id,"ing-"+k,"add")
+		for i in range(g.SHAKES_REQUIRED): use(g,id,"ice","shake")
+		use(g,id,"slot-1"); use(g,id,g.SHAKER_HOME); use(g,id,"slot-1")
+	else:
+		for k in base:
+			for n in range(base[k]): use(g,id,"ing-"+k,"add")
+	for k in garnish:
+		if k==skip: continue
+		for n in range(garnish[k]): use(g,id,"ing-"+k,"add")
+	return g.held_by(id)
+
+func test_guess():
+	# Clues are true and reach one menu drink within the third ask, on every day's menu.
+	var lessons=[["water","gin"],["daiquiri"],["margarita"],["negroni"],["espresso-martini"],["old-fashioned"],["mojito"]]
+	var probe=Game.new(7,true,5)
+	var unlocked=[]
+	var all_unique=true
+	var all_true=true
+	for today in lessons:
+		unlocked.append_array(today)
+		probe.menu=unlocked.duplicate()
+		for target in probe.menu:
+			for directness in [0,1,2]:
+				var fake={"targetDrink":target,"clues":[]}
+				probe.reveal_clue(fake,probe.next_clue(fake,directness==2))
+				for ask in range(int(probe.rules.maxAsks)):
+					var clue=probe.next_clue(fake,true)
+					if ask+1>=int(probe.rules.maxAsks) and probe.clue_candidates(fake.clues+[clue]).size()>1: clue=probe.name_clue(fake)
+					probe.reveal_clue(fake,clue)
+				all_true=all_true and fake.clues.all(func(k): return probe.clue_fits(target,k))
+				all_unique=all_unique and probe.clue_candidates(fake.clues)==[target]
+	check(all_true,"every clue is true of the hidden target on every day's menu")
+	check(all_unique,"opening plus three asks always leaves exactly the target")
+	check(probe.rules.maxAsks==3 and probe.rules.askPatienceCost==10 and is_equal_approx(float(probe.rules.tipMaxRate),0.2),"ordering rules load from data/rules/ordering.json")
+	# Conversation: E greets, R asks (max 3, -10 s each), E takes the order; partner cannot talk for the owner.
+	var setup=guess_order(7,"margarita"); var g=setup[0]; var o=setup[1]
+	use(g,1,o.seatId,"add")
+	check(not o.has("talk") and last_miss(g)=="press_E_to_greet","R before greeting is refused")
+	use(g,1,o.seatId)
+	check(o.has("talk") and o.clues.size()==1 and o.prepStep==0 and not o.dialogue.text.contains("Margarita"),"E greets and the guest gives a keyword clue without naming the drink")
+	use(g,2,o.seatId,"add")
+	check(o.asks==0 and last_miss(g)=="conversation_owned_by_partner","the partner cannot ask for the owner")
+	var budget=o.patienceBudget
+	for i in range(3): use(g,1,o.seatId,"add")
+	check(o.asks==3 and o.clues.size()==4 and is_equal_approx(o.patienceBudget,budget-30.0),"three asks reveal three more clues and cost 10 s each")
+	check(g.clue_candidates(o.clues)==["margarita"],"after three asks only the target fits")
+	use(g,1,o.seatId,"add")
+	check(o.asks==3 and last_miss(g)=="no_more_questions_press_E","a fourth ask is refused")
+	use(g,1,o.seatId)
+	check(o.prepStep==1 and o.has("confirmedAt"),"E takes the order")
+	check(g.records.filter(func(e): return e.type=="guess_turn").size()==5,"every greet, ask and accept is exported as a turn")
+	# The teammate never reads the hidden target.
+	var hidden=guess_order(3,"margarita"); var hg=hidden[0]; var ho=hidden[1]
+	take(hg,ho,["flavor:sour"])
+	var policy=Agent.new(); var modes=["keyboard","agent"]
+	var before=JSON.stringify(policy.input(hg,2,modes))
+	ho.targetDrink="water"
+	check(JSON.stringify(Agent.new().input(hg,2,modes))==before,"teammate decisions do not depend on the hidden target")
+	# Free-form mixing: any unlocked ingredient goes in; nothing is refused as "wrong".
+	var free=guess_order(1,"gin"); var fg=free[0]; var fo=free[1]
+	take(fg,fo)
+	use(fg,1,"glass"); use(fg,1,"ing-soda","add")
+	check(fg.held_by(1).consumed.is_empty() and last_miss(fg)=="add_ice_first","ingredients go into an iced glass")
+	use(fg,1,"ice","add")
+	var soda=fg.stock.soda
+	use(fg,1,"ing-soda","add"); use(fg,1,"ing-gin","add")
+	check(fg.stock.soda==soda-1 and fg.held_by(1).consumed=={"soda":1,"gin":1} and fg.held_by(1).recipe=="","any ingredient is accepted; the mix matches no recipe")
+	use(fg,1,fo.seatId)
+	check(fg.payments.is_empty() and fg.held_by(1).rejected and fo.rejections==1,"an unknown mix is handed back")
+	# Exact: price plus a tip proportional to remaining patience (20% cap).
+	var exact=guess_order(1,"gin"); var eg=exact[0]; var eo=exact[1]
+	take(eg,eo)
+	mix(eg,eo,1,"gin")
+	var expected=roundi(15*0.2*clampf(eg.patience(eo).seconds/110.0,0,1))
+	use(eg,1,eo.seatId)
+	check(eo.status=="paid" and eo.matchQuality=="exact" and eg.payments[0].amount==15 and eo.tip==expected and expected>0,"exact drink pays price plus patience-scaled tip")
+	check(eg.ledger.filter(func(r): return r.type=="tip").size()==1 and eg.totals().tips==expected and eg.cash==100+eg.totals().profit,"tip is posted once and reconciles")
+	eg.settle()
+	check(eg.receipts.size()==1 and eg.receipts[0].tips==expected,"daily receipt includes tips")
+	# Garnish errors reduce the tip but keep the drink.
+	var dressed=guess_order(6,"old-fashioned"); var dg=dressed[0]; var dor=dressed[1]
+	take(dg,dor)
+	mix(dg,dor,1,"old-fashioned",null,"cherry")
+	var garnish_tip=roundi(16*0.2*clampf(dg.patience(dor).seconds/110.0,0,1)*0.75)
+	use(dg,1,dor.seatId)
+	check(dor.matchQuality=="exact" and dor.garnishErrors==1 and dor.tip==garnish_tip,"a missing garnish lowers the tip without rejecting the drink")
+	# Close: another menu drink that fits every clue the guest gave — price, no tip.
+	var close=guess_order(3,"margarita"); var cg=close[0]; var co=close[1]
+	take(cg,co,["flavor:sour"])
+	mix(cg,co,1,"daiquiri")
+	use(cg,1,co.seatId)
+	check(co.status=="paid" and co.matchQuality=="close" and cg.payments[0].amount==15 and co.tip==0 and co.targetRevealed and co.dialogue.text.contains("Margarita"),"close drink pays its price without a tip and reveals the target")
+	# Wrong: contradicts a clue — handed back; pour it out at the sink before a redo; redo earns no tip.
+	var wrong=guess_order(3,"margarita"); var wg=wrong[0]; var wo=wrong[1]
+	take(wg,wo,["flavor:sour","base:tequila"])
+	var bad=mix(wg,wo,1,"daiquiri")
+	use(wg,1,wo.seatId)
+	check(wg.payments.is_empty() and bad.rejected and wo.rejections==1 and wo.dialogue.text.contains("Tequila"),"wrong drink is handed back with the key clue repeated")
+	use(wg,1,wo.seatId)
+	check(wg.payments.is_empty() and last_miss(wg)=="pour_it_out_at_the_sink","a rejected glass cannot be served again")
+	use(wg,1,"ing-lime","add")
+	check(last_miss(wg)=="pour_it_out_at_the_sink","nothing can be added to a rejected glass")
+	use(wg,1,"sink")
+	check(bad.holder=="discarded" and wo.prepStep==1 and wg.held_by(1).is_empty(),"pouring it out returns the order to a new glass")
+	mix(wg,wo,1,"margarita"); use(wg,1,wo.seatId)
+	check(wo.status=="paid" and wo.matchQuality=="exact" and wo.tip==0,"a redo after a wrong drink earns no tip")
+	# Method matters: a built drink that was shaken is not that drink.
+	var method=guess_order(1,"gin"); var mg=method[0]; var mo=method[1]
+	take(mg,mo)
+	var shaken_gin=mix(mg,mo,1,"gin",true)
+	check(shaken_gin.shaken and shaken_gin.recipe=="","a shaken Gin & Tonic is not recognised")
+	# Free shaker: no adding after shaking; pours into any iced order glass.
+	var fs=guess_order(2,"daiquiri"); var sg=fs[0]; var so=fs[1]
+	take(sg,so)
+	use(sg,1,"glass"); use(sg,1,"ice","add"); use(sg,1,"slot-1"); use(sg,1,sg.SHAKER_HOME)
+	use(sg,1,"ice","shake")
+	check(sg.shaker_item().progress==0 and last_miss(sg)=="fill_the_shaker_first","an empty shaker cannot be shaken")
+	for k in ["rum","lime","sugar"]: use(sg,1,"ing-"+k,"add")
+	for i in range(sg.SHAKES_REQUIRED): use(sg,1,"ice","shake")
+	use(sg,1,"ing-rum","add")
+	check(last_miss(sg)=="pour_before_adding_more","nothing is added after shaking")
+	use(sg,1,"slot-1")
+	var poured=sg.find_item(so.itemId)
+	check(poured.shaken and poured.recipe=="daiquiri" and sg.shaker_item().consumed.is_empty() and so.consumed=={"rum":1,"lime":1,"sugar":1},"pouring moves the shaken mix into the glass")
+	# Patience: asks bring the deadline forward; leaving reveals the target.
+	var timed=guess_order(7,"negroni"); var tg=timed[0]; var to=timed[1]
+	use(tg,1,to.seatId)
+	for i in range(3): use(tg,1,to.seatId,"add")
+	tg.advance(to.admittedAt+80.0-tg.seconds+0.05)
+	check(to.status=="departed" and to.targetRevealed,"three asks shorten patience by 30 s and leaving reveals the target")
+	# Standard is unchanged.
+	var standard=stocked()
+	check(not standard.guessing() and not standard.queue[0].has("targetDrink"),"Standard keeps its own ordering")
+
+func test_week(pilot: bool,guess: bool=false):
 	var g=Game.new(7,pilot,1)
+	g.ordering="guess" if guess else "recommend"
 	var policy=Agent.new()
 	var modes=["agent","agent"]
 	var ticks=0
@@ -735,13 +898,13 @@ func test_week(pilot: bool):
 		if ticks%3==0: policy.planning(g,modes)
 		g.step([policy.input(g,1,modes),policy.input(g,2,modes)],0.05)
 		ticks+=1
-	check(g.phase=="result" and g.day==7,"native seven-day completion / pilot="+str(pilot))
-	check(g.orders.size()==21 and g.receipts.size()==7,"21 visits and seven receipts / pilot="+str(pilot))
-	check(g.payments.size()==21,"all visits served via real agent movement/actions / pilot="+str(pilot))
-	check(g.seats.all(func(t):return t.state in ["Empty","Clean"]),"seven-day cleanup complete / pilot="+str(pilot))
-	check(g.cash==100+g.totals().profit and g.totals().rent==70,"seven-day ledger reconciles / pilot="+str(pilot))
-	check(g.ledger.filter(func(r):return r.type=="sale").size()==g.payments.size(),"no duplicate sale entries / pilot="+str(pilot))
-	print("WEEK pilot=",pilot," ticks=",ticks," payments=",g.payments.size()," cash=",g.cash," result=",g.result)
+	check(g.phase=="result" and g.day==7,"native seven-day completion / pilot="+str(pilot)+(" guess" if guess else ""))
+	check(g.orders.size()==21 and g.receipts.size()==7,"21 visits and seven receipts / pilot="+str(pilot)+(" guess" if guess else ""))
+	check(g.payments.size()==21,"all visits served via real agent movement/actions / pilot="+str(pilot)+(" guess" if guess else ""))
+	check(g.seats.all(func(t):return t.state in ["Empty","Clean"]),"seven-day cleanup complete / pilot="+str(pilot)+(" guess" if guess else ""))
+	check(g.cash==100+g.totals().profit and g.totals().rent==70,"seven-day ledger reconciles / pilot="+str(pilot)+(" guess" if guess else ""))
+	check(g.ledger.filter(func(r):return r.type=="sale").size()==g.payments.size(),"no duplicate sale entries / pilot="+str(pilot)+(" guess" if guess else ""))
+	print("WEEK pilot=",pilot," guess=",guess," ticks=",ticks," payments=",g.payments.size()," cash=",g.cash," result=",g.result)
 	DirAccess.make_dir_recursive_absolute("res://test-output")
-	var f=FileAccess.open("res://test-output/week-%s.json" % ("pilot" if pilot else "standard"),FileAccess.WRITE)
+	var f=FileAccess.open("res://test-output/week-%s.json" % (("guess" if guess else "pilot") if pilot else "standard"),FileAccess.WRITE)
 	f.store_string(JSON.stringify(g.export_session(modes),"  "))

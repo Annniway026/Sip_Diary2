@@ -11,7 +11,7 @@ func planning(game,modes: Array):
 	if game.phase=="settlement" and agents.size()==2: game.command({"type":"next"},agents[0],"agent"); return
 	if game.phase=="tutorial" and agents.size()==2: game.command({"type":"tutorial-next"},agents[0],"agent"); return
 	if game.phase!="planning":
-		if agents.size()==2 and game.phase=="service":
+		if agents.size()==2 and game.phase=="service" and not game.guessing():
 			for o in game.queue:
 				if o.prepStep==0 and not o.ingredients.keys().all(func(k):return game.stock[k]>=o.ingredients[k]):
 					game.command({"type":"decline","orderId":o.id},agents[0],"agent"); return
@@ -67,6 +67,7 @@ func input(game,id: int,modes: Array) -> Dictionary:
 				if not is_same(game.find_item(cup_id).holder,t.id): continue
 				var target=game.map.by_id(t.id)
 				if p.position.distance_to(target.point)<=other.position.distance_to(target.point) or modes[2-id]!="agent": return act(game,p,target)
+	if game.guessing(): return guess_input(game,id,p,other,own,modes)
 	if game.pilot: return pilot_input(game,id,p,other,own,modes)
 	var o={}
 	if not own.is_empty(): o=game.find_order(own.orderId)
@@ -187,3 +188,107 @@ func pilot_input(game,id: int,p: Dictionary,other: Dictionary,own: Dictionary,mo
 	if index in [4,5]: return place(game,p)
 	if index==6: return fetch(game,p,game.remaining_ingredients(cup,o,6))
 	return act(game,p,game.map.by_id(o.seatId))
+
+# --- Guess-the-drink teammate (T19) ---------------------------------------------
+# Uses public information only: revealed clues, tonight's menu and recipes. It never
+# reads order.targetDrink. Asks while several menu drinks fit, then takes the order
+# and mixes the first fitting drink.
+var shaker_for: Dictionary={}
+
+func plan_for(game,o: Dictionary) -> String:
+	var fits=game.clue_candidates(o.get("clues",[]))
+	return fits[0] if not fits.is_empty() else game.menu[0]
+
+func missing(have: Dictionary,want: Dictionary) -> Dictionary:
+	var gap={}
+	for k in want:
+		var n=int(want[k])-int(have.get(k,0))
+		if n>0: gap[k]=n
+	return gap
+
+func overfilled(have: Dictionary,want: Dictionary) -> bool:
+	for k in have:
+		if int(have[k])>int(want.get(k,0)): return true
+	return false
+
+func guess_talk(game,p: Dictionary,o: Dictionary,id: int) -> Dictionary:
+	if o.has("talk") and o.talk.owner!=id: return Game.neutral()
+	var seat=game.map.by_id(o.seatId)
+	if game.map.nearby_seat(p.position).get("id","")!=seat.id: return towards(game,p,seat)
+	if game.seconds<o.seatedAt or game.seconds-o.stepChangedAt<1.0: return Game.neutral()
+	if not o.has("talk"): return act(game,p,seat)
+	if game.clue_candidates(o.clues).size()>1 and o.asks<int(game.rules.maxAsks): return act(game,p,seat,"pickup")
+	return act(game,p,seat)
+
+func shaker_turn_free(game,id: int,p: Dictionary,s: Dictionary) -> Dictionary:
+	var o=game.find_order(shaker_for.get(id,""))
+	if o.is_empty() or not o in game.queue or int(o.prepStep)<1:
+		shaker_for.erase(id)
+		return act(game,p,game.map.by_id("sink")) if not s.consumed.is_empty() else place(game,p)
+	var glass=game.find_item(o.itemId)
+	if glass.get("shaken",false):
+		# Already poured for this order: the shaker's job is done.
+		shaker_for.erase(id)
+		return act(game,p,game.map.by_id("sink")) if not s.consumed.is_empty() else place(game,p)
+	var plan=plan_for(game,o)
+	var base=game.stage_ingredients(plan,3)
+	if not s.shaken:
+		if overfilled(s.consumed,base): return act(game,p,game.map.by_id("sink"))
+		var gap=missing(s.consumed,base)
+		if not gap.is_empty(): return fetch(game,p,gap)
+		var press=Game.neutral(); press["pass"]=not p.passHeld
+		return press
+	if glass.holder is String and glass.holder.begins_with("slot-") and int(glass.prepStep)>=3 and not glass.get("rejected",false):
+		return act(game,p,game.map.by_id(glass.holder))
+	return Game.neutral()
+
+func guess_input(game,id: int,p: Dictionary,other: Dictionary,own: Dictionary,modes: Array) -> Dictionary:
+	var s=game.shaker_item()
+	if own.get("kind","")=="shaker": return shaker_turn_free(game,id,p,own)
+	if own.is_empty():
+		for item in game.items:
+			if item.get("dirty",false) and item.holder is String and item.holder.begins_with("slot-"): return act(game,p,game.map.by_id(item.holder))
+	var o={}
+	if not own.is_empty(): o=game.find_order(own.orderId)
+	else:
+		for candidate in game.queue:
+			var c=game.find_item(candidate.itemId)
+			if int(candidate.prepStep)<=0 or not (c.is_empty() or not c.holder is int or is_same(c.holder,id)): continue
+			var needs_shaker=int(candidate.prepStep)>=3 and shaken_drink_plan(game,candidate) and not c.is_empty() and not c.get("shaken",false) and not c.holder is int
+			if needs_shaker and s.holder is int and not is_same(s.holder,id): continue
+			o=candidate; break
+		if o.is_empty():
+			for candidate in game.queue:
+				if int(candidate.prepStep)==0 and (not candidate.has("talk") or candidate.talk.owner==id) and candidate.seatId!="":
+					if candidate.has("talk") or not game.queue.any(func(q): return q!=candidate and q.get("talk",{}).get("owner",0)==id and int(q.prepStep)==0):
+						o=candidate; break
+	if o.is_empty() or o.seatId=="": return Game.neutral()
+	if int(o.prepStep)==0: return guess_talk(game,p,o,id)
+	var cup=game.find_item(o.itemId)
+	if int(o.prepStep)==1 and (cup.is_empty() or not is_same(cup.holder,id)):
+		var glasses=game.map.by_id("glass")
+		if game.held_by(other.id).is_empty() and other.position.distance_to(glasses.point)<p.position.distance_to(glasses.point) and modes[2-id]=="agent": return Game.neutral()
+		return act(game,p,glasses)
+	if cup.is_empty(): return Game.neutral()
+	var plan=plan_for(game,o)
+	var shake=game.MENU[plan].get("mixing","")=="shake"
+	if cup.holder is String and cup.holder.begins_with("slot-"):
+		if shake and int(cup.prepStep)>=3 and not cup.get("shaken",false) and not cup.get("rejected",false):
+			if s.holder is int: return Game.neutral()
+			shaker_for[id]=o.id
+			return act(game,p,game.map.by_id(s.holder))
+		return act(game,p,game.map.by_id(cup.holder))
+	if not is_same(cup.holder,id): return Game.neutral()
+	if cup.get("rejected",false): return act(game,p,game.map.by_id("sink"))
+	if int(cup.prepStep)<3: return act(game,p,game.map.by_id("ice"),"pickup")
+	var recipe=game.MENU[plan].recipe
+	if overfilled(cup.consumed,recipe): return act(game,p,game.map.by_id("sink"))
+	if shake and not cup.get("shaken",false):
+		if not cup.consumed.is_empty(): return act(game,p,game.map.by_id("sink"))
+		return place(game,p)
+	var gap=missing(cup.consumed,recipe)
+	if not gap.is_empty(): return fetch(game,p,gap)
+	return act(game,p,game.map.by_id(o.seatId))
+
+func shaken_drink_plan(game,o: Dictionary) -> bool:
+	return game.MENU[plan_for(game,o)].get("mixing","")=="shake"

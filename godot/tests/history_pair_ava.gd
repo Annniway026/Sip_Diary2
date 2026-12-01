@@ -25,6 +25,7 @@ func ava(g) -> Dictionary:
 
 func condition(mode: String):
 	var g=Game.new(2,true,8)
+	g.ordering="recommend" # HPAIR measures the recommendation flow
 	plan(g,true)
 	var first=ava(g)
 	check(not first.is_empty() and first.drink=="water","Day1 Ava naturally orders water with frozen seed")

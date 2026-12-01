@@ -1,245 +1,118 @@
-# Spec: Conversational Drink Discovery (replaces the current recommendation system)
+# Spec: Guess-the-Drink Ordering (T19, v2)
 
-Status: original draft 2026-11-28; creator-selected planned scope replacement on 2026-11-30, implementation and G3 approval pending. Target runtime: Godot (`godot/`). The Web build is frozen as a rules reference and does not need to be updated.
+Status: **creator-approved direction, December 1, 2026.** Replaces the November 28 draft (persuasion → discovery) and the current recommendation flow. Implementation not started. Alpha (Dec 2) delivers the core loop in sections 1–7 with template lines; LLM expression (section 8) is Beta (Dec 4); the rich customer system (section 9) is post-Gold roadmap. Target runtime: Godot Pilot mode (`godot/`). Standard mode and the Web build are unchanged.
 
-## November30 evidence and creator selection
-
-[HPAIR-02](../evidence/AVA-HISTORY-PAIR-2026-11-30.md) shows Agent immediate acceptance versus Scripted hesitation followed by the player recalling a liked previous drink. The creator interprets that automated recall bypass as undermining the intended player memory-use opportunity, and selects/refines this existing draft for [T19 proposed scope lock](../docs/status/PRODUCTION-TRACKER.md#november-30-scope-revision--hpair-02-reflection). The draft predates the run; the finding motivates adoption/refinement, not original authorship. The planned fixed target/legal clue/player guess keeps the inference with the player. This is an intended remedy, not implemented behavior or measured human benefit. Runtime godot-0.3.0 remains the recommendation prototype.
+References: *Good Pizza, Great Pizza* (customers describe, the player interprets and makes it, the reaction comes at delivery) and real bar ordering (guests rarely name a drink straight away).
 
 ## 0. Goal in one sentence
 
-Every customer has a **hidden target drink**. Players collect clues through **multi-turn dialogue choices**, then **guess and confirm** the drink from the menu. Every extra turn costs the customer's patience, so the player's goal is to **identify the drink in as few turns as possible**. Returning customers hint with references such as "the one you made me last time", so players use memory to guess.
+Each guest has a **hidden target drink** from tonight's menu. The guest gives **keyword clues** (flavor, base spirit, strength, method). The player either takes the order (**E — "Got it"**) or **asks for more (R)**, at most 3 times, each costing patience. The player then mixes whatever they believe the guest wants; **the delivery reveals whether the guess was right.**
 
-Feel reference: *Good Pizza, Great Pizza* — some orders are direct, some are vague, and the player has to interpret and infer.
+## 1. Target drink
 
-## 1. Scope of replacement
+- When a guest is seated, the engine draws `o.targetDrink` from **tonight's menu** (the planned menu, all unlocked) with the seeded RNG, so runs are replayable.
+- Weights from `game.affinity()`: preferred 3, compatible 1, disliked 0, restricted 0. If every weight is 0, use the first allowed drink.
+- **Stock is not considered.** If the target's ingredients are short, that is a planning consequence and part of the game.
+- `targetDrink` is hidden from the UI, the order ticket, the Diary and the player-Agent until it is revealed (section 6).
 
-- **Remove** the logic in `godot/scripts/conversation.gd` where the engine picks the recommended drink for the player: `suggestion()` and the suggest / explain / clarify / recall persuasion flow.
-- **Remove** the "persuade the customer to order something else" mechanic. What the customer wants is fixed on arrival; dialogue is used to **discover** it, never to **change** it.
-- **Keep**: conversation ownership (only the greeting player can choose), revision checks against stale input, explicit confirmation before preparation, Scripted/Agent switching, the 3-second timeout fallback, cost caps, and the rule that only the engine writes memory.
-- Godot only. Do not port to the Web build.
+## 2. Clues
 
-## 2. Core rules
+Clues are generated from `godot/data/drinks/menu.json`; nothing is hand-written per drink.
 
-### 2.1 Target drink (decided by the engine on arrival, never changes)
-
-- When a customer is seated, the engine draws `o.targetDrink` from the **current menu** using the seeded RNG so runs are replayable.
-- Weights come from `game.affinity()`: preferred 3, compatible 1, disliked 0, restricted 0. If every weight is 0, fall back to the first allowed drink on the menu.
-- `targetDrink` is **hidden information** until it is revealed under the rules in 2.8. Before that it must never appear in UI text, the Diary, or the player-Agent observation. Only the engine and the dialogue validator may read it.
-
-### 2.2 Clues
-
-Each drink has a set of clue attributes, all derived from `godot/data/drinks/menu.json` (do not hand-author per drink):
-
-| `clueType` | Source | Example |
+| Type | Source | Example line (template) |
 |---|---|---|
-| `flavor` | flavor tags in `drinks[x].tags` | citrus, bitter, sweet, mint |
-| `strength` | `strong` / `light` tags, or `alcoholFree` | "something light" |
-| `base` | the main spirit in the recipe (rum, gin, tequila, whiskey, vodka), or `none` for alcohol-free drinks | "rum-based" / "No spirits at all tonight." |
-| `method` | `mixing` (shake / stir / build) | "stirred, not shaken" |
-| `memory` | the customer's own **verified** past events (see 2.5) | "the one you made me on day 2" |
-
-- The engine computes `legalClues(o)`: every clue that is true of `targetDrink`. **Every clue must be true of the target drink** — this is a hard constraint.
-- For each clue the engine tracks `remainingCandidates`: the drinks on the current menu that satisfy every clue revealed so far. This is used only for engine ranking and tests and is **never shown to the player**.
-- A clue's information value = how much it shrinks the candidate set.
-
-**Alcohol-free drinks:**
-
-- Every drink with `alcoholFree: true` has `base: none`. Asking about spirits yields "No spirits at all tonight." — a legal, high-information clue.
-- For alcohol-free targets, the `base: none` clue and the `strength: alcohol-free` clue carry the same information. Revealing either one marks **both** as revealed, so the player never spends two turns learning the same fact.
-- For customers with `hardRestrictions.alcoholFree: true`, the restriction is already public once their `publicClue` has been heard. From that point the spirit question is **not offered** for that customer, so players are not baited into a wasted turn.
-
-### 2.3 Personality parameters
-
-The customer profile's `conversation` object becomes `{ archetype, directness, flexibility, patienceTolerance }`, replacing `novelty`, `explanationNeed`, `familiarityNeed` and `pressureSensitivity`.
-
-**`directness` (0–3)** — how clearly the customer states the order:
-
-- `3`: names the drink outright ("A Negroni, please."); resolved in 0 turns.
-- `2`: opens with one **high-information** clue.
-- `1`: opens with one **low-information** clue.
-- `0`: opens with mood only ("Long day. Surprise me with something fitting."); no useful clue.
-
-**The opening type is fixed by effective directness, not drawn by probability.** The same customer at the same effective directness always opens the same way, so players can learn each character. Randomness (seeded) is limited to two places:
-
-1. **Which clue** is used: among the legal clues in the tier required by the opening type, pick one at random, so repeat visits do not sound identical.
-2. **Mood day**: on each visit, with probability `MOOD_DAY_CHANCE`, effective directness drops by 1 (min 0). A mood day **must** be signalled by an engine-rendered mood cue before the clue (e.g. "Rough day…"), so the player can see why this visit is different. Mood days never apply when the customer would otherwise name the drink because the turn limit was reached.
-
-**Familiarity bonus**: when `familiarity ≥ 2`, effective directness is +1 (max 3). Regulars speak more plainly; this rewards players who remember them.
-
-Effective directness = `clamp(directness + familiarityBonus − moodPenalty, 0, 3)`, computed once on arrival and stored on the order.
-
-`directness = 3` customers rarely need questions. This is intended: they give the team a breather during rushes, and the cast should mix them with less direct customers.
-
-**`flexibility` (0–3)** — willingness to accept a "close enough" drink:
-
-- Probability of accepting a substitute: `P_accept = flexibility / 3`, using the seeded RNG.
-- Suggested starting values: curious 2–3, cautious 1, habitual 0–1.
-- `flexibility` is used only in the "wrong guess but compatible" branch of 2.4.
-
-**Flavor-tag differentiation**: each customer's `flavorTags` must be **clearly distinct**. Do not let several customers share generic tags such as `light`. At minimum, the three pilot customers (Nico, Theo, Ava) must have different sets of preferred drinks on the full pilot menu.
-
-### 2.4 Player choices each turn
-
-Show at most 4 options per turn, selected with an up/down cursor and submitted with the confirm key (see section 5). Options come in two kinds.
-
-**A. Ask** (costs one turn):
-
-- "What flavor are you in the mood for?" → a `flavor` clue
-- "Strong or light tonight?" → a `strength` clue
-- "Any spirit you prefer?" → a `base` clue (not offered once an alcohol-free hard restriction is public; see 2.2)
-- "Same as last time?" → gives a `memory` clue
-
-Each question type may be asked once per visit. The customer answers with the **highest-information clue of that type that has not been revealed yet**.
-
-**Availability rule**: a question is shown **only if at least one unrevealed legal clue of its type exists** for this visit. Examples: the strength question is hidden when the target has no `strong` / `light` / alcohol-free attribute (e.g. Margarita, Espresso Martini on the current menu); the memory question is hidden when the customer has history but none of it yields a relevant memory clue under 2.5. A question is never shown just to produce an empty or uninformative answer.
-
-**The guess option is always available** on every turn, even when no question remains.
-
-**B. Guess** (choose "I think I know…", then pick a drink from the current menu; costs one turn):
-
-| Guessed drink | Customer reaction | Result |
-|---|---|---|
-| `== targetDrink` | Confirms | Preparation starts, `matchQuality: "exact"` |
-| `!= targetDrink`, affinity **compatible or preferred** | Draw against `P_accept` | See the two cases below |
-| `!= targetDrink`, affinity **disliked or restricted** | Refuses | Gives one extra unrevealed legal clue for free (if none remains, the customer names the drink → `told`); the turn still counts; dialogue continues |
-
-**Compatible wrong guess, draw = accept:**
-
-- The order becomes the guessed drink, `matchQuality: "substitute"`, and the order is flagged `zeroTolerance: true`.
-- For this order, the **first cup delivered into the customer's hands must be correct**. If it is wrong (wrong drink, wrong recipe or incomplete preparation), the customer **leaves immediately** and the visit is recorded as `lost`: no payment, trust −1, and dirty cups / seat state follow the existing rules.
-- Discarding at SINK and remaking before delivery is still allowed, because the customer does not see it. "Wrong" means only the cup that actually reaches the customer.
-- If delivered correctly, payment proceeds normally with no tip.
-
-**Compatible wrong guess, draw = refuse:**
-
-- The customer names the drink directly, e.g. "No — I actually want a Margarita." This sentence is rendered from an engine template; the model may only append a tone reaction.
-- The order is set to `targetDrink`, `matchQuality: "told"`, the dialogue ends and preparation can start.
-- The wrong guess still counts as a turn and costs patience.
-
-**Turn limit**: at most **5 turns** (asks and guesses combined).
-
-**Resolution order for every turn, including turn 5:**
-
-1. Resolve the current turn's action first, using the rules above. A turn-5 guess can still produce `exact`, `substitute` or `told`.
-2. If the dialogue is resolved by that action (confirmed, substitute accepted, or drink named), stop. The turn limit does not apply.
-3. Only if the dialogue is **still unresolved** after the fifth turn's action (e.g. the fifth turn was a question, or a refused disliked guess) does the fallback fire: the customer names the drink and the result is `matchQuality: "told"`.
-
-Patience is deducted for the turn before step 3; if patience reaches zero during step 1, the customer leaves and the fallback does not fire.
-
-### 2.5 Memory clues
-
-- Memory clues may only come from **verified** events in `relationships[id].encounters`, with the real `eventId` attached.
-- A memory clue is generated only when a past event is relevant to this visit's `targetDrink`:
-  - Same drink as before: "The same one you served me on day {day}."
-  - Shares a flavor tag with a past drink: "Like the one on day {day}, but {differing tag}."
-  - Past feedback was `disliked`: "Not like what I had on day {day}." (an exclusion clue)
-- Memory clues only reference drinks that were **actually delivered** in a verified event. Never reference a target that was wanted but not served (e.g. a past `substitute` target or a lost visit's target).
-- Memory clues state **the day, never the drink name**. Players must remember, or check the Diary, to map day → drink.
-- Memory clue text is rendered by the engine from templates. The model may only decide **whether to use** it and add tone; it may not rewrite the fact.
-
-### 2.6 Cost
-
-- Each turn deducts `TURN_PATIENCE_COST` seconds from this customer's patience. The shift clock keeps running.
-- While waiting for a model reply, keep the existing rule: only this customer's patience is paused.
-- If patience reaches zero, the customer leaves and the visit follows the existing lost / unserved rules.
-
-### 2.7 Outcomes and rewards
-
-Add `turnsUsed` and `matchQuality` (`exact` | `substitute` | `told`) to the order and the relationship event.
-
-| matchQuality | Price | Tip | familiarity | trust |
-|---|---|---|---|---|
-| `exact`, turns ≤ 2 | full | +`TIP_FAST` | +1 | existing taste rules |
-| `exact` | full | none | +1 | existing rules |
-| `substitute`, delivered correctly | full | none | +1 | existing rules |
-| `substitute`, wrong cup delivered | no payment, customer lost | — | 0 | −1 |
-| `told` (corrected by customer, or turn limit reached) | full | none | +1 | existing rules |
-
-Tips must be written to the same ledger with a unique order reference and must never be booked twice.
-
-### 2.8 When the target drink is revealed
-
-| Outcome | Shown on the order ticket | When `targetDrink` is revealed |
-|---|---|---|
-| `exact` | target drink | at confirmation, to both players at once |
-| `told` (corrected, or turn limit) | target drink | when the customer names it |
-| `substitute` | the guessed drink | when the customer **leaves after drinking**, in an engine-rendered line, e.g. "Not bad — though I was really after a Margarita." |
-| wrong cup on `substitute` → lost | — | when the customer **leaves** |
-| patience ran out / left before confirming | — | when the customer **leaves** |
+| `flavor` | `tags` (citrus, sour, bitter, mint, coffee, botanical, oak, sweet …) | "Something sour tonight." |
+| `base` | main spirit in the recipe, or `none` when `alcoholFree` | "Tequila, if you have it." / "No alcohol for me." |
+| `strength` | `strong` / `light` tags, or alcohol-free | "Nothing too strong." |
+| `method` | `mixing`: shake vs. not shaken (stir counts as built for now) | "Shaken, please." |
 
 Rules:
 
-- Confirmation is the cooperative handoff point: once confirmed, the ticket is visible to both players, so one player can keep talking while the other starts preparing.
-- On reveal, set `o.targetRevealed = true` and record `targetDrink` in the relationship event. The Diary shows the wanted drink **only for revealed visits**, e.g. "Day 3: wanted Margarita, got Daiquiri".
-- The engine always stores `targetDrink` internally; the reveal flag only controls what players and the player-Agent may see.
-- Reveal lines are engine templates. The model may add a tone reaction but may not name or alter the drink.
+1. **Every clue is true of the target.** Hard constraint; guests never mislead.
+2. **Vague to specific.** The engine ranks the target's clues by how many of tonight's menu drinks they leave possible (fewer remaining = more specific). The opening clue is vague; each ask reveals the next clue that narrows the candidates most among the remaining ones, so that **after the third ask exactly one drink on tonight's menu fits every revealed clue**.
+3. **Fallback:** if the data cannot reach one candidate within the third ask, the third answer names the drink ("Actually — a Margarita.").
+4. **Data check (test):** for every day's unlocked menu, every drink can be uniquely identified within opening + 3 asks; a failing menu fails CI.
+5. Difficulty grows naturally with the menu: on Day 1 (Sparkling Water, Gin & Tonic) one clue is enough; by Day 7 (eight drinks) players need to reason.
+6. Revealed clues are stored on the order (`o.clues`, each `{id, type, value, text}`) in order.
 
-## 3. Model responsibilities (Agent mode)
+Example — Day 3 menu (Sparkling Water, Gin & Tonic, Daiquiri, Margarita), target Margarita: opening "Something sour tonight." (Daiquiri, Margarita) → ask 1 "Tequila, if you have it." (Margarita only).
 
-- The engine sends the model only: this customer's tone, effective directness, the player's question this turn, **1–3 legal clues chosen by the engine** (each with an id and template text), and any available memory `eventId`.
-- The model returns `{clueId, expression}`: one clue from the legal set, plus a present-tense, in-character reaction of at most 180 characters.
-- Validation:
-  - `clueId` must be in the legal set.
-  - `expression` must not contain any drink name, number or date.
-  - Display order: the **engine-rendered clue text first**, then the model's reaction, so facts are always stated by the engine.
-- Scripted fallback: pick the deterministic clue by directness and information value, with that archetype's template sentence.
-- The model may **not** decide whether a guess is correct, whether a substitute is accepted (the engine draws `P_accept`), change `targetDrink`, or invent memory.
+## 3. Conversation and keys
 
-## 4. Data and code changes
+At a seat, Pilot:
 
-- `godot/data/customers/*.json`: `conversation` becomes `{ archetype, directness, flexibility, patienceTolerance }`. Bump `schemaVersion` and update `profile.schema.json` plus load-time validation. Revise `flavorTags` per 2.3.
-- `godot/data/drinks/menu.json`: add a `base` field per drink (`none` for alcohol-free). Add tags if needed so every drink has at least 2 flavor tags. The pilot menu must contain **at least 2 alcohol-free drinks** (e.g. a virgin mojito or another mocktail alongside Sparkling Water) that differ in flavor tags, so alcohol-free-only customers still have a real puzzle.
-- `godot/scripts/conversation.gd`: add `pick_target()`, `legal_clues()`, `candidates(revealed)`, `choices()`, `apply_turn()`, and the substitute draw.
-- `godot/scripts/game.gd`: settlement handles `matchQuality`, `turnsUsed`, tips, and the `zeroTolerance` first-delivery rule.
-- `godot/scripts/agent.gd`: the player-Agent policy sees only public information (revealed clues, menu, Diary) and **never reads `targetDrink`**. Default policy: ask the highest-information question; guess once a single candidate remains.
-- Relationship events and Diary: add `targetDrink`, `targetRevealed` and `effectiveDirectness`; the Diary filters on `targetRevealed`.
-- Session export: bump the schema and record every turn as `{action, clueId, clueType, candidatesRemaining, patienceAfter}`, plus the substitute draw result.
+| Key (P1 / P2 / pad) | Before greeting | During the conversation |
+|---|---|---|
+| **E** (E / Enter / A) | Greet — the guest gives the opening clue | **"Got it"** — take the order; conversation ends |
+| **R** (R / Right Shift / X) | — | **"Could you tell me more?"** — next clue, costs patience |
 
-## 5. Input
+- At most **3 asks**. After the third, R is refused with a hint; only E remains.
+- F/G dialogue choices are removed from Pilot.
+- The guest who is talking belongs to the player who greeted (existing ownership rule); the partner cannot ask or accept for them.
+- **Patience:** each ask removes **10 seconds** from that guest's patience budget (default budget 110 s). The shift clock keeps running while talking. While a model reply is pending (Beta), only that guest's patience pauses (existing rule).
+- **Directness (personality):** opening specificity by `conversation.directness` 0–3: 3 = names the drink; 2 = most specific clue; 1 = least specific clue; 0 = a mood line plus the least specific clue. Regulars with familiarity ≥ 2 get +1. Alpha ships this parameter only; `patienceTolerance` and `strictness` are Beta.
 
-- Dialogue options grow from 2 to up to 4. P1: W/S to select, E to confirm. P2: arrow keys to select, Enter to confirm. Gamepad: D-pad and A. While the dialogue card is open, that player's movement input is captured by the dialogue; the teammate is unaffected.
-- Choosing a drink to guess opens a second-level list of the current menu with the same controls. B / Esc goes back one level and **does not cost a turn**.
-- The existing F/G, Numpad 1/2 and LB/RB shortcuts may be kept or removed, but a single key must never trigger both movement and a dialogue option.
+## 4. Order ticket
 
-## 6. Acceptance tests (Godot headless)
+After "Got it", the ticket shown to both players lists **only the revealed clue keywords** (e.g. `[sour] [tequila]`) and the number of asks used — never a drink name. Either player may make the drink.
 
-1. Every clue is true of `targetDrink`: 1000 random seeds across all customer and menu combinations, zero violations.
-2. Before its reveal point (2.8), `targetDrink` is not visible in UI text, the Diary or the player-Agent observation. It never appears in the model request at any time (the model request carries only clue text).
-3. A visit with `effectiveDirectness = 3` resolves in 0 turns; a visit with `effectiveDirectness = 0` has an opening line that does not shrink the candidate set.
-4. With `familiarity ≥ 2`, the same customer's average turn count decreases (fixed-seed comparison).
-5. Memory clues appear only when a relevant verified event exists, cite the correct `eventId` and day, and are not visible for other customers.
-6. A disliked wrong guess is refused and yields a new unrevealed clue, or `told` if none remains. Turn-limit resolution: a correct guess on turn 5 yields `exact`; an accepted compatible guess on turn 5 yields `substitute`; a question or refused guess on turn 5 yields `told`.
-7. Patience is deducted correctly per turn; at zero patience the customer leaves and the visit is recorded exactly once.
-8. An invalid `clueId`, a reaction containing a drink name, a timeout or a late reply all fall back to Scripted, with the reason logged.
-9. Seven-day player-Agent simulation: all 21 customers complete, ledger and tips reconcile, and average turns are written to evidence.
-10. All existing tests G01–G15 pass, except G11, which this spec replaces.
-11. With fixed seeds, `flexibility = 0` customers never accept a substitute and `flexibility = 3` customers always do; for intermediate values the acceptance rate over 1000 draws is within ±5% of `flexibility / 3`.
-12. First wrong delivery on a `substitute` order: the customer is immediately `lost`, no payment, trust −1, recorded once. Discarding and remaking before delivery, then delivering correctly, pays normally.
-13. Compatible wrong guess with draw = refuse: the named drink equals `targetDrink`, the order updates, the result is `told`, and one turn is counted.
-14. A wrong delivery on a normal (non-substitute) order still follows the existing rules: discard and remake are allowed and the customer is not lost for it.
-15. Reveal timing: `targetDrink` appears in UI, Diary and Agent observation only after the reveal point for each outcome in 2.8; for `substitute`, lost and patience-out visits it appears only after departure.
-16. Memory clues never reference an unserved target, including revealed `substitute` targets and lost-visit targets.
-17. Alcohol-free targets: revealing `base: none` also marks the alcohol-free `strength` clue as revealed, and vice versa. For alcohol-free-restricted customers, the spirit question is absent after their `publicClue` has been heard.
-18. With fixed seeds and no mood day, the same customer at the same effective directness always gets the same opening type. Over 1000 visits the mood-day rate is within ±5% of `MOOD_DAY_CHANCE`, and every mood day shows the mood cue.
-19. The pilot menu contains at least 2 alcohol-free drinks with different flavor tags, and an alcohol-free-only customer's target can be either of them.
-20. Question availability: across all customers, menus and seeds, every displayed question returns an unrevealed legal clue of its type; questions with no such clue are hidden (including strength for drinks without strength attributes, and memory for histories with no relevant clue); the guess option is present on every turn.
+## 5. Free-form mixing (required by guessing)
 
-## 7. Defaults (tune after playtesting)
+The current flow checks every ingredient against the ordered drink and its hints list missing ingredients; both would reveal the answer. Pilot mixing becomes free-form:
 
-| Parameter / question | Default |
-|---|---|
-| `TURN_PATIENCE_COST` | 8 seconds |
-| Turn limit | 5 |
-| `TIP_FAST` | $3 (exact match in ≤ 2 turns) |
-| Does the Diary show past drink names? | **Yes** — the memory challenge is mapping days to drinks, not rote recall |
-| Very small menu (1–2 candidates left) | Normal flow; the player may guess at turn 0 |
-| `MOOD_DAY_CHANCE` | 0.2 |
+- **Glass:** take a glass at Glasses (E) — it is tied to the order as now — and add ice at Ice (R). Every drink is served on ice (unchanged simplification).
+- **Ingredients:** R at any unlocked shelf spot adds one portion of that ingredient (stock −1) to the iced glass in hand, or to the shaker in hand. **No ingredient is refused for being "wrong".** Out of stock is still refused.
+- **Shaker:** as in T18 — fill it with R, shake with Q (8 presses), E on an iced glass on the workbench pours it (contents move to the glass; the glass is marked shaken). One shaker; it is no longer tied to an order until poured.
+- **What drink is it?** A glass **is** drink X when its contents equal X's full recipe (base and garnish portions together) and it is shaken exactly when X is a shaken drink (stirred and built drinks must not be shaken). Otherwise it is an unfinished or unknown mix.
+- **Hints show only what the player did:** the glass contents, and the drink name once the contents form a menu recipe ("This is a Daiquiri"). A recipe reference (the tutorial cards, viewable during service) replaces the "Add: …" list.
+- Sink, workbench place/pick-up and "any held item can go on the workbench" stay as in T18.
 
-Decided:
+## 6. Delivery judgement
 
-- **Compatible wrong guess**: draw against `flexibility / 3`. If accepted, a wrong delivered cup loses the customer. If refused, the customer names the target drink.
-- **"Wrong"** means only the cup actually delivered to the customer. Discarding and remaking before delivery is not a failure.
-- **Reveal timing**: the target is revealed at confirmation for `exact` / `told`, and on departure for `substitute`, lost and patience-out visits (2.8).
-- **Alcohol-free base clue**: `base: none`, deduplicated with the alcohol-free strength clue; the spirit question is hidden once an alcohol-free restriction is public; the menu carries at least 2 alcohol-free drinks.
-- **Directness**: fixed opening type per effective directness, with seeded randomness only in clue choice and a signalled mood day.
+Judged against **what the guest has said**: a drink that fits every revealed clue cannot be faulted.
+
+| Result | Condition | Payment | Tip | Reaction / reveal | Relationship |
+|---|---|---|---|---|---|
+| **Exact** | the glass is the target drink | price | **tip = max(1, 3 − asks)** | "That's exactly it!" | familiarity +1; trust by taste (existing) |
+| **Close** | the glass is another menu drink that fits every revealed clue | that drink's price | none | "Not bad — I was actually after a {target}." (reveal on leaving) | familiarity +1; trust unchanged |
+| **Wrong** | the glass is a drink that contradicts a revealed clue, or an unknown / unfinished mix | none (handed back) | — | "I said tequila…" (repeats the most specific clue) | — |
+
+**Wrong → redo:** the guest hands the glass back. That glass is marked `rejected`: it cannot be delivered again or added to; the player must **pour it out at the sink** (waste recorded, the order returns to "needs a glass") and make a new one. Redos are unlimited while patience lasts. If patience runs out the guest leaves unpaid, the target is revealed, trust −1 (existing lost rule).
+
+Ledger: sale and tip are posted once each with unique order references (existing duplicate guard). The Diary records revealed visits, e.g. "Day 3: wanted Margarita, served Daiquiri (close)".
+
+## 7. Player-Agent teammate
+
+Uses public information only (revealed clues, tonight's menu, recipes) and never reads `targetDrink`. Default policy: ask while more than one menu drink fits the clues, otherwise take the order; then make the first fitting drink (deterministic). The automated seven-day week must still complete with every visit served.
+
+## 8. LLM customer expression (Beta)
+
+- Engine decides the target, the legal clues for this turn (1–3 of the right specificity), and every outcome.
+- The model (a) chooses **which** legal clue to reveal and (b) says it in character; it also voices the delivery reaction. It may not decide correctness, change the target, or invent memory.
+- UI: engine-rendered keyword chips carry the fact; the model line is shown beneath as tone, so a vague line never makes the game unfair.
+- Validation: chosen clue id is legal; the line contains no drink name, number, price or promise, and no spirit/flavor word outside the chosen clue. Failure, timeout or budget cap → template line. Existing 3-second, call and budget caps stay.
+- Evidence: Scripted vs. Agent can be compared on asks per order and exact / close / wrong rates — the agent's choice of clue measurably changes player decisions.
+
+## 9. Rich customer system (post-Gold roadmap)
+
+- Profile v2: background, personality, speech style, taste (liked/disliked flavors and spirits), hard restrictions, visit habits, mood rules, relationships.
+- Profiles generated offline by an LLM authoring tool, reviewed by the creator, stored as JSON — runtime never invents a persona.
+- Runtime LLM only speaks within the persona: greetings, clue phrasing, reactions, small talk without game facts. Memory only from verified events.
+- Expanded menu and ingredient data must keep the section 2 uniqueness check passing.
+
+## 10. Data and code changes (Alpha)
+
+- `menu.json`: add `base` per drink (`none` for alcohol-free). Current tags already separate every pair on each day's menu.
+- Customer profiles: `conversation.directness`. Theo and Ava currently share identical liked tags; differentiate in Beta.
+- `conversation.gd`: replace suggestion/persuasion with `pick_target`, `clues_for`, `ask`, `accept`.
+- `game.gd`: free-form glass/shaker contents and drink identification; delivery judgement, tip, rejected glass and sink redo; ask patience cost; E/R at seats.
+- `agent.gd`: public-clue policy and recipe-driven mixing.
+- UI: clue chips on the ticket, contents/identified-drink hints, recipe reference, key line.
+- Tests: clues true; uniqueness within 3 asks per day; ask cap and patience cost; exact/close/wrong; tip once; rejected glass only discardable; target never visible to UI or player-Agent; Agent week 21/21.
+- Export: per-turn `{action, clueId, clueType, candidatesRemaining, patienceAfter}`, `asks`, `matchQuality`, `targetDrink`/`targetRevealed`.
+
+Unchanged: T18 shaker, shelves and keys; patience/closing rules; ledger; model safety caps.
+
+## 11. Fallback
+
+If the core loop is not integrated by Alpha (Dec 2), apply tracker fallback F11: keep the current recommendation build as a disclosed fallback and re-scope T19.

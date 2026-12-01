@@ -72,6 +72,7 @@ func wait_reply(g,o):
 
 func condition(mode: String):
 	var g=Game.new(2,true,2468)
+	g.ordering="recommend" # HPAIR measures the recommendation flow
 	# Common authored warm-up: each condition earns its own history through delivery.
 	plan(g,true)
 	var first=g.queue[0]

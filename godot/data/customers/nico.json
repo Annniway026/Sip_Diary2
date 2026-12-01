@@ -36,7 +36,7 @@
       "accept": "Yes, a {drink} sounds lovely.",
       "decline": "I will stick with my original order, thanks.",
       "restricted": "Alcohol-free only. Please keep my current order.",
-      "unavailable": "That is not on tonight\u2019s menu."
+      "unavailable": "That is not on tonight’s menu."
     },
     "memory": {
       "maxEncounters": 3,
@@ -49,6 +49,7 @@
     "novelty": 3,
     "explanationNeed": 0,
     "familiarityNeed": 0,
-    "pressureSensitivity": 1
+    "pressureSensitivity": 1,
+    "directness": 2
   }
 }

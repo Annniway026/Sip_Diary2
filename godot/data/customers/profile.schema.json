@@ -306,6 +306,12 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 3
+        },
+        "directness": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "T19 guess-the-drink: how specific the opening clue is (3 names the drink)."
         }
       }
     }

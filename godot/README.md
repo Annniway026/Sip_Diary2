@@ -1,6 +1,6 @@
 # SipDiary 2 — native Godot edition
 
-Build `godot-0.4.0` (T18 shaker controls), schema 21. Tested with **Godot 4.5.2 Standard / Compatibility**, Windows x86_64. The game, local teammate policy, customer profiles, input, UI, optional HTTP customer adapter and session export are GDScript/Godot resources. **Node.js and a browser are not runtime dependencies.** The original Web files remain a development reference.
+Build `godot-0.5.0` (T19 guess-the-drink ordering on top of T18 shaker controls), export schema 22. Tested with **Godot 4.5.2 Standard / Compatibility**, Windows x86_64. The game, local teammate policy, customer profiles, input, UI, optional HTTP customer adapter and session export are GDScript/Godot resources. **Node.js and a browser are not runtime dependencies.** The original Web files remain a development reference.
 
 Open [project.godot](project.godot) in Godot and press F6/F5, or run from the repository root:
 
@@ -46,7 +46,15 @@ Each day starts with all unlocked drinks on the menu. From Day 2 onward, plannin
 
 ## Controls
 
-Pilot (default) controls since `godot-0.4.0` (T18). Three action keys:
+Guess-the-drink ordering (T19, Pilot default since `godot-0.5.0`): guests do not name their drink. At a seat, **E** greets and the guest gives a keyword clue (flavour, base spirit, strength or method); then **E = "Got it"** takes the order, **R = "Could you tell me more?"** reveals one more clue (at most 3 asks, each costs 10 s of that guest's patience). The ticket shows only the clues. Mix whatever you think they want — any unlocked ingredient can go in — and serve it with E:
+
+- **Exact** (the guest's hidden drink): price plus a tip of up to 20% of the price, proportional to the guest's remaining patience; each garnish mistake lowers the tip.
+- **Close** (another menu drink that fits every clue they gave): price, no tip; the guest says what they really wanted.
+- **Wrong** (contradicts a clue, or matches no recipe): handed back. Pour it out at the sink (E) and make a new one; the order then earns no tip.
+
+Tonight's recipes are shown at the POS during service. Rule values live in `data/rules/ordering.json`. The earlier recommendation flow (used for the P08/HPAIR evidence) remains available with `--ordering=recommend`; Standard is unchanged. Design: [DRINK-DISCOVERY-SPEC.md](../design/DRINK-DISCOVERY-SPEC.md).
+
+Pilot controls (T18 + T19). Three action keys:
 
 | Action | P1 keyboard | P2 keyboard | P2 standard gamepad |
 | --- | --- | --- | --- |

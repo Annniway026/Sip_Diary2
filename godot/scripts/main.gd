@@ -40,6 +40,8 @@ var setup_settings=false
 var days=7
 var pilot=true
 var customer_mode="authored"
+## T19: "guess" (default) or "recommend" (earlier flow, for evidence reproduction). Override with --ordering=recommend.
+var ordering="guess"
 var comparison: Dictionary={}
 var comparison_error=false
 var feedback=""
@@ -81,6 +83,7 @@ func _ready():
 	for arg in args:
 		if arg.begins_with("--capture="): smoke_capture=arg.trim_prefix("--capture=")
 		if arg.begins_with("--screen="): capture_screen=arg.trim_prefix("--screen=")
+		if arg.begins_with("--ordering="): ordering=arg.trim_prefix("--ordering=")
 		if arg=="--demo": router.modes=["agent","agent"]; start_game()
 		if arg=="--verify-pack":
 			var probe=Game.new()
@@ -111,6 +114,7 @@ func prepare_capture(screen: String):
 	if screen=="setup": return
 	if screen=="settings": setup_settings=true; return
 	if screen=="standard-dialogue": pilot=false
+	if screen in ["dialogue","dual-dialogue","long-dialogue"]: ordering="recommend"
 	start_game()
 	if screen in ["shaker","tutorial-shaker","tutorial-shaker-3"]:
 		game.day=3 if screen=="tutorial-shaker-3" else 2; game.total_days=7; game.cash=1000
@@ -164,6 +168,16 @@ func prepare_capture(screen: String):
 			game.resolve([{"playerId":1,"action":"pickup"}])
 		for i in range(5): game.resolve([{"playerId":1,"action":"pass"}])
 		game.players[0].position=game.map.by_id("slot-2").point
+	elif screen in ["guess-dialogue","guess-glass"]:
+		# Capture: one clue asked for; or the order taken and a part-made glass in hand.
+		game.resolve([{"playerId":1,"action":"pickup"}])
+		if screen=="guess-glass":
+			game.resolve([{"playerId":1,"action":"interact"}])
+			for step in [["glass","interact"],["ice","pickup"],["ing-gin","pickup"]]:
+				game.players[0].position=game.map.by_id(step[0]).point
+				game.resolve([{"playerId":1,"action":step[1]}])
+			game.players[1].position=game.map.pos.point
+			game.resolve([{"playerId":2,"action":"interact"}])
 	elif screen=="pos":
 		game.players[1].position=game.map.pos.point
 		game.resolve([{"playerId":2,"action":"interact"}])
@@ -201,6 +215,7 @@ func start_game():
 	if game!=null: game.record_emitted.disconnect(play_audio_record)
 	var scenario_seed=int(comparison.scenarioSeed) if not comparison.is_empty() else randi()&0xffffffff
 	game=Game.new(days,pilot,scenario_seed)
+	game.ordering=ordering
 	game.record_emitted.connect(play_audio_record)
 	game.comparison=comparison.duplicate(true)
 	router.recipe_choices=game.MENU.keys()
@@ -842,7 +857,8 @@ func draw_service():
 		draw_pos()
 	draw_guest_feedback()
 	if customer_mode=="agent" and game.comparison.is_empty(): text(Vector2(16,76),agent_connection_status(),AMBER,10)
-	if game.pilot: text(Vector2(16,59),"J diary   E/Enter take, place, pour, serve   R/Right Shift add   Q/Slash shake   Esc pause",MUTED)
+	if game.guessing(): text(Vector2(16,59),"J diary   E greet, got it, take, place, pour, serve   R ask, add   Q shake   POS: recipes   Esc pause",MUTED)
+	elif game.pilot: text(Vector2(16,59),"J diary   E/Enter take, place, pour, serve   R/Right Shift add   Q/Slash shake   Esc pause",MUTED)
 	else: text(Vector2(16,59),"J diary   E/Enter use   R/Shift take/place   Q/Slash pass   Esc pause",MUTED)
 
 func agent_connection_status() -> String:
@@ -878,7 +894,7 @@ func conversation_for_player(i: int) -> Dictionary:
 	var near=game.map.nearby_seat(game.players[i].position)
 	var nearby={}
 	for order in game.queue:
-		var owner=order.get("conversation",{}).get("owner",0)
+		var owner=order.get("talk",order.get("conversation",{})).get("owner",0)
 		if owner==i+1 and order.prepStep==0: return order
 		if owner in [0,i+1] and order.seatId==near.get("id","") and order.prepStep==0: nearby=order
 	return nearby
@@ -898,6 +914,7 @@ func floating_dialogues() -> Array:
 func compact_dialogue(order: Dictionary) -> Dictionary:
 	var line=order.get("dialogue",{}).get("text","")
 	var pending=order.get("customerReplyPending",false)
+	if game.guessing(): return {"text":line,"pages":dialogue_text_pages(line),"choices":[],"pending":false}
 	return {"text":line,"pages":dialogue_text_pages(line),"choices":[] if pending else Conversation.choices(game,order),"pending":pending}
 
 func draw_floating_dialogues():
@@ -924,7 +941,49 @@ func draw_floating_dialogues():
 			var pid=i+1
 			var key=("F" if n==0 else "G") if i==0 else ("K" if n==0 else "L") if router.modes[1]=="keyboard" else ("LB" if n==0 else "RB")
 			button(Rect2(at+Vector2(10,79+n*24),Vector2(280,22)),"["+key+"] "+choice_label(view.choices[n]),func():click_choice(pid,oid,rev,choice+1),color)
+		if game.guessing():
+			draw_guess_choices(i,current,at,color)
+			continue
 		if view.choices.is_empty(): text(at+Vector2(10,107),"Waiting for reply…" if view.pending else "E / Enter / A to confirm",AMBER)
+
+func action_keys(i: int) -> Array:
+	# [E-role key, R-role key] labels for this player's current device.
+	if i==0: return ["E","R"]
+	return ["Enter","R-Shift"] if router.modes[1]=="keyboard" else ["A","X"]
+
+func clue_chips(order: Dictionary) -> String:
+	return "  ".join(order.get("clues",[]).map(func(k): return "["+k.keyword+"]"))
+
+func draw_guess_choices(i: int,order: Dictionary,at: Vector2,color: Color):
+	# Two choices: take the order, or ask for one more clue (costs patience).
+	var keys=action_keys(i)
+	text(at+Vector2(10,74),clue_chips(order),AMBER,11)
+	var pid=i+1
+	if not order.has("talk"):
+		button(Rect2(at+Vector2(10,82),Vector2(280,22)),"[%s] Greet" % keys[0],func():queued_choices[pid]={"interact":true},color)
+		return
+	if order.talk.owner!=pid: text(at+Vector2(10,107),"Your partner is taking this order",MUTED); return
+	var left=int(game.rules.maxAsks)-int(order.asks)
+	button(Rect2(at+Vector2(10,82),Vector2(280,22)),"[%s] Got it" % keys[0],func():queued_choices[pid]={"interact":true},color)
+	button(Rect2(at+Vector2(10,106),Vector2(280,22)),("[%s] Could you tell me more? (%d left, -%ds)" % [keys[1],left,int(game.rules.askPatienceCost)]) if left>0 else "No more questions",func():queued_choices[pid]={"pickup":true},color,false,left<=0)
+
+func guess_hint(cup: Dictionary,order: Dictionary) -> String:
+	# Only what the players know: the clues and what is in the glass.
+	var clues="Clues: "+clue_chips(order)+"  /  " if not order.get("clues",[]).is_empty() else ""
+	if cup.get("rejected",false): return clues+"Handed back: pour it out at the sink (E)"
+	if int(cup.get("prepStep",0))<3: return clues+"Add ice (R)"
+	if cup.consumed.is_empty(): return clues+"Iced glass: add ingredients (R), or pour from the shaker"
+	var parts=[]
+	for k in cup.consumed: parts.append("%s %d" % [game.ingredient_name(k),cup.consumed[k]])
+	var made=cup.get("recipe","")
+	return clues+", ".join(parts)+(" = "+game.MENU[made].name+" (serve with E)" if made!="" else "")
+
+func free_shaker_hint(s: Dictionary) -> String:
+	if s.consumed.is_empty(): return "Shaker: add ingredients at the shelves (R)"
+	var parts=[]
+	for k in s.consumed: parts.append("%s %d" % [game.ingredient_name(k),s.consumed[k]])
+	if s.shaken: return "Shaker: "+", ".join(parts)+" / shaken: E on an iced glass to pour"
+	return "Shaker: "+", ".join(parts)+" / Q to shake  %d/%d" % [s.progress,game.SHAKES_REQUIRED]
 
 func draw_context_hints():
 	for i in range(2):
@@ -944,11 +1003,12 @@ func draw_context_hints():
 			text(at+Vector2(8,14),"P%d%s" % [i+1,here_text],color)
 		else: text(at+Vector2(8,14),"P%d / %s" % [i+1,router.recipes[i]],color)
 		var hint=("Stand at an ingredient / R add" if i==0 else "Stand at an ingredient / Right Shift add (Pad X)") if game.pilot else ("V/C select / E add" if i==0 else "I/O select / Enter add (Pad y/a)")
-		if cup.get("kind","")=="shaker": hint=shaker_hint(cup)
+		if cup.get("kind","")=="shaker": hint=free_shaker_hint(cup) if game.guessing() else shaker_hint(cup)
 		elif cup.get("dirty",false): hint="Dirty cup / wash at sink"
 		elif not cup.is_empty():
 			var order=game.find_order(cup.get("orderId",""))
-			if not order.is_empty():
+			if not order.is_empty() and game.guessing(): hint=guess_hint(cup,order) if int(order.prepStep)>=2 else "Take a glass (E)"
+			elif not order.is_empty():
 				var step=clampi(int(order.prepStep),0,8)
 				hint=["Greet guest","Take glass","Add ice","Add ingredients","Place + mix","Pour","Finish","Deliver to guest", "Wash at sink"][step]
 				if game.pilot:
@@ -999,6 +1059,7 @@ var queued_choices: Dictionary={}
 
 func draw_pos():
 	var owner=game.pos_owner
+	if game.pilot: draw_pos_recipes()
 	panel(Rect2(112,144,520,274),AMBER)
 	text(Vector2(128,169),"P%d / POS terminal" % owner,AMBER)
 	text(Vector2(128,190),"Cash $%d" % game.cash,MUTED)
@@ -1018,6 +1079,19 @@ func draw_pos():
 	for i in range(labels.size()):
 		var row=i
 		button(Rect2(128,207+i*29,204,24),labels[i],func():pos_row=row; pos_confirm(),RED if i==end_row else CREAM,pos_row==i)
+
+func draw_pos_recipes():
+	# Recipes for tonight's menu, readable at the POS during service (T19).
+	panel(Rect2(640,144,304,274),AMBER)
+	text(Vector2(656,169),"Recipes tonight",AMBER)
+	var y=190
+	for drink in game.menu:
+		var entry=game.MENU[drink]
+		var parts=[]
+		for k in entry.recipe: parts.append(("%d " % entry.recipe[k] if int(entry.recipe[k])>1 else "")+game.ingredient_name(k))
+		text(Vector2(656,y),entry.name+("  (shaker)" if entry.get("mixing","")=="shake" else ""),CREAM,11)
+		y+=13+draw_wrapped(Vector2(656,y+13),", ".join(parts),280,MUTED,9,2)
+		if y>404: break
 
 func menu_preset_label(index: int) -> String:
 	if not game.pilot: return ["Gin + water","Whiskey + water","All three drinks"][index]

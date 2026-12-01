@@ -211,8 +211,35 @@ func check_departed_reply_notice(mock_agent: bool,tie: bool):
 		await process_frame
 		check(app.departed_reply_notices.is_empty(),"%s closing reply notice expires without changing gameplay" % condition)
 
+func check_guess_ui():
+	app.reset_game(); app.ordering="guess"; app.start_game(); tick()
+	finish_tutorial()
+	var g=app.game
+	check(g.guessing(),"Pilot starts in guess-the-drink ordering")
+	for k in g.stock: g.stock[k]=5
+	g.command({"type":"ready"},1); g.command({"type":"ready"},2)
+	g.advance(0); g.advance(4)
+	var o=g.queue[0]
+	g.players[0].position=g.map.by_id(o.seatId).point
+	tick(); await key(KEY_E,true); tick(); await key(KEY_E,false); tick()
+	check(o.has("talk") and o.clues.size()==1,"real keyboard E greets and the guest gives a clue")
+	await redraw()
+	check(labelled_buttons("GOT IT").size()==1 and labelled_buttons("TELL ME MORE").size()==1,"dialogue card offers Got it and Tell me more")
+	check(o.directness==3 or not app.compact_dialogue(o).text.contains(g.MENU[o.targetDrink].name),"dialogue card never names the hidden drink")
+	await key(KEY_R,true); tick(); await key(KEY_R,false); tick()
+	check(o.asks==1 and o.clues.size()==2,"real keyboard R asks for one more clue")
+	await key(KEY_E,true); tick(); await key(KEY_E,false); tick()
+	check(o.prepStep==1,"real keyboard E takes the order")
+	g.players[1].position=g.map.pos.point
+	g.resolve([{"playerId":2,"action":"interact"}])
+	await redraw()
+	check(g.pos_owner==2 and app.buttons.size()>0,"POS with tonight's recipes opens during service")
+	g.command({"type":"pos-close"},2)
+
 func run():
 	app=Main.instantiate(); root.add_child(app)
+	# Existing checks cover the recommendation flow behind P08/HPAIR; check_guess_ui covers T19.
+	app.ordering="recommend"
 	app.set_physics_process(false)
 	await process_frame
 	app.focused=true
@@ -352,6 +379,7 @@ func run():
 	for mock_agent in [false,true]:
 		for tie in [false,true]:
 			await check_departed_reply_notice(mock_agent,tie)
+	await check_guess_ui()
 	app.reset_game()
 	app.load_comparison("user://missing-comparison-smoke.json")
 	app.start_game()
