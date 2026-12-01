@@ -6,7 +6,7 @@ Updated December 1, 2026 (America/New_York). **Single source of truth for G2/G3 
 
 | Item | Current state / evidence |
 | --- | --- |
-| Runtime | Native Godot/GDScript **godot-0.3.0**, export **schema 21**, game source checkpoint **d0cf4f7**; Godot 4.5.2 Standard. Later documentation changes do not change the game build. [Run guide](../../godot/README.md) |
+| Runtime | Current: native Godot/GDScript **godot-0.5.0**, export **schema 22**, on `main` (December 1, `0e6fbbc`): T18 shaker/shelves and T19 guess-the-drink ordering; Godot 4.5.2 Standard. The G2/G3 recording and evidence below used **godot-0.3.0**, schema 21, game source checkpoint **d0cf4f7**. [Run guide](../../godot/README.md) |
 | Loop | Shared cards/planning → seated dialogue → preparation/pass → delivery → cup collection/washing → daily receipt → seven-day result. Physical two-human/controller acceptance remains pending. |
 | Menu | Eight Pilot drinks: Day 1 Sparkling Water + Gin & Tonic; Days 2–7 Daiquiri, Margarita, Negroni, Espresso Martini, Old Fashioned, Mojito. Daily illustrated cards and unlock restrictions implemented. Standard retains its reference flow. [Rules](../../dev-agent-history/tasks/daily-drink-unlocks.md) |
 | Presentation | Hand-drawn art/characters, native fonts/UI, music, five recordings and procedural effects integrated. Physical listening/readability and distribution provenance remain pending. [Audio credits](../../godot/assets/audio/CREDITS.md) |

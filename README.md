@@ -4,7 +4,7 @@
 
 ## G2/G3 submission index — November 30, 2026
 
-Native first playable **`godot-0.3.0`, schema 21**, game source checkpoint **`d0cf4f7`**. The review package is incomplete; **[SUBMISSION-STATUS.md](docs/status/SUBMISSION-STATUS.md)** is the single status table (current evidence and what is still missing).
+Current build: **`godot-0.5.0`, schema 22** on `main` (December 1). The G2/G3 recording and evidence used **`godot-0.3.0`, schema 21**, game source checkpoint **`d0cf4f7`**. The review package is incomplete; **[SUBMISSION-STATUS.md](docs/status/SUBMISSION-STATUS.md)** is the single status table (current evidence and what is still missing).
 
 | Submission item | Where it lives |
 | --- | --- |
@@ -58,7 +58,9 @@ Each row links to that build's acceptance record. Superseded builds are kept as 
 | p07-0.17.0 | Nov 28 | Three-personality dialogue pilot | [P07-DIALOGUE-PILOT.md](docs/acceptance/P07-DIALOGUE-PILOT.md) |
 | godot-0.1.0 | Nov 28 | Native Godot migration, pixel UI | [GODOT-MIGRATION.md](docs/gdd/GODOT-MIGRATION.md) · [evidence](evidence/GODOT-NATIVE-2026-11-28.md) |
 | godot-0.2.0 | Nov 28 | Six IBA cocktails | [evidence](evidence/GODOT-SIX-COCKTAILS-2026-11-28.md) |
-| godot-0.3.0 | Nov 30 | Daily recipe unlocks/cards, hand-drawn art, native audio, P08 matched comparison | [SUBMISSION-STATUS.md](docs/status/SUBMISSION-STATUS.md) · [P08 verification](dev-agent-history/handoffs/P08-latest-2026-11-30.md) |
+| godot-0.3.0 | Nov 30 | Daily recipe unlocks/cards, hand-drawn art, native audio, P08 matched comparison (G2/G3 recording build) | [SUBMISSION-STATUS.md](docs/status/SUBMISSION-STATUS.md) · [P08 verification](dev-agent-history/handoffs/P08-latest-2026-11-30.md) |
+| godot-0.4.0 | Dec 1 | T18: E/R/Q controls, one shared cocktail shaker, any held item on the workbench, 24 ingredient shelf spots with their own icons (no selection keys) | [Controls](godot/README.md#controls) · [tracker T18](docs/status/PRODUCTION-TRACKER.md) |
+| godot-0.5.0 | Dec 1 | T19: guess-the-drink ordering — hidden target, keyword clues, E "Got it" / R ask (max 3, −10 s), free-form mixing, exact/close/wrong delivery with patience-scaled tips, recipes at the POS; export schema 22. Recommendation flow kept behind `--ordering=recommend` | [Spec](design/DRINK-DISCOVERY-SPEC.md) · [tracker T19](docs/status/PRODUCTION-TRACKER.md) |
 
 ## Project documents
 
