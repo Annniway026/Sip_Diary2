@@ -111,6 +111,11 @@ func prepare_capture(screen: String):
 	if screen=="settings": setup_settings=true; return
 	if screen=="standard-dialogue": pilot=false
 	start_game()
+	if screen in ["shaker","tutorial-shaker","tutorial-shaker-3"]:
+		game.day=3 if screen=="tutorial-shaker-3" else 2; game.total_days=7; game.cash=1000
+		game.menu=game.unlocked_drinks()
+		refresh_ingredient_choices()
+	if screen in ["tutorial-shaker","tutorial-shaker-3"]: return
 	if screen=="day7-ingredients":
 		game.day=7; game.total_days=7; game.cash=1000
 		game.menu=game.unlocked_drinks()
@@ -145,8 +150,18 @@ func prepare_capture(screen: String):
 		o.drink="mojito" if screen=="day7-ingredients" else "gin"; game.update_recipe(o); o.prepStep=1
 		for target in (["glass","ice"] if screen=="day7-ingredients" else ["glass","ice","materials"]):
 			game.players[0].position=game.map.by_id(target).point
-			game.resolve([{"playerId":1,"action":"interact","ingredient":"gin"}])
+			game.resolve([{"playerId":1,"action":"interact" if target=="glass" else "pickup","ingredient":"gin"}])
 		if screen=="day7-ingredients": game.players[0].position=game.map.by_id("materials").point
+	elif screen=="shaker":
+		# Capture: Daiquiri glass on the bench, P1 holding a filled shaker part-way through shaking.
+		o.drink="daiquiri"; game.update_recipe(o); o.prepStep=1
+		for step in [["glass","interact"],["ice","pickup"],["slot-1","interact"],[game.SHAKER_HOME,"interact"]]:
+			game.players[0].position=game.map.by_id(step[0]).point
+			game.resolve([{"playerId":1,"action":step[1]}])
+		game.players[0].position=game.map.by_id("materials").point
+		while o.prepStep==3: game.resolve([{"playerId":1,"action":"pickup","ingredient":game.shaker_remaining(o,game.shaker_item()).keys()[0]}])
+		for i in range(5): game.resolve([{"playerId":1,"action":"pass"}])
+		game.players[0].position=game.map.by_id("slot-2").point
 	elif screen=="pos":
 		game.players[1].position=game.map.pos.point
 		game.resolve([{"playerId":2,"action":"interact"}])
@@ -584,27 +599,36 @@ func draw_recipe_tutorial():
 	text(Vector2(56,94),"New recipe  %d / %d" % [game.tutorial_page+1,drinks.size()],accent)
 	text(Vector2(56,132),entry.name,CREAM,28)
 	text(Vector2(56,158),entry.flavor.capitalize(),MUTED,12)
-	var mixing={"build":"Build in the glass","shake":"Shake","stir":"Stir"}[entry.mixing]
+	# T18: only shaken drinks use the shaker; stirred drinks are built in the glass for now.
+	var shaken=entry.mixing=="shake"
 	var garnish=game.stage_ingredients(drink,6)
 	var steps=[
-		["Glass + ice",["Take a glass at Glass","Add ice at Ice"]],
-		["Ingredients",recipe_portions(game.stage_ingredients(drink,3))],
-		["Mix + pour",["Place cup with R / Right Shift / X",mixing+" with Use","Press Use again to pour"]],
-		["Finish + serve",(recipe_portions(garnish) if not garnish.is_empty() else ["Press Use to finish"]) + ["Pick up cup and serve"]]
+		["Glass + ice",["Take a glass (E) at Glasses","Add ice (R) at Ice"]+(["Glass on the workbench (E)","Pick up the shaker (E)"] if shaken else [])],
+		["Fill the shaker" if shaken else "Ingredients",recipe_portions(game.stage_ingredients(drink,3))],
+		["Shake + pour" if shaken else "Build",["Press Q %d times to shake" % game.SHAKES_REQUIRED,"E on the glass to pour","Put the shaker back (E)"] if shaken else ["No shaker: everything goes","straight into the glass"]],
+		["Finish + serve",(recipe_portions(garnish) if not garnish.is_empty() else ["No garnish"]) + ["Pick up (E) and serve (E)"]]
 	]
 	for i in range(steps.size()):
 		var at=Vector2(56+i*218,181)
 		draw_rect(Rect2(at,Vector2(194,218)),RAISED)
 		draw_rect(Rect2(at,Vector2(194,4)),accent)
-		draw_recipe_icon(at+Vector2(97,65),i,accent,entry.mixing)
+		draw_recipe_icon(at+Vector2(97,65),i,accent,"shake" if shaken else "build")
 		text(at+Vector2(14,119),steps[i][0],CREAM,14)
 		var y=142
 		for line in steps[i][1]:
 			y+=draw_wrapped(at+Vector2(14,y),line,166,MUTED,10,2)+2
 		if i<steps.size()-1:
 			draw_polyline(PackedVector2Array([at+Vector2(201,58),at+Vector2(210,65),at+Vector2(201,72)]),accent,2)
+	var badge="SHAKER DRINK" if shaken else "BUILT IN THE GLASS"
+	var badge_width=font.get_string_size(badge,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x+16
+	draw_rect(Rect2(Vector2(904-badge_width,76),Vector2(badge_width,22)),accent if shaken else RAISED)
+	text(Vector2(912-badge_width,92),badge,INK if shaken else CREAM,12)
+	var shaker_drinks=[]
+	for id in game.MENU:
+		if game.MENU[id].get("mixing","")=="shake": shaker_drinks.append(game.MENU[id].name)
+	text(Vector2(56,405),"Shaker drinks: "+", ".join(shaker_drinks)+".  Everything else is built in the glass.",MUTED,10)
 	text(Vector2(56,423),"Select material  V/C   I/O   Pad Y",MUTED)
-	text(Vector2(56,444),"Use  E   Enter   Pad A    /    add one portion per press",CREAM)
+	text(Vector2(56,444),"E  take / place / pour / serve     R  add     Q  shake      (P2: Enter / Right Shift / Slash, Pad A / X / B)",CREAM,10)
 	var last=game.tutorial_page+1==drinks.size()
 	if game.tutorial_page>0:
 		button(Rect2(628,449,94,28),"Back",func():do_command({"type":"tutorial-back"}),MUTED)
@@ -714,6 +738,17 @@ func draw_cup(at: Vector2,color: Color=AMBER,dirty: bool=false):
 	draw_rect(Rect2(at+Vector2(2,2),Vector2(4,5)),WOOD if dirty else color)
 	draw_rect(Rect2(at+Vector2(2,10),Vector2(4,2)),CREAM)
 
+func draw_shaker(at: Vector2,s: Dictionary):
+	# Pixel shaker: cap, tapered body and a shake bar while it is being shaken.
+	at=at.round()
+	draw_rect(Rect2(at+Vector2(2,-2),Vector2(5,3)),MUTED)
+	draw_colored_polygon(PackedVector2Array([at+Vector2(0,1),at+Vector2(9,1),at+Vector2(7,13),at+Vector2(2,13)]),CREAM)
+	draw_rect(Rect2(at+Vector2(1,5),Vector2(7,2)),AMBER if not s.consumed.is_empty() else MUTED)
+	if s.progress>0 and not s.shaken:
+		draw_rect(Rect2(at+Vector2(-4,-8),Vector2(18,3)),INK)
+		draw_rect(Rect2(at+Vector2(-4,-8),Vector2(roundi(18.0*s.progress/game.SHAKES_REQUIRED),3)),AMBER)
+	elif s.shaken: draw_rect(Rect2(at+Vector2(-4,-8),Vector2(18,3)),MINT)
+
 func draw_service():
 	draw_set_transform(Vector2(158,0))
 	# Furniture textures are fitted to the same rectangles used by collisions.
@@ -750,7 +785,8 @@ func draw_service():
 		var p=game.players[i]
 		draw_person(p.position,MINT if i==0 else ROSE,p.id,previous_inputs[i].get("move",Vector2.ZERO)!=Vector2.ZERO)
 		var c=game.held_by(p.id)
-		if not c.is_empty(): draw_cup(world(p.position)+Vector2(7,-1),MINT if c.recipe=="tap-water" else AMBER,c.get("dirty",false))
+		if c.get("kind","")=="shaker": draw_shaker(world(p.position)+Vector2(7,-3),c)
+		elif not c.is_empty(): draw_cup(world(p.position)+Vector2(7,-1),MINT if c.recipe=="tap-water" else AMBER,c.get("dirty",false))
 		var nearby=game.map.nearby(p.position,game.map.stations)
 		var seat=game.map.nearby_seat(p.position)
 		if not seat.is_empty(): nearby=seat
@@ -758,7 +794,8 @@ func draw_service():
 		if not nearby.is_empty(): text(world(p.position)+Vector2(-18,25),(nearby.label.capitalize() if nearby.label!="POS" else "POS"),MINT if i==0 else ROSE)
 	for c in game.items:
 		if c.holder is String and c.holder.begins_with("slot-"):
-			draw_cup(world(game.map.by_id(c.holder).rect.get_center())+Vector2(3,-9))
+			if c.get("kind","")=="shaker": draw_shaker(world(game.map.by_id(c.holder).rect.get_center())+Vector2(3,-11),c)
+			else: draw_cup(world(game.map.by_id(c.holder).rect.get_center())+Vector2(3,-9))
 	if not reduced_motion:
 		for f in flash:
 			var p=game.players[f.player-1]
@@ -771,7 +808,8 @@ func draw_service():
 		draw_pos()
 	draw_guest_feedback()
 	if customer_mode=="agent" and game.comparison.is_empty(): text(Vector2(16,76),agent_connection_status(),AMBER,10)
-	text(Vector2(16,59),"J diary   E/Enter use   R/Shift take/place   Q/Slash pass   Esc pause",MUTED)
+	if game.pilot: text(Vector2(16,59),"J diary   E/Enter take, place, pour, serve   R/Right Shift add   Q/Slash shake   Esc pause",MUTED)
+	else: text(Vector2(16,59),"J diary   E/Enter use   R/Shift take/place   Q/Slash pass   Esc pause",MUTED)
 
 func agent_connection_status() -> String:
 	var replies=0
@@ -866,14 +904,19 @@ func draw_context_hints():
 				if is_same(item.holder,slot.get("id","")): cup=item; break
 		var selected=game.ingredient_name(router.ingredients[i]) if game.pilot else router.recipes[i]
 		text(at+Vector2(8,14),"P%d / %s%s" % [i+1,selected," / stock %d" % game.stock.get(router.ingredients[i],0) if game.pilot else ""],color)
-		var hint="V/C select / E add" if i==0 else "I/O select / Enter add (Pad y/a)"
-		if cup.get("dirty",false): hint="Dirty cup / wash at sink"
+		var hint=("V/C select / R add" if i==0 else "I/O select / Right Shift add (Pad Y/X)") if game.pilot else ("V/C select / E add" if i==0 else "I/O select / Enter add (Pad y/a)")
+		if cup.get("kind","")=="shaker": hint=shaker_hint(cup)
+		elif cup.get("dirty",false): hint="Dirty cup / wash at sink"
 		elif not cup.is_empty():
 			var order=game.find_order(cup.get("orderId",""))
 			if not order.is_empty():
 				var step=clampi(int(order.prepStep),0,8)
 				hint=["Greet guest","Take glass","Add ice","Add ingredients","Place + mix","Pour","Finish","Deliver to guest", "Wash at sink"][step]
-				if game.pilot and step in [3,6]:
+				if game.pilot:
+					hint=["Greet guest (E)","Take glass (E)","Add ice (R)","Add ingredients (R)","Shake the shaker (Q)","Pour from the shaker (E)","Finish (R)","Deliver to guest (E)","Wash at sink (E)"][step]
+				if game.pilot and step==3 and game.MENU[order.drink].get("mixing","")=="shake":
+					hint="Shaker drink: put the glass on the bench (E), fill the shaker at Ingredients (R)"
+				elif game.pilot and step in [3,6]:
 					var remaining=game.remaining_ingredients(cup,order,step)
 					var parts=[]
 					for k in remaining:
@@ -882,6 +925,21 @@ func draw_context_hints():
 			elif cup.get("kind","")=="courtesy": hint="Water for a waiting guest"
 		# All required materials remain readable rather than clipping late recipes.
 		draw_wrapped(at+Vector2(8,28),hint,442,MUTED,10,2)
+
+func shaker_hint(s: Dictionary) -> String:
+	if game.shaker_stale(s): return "Old shaker contents / E at the sink to empty"
+	var o=game.find_order(s.orderId) if s.orderId!="" else game.shaker_candidate()
+	if o.is_empty(): return "Shaker / for shaken drinks only: take a glass and ice first"
+	var label="Shaker for %s %s" % [game.label(o),game.MENU[o.drink].name]
+	match int(o.prepStep):
+		3:
+			var parts=[]
+			var remaining=game.shaker_remaining(o,s)
+			for k in remaining: parts.append("%s %d" % [game.ingredient_name(k),remaining[k]])
+			return label+" / R add: "+", ".join(parts)
+		4: return label+" / press Q to shake  %d/%d" % [s.progress,game.SHAKES_REQUIRED]
+		5: return label+" / shaken: E on the glass to pour"
+	return label
 
 func dialogue_text_pages(line: String) -> Array:
 	var lines=wrap_lines(line,280,12)

@@ -37,14 +37,15 @@ func towards(game,p: Dictionary,target: Dictionary) -> Dictionary:
 	input.move=delta.normalized()*minf(1,delta.length()/8.0)
 	return input
 
-func act(game,p: Dictionary,target: Dictionary,pickup: bool=false) -> Dictionary:
+func act(game,p: Dictionary,target: Dictionary,kind: String="interact") -> Dictionary:
 	var at=false
 	if target.id.begins_with("seat-"): at=game.map.nearby_seat(p.position).get("id","")==target.id
 	elif target.id.begins_with("slot-"): at=game.map.nearby(p.position,game.map.slots).get("id","")==target.id and game.map.nearby(p.position,game.map.stations).get("id","")=="work"
 	else: at=game.map.nearby(p.position,game.map.stations).get("id","")==target.id
 	if not at: return towards(game,p,target)
 	var input=Game.neutral()
-	input["pickup" if pickup else "interact"]=not p.pickupHeld if pickup else not p.held
+	# kind is the input field: interact (E), pickup (R; Pilot add) or pass (Q; Pilot shake).
+	input[kind]=not {"interact":p.held,"pickup":p.pickupHeld,"pass":p.passHeld}[kind]
 	return input
 
 func input(game,id: int,modes: Array) -> Dictionary:
@@ -65,6 +66,7 @@ func input(game,id: int,modes: Array) -> Dictionary:
 				if not is_same(game.find_item(cup_id).holder,t.id): continue
 				var target=game.map.by_id(t.id)
 				if p.position.distance_to(target.point)<=other.position.distance_to(target.point) or modes[2-id]!="agent": return act(game,p,target)
+	if game.pilot: return pilot_input(game,id,p,other,own,modes)
 	var o={}
 	if not own.is_empty(): o=game.find_order(own.orderId)
 	else:
@@ -77,7 +79,25 @@ func input(game,id: int,modes: Array) -> Dictionary:
 	if o.is_empty() or o.seatId=="": return Game.neutral()
 	var cup=game.find_item(o.itemId)
 	var index=int(o.prepStep)
-	if index<2:
+	if index<2: return opening(game,p,other,o,id,modes)
+	if cup.is_empty(): return Game.neutral()
+	if cup.holder is String and cup.holder.begins_with("slot-"):
+		var target=game.map.by_id(cup.holder)
+		if cup.preparedBy==id and game.seconds-o.stepChangedAt<3 and other.position.distance_to(target.point)<210: return Game.neutral()
+		return act(game,p,target,"pickup" if index==7 else "interact")
+	if not is_same(cup.holder,id): return Game.neutral()
+	if index>=4 and index<=6:
+		for slot in game.map.slots:
+			if not game.items.any(func(c):return is_same(c.holder,slot.id)): return act(game,p,slot,"pickup")
+		return Game.neutral()
+	var target=game.map.by_id(o.seatId if index==7 else game.map.STEPS[index])
+	var answer=act(game,p,target)
+	answer.recipe=o.drink
+	return answer
+
+func opening(game,p: Dictionary,other: Dictionary,o: Dictionary,id: int,modes: Array) -> Dictionary:
+	var index=int(o.prepStep)
+	if true:
 		var target=game.map.by_id(o.seatId if index==0 else "glass")
 		if index==0 and o.get("conversation",{}).get("phase","ready")!="ready":
 			if o.conversation.owner!=id: return Game.neutral()
@@ -91,24 +111,74 @@ func input(game,id: int,modes: Array) -> Dictionary:
 			return towards(game,p,game.map.by_id("glass"))
 		if index==0 and o.has("dialogue") and game.seconds-o.stepChangedAt<1.5: return Game.neutral()
 		return act(game,p,target)
+	return Game.neutral()
+
+# --- Pilot teammate (T18 keys): E interact/take/place/pour/serve, R add, Q shake ---
+func free_slot(game) -> Dictionary:
+	for slot in game.map.slots:
+		if not game.items.any(func(c):return is_same(c.holder,slot.id)): return slot
+	return {}
+
+func place(game,p: Dictionary) -> Dictionary:
+	var slot=free_slot(game)
+	return act(game,p,slot) if not slot.is_empty() else Game.neutral()
+
+func with_ingredient(answer: Dictionary,remaining: Dictionary) -> Dictionary:
+	if not remaining.is_empty(): answer.ingredient=remaining.keys()[0]
+	return answer
+
+func shaken_drink(game,o: Dictionary) -> bool:
+	return game.MENU[o.drink].get("mixing","")=="shake"
+
+func shaker_turn(game,p: Dictionary,s: Dictionary) -> Dictionary:
+	if game.shaker_stale(s): return act(game,p,game.map.by_id("sink"))
+	var o=game.find_order(s.orderId) if s.orderId!="" else game.shaker_candidate()
+	if o.is_empty(): return place(game,p)
+	var index=int(o.prepStep)
+	if index==3: return with_ingredient(act(game,p,game.map.by_id("materials"),"pickup"),game.shaker_remaining(o,s))
+	if index==4:
+		var shake=Game.neutral(); shake["pass"]=not p.passHeld
+		return shake
+	if index==5:
+		var glass=game.find_item(o.itemId)
+		if glass.holder is String and glass.holder.begins_with("slot-"): return act(game,p,game.map.by_id(glass.holder))
+		return Game.neutral()
+	return place(game,p)
+
+func pilot_input(game,id: int,p: Dictionary,other: Dictionary,own: Dictionary,modes: Array) -> Dictionary:
+	var s=game.shaker_item()
+	if own.get("kind","")=="shaker": return shaker_turn(game,p,own)
+	var o={}
+	if not own.is_empty(): o=game.find_order(own.orderId)
+	else:
+		for candidate in game.queue:
+			var c=game.find_item(candidate.itemId)
+			if candidate.prepStep<=0 or not (c.is_empty() or not c.holder is int or is_same(c.holder,id)): continue
+			# Leave shaker work to the partner who already holds the shaker.
+			if int(candidate.prepStep) in [3,4,5] and shaken_drink(game,candidate) and s.holder is int and not is_same(s.holder,id) and not c.is_empty() and not c.holder is int: continue
+			o=candidate; break
+		if o.is_empty():
+			for candidate in game.queue:
+				if candidate.prepStep==0: o=candidate; break
+	if o.is_empty() or o.seatId=="": return Game.neutral()
+	var cup=game.find_item(o.itemId)
+	var index=int(o.prepStep)
+	if index<2: return opening(game,p,other,o,id,modes)
 	if cup.is_empty(): return Game.neutral()
+	var shake=shaken_drink(game,o)
 	if cup.holder is String and cup.holder.begins_with("slot-"):
 		var target=game.map.by_id(cup.holder)
-		if cup.preparedBy==id and game.seconds-o.stepChangedAt<3 and other.position.distance_to(target.point)<210: return Game.neutral()
-		var answer=act(game,p,target,index==7)
-		if game.pilot and index==6:
-			var remaining=game.remaining_ingredients(cup,o,index)
-			if not remaining.is_empty(): answer.ingredient=remaining.keys()[0]
-		return answer
+		if index==6: return with_ingredient(act(game,p,target,"pickup"),game.remaining_ingredients(cup,o,6))
+		if shake and index in [3,4,5]:
+			if s.holder is int: return Game.neutral()
+			if s.orderId!="" and s.orderId!=o.id and not game.shaker_stale(s): return Game.neutral()
+			return act(game,p,game.map.by_id(s.holder))
+		return act(game,p,target)
 	if not is_same(cup.holder,id): return Game.neutral()
-	if index>=4 and index<=6:
-		for slot in game.map.slots:
-			if not game.items.any(func(c):return is_same(c.holder,slot.id)): return act(game,p,slot,true)
-		return Game.neutral()
-	var target=game.map.by_id(o.seatId if index==7 else game.map.STEPS[index])
-	var answer=act(game,p,target)
-	answer.recipe=o.drink
-	if game.pilot and index==3:
-		var remaining=game.remaining_ingredients(cup,o,index)
-		if not remaining.is_empty(): answer.ingredient=remaining.keys()[0]
-	return answer
+	if index==2: return act(game,p,game.map.by_id("ice"),"pickup")
+	if index==3:
+		if shake: return place(game,p)
+		return with_ingredient(act(game,p,game.map.by_id("materials"),"pickup"),game.remaining_ingredients(cup,o,3))
+	if index in [4,5]: return place(game,p)
+	if index==6: return with_ingredient(act(game,p,game.map.by_id("work"),"pickup"),game.remaining_ingredients(cup,o,6))
+	return act(game,p,game.map.by_id(o.seatId))

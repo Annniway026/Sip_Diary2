@@ -7,7 +7,10 @@ const Conversation = preload("res://scripts/conversation.gd")
 const Comparison = preload("res://scripts/comparison.gd")
 const Provider = preload("res://scripts/customer_provider.gd")
 const BuildIdentity = preload("res://scripts/build_identity.gd")
-const BUILD = "godot-0.3.0"
+const BUILD = "godot-0.4.0"
+## Pilot shaker (T18): presses needed to finish shaking, and the shaker's starting slot.
+const SHAKES_REQUIRED = 8
+const SHAKER_HOME = "slot-5"
 var build_identity=BuildIdentity.get_identity()
 var PRICES={"gin":2,"whiskey":2,"tonic":1,"soda":1,"garnish":1}
 var ingredient_names: Dictionary={}
@@ -84,6 +87,7 @@ func _init(days: int=7,dialogue_pilot: bool=true,seed_number: int=1):
 	for key in PRICES: stock[key]=0; draft[key]=0
 	for i in range(2): players.append({"id":i+1,"position":map.SPAWNS[i],"held":false,"passHeld":false,"pickupHeld":false,"choiceHeld":false,"count":0})
 	for t in map.seats: seats.append({"id":t.id,"kind":t.kind,"state":"Empty","customerId":"","orderId":"","cupId":"","dirtyCupIds":[]})
+	if pilot: items.append(new_shaker())
 	var dir=DirAccess.open("res://data/customers")
 	if dir:
 		for name in dir.get_files():
@@ -182,6 +186,7 @@ func command(action: Dictionary,player_id: int=1,source: String="human") -> Dict
 				menu=unlocked_drinks()
 				tutorial_page=0
 				phase="tutorial"
+				reset_shaker()
 	elif type=="pos-close":
 		if pos_owner!=player_id: why="terminal_required"
 		else: pos_owner=0; emit_event("pos_closed",{"playerId":player_id})
@@ -522,9 +527,13 @@ func resolve(intents: Array):
 	var ordered=intents.duplicate()
 	ordered.sort_custom(func(a,b):return a.playerId<b.playerId)
 	for intent in ordered:
-		if not intent.get("playerId",0) in [1,2] or not intent.get("action","") in ["interact","pass","pickup","choose"]: continue
+		if not intent.get("playerId",0) in [1,2] or not intent.get("action","") in ["interact","pass","pickup","choose","add","shake"]: continue
 		var p=players[intent.playerId-1]
 		var action=intent.action
+		# Pilot keys (T18): E interact/take/place/pour/serve, R add (pickup input), Q shake (pass input).
+		if pilot and action in ["pickup","pass"]:
+			action="add" if action=="pickup" else "shake"; intent=intent.merged({"action":action},true)
+		elif not pilot and action in ["add","shake"]: continue
 		if acted.has(p.id): miss(p,"one_action_per_frame"); continue
 		acted[p.id]=true
 		if pos_owner==p.id: miss(p,"pos_panel_open"); continue
@@ -536,6 +545,22 @@ func resolve(intents: Array):
 		for old in snapshot:
 			if is_same(old.holder,p.id): c=find_item(old.id); break
 		if c.is_empty() and not held_by(p.id).is_empty(): miss(p,"cup_transferred_this_frame"); continue
+		if pilot:
+			var here=map.nearby(p.position,map.stations).get("id","")
+			if c.get("kind","")=="shaker": resolve_shaker(p,c,intent,here,snapshot,changed_orders); continue
+			if action=="shake": miss(p,"shaking_needs_the_shaker"); continue
+			# A seat in reach keeps priority for E (greet, serve, collect); the bench is used from its own side.
+			if action=="interact" and here=="work" and map.nearby_seat(p.position).is_empty() and not c.get("dirty",false) and c.get("kind","")!="courtesy":
+				if c.is_empty():
+					var bench=map.nearby(p.position,map.slots)
+					var on_bench={}
+					for old in snapshot:
+						if is_same(old.holder,bench.get("id","")): on_bench=find_item(old.id); break
+					if on_bench.get("kind","")=="shaker":
+						if not is_same(on_bench.holder,bench.id): miss(p,"cup_transferred_this_frame"); continue
+						on_bench.holder=p.id; interaction(p,"shaker_picked_up",find_order(on_bench.orderId),on_bench); continue
+				# On the workbench E takes or places; R adds and Q shakes.
+				action="pickup"; intent=intent.merged({"action":"pickup"},true)
 		var area=map.nearby(p.position,map.stations)
 		var area_id=area.get("id","")
 		var seat=map.nearby_seat(p.position)
@@ -554,7 +579,7 @@ func resolve(intents: Array):
 			interaction(p,"water_filled",{},c); continue
 		if c.get("kind","")=="courtesy": resolve_water(p,c,action,area_id,seat); continue
 		var waiting=waiting_glass
-		if c.is_empty() and area_id=="glass" and (action=="pickup" or action=="interact" and waiting.is_empty()):
+		if c.is_empty() and area_id=="glass" and (action in ["pickup","add"] or action=="interact" and waiting.is_empty()):
 			var cup={"id":"water-glass-%d-%d" % [day,items.size()+1],"kind":"courtesy","holder":p.id,"recipe":"","prepStep":2,"consumed":{},"invalid":false,"orderId":""}
 			items.append(cup); interaction(p,"water_glass_taken",{},cup); continue
 		if c.is_empty() and not seat.is_empty() and action in ["interact","choose"]:
@@ -631,11 +656,17 @@ func resolve_order(p: Dictionary,o: Dictionary,c: Dictionary,intent: Dictionary,
 			interaction(p,"picked_up",o,c)
 		else: miss(p,"slot_empty")
 		return
-	if area_id=="sink" and holding:
+	if area_id=="sink" and holding and (not pilot or action=="interact"):
 		for k in c.consumed: o.discarded[k]=o.discarded.get(k,0)+c.consumed[k]
 		discards.append({"day":day,"orderId":o.id,"itemId":c.id,"waste":c.consumed.duplicate()})
 		c.holder="discarded"; o.owner=0; o.prepStep=1; o.status="preparing"; o.stepChangedAt=seconds
 		interaction(p,"discarded",o,c); return
+	if pilot:
+		if index in [4,5]: miss(p,"shake_the_shaker_with_Q" if index==4 else "pour_from_the_shaker_with_E"); return
+		if index in [2,3,6] and action!="add": miss(p,"press_R_to_add"); return
+		if index in [1,7] and action!="interact": miss(p,"press_E_here"); return
+		if index==0 and action=="add": miss(p,"press_E_to_talk"); return
+		if index==3 and MENU[o.drink].get("mixing","")=="shake": miss(p,"shaken_drink_goes_in_the_shaker"); return
 	if index==0:
 		if area_id!=o.seatId: miss(p,"wrong_station"); return
 		if seconds<o.seatedAt: miss(p,"customer_walking"); return
@@ -671,7 +702,7 @@ func resolve_order(p: Dictionary,o: Dictionary,c: Dictionary,intent: Dictionary,
 	if action=="choose": miss(p,"no_dialogue_choices"); return
 	var target=o.seatId if index==7 else map.STEPS[index]
 	if area_id!=target: miss(p,"wrong_station"); return
-	if index>=4 and index<=6:
+	if index>=4 and index<=6 and not (pilot and index==6 and holding):
 		var slot=map.nearby(p.position,map.slots)
 		if c.is_empty() or not is_same(c.holder,slot.get("id","")): miss(p,"place_on_workbench"); return
 	elif index>=2 and not holding: miss(p,"not_holder"); return
@@ -693,9 +724,10 @@ func resolve_order(p: Dictionary,o: Dictionary,c: Dictionary,intent: Dictionary,
 			emit_event("ingredient_added",{"playerId":p.id,"orderId":o.id,"itemId":c.id,"ingredient":ingredient,"stage":index})
 			if not remaining_ingredients(c,o,index).is_empty():
 				interaction(p,"added_"+ingredient,o,c); return
-		c.recipe=o.drink; c.prepStep=index+1; o.prepStep=index+1; o.stepChangedAt=seconds
-		if index==6: o.status="prepared"
-		interaction(p,"measured" if index==3 else "garnished",o,c); return
+		c.recipe=o.drink; o.stepChangedAt=seconds
+		# Built (and, for now, stirred) drinks skip the shaker steps; empty finishing stages are skipped.
+		set_step(o,c,6 if index==3 else 7)
+		interaction(p,"built" if index==3 else "garnished",o,c); return
 	var recipe=intent.get("recipe",o.drink) if index==3 else c.get("recipe",o.drink)
 	if index==3 and not MENU.has(recipe): miss(p,"invalid_recipe"); return
 	var required={}
@@ -714,6 +746,7 @@ func resolve_order(p: Dictionary,o: Dictionary,c: Dictionary,intent: Dictionary,
 		stock[k]-=required[k]; c.consumed[k]=c.consumed.get(k,0)+required[k]; o.consumed[k]=o.consumed.get(k,0)+required[k]
 	if index==3: c.recipe=recipe
 	o.prepStep=index+1; c.prepStep=index+1; o.stepChangedAt=seconds
+	if pilot and index==2: sync_shaker(o)
 	if index==6: o.status="prepared"
 	if index==7:
 		o.status="paid"; o.owner=0; o.resolvedAt=seconds; c.holder="customer"; c.deliveredTo=o.customerId; c.deliveredBy=p.id
@@ -893,3 +926,117 @@ func serializable(value):
 		for k in value: d[k]=serializable(value[k])
 		return d
 	return value
+
+# --- Pilot cocktail shaker (T18) ---------------------------------------------
+# One shared shaker. Shaken drinks: glass + ice first, then R adds each selected
+# ingredient into the shaker at Ingredients, Q shakes (SHAKES_REQUIRED presses
+# while holding), and E pours onto the order's glass on the workbench.
+func new_shaker() -> Dictionary:
+	return {"id":"shaker","kind":"shaker","holder":SHAKER_HOME,"orderId":"","consumed":{},"progress":0,"shaken":false,"recipe":"","prepStep":0,"invalid":false}
+
+func shaker_item() -> Dictionary:
+	return find_item("shaker")
+
+func reset_shaker():
+	var s=shaker_item()
+	if s.is_empty(): return
+	s.orderId=""; s.consumed={}; s.progress=0; s.shaken=false
+
+func shaker_remaining(o: Dictionary,s: Dictionary) -> Dictionary:
+	var remaining={}
+	var required=stage_ingredients(o.drink,3)
+	for k in required:
+		var amount=int(required[k])-int(s.consumed.get(k,0))
+		if amount>0: remaining[k]=amount
+	return remaining
+
+func shaker_candidate() -> Dictionary:
+	for o in queue:
+		if o.status!="preparing" or int(o.prepStep)!=3 or MENU[o.drink].get("mixing","")!="shake": continue
+		var glass=find_item(o.itemId)
+		if not glass.is_empty() and int(glass.prepStep)==3 and glass.get("recipe","")=="" and not glass.holder in ["discarded","washed","customer"]: return o
+	return {}
+
+func shaker_stale(s: Dictionary) -> bool:
+	if s.orderId=="": return false
+	var o=find_order(s.orderId)
+	return o.is_empty() or not o in queue
+
+func sync_shaker(o: Dictionary):
+	# A replacement glass resumes from the shaker's state instead of refilling it.
+	var s=shaker_item()
+	if s.is_empty() or s.orderId!=o.id: return
+	if s.shaken: o.prepStep=5
+	elif not s.consumed.is_empty() and shaker_remaining(o,s).is_empty(): o.prepStep=4
+
+func set_step(o: Dictionary,c: Dictionary,step: int):
+	if step==6 and stage_ingredients(o.drink,6).is_empty(): step=7
+	c.prepStep=step; o.prepStep=step
+	if step==7: o.status="prepared"
+
+func resolve_shaker(p: Dictionary,s: Dictionary,intent: Dictionary,here: String,snapshot: Array,changed_orders: Dictionary):
+	var action=intent.action
+	var stale=shaker_stale(s)
+	var o=find_order(s.orderId) if s.orderId!="" else {}
+	if action=="choose": miss(p,"hands_full"); return
+	if action=="shake":
+		if stale: miss(p,"empty_the_old_shaker_at_the_sink"); return
+		if o.is_empty() or int(o.prepStep)<4: miss(p,"fill_the_shaker_first"); return
+		if s.shaken: miss(p,"already_shaken_pour_with_E"); return
+		if changed_orders.has(o.id): miss(p,"step_already_completed"); return
+		changed_orders[o.id]=true
+		s.progress+=1; o.stepChangedAt=seconds
+		if s.progress>=SHAKES_REQUIRED:
+			s.shaken=true; o.prepStep=5; interaction(p,"shaken",o,s)
+		else: interaction(p,"shaking",o,s)
+		return
+	if action=="add":
+		if here!="materials": miss(p,"add_ingredients_at_ingredients"); return
+		if stale: miss(p,"empty_the_old_shaker_at_the_sink"); return
+		if o.is_empty():
+			o=shaker_candidate()
+			if o.is_empty(): miss(p,"no_shaken_drink_with_an_iced_glass"); return
+		if int(o.prepStep)!=3: miss(p,"shaker_already_full"); return
+		if changed_orders.has(o.id): miss(p,"step_already_completed"); return
+		var remaining=shaker_remaining(o,s)
+		var ingredient=intent.get("ingredient","")
+		if not PRICES.has(ingredient): miss(p,"select_ingredient"); return
+		if not remaining.has(ingredient): miss(p,"wrong_or_already_added_ingredient"); return
+		if stock[ingredient]<1: miss(p,"out_of_stock_"+ingredient); return
+		changed_orders[o.id]=true
+		s.orderId=o.id
+		stock[ingredient]-=1
+		s.consumed[ingredient]=s.consumed.get(ingredient,0)+1
+		o.consumed[ingredient]=o.consumed.get(ingredient,0)+1
+		o.stepChangedAt=seconds
+		emit_event("ingredient_added",{"playerId":p.id,"orderId":o.id,"itemId":s.id,"ingredient":ingredient,"stage":3})
+		if not shaker_remaining(o,s).is_empty(): interaction(p,"added_"+ingredient,o,s); return
+		o.prepStep=4; interaction(p,"measured",o,s); return
+	# interact (E)
+	if here=="sink":
+		if s.consumed.is_empty() and s.orderId=="": miss(p,"shaker_already_empty"); return
+		if not o.is_empty():
+			if not stale:
+				for k in s.consumed: o.discarded[k]=o.discarded.get(k,0)+s.consumed[k]
+				if int(o.prepStep) in [4,5]: o.prepStep=3
+				o.stepChangedAt=seconds
+			discards.append({"day":day,"orderId":o.id,"itemId":s.id,"waste":s.consumed.duplicate()})
+		reset_shaker(); interaction(p,"shaker_emptied",o,s); return
+	if here!="work": miss(p,"put_the_shaker_on_the_workbench"); return
+	var bench=map.nearby(p.position,map.slots)
+	if bench.is_empty(): miss(p,"out_of_range"); return
+	var glass={}
+	for old in snapshot:
+		if is_same(old.holder,bench.id): glass=find_item(old.id); break
+	if glass.is_empty():
+		if items.any(func(item):return is_same(item.holder,bench.id)): miss(p,"slot_occupied"); return
+		s.holder=bench.id; interaction(p,"shaker_placed",o,s); return
+	if o.is_empty() or stale or glass.get("orderId","")!=o.id or not is_same(glass.holder,bench.id): miss(p,"wrong_glass_for_this_shaker"); return
+	if not s.shaken: miss(p,"shake_first_with_Q"); return
+	if changed_orders.has(o.id): miss(p,"step_already_completed"); return
+	changed_orders[o.id]=true
+	for k in s.consumed: glass.consumed[k]=glass.consumed.get(k,0)+s.consumed[k]
+	glass.recipe=o.drink
+	reset_shaker()
+	set_step(o,glass,6); o.stepChangedAt=seconds
+	interaction(p,"poured",o,glass)

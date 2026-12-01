@@ -1,6 +1,6 @@
 # SipDiary 2 — native Godot edition
 
-Build `godot-0.3.0`, schema 21. Tested with **Godot 4.5.2 Standard / Compatibility**, Windows x86_64. The game, local teammate policy, customer profiles, input, UI, optional HTTP customer adapter and session export are GDScript/Godot resources. **Node.js and a browser are not runtime dependencies.** The original Web files remain a development reference.
+Build `godot-0.4.0` (T18 shaker controls), schema 21. Tested with **Godot 4.5.2 Standard / Compatibility**, Windows x86_64. The game, local teammate policy, customer profiles, input, UI, optional HTTP customer adapter and session export are GDScript/Godot resources. **Node.js and a browser are not runtime dependencies.** The original Web files remain a development reference.
 
 Open [project.godot](project.godot) in Godot and press F6/F5, or run from the repository root:
 
@@ -46,12 +46,14 @@ Each day starts with all unlocked drinks on the menu. From Day 2 onward, plannin
 
 ## Controls
 
+Pilot (default) controls since `godot-0.4.0` (T18). Three action keys:
+
 | Action | P1 keyboard | P2 keyboard | P2 standard gamepad |
 | --- | --- | --- | --- |
 | Move / select planning row | WASD | Arrows | Left stick / D-pad |
-| Interact / process / confirm | E | Enter | South / A |
-| Take / place / spare glass | R | **Right** Shift | West / X |
-| Pass | Q | Slash | East / B |
+| **Take / place / pour / serve / talk** — greet and confirm, take a glass, pick up or put down a glass or the shaker on the workbench, pour the shaker into the order's glass, deliver, wash | E | Enter | South / A |
+| **Add** — ice, the selected ingredient (into the glass, or into the shaker for shaken drinks), garnish; spare water glass at Glasses | R | **Right** Shift | West / X |
+| **Shake** — press repeatedly while holding the filled shaker (8 presses) | Q | Slash | East / B |
 | Dialogue option 1 / 2 | F / G | Numpad 1 / 2 **or K / L** | LB / RB |
 | Previous / next material (Pilot) | V / C | I / O (Numpad 0: next) | North / Y: next |
 | Cycle recipes (Standard) | C | Numpad 0 **or O** | North / Y |
@@ -59,6 +61,8 @@ Each day starts with all unlocked drinks on the menu. From Day 2 onward, plannin
 | Shared diary | J | J | Back / View |
 | Pause / resume | Esc | Esc | Start / Menu |
 | Export JSON | F5 or Save button | Same shared entry | Save button |
+
+Shaker rules: one shared shaker starts on workbench slot 5. Shaken drinks (Daiquiri, Margarita, Espresso Martini): take a glass and add ice, put the glass on the workbench, pick up the shaker, add each ingredient with R at Ingredients, shake with Q, then press E facing the glass to pour. Stirred and built drinks go straight into the glass. Wrong containers are refused with a hint; an emptied shaker (E at the sink) records waste. Hand-offs go through the workbench (there is no Pass in Pilot). Within reach of a seat, E always greets, serves or collects. Standard keeps its original E use / R take-place / Q pass flow.
 
 Within POS: operator up/down + confirm selects the menu/End Shift/Close. B closes the panel. Esc closes POS first, otherwise pauses. Standard mode retains shared 1/2/3 recommendations and Backspace declines the first unconfirmed request; the pilot uses owned dialogue choices instead.
 

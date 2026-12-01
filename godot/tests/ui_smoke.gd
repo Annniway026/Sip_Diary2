@@ -292,14 +292,16 @@ func run():
 	tick()
 	check(order.prepStep==2 and audio.effects.glass.playing and not audio.effects.ice.playing,"taking a glass plays its cue while a rejected ice action stays silent")
 	app.game.players[0].position=app.game.map.by_id("ice").point
-	app.game.resolve([{"playerId":1,"action":"interact"}])
+	app.game.resolve([{"playerId":1,"action":"pickup"}])
 	tick()
 	check(order.prepStep==3 and audio.effects.ice.playing,"accepted ice action plays the original recording")
 	await key(KEY_F7,true); await key(KEY_F7,false)
 	check(not audio.effects_enabled and not audio.effects.ice.playing and audio.music_enabled and not audio.music.stream_paused,"F7 stops effects independently of music")
 	app.game.players[0].position=app.game.map.by_id("materials").point
 	tick(); await key(KEY_E,true); tick(); await key(KEY_E,false); tick()
-	check(order.prepStep==3 and app.game.held_by(1).consumed.get("gin",0)==1,"real keyboard adds exactly the selected material")
+	check(app.game.held_by(1).consumed.is_empty(),"real keyboard E does not add materials (T18)")
+	tick(); await key(KEY_R,true); tick(); await key(KEY_R,false); tick()
+	check(order.prepStep==3 and app.game.held_by(1).consumed.get("gin",0)==1,"real keyboard R adds exactly the selected material")
 	check(not audio.effects.measure.playing,"muted effects ignore a successful ingredient addition")
 	app.game.players[0].position=app.game.map.pos.point
 	app.game.resolve([{"playerId":1,"action":"interact"}])
