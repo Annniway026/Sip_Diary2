@@ -1,19 +1,19 @@
 # Spec: Guess-the-Drink Ordering (T19, v2)
 
-Status: **creator-approved direction, December 1, 2026.** Replaces the November 28 draft (persuasion → discovery) and the current recommendation flow. Implementation not started. Alpha (Dec 2) delivers the core loop in sections 1–7 with template lines; LLM expression (section 8) is Beta (Dec 4); the rich customer system (section 9) is post-Gold roadmap. Target runtime: Godot Pilot mode (`godot/`). Standard mode and the Web build are unchanged.
+Status: **Godot Pilot uses T19 with scripted dialogue.** Sections 1–7 describe the core loop. LLM expression (section 8) and the expanded customer system (section 9) describe future work. The former recommendation flow remains available as a separate mode.
 
 References: *Good Pizza, Great Pizza* (customers describe, the player interprets and makes it, the reaction comes at delivery) and real bar ordering (guests rarely name a drink straight away).
 
 ## 0. Goal in one sentence
 
-Each guest has a **hidden target drink** from tonight's menu. The guest gives **keyword clues** (flavor, base spirit, strength, method). The player either takes the order (**E — "Got it"**) or **asks for more (R)**, at most 3 times, each costing patience. The player then mixes whatever they believe the guest wants; **the delivery reveals whether the guess was right.**
+Each guest has a **hidden target drink** from tonight's menu. The guest gives keyword clues about flavor, strength and base spirit, with an alcohol-free request first when applicable. The player either takes the order (**E - "Got it"**) or **asks for more (R)**, at most 3 times and only until the guest names the drink. Each ask costs patience. The delivery reveals whether the guess was right.
 
 ## 1. Target drink
 
 - When a guest is seated, the engine draws `o.targetDrink` from **tonight's menu** (the planned menu, all unlocked) with the seeded RNG, so runs are replayable.
 - Weights from `game.affinity()`: preferred 3, compatible 1, disliked 0, restricted 0. If every weight is 0, use the first allowed drink.
 - **Stock is not considered.** If the target's ingredients are short, that is a planning consequence and part of the game.
-- `targetDrink` is hidden from the UI, the order ticket, the Diary and the player-Agent until it is revealed (section 6).
+- The UI, order ticket, Diary and player-Agent use only revealed information. The guest can reveal their target through a name clue, on delivery or on departure.
 
 ## 2. Clues
 
@@ -21,21 +21,21 @@ Clues are generated from `godot/data/drinks/menu.json`; nothing is hand-written 
 
 | Type | Source | Example line (template) |
 |---|---|---|
-| `flavor` | `tags` (citrus, sour, bitter, mint, coffee, botanical, oak, sweet …) | "Something sour tonight." |
-| `base` | main spirit in the recipe, or `none` when `alcoholFree` | "Tequila, if you have it." / "No alcohol for me." |
-| `strength` | `strong` / `light` tags, or alcohol-free | "Nothing too strong." |
-| `method` | `mixing`: shake vs. not shaken (stir counts as built for now) | "Shaken, please." |
+| `flavor` | `dialogueTags.flavors` (citrus, sour, bitter, mint, coffee, botanical, oak, sweet …) | "Something sour tonight." |
+| `strength` | `dialogueTags.strength` (`light`, `medium`, `strong`) | "Nothing too strong." |
+| `base` | `dialogueTags.baseSpirit` | "Tequila, if you have it." |
+| `restriction` | `alcoholFree` | "No alcohol for me tonight." |
 
 Rules:
 
 1. **Every clue is true of the target.** Hard constraint; guests never mislead.
-2. **Vague to specific.** The engine ranks the target's clues by how many of tonight's menu drinks they leave possible (fewer remaining = more specific). The opening clue is vague; each ask reveals the next clue that narrows the candidates most among the remaining ones, so that **after the third ask exactly one drink on tonight's menu fits every revealed clue**.
-3. **Fallback:** if the data cannot reach one candidate within the third ask, the third answer names the drink ("Actually — a Margarita.").
+2. **Clue order.** For cocktails, reveal at most one flavor clue, then strength, then base. For alcohol-free orders, state the alcohol-free request first, then give a flavor clue on request. The engine chooses specificity within the current category. Mixing method belongs to the recipe reference.
+3. **Name fallback.** If the next category is exhausted, or if the final ask would leave multiple candidates, name the drink. A guest who has named the drink accepts no more questions.
 4. **Data check (test):** for every day's unlocked menu, every drink can be uniquely identified within opening + 3 asks; a failing menu fails CI.
 5. Difficulty grows naturally with the menu: on Day 1 (Sparkling Water, Gin & Tonic) one clue is enough; by Day 7 (eight drinks) players need to reason.
 6. Revealed clues are stored on the order (`o.clues`, each `{id, type, value, text}`) in order.
 
-Example — Day 3 menu (Sparkling Water, Gin & Tonic, Daiquiri, Margarita), target Margarita: opening "Something sour tonight." (Daiquiri, Margarita) → ask 1 "Tequila, if you have it." (Margarita only).
+Example - Day 3 menu (Sparkling Water, Gin & Tonic, Daiquiri, Margarita), target Margarita: opening "Something sour tonight." (Daiquiri, Margarita) → ask 1 "Something with a little kick, please." (medium strength, Margarita only).
 
 ## 3. Conversation and keys
 
@@ -46,15 +46,15 @@ At a seat, Pilot:
 | **E** (E / Enter / A) | Greet — the guest gives the opening clue | **"Got it"** — take the order; conversation ends |
 | **R** (R / Right Shift / X) | — | **"Could you tell me more?"** — next clue, costs patience |
 
-- At most **3 asks**. After the third, R is refused with a hint; only E remains.
+- At most **3 asks**. Once the guest names the drink, the ask button disappears and R is refused. E can still take the order.
 - F/G dialogue choices are removed from Pilot.
 - The guest who is talking belongs to the player who greeted (existing ownership rule); the partner cannot ask or accept for them.
 - **Patience:** each ask removes **10 seconds** from that guest's patience budget (default budget 110 s). The shift clock keeps running while talking. While a model reply is pending (Beta), only that guest's patience pauses (existing rule).
-- **Directness (personality):** opening specificity by `conversation.directness` 0–3: 3 = names the drink; 2 = most specific clue; 1 = least specific clue; 0 = a mood line plus the least specific clue. Regulars with familiarity ≥ 2 get +1. Alpha ships this parameter only; `patienceTolerance` and `strictness` are Beta.
+- **Directness (personality):** `conversation.directness` 0-3 controls the opening for alcoholic drinks. 3 names the drink, 2 gives the most specific flavor clue, 1 gives the least specific flavor clue, and 0 adds a mood line to the least specific flavor clue. Regulars with familiarity ≥ 2 get +1. Alcohol-free orders always open with the alcohol-free request. `patienceTolerance` and `strictness` are Beta.
 
 ## 4. Order ticket
 
-After "Got it", the ticket shown to both players lists **only the revealed clue keywords** (e.g. `[sour] [tequila]`) and the number of asks used — never a drink name. Either player may make the drink.
+After "Got it", the ticket shown to both players lists the revealed clue keywords (e.g. `[sour] [medium] [tequila]`). A name appears only if the guest has already said it. Either player may make the drink.
 
 ## 5. Free-form mixing (required by guessing)
 
@@ -64,7 +64,7 @@ The current flow checks every ingredient against the ordered drink and its hints
 - **Ingredients:** R at any unlocked shelf spot adds one portion of that ingredient (stock −1) to the iced glass in hand, or to the shaker in hand. **No ingredient is refused for being "wrong".** Out of stock is still refused.
 - **Shaker:** as in T18 — fill it with R, shake with Q (8 presses), E on an iced glass on the workbench pours it (contents move to the glass; the glass is marked shaken). One shaker; it is no longer tied to an order until poured.
 - **What drink is it?** A glass **is** drink X when its contents equal X's full recipe (base and garnish portions together) and it is shaken exactly when X is a shaken drink (stirred and built drinks must not be shaken). Otherwise it is an unfinished or unknown mix.
-- **Hints show only what the player did:** the glass contents, and the drink name once the contents form a menu recipe ("This is a Daiquiri"). A recipe reference (the tutorial cards, viewable during service) replaces the "Add: …" list.
+- **Hints show only what the player did:** the glass contents, and the drink name once the contents form a menu recipe ("This is a Daiquiri"). The recipe book at the top right provides portions and preparation steps for each unlocked drink during service.
 - Sink, workbench place/pick-up and "any held item can go on the workbench" stay as in T18.
 
 ## 6. Delivery judgement
@@ -102,7 +102,7 @@ Uses public information only (revealed clues, tonight's menu, recipes) and never
 
 ## 10. Data and code changes (Alpha)
 
-- `menu.json`: add `base` per drink (`none` for alcohol-free). Current tags already separate every pair on each day's menu.
+- `menu.json`: `dialogueTags` records flavor IDs, strength and the base spirit for every drink. `alcoholFree` controls hard restrictions.
 - Customer profiles: `conversation.directness`. Theo and Ava currently share identical liked tags; differentiate in Beta.
 - `conversation.gd`: replace suggestion/persuasion with `pick_target`, `clues_for`, `ask`, `accept`.
 - `game.gd`: free-form glass/shaker contents and drink identification; delivery judgement, tip, rejected glass and sink redo; ask patience cost; E/R at seats.
