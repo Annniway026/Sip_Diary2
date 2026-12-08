@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "sourceMetadata": {
     "source": "https://iba-world.com/cocktails/all-cocktails/",
     "retrieved_at_utc": "2026-11-13T23:01:40.249267+00:00",
@@ -45,11 +45,11 @@
         "lime": 1,
         "sugar": 1
       },
-      "tags": [
-        "citrus",
-        "sour",
-        "light"
-      ],
+      "dialogueTags": {
+        "flavors": ["citrus", "sour"],
+        "strength": "light",
+        "baseSpirit": "rum"
+      },
       "flavor": "bright lime, tart and light",
       "mixing": "shake",
       "alcoholFree": false,
@@ -115,8 +115,7 @@
             ]
           }
         ]
-      },
-      "base": "rum"
+      }
     },
     "margarita": {
       "name": "Margarita",
@@ -128,11 +127,11 @@
         "lime": 1,
         "salt": 1
       },
-      "tags": [
-        "citrus",
-        "sour",
-        "agave"
-      ],
+      "dialogueTags": {
+        "flavors": ["citrus", "sour", "agave"],
+        "strength": "medium",
+        "baseSpirit": "tequila"
+      },
       "flavor": "tart citrus and agave",
       "mixing": "shake",
       "alcoholFree": false,
@@ -198,8 +197,7 @@
             ]
           }
         ]
-      },
-      "base": "tequila"
+      }
     },
     "mojito": {
       "name": "Mojito",
@@ -213,12 +211,11 @@
         "soda": 1,
         "lime_slice": 1
       },
-      "tags": [
-        "mint",
-        "refreshing",
-        "sparkling",
-        "light"
-      ],
+      "dialogueTags": {
+        "flavors": ["mint", "refreshing", "sparkling"],
+        "strength": "light",
+        "baseSpirit": "rum"
+      },
       "flavor": "fresh mint, lime and bubbles",
       "mixing": "build",
       "alcoholFree": false,
@@ -307,8 +304,7 @@
       "garnishRecipe": {
         "mint": 1,
         "lime_slice": 1
-      },
-      "base": "rum"
+      }
     },
     "negroni": {
       "name": "Negroni",
@@ -320,11 +316,11 @@
         "vermouth": 1,
         "orange": 1
       },
-      "tags": [
-        "botanical",
-        "bitter",
-        "strong"
-      ],
+      "dialogueTags": {
+        "flavors": ["botanical", "bitter"],
+        "strength": "strong",
+        "baseSpirit": "gin"
+      },
       "flavor": "botanical, bitter and strong",
       "mixing": "stir",
       "alcoholFree": false,
@@ -390,8 +386,7 @@
             ]
           }
         ]
-      },
-      "base": "gin"
+      }
     },
     "old-fashioned": {
       "name": "Old Fashioned",
@@ -405,11 +400,11 @@
         "orange": 1,
         "cherry": 1
       },
-      "tags": [
-        "oak",
-        "strong",
-        "aromatic"
-      ],
+      "dialogueTags": {
+        "flavors": ["oak", "aromatic"],
+        "strength": "strong",
+        "baseSpirit": "whiskey"
+      },
       "flavor": "oak, aromatic and spirit-forward",
       "mixing": "stir",
       "alcoholFree": false,
@@ -484,8 +479,7 @@
             ]
           }
         ]
-      },
-      "base": "whiskey"
+      }
     },
     "espresso-martini": {
       "name": "Espresso Martini",
@@ -498,11 +492,11 @@
         "syrup": 1,
         "coffee_beans": 1
       },
-      "tags": [
-        "coffee",
-        "sweet",
-        "rich"
-      ],
+      "dialogueTags": {
+        "flavors": ["coffee", "sweet", "rich"],
+        "strength": "medium",
+        "baseSpirit": "vodka"
+      },
       "flavor": "coffee, bittersweet and rich",
       "mixing": "shake",
       "alcoholFree": false,
@@ -576,8 +570,7 @@
             ]
           }
         ]
-      },
-      "base": "vodka"
+      }
     },
     "water": {
       "name": "Sparkling Water",
@@ -586,16 +579,14 @@
       "recipe": {
         "soda": 1
       },
-      "tags": [
-        "refreshing",
-        "sparkling",
-        "light",
-        "alcohol-free"
-      ],
+      "dialogueTags": {
+        "flavors": ["refreshing", "sparkling"],
+        "strength": "alcohol-free",
+        "baseSpirit": "none"
+      },
       "flavor": "crisp, sparkling and alcohol-free",
       "mixing": "build",
-      "alcoholFree": true,
-      "base": "none"
+      "alcoholFree": true
     },
     "gin": {
       "name": "Gin & Tonic",
@@ -605,15 +596,14 @@
         "gin": 1,
         "tonic": 1
       },
-      "tags": [
-        "botanical",
-        "sparkling",
-        "light"
-      ],
+      "dialogueTags": {
+        "flavors": ["botanical", "sparkling"],
+        "strength": "light",
+        "baseSpirit": "gin"
+      },
       "flavor": "botanical, crisp and sparkling",
       "mixing": "build",
-      "alcoholFree": false,
-      "base": "gin"
+      "alcoholFree": false
     }
   },
   "ingredientNames": {

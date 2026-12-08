@@ -769,6 +769,10 @@ func test_guess():
 	# Clues are true and reach one menu drink within the third ask, on every day's menu.
 	var lessons=[["water","gin"],["daiquiri"],["margarita"],["negroni"],["espresso-martini"],["old-fashioned"],["mojito"]]
 	var probe=Game.new(7,true,5)
+	var medium={"type":"strength","value":"medium","id":"strength:medium"}
+	check(medium in probe.clue_pool("margarita") and probe.clue_fits("espresso-martini",medium),"catalog supplies medium strength for both cocktails")
+	check(not probe.clue_fits("daiquiri",medium) and not probe.clue_fits("water",medium),"a medium strength clue rules out light and alcohol-free drinks")
+	check(probe.MENU.water.dialogueTags.strength=="alcohol-free" and "light" in probe.preference_tags("water"),"alcohol-free catalog strength preserves light-drink preference matching")
 	var unlocked=[]
 	var all_unique=true
 	var all_true=true
@@ -780,9 +784,8 @@ func test_guess():
 				var fake={"targetDrink":target,"clues":[]}
 				probe.reveal_clue(fake,probe.next_clue(fake,directness==2))
 				for ask in range(int(probe.rules.maxAsks)):
-					var clue=probe.next_clue(fake,true)
-					if ask+1>=int(probe.rules.maxAsks) and probe.clue_candidates(fake.clues+[clue]).size()>1: clue=probe.name_clue(fake)
-					probe.reveal_clue(fake,clue)
+					if probe.has_named_drink(fake): break
+					probe.reveal_clue(fake,probe.next_clue(fake,true,ask+1==int(probe.rules.maxAsks)))
 				all_true=all_true and fake.clues.all(func(k): return probe.clue_fits(target,k))
 				all_unique=all_unique and probe.clue_candidates(fake.clues)==[target]
 	check(all_true,"every clue is true of the hidden target on every day's menu")
@@ -799,12 +802,38 @@ func test_guess():
 	var budget=o.patienceBudget
 	for i in range(3): use(g,1,o.seatId,"add")
 	check(o.asks==3 and o.clues.size()==4 and is_equal_approx(o.patienceBudget,budget-30.0),"three asks reveal three more clues and cost 10 s each")
+	check(o.clues.map(func(k): return k.type)==["flavor","strength","base","name"],"cocktail clues cover flavor, strength and base once each before naming the drink")
 	check(g.clue_candidates(o.clues)==["margarita"],"after three asks only the target fits")
 	use(g,1,o.seatId,"add")
-	check(o.asks==3 and last_miss(g)=="no_more_questions_press_E","a fourth ask is refused")
+	check(o.asks==3 and last_miss(g)=="drink_already_named_press_E","a further question after a name clue is refused")
 	use(g,1,o.seatId)
 	check(o.prepStep==1 and o.has("confirmedAt"),"E takes the order")
 	check(g.records.filter(func(e): return e.type=="guess_turn").size()==5,"every greet, ask and accept is exported as a turn")
+	var direct=guess_order(1,"gin"); var ng=direct[0]; var no=direct[1]
+	ng.profiles[no.customerId].conversation.directness=3
+	use(ng,1,no.seatId)
+	check(ng.has_named_drink(no) and no.clues[0].value=="gin","a direct guest can name a cocktail in the opening line")
+	var named_budget=no.patienceBudget
+	use(ng,1,no.seatId,"add")
+	check(no.asks==0 and no.clues.size()==1 and no.patienceBudget==named_budget and last_miss(ng)=="drink_already_named_press_E","a named drink blocks R before the ask cap without charging patience")
+	use(ng,1,no.seatId)
+	check(no.prepStep==1,"E still accepts the named drink")
+	var soft=guess_order(1,"water"); var ag=soft[0]; var ao=soft[1]
+	ag.profiles[ao.customerId].conversation.directness=3
+	var mocktail=ag.MENU.water.duplicate(true)
+	mocktail.dialogueTags.flavors=["mint"]
+	ag.MENU["mint-test"]=mocktail
+	ag.menu.append("mint-test")
+	use(ag,1,ao.seatId)
+	check(ao.clues[0].id=="restriction:alcohol-free" and ag.clue_candidates(ao.clues)==["water","mint-test"],"alcohol-free comes first even for a direct guest and matches multiple mocktails")
+	use(ag,1,ao.seatId,"add")
+	check(ao.clues[1].type=="flavor" and ag.clue_candidates(ao.clues)==["water"],"flavor follows the restriction and separates alcohol-free drinks")
+	var ambiguous={"targetDrink":"margarita","clues":[]}
+	probe.MENU["margarita-test"]=probe.MENU.margarita.duplicate(true)
+	probe.menu.append("margarita-test")
+	probe.reveal_clue(ambiguous,probe.next_clue(ambiguous,false))
+	probe.reveal_clue(ambiguous,probe.next_clue(ambiguous,true))
+	check(probe.next_clue(ambiguous,true,true).type=="name","last ask names the drink when the next category cannot leave one candidate")
 	# The teammate never reads the hidden target.
 	var hidden=guess_order(3,"margarita"); var hg=hidden[0]; var ho=hidden[1]
 	take(hg,ho,["flavor:sour"])

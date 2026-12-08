@@ -730,7 +730,9 @@ func draw_planning():
 	var n=0
 	for d in game.menu:
 		text(Vector2(668,196+n*32),game.MENU[d].name,CREAM)
-		text(Vector2(668,211+n*32),", ".join(game.MENU[d].get("tags",["classic"])),MUTED,10)
+		var facts: Dictionary=game.MENU[d].get("dialogueTags",{})
+		var tags: Array=["classic"] if facts.is_empty() else facts.flavors+[facts.strength]
+		text(Vector2(668,211+n*32),", ".join(tags),MUTED,10)
 		n+=1
 	button(Rect2(668,441,240,32),"Back to setup",reset_game,MUTED)
 	text(Vector2(32,517),"W/S or arrows: select  A/D or left/right: edit  E/ENTER: confirm",MUTED)
@@ -965,6 +967,7 @@ func draw_guess_choices(i: int,order: Dictionary,at: Vector2,color: Color):
 	if order.talk.owner!=pid: text(at+Vector2(10,107),"Your partner is taking this order",MUTED); return
 	var left=int(game.rules.maxAsks)-int(order.asks)
 	button(Rect2(at+Vector2(10,82),Vector2(280,22)),"[%s] Got it" % keys[0],func():queued_choices[pid]={"interact":true},color)
+	if game.has_named_drink(order): return
 	button(Rect2(at+Vector2(10,106),Vector2(280,22)),("[%s] Could you tell me more? (%d left, -%ds)" % [keys[1],left,int(game.rules.askPatienceCost)]) if left>0 else "No more questions",func():queued_choices[pid]={"pickup":true},color,false,left<=0)
 
 func guess_hint(cup: Dictionary,order: Dictionary) -> String:

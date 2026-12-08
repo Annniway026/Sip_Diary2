@@ -234,11 +234,17 @@ func command(action: Dictionary,player_id: int=1,source: String="human") -> Dict
 func allowed(id: String,drink: String) -> bool:
 	return not profiles[id].preferences.hardRestrictions.alcoholFree or MENU[drink].get("alcoholFree",drink=="water")
 
+func preference_tags(drink: String) -> Array:
+	var facts: Dictionary=MENU[drink].get("dialogueTags",{})
+	if facts.is_empty(): return []
+	# Keep the original preference match for guests who like light drinks.
+	return facts.flavors+["light","alcohol-free"] if facts.strength=="alcohol-free" else facts.flavors+[facts.strength]
+
 func affinity(id: String,drink: String) -> String:
 	var p=profiles[id].preferences
 	if p.drinkAffinity.has(drink): return p.drinkAffinity[drink]
 	if not allowed(id,drink): return "restricted"
-	var tags=MENU[drink].get("tags",[])
+	var tags=preference_tags(drink)
 	if p.flavorTags.disliked.any(func(t):return t in tags): return "disliked"
 	if p.flavorTags.liked.any(func(t):return t in tags): return "preferred"
 	return "compatible"
@@ -1086,14 +1092,14 @@ func resolve_shaker(p: Dictionary,s: Dictionary,intent: Dictionary,here: String,
 	interaction(p,"poured",o,glass)
 
 # --- Guess-the-drink ordering (T19) -------------------------------------------
-# The guest has a hidden target from tonight's menu and gives true keyword clues,
-# vague first. E takes the order, R asks for another clue (max rules.maxAsks, each
+# The guest has a hidden target from tonight's menu and gives true keyword clues
+# in the order defined by design/DRINK-DISCOVERY-SPEC.md. E takes the order,
+# R asks for another clue (max rules.maxAsks, each
 # costs rules.askPatienceCost seconds). Mixing is free-form; delivery is judged
 # against what the guest said. Facts are engine-rendered; Beta adds LLM phrasing.
 const CLUE_LINES={
 	"flavor":{"citrus":"Something citrusy, please.","sour":"I'm in the mood for something sour.","bitter":"I like it a little bitter.","mint":"Something minty would be nice.","coffee":"Anything with coffee in it?","botanical":"I like herbal, botanical flavours.","oak":"Something with a bit of oak.","sweet":"Something on the sweet side.","agave":"I fancy something with agave.","refreshing":"Something refreshing.","sparkling":"Something with bubbles.","aromatic":"Something aromatic.","rich":"Something rich and smooth."},
-	"strength":{"light":"Nothing too strong.","strong":"Make it a strong one."},
-	"method":{"shaken":"Shaken, please.","not_shaken":"No need to shake it."},
+	"strength":{"light":"Nothing too strong.","medium":"Something with a little kick, please.","strong":"Make it a strong one."},
 }
 
 func guessing() -> bool:
@@ -1120,25 +1126,26 @@ func pick_target(id: String) -> String:
 		if roll<0: return menu[i]
 	return menu.back()
 
-func spirit_name(base: String) -> String:
-	return {"none":"no alcohol"}.get(base,ingredient_name(base))
-
 func clue_pool(drink: String) -> Array:
 	var entry=MENU[drink]
-	var pool=[{"type":"base","value":String(entry.get("base","none"))}]
-	for tag in entry.get("tags",[]):
-		if tag=="alcohol-free": continue
-		pool.append({"type":"strength" if tag in ["light","strong"] else "flavor","value":String(tag)})
-	pool.append({"type":"method","value":"shaken" if entry.get("mixing","")=="shake" else "not_shaken"})
+	var facts: Dictionary=entry.dialogueTags
+	var pool=[]
+	if entry.alcoholFree: pool.append({"type":"restriction","value":"alcohol-free"})
+	for tag in facts.flavors: pool.append({"type":"flavor","value":tag})
+	if not entry.alcoholFree:
+		pool.append({"type":"strength","value":facts.strength})
+		pool.append({"type":"base","value":facts.baseSpirit})
 	for clue in pool: clue.id=clue.type+":"+clue.value
 	return pool
 
 func clue_fits(drink: String,clue: Dictionary) -> bool:
 	var entry=MENU[drink]
+	var facts: Dictionary=entry.dialogueTags
 	match clue.type:
-		"base": return String(entry.get("base","none"))==clue.value
-		"flavor","strength": return clue.value in entry.get("tags",[])
-		"method": return (entry.get("mixing","")=="shake")==(clue.value=="shaken")
+		"base": return facts.baseSpirit==clue.value
+		"flavor": return clue.value in facts.flavors
+		"strength": return facts.strength==clue.value
+		"restriction": return clue.value=="alcohol-free" and entry.alcoholFree
 		"name": return drink==clue.value
 	return false
 
@@ -1147,24 +1154,30 @@ func clue_candidates(clues: Array) -> Array:
 
 func clue_text(clue: Dictionary) -> String:
 	match clue.type:
-		"base": return "No alcohol for me tonight." if clue.value=="none" else "%s, if you have it." % ingredient_name(clue.value).capitalize()
+		"base": return "%s, if you have it." % ingredient_name(clue.value).capitalize()
+		"restriction": return "No alcohol for me tonight."
 		"name": return "Actually, I'll just have a %s." % MENU[clue.value].name
 	return CLUE_LINES.get(clue.type,{}).get(clue.value,"Something %s." % clue.value.replace("_"," "))
 
 func clue_keyword(clue: Dictionary) -> String:
 	match clue.type:
-		"base": return spirit_name(clue.value)
-		"method": return "shaken" if clue.value=="shaken" else "not shaken"
+		"base": return ingredient_name(clue.value)
+		"restriction": return "no alcohol"
 		"name": return MENU[clue.value].name
 	return clue.value
 
 func name_clue(o: Dictionary) -> Dictionary:
 	return {"type":"name","value":o.targetDrink,"id":"name:"+o.targetDrink}
 
-func next_clue(o: Dictionary,most_specific: bool) -> Dictionary:
-	var shown=o.clues.map(func(k): return k.id)
-	var options=clue_pool(o.targetDrink).filter(func(k): return not k.id in shown)
+func has_named_drink(o: Dictionary) -> bool:
+	return o.clues.any(func(k): return k.type=="name")
+
+func next_clue(o: Dictionary,most_specific: bool,last_ask: bool=false) -> Dictionary:
+	var shown=o.clues.map(func(k): return k.type)
+	var options=clue_pool(o.targetDrink).filter(func(k): return not k.type in shown)
 	if options.is_empty(): return name_clue(o)
+	var next_type=options[0].type
+	options=options.filter(func(k): return k.type==next_type)
 	var best=[]
 	var best_score=-1
 	for clue in options:
@@ -1172,6 +1185,7 @@ func next_clue(o: Dictionary,most_specific: bool) -> Dictionary:
 		var better=best_score<0 or (score<best_score if most_specific else score>best_score)
 		if better: best=[clue]; best_score=score
 		elif score==best_score: best.append(clue)
+	if last_ask and best_score>1: return name_clue(o)
 	return best[mini(best.size()-1,int(clue_random()*best.size()))]
 
 func reveal_clue(o: Dictionary,clue: Dictionary) -> String:
@@ -1195,17 +1209,18 @@ func guess_talk(p: Dictionary,o: Dictionary,intent: Dictionary,area: Dictionary)
 		var r=relationships[o.customerId]
 		var directness=clampi(int(profiles[o.customerId].get("conversation",{}).get("directness",1))+(1 if r.familiarity>=2 else 0),0,3)
 		o.talk={"owner":p.id}; o.directness=directness
-		var line=reveal_clue(o,name_clue(o) if directness==3 else next_clue(o,directness==2))
+		var names_drink=directness==3 and not MENU[o.targetDrink].alcoholFree
+		var line=reveal_clue(o,name_clue(o) if names_drink else next_clue(o,directness>=2))
 		if directness==0: line="Long day... "+line
 		o.dialogue={"stage":"choice","speaker":"customer","playerId":p.id,"text":line,"eventIds":[],"responseId":"clue"}
 		observe(o); o.stepChangedAt=seconds; p.count+=1
 		guess_turn_event(o,p,"greet"); interaction(p,"greeted",o); return
 	if o.talk.owner!=p.id: miss(p,"conversation_owned_by_partner"); return
 	if action=="add":
+		if has_named_drink(o): miss(p,"drink_already_named_press_E"); return
 		if o.asks>=int(rules.maxAsks): miss(p,"no_more_questions_press_E"); return
 		o.asks+=1; o.patienceBudget-=float(rules.askPatienceCost)
-		var clue=next_clue(o,true)
-		if o.asks>=int(rules.maxAsks) and clue_candidates(o.clues+[clue]).size()>1: clue=name_clue(o)
+		var clue=next_clue(o,true,o.asks==int(rules.maxAsks))
 		o.dialogue.text=reveal_clue(o,clue)
 		o.stepChangedAt=seconds; p.count+=1
 		guess_turn_event(o,p,"ask"); interaction(p,"asked",o); return
