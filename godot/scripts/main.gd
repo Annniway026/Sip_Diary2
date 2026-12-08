@@ -809,7 +809,7 @@ func draw_service():
 		art.fixture(self,fixture,r)
 		if fixture.id.begins_with("seat-"):
 			var state=game.seat_state(fixture.id)
-			if state.state=="Dirty": draw_cup(r.get_center()+Vector2(-4,-8),WOOD,true)
+			if not game.dirty_cup_at_seat(state).is_empty(): draw_cup(r.get_center()+Vector2(-4,-8),WOOD,true)
 		if fixture.label!="":
 			var label=fixture.label.capitalize() if fixture.label!="POS" else "POS"
 			var label_width=minf(r.size.x-4,font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,9).x+6)

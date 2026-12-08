@@ -317,6 +317,13 @@ func seat_state(id: String) -> Dictionary:
 		if t.id==id: return t
 	return {}
 
+func dirty_cup_at_seat(seat: Dictionary) -> Dictionary:
+	if seat.get("state")!="Dirty": return {}
+	for id in seat.dirtyCupIds:
+		var cup=find_item(id)
+		if is_same(cup.get("holder"),seat.id): return cup
+	return {}
+
 func admit():
 	var sampled=menu[mini(menu.size()-1,int(random_value()*menu.size()))]
 	var id=""
@@ -636,10 +643,8 @@ func resolve(intents: Array):
 				if changed_orders.has(o.id): miss(p,"dialogue_already_advanced"); continue
 				changed_orders[o.id]=true; resolve_order(p,o,{},intent,seat,snapshot); continue
 			if action=="choose": miss(p,"no_dialogue_choices"); continue
-			var dirty={}
-			for id in t.dirtyCupIds:
-				if is_same(find_item(id).holder,t.id): dirty=find_item(id); break
-			if t.state!="Dirty" or dirty.is_empty(): miss(p,"no_dirty_cup"); continue
+			var dirty=dirty_cup_at_seat(t)
+			if dirty.is_empty(): miss(p,"no_dirty_cup"); continue
 			dirty.holder=p.id; interaction(p,"dirty_cup_collected",o,dirty); continue
 		var o={}
 		if not c.is_empty(): o=find_order(c.orderId)
