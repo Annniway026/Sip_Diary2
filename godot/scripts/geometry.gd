@@ -112,7 +112,9 @@ func nearby_seat(p: Vector2) -> Dictionary:
 	return {}
 
 func nearby_pos(p: Vector2) -> bool:
-	return work_area(p) and p.distance_to(pos.point)<=28
+	# Use the terminal's cabinet as the reach target, like other fixtures.
+	# Keep the adjacent bar seat's interaction when the two reaches overlap.
+	return distance(p,pos.rect)<=42 and nearby_seat(p).is_empty()
 
 func by_id(id: String) -> Dictionary:
 	for a in stations+slots+seats+[pos]+shelves:

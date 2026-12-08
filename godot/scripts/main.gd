@@ -20,6 +20,8 @@ const MINT=Color("74c6ae")
 const ROSE=Color("dc7887")
 const RED=Color("df6066")
 const DEPARTED_REPLY_NOTICE_SECONDS=3.0
+const BOOK_PAPER=Color("f6e4bf")
+const BOOK_INK=Color("503140")
 var font: Font
 var game
 var router=Router.new()
@@ -31,6 +33,10 @@ var paused=false
 var focused=true
 var diary=false
 var diary_page=0
+var recipe_book_page=-1
+var recipe_book_previous=-1
+var recipe_book_turn=1.0
+var recipe_book_tween: Tween
 var reduced_motion=false
 var buttons: Array=[]
 var rows: Array=[0,0]
@@ -121,7 +127,7 @@ func prepare_capture(screen: String):
 		game.menu=game.unlocked_drinks()
 		refresh_ingredient_choices()
 	if screen in ["tutorial-shaker","tutorial-shaker-3"]: return
-	if screen=="day7-ingredients":
+	if screen in ["day7-ingredients","recipe-book"]:
 		game.day=7; game.total_days=7; game.cash=1000
 		game.menu=game.unlocked_drinks()
 		refresh_ingredient_choices()
@@ -181,6 +187,10 @@ func prepare_capture(screen: String):
 	elif screen=="pos":
 		game.players[1].position=game.map.pos.point
 		game.resolve([{"playerId":2,"action":"interact"}])
+	elif screen=="recipe-book":
+		turn_recipe_page(game.unlocked_drinks().find("espresso-martini"))
+		if recipe_book_tween: recipe_book_tween.kill()
+		recipe_book_turn=1.0
 	elif screen=="diary": diary=true
 	elif screen in ["settlement","result"]:
 		if screen=="result": game.total_days=1
@@ -227,12 +237,14 @@ func start_game():
 	game.customer_request.connect(provider.dispatch.bind(game.provider_configuration))
 	game.emit_event("session_start",{"engine":Engine.get_version_info().string,"controllers":router.modes.duplicate(),"arrivalSeed":game.seed_value,"customerMode":customer_mode})
 	started=true; paused=false; diary=false; rows=[0,0]; pos_row=0; anim=0; last_records=0; flash.clear(); feedback=""
+	close_recipe_book()
 	undrawn_matched_replies.clear(); departed_reply_notices.clear(); reply_notice_time=0.0
 	clear_controls("session_start")
 	queue_redraw()
 
 func reset_game():
 	provider.cancel_all(); started=false; paused=false; diary=false
+	close_recipe_book()
 	if game!=null: game.record_emitted.disconnect(play_audio_record)
 	game=null; clear_controls("setup"); feedback=""; quantity_edit.clear()
 	bar_audio.stop_effects()
@@ -254,6 +266,7 @@ func refresh_ingredient_choices():
 
 func phase_changed():
 	clear_controls("screen_change")
+	if not recipe_book_available(): close_recipe_book()
 	if game.phase=="tutorial":
 		rows=[0,0]; pos_row=0; diary=false
 		refresh_ingredient_choices()
@@ -311,7 +324,7 @@ func _physics_process(dt):
 	previous_inputs=inputs.duplicate(true)
 	var before=game.phase
 	game.step(inputs,dt)
-	if game.phase!=before: clear_controls("screen_change")
+	if game.phase!=before: phase_changed()
 	for n in range(last_records,game.records.size()):
 		var event=game.records[n]
 		if event.type=="interaction":
@@ -336,7 +349,7 @@ func poll_pad_aux(i: int):
 		pad_aux[pair[1]]=down
 
 func handle_panel_input(i: int,input: Dictionary,panel: String):
-	if router.modes[i]=="agent": return
+	if router.modes[i]=="agent" or recipe_book_page>=0: return
 	var prev=previous_inputs[i]
 	var y=signf(input.move.y)
 	var x=signf(input.move.x)
@@ -376,7 +389,7 @@ func _input(event):
 		if event.button_index==JOY_BUTTON_START: toggle_pause(); return
 		if not paused and started and game.phase!="tutorial":
 			if event.button_index==JOY_BUTTON_Y: router.cycle_recipe(1)
-			if event.button_index==JOY_BUTTON_BACK: diary=not diary
+			if event.button_index==JOY_BUTTON_BACK and recipe_book_page<0: diary=not diary
 			if event.button_index==JOY_BUTTON_RIGHT_STICK: dialogue_pages[1]+=1
 	if event is InputEventKey and event.physical_keycode==KEY_SHIFT and event.location==KEY_LOCATION_RIGHT: router.right_shift=event.pressed
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -396,10 +409,14 @@ func _input(event):
 					if quantity_edit.text.length()<3: quantity_edit.text+=digit
 			queue_redraw(); return
 		if key==KEY_ESCAPE:
-			if started and game.pos_owner and not paused: do_command({"type":"pos-close"},game.pos_owner); clear_controls("pos_close")
+			if recipe_book_page>=0 and not paused: close_recipe_book()
+			elif started and game.pos_owner and not paused: do_command({"type":"pos-close"},game.pos_owner); clear_controls("pos_close")
 			else: toggle_pause()
 			return
 		if paused: return
+		if recipe_book_page>=0 and key in [KEY_PAGEUP,KEY_PAGEDOWN,KEY_J]:
+			if key!=KEY_J: turn_recipe_page(recipe_book_page+(-1 if key==KEY_PAGEUP else 1))
+			return
 		if not started:
 			if key in [KEY_UP,KEY_W]: setup_move(-1)
 			elif key in [KEY_DOWN,KEY_S,KEY_TAB]: setup_move(1)
@@ -521,6 +538,11 @@ func _draw():
 		buttons.clear()
 		draw_diary()
 	if focused and not paused and quantity_edit.is_empty(): draw_departed_reply_notices()
+	if recipe_book_available():
+		if recipe_book_page>=0:
+			buttons.clear()
+			draw_recipe_book()
+		else: draw_recipe_book_button()
 	if not quantity_edit.is_empty():
 		buttons.clear()
 		draw_rect(Rect2(0,0,960,540),Color(0.03,0.03,0.06,0.8))
@@ -571,7 +593,7 @@ func draw_header():
 	text(Vector2(515,27),"%02d:%02d" % [minutes/60,minutes%60],CREAM,20)
 	text(Vector2(626,27),"Cash $%d" % game.cash,CREAM)
 	if not game.phase in ["settlement","result"]: button(Rect2(738,13,78,22),"F5 save",export_log,MUTED)
-	if not game.phase in ["settlement","result"]: button(Rect2(824,13,124,22),"Esc pause",toggle_pause,MUTED)
+	if not game.phase in ["settlement","result"]: button(Rect2(824,13,78 if recipe_book_available() else 124,22),"Esc pause",toggle_pause,MUTED)
 	draw_line(Vector2(12,43),Vector2(948,43),WOOD,2)
 
 func draw_setup():
@@ -859,7 +881,7 @@ func draw_service():
 		draw_pos()
 	draw_guest_feedback()
 	if customer_mode=="agent" and game.comparison.is_empty(): text(Vector2(16,76),agent_connection_status(),AMBER,10)
-	if game.guessing(): text(Vector2(16,59),"J diary   E greet, got it, take, place, pour, serve   R ask, add   Q shake   POS: recipes   Esc pause",MUTED)
+	if game.guessing(): text(Vector2(16,59),"J diary   E greet, got it, take, place, pour, serve   R ask, add   Q shake   Esc pause",MUTED)
 	elif game.pilot: text(Vector2(16,59),"J diary   E/Enter take, place, pour, serve   R/Right Shift add   Q/Slash shake   Esc pause",MUTED)
 	else: text(Vector2(16,59),"J diary   E/Enter use   R/Shift take/place   Q/Slash pass   Esc pause",MUTED)
 
@@ -1025,6 +1047,10 @@ func draw_context_hints():
 						if remaining[k]>0: parts.append("%s %d" % [game.ingredient_name(k),remaining[k]])
 					hint=("Add: " if step==3 else "Finish: ")+", ".join(parts) if not parts.is_empty() else "Use to continue"
 			elif cup.get("kind","")=="courtesy": hint="Water for a waiting guest"
+		if game.map.nearby_pos(game.players[i].position):
+			var pos_key="A" if router.modes[i]=="gamepad" else "E" if i==0 else "Enter"
+			if game.pos_owner==0: hint="Open POS (%s)" % pos_key
+			elif game.pos_owner!=i+1: hint="POS in use by P%d" % game.pos_owner
 		# All required materials remain readable rather than clipping late recipes.
 		draw_wrapped(at+Vector2(8,28),hint,442,MUTED,10,2)
 
@@ -1062,7 +1088,6 @@ var queued_choices: Dictionary={}
 
 func draw_pos():
 	var owner=game.pos_owner
-	if game.pilot: draw_pos_recipes()
 	panel(Rect2(112,144,520,274),AMBER)
 	text(Vector2(128,169),"P%d / POS terminal" % owner,AMBER)
 	text(Vector2(128,190),"Cash $%d" % game.cash,MUTED)
@@ -1083,18 +1108,113 @@ func draw_pos():
 		var row=i
 		button(Rect2(128,207+i*29,204,24),labels[i],func():pos_row=row; pos_confirm(),RED if i==end_row else CREAM,pos_row==i)
 
-func draw_pos_recipes():
-	# Recipes for tonight's menu, readable at the POS during service (T19).
-	panel(Rect2(640,144,304,274),AMBER)
-	text(Vector2(656,169),"Recipes tonight",AMBER)
-	var y=190
-	for drink in game.menu:
-		var entry=game.MENU[drink]
-		var parts=[]
-		for k in entry.recipe: parts.append(("%d " % entry.recipe[k] if int(entry.recipe[k])>1 else "")+game.ingredient_name(k))
-		text(Vector2(656,y),entry.name+("  (shaker)" if entry.get("mixing","")=="shake" else ""),CREAM,11)
-		y+=13+draw_wrapped(Vector2(656,y+13),", ".join(parts),280,MUTED,9,2)
-		if y>404: break
+func recipe_book_available() -> bool:
+	return started and game.pilot and (game.phase=="planning" or game.active())
+
+func close_recipe_book():
+	if recipe_book_tween: recipe_book_tween.kill()
+	recipe_book_page=-1
+	recipe_book_turn=1.0
+	queue_redraw()
+
+func turn_recipe_page(page: int):
+	if not recipe_book_available() or paused or not focused: return
+	if page<0 or page>=game.unlocked_drinks().size() or page==recipe_book_page: return
+	if recipe_book_tween: recipe_book_tween.kill()
+	diary=false
+	recipe_book_previous=recipe_book_page
+	recipe_book_page=page
+	recipe_book_turn=1.0 if reduced_motion else 0.0
+	if not reduced_motion:
+		recipe_book_tween=create_tween()
+		recipe_book_tween.tween_property(self,"recipe_book_turn",1.0,0.30)
+	queue_redraw()
+
+func draw_recipe_book_button():
+	var rect=Rect2(910,9,38,30)
+	art.button_base(self,rect,true)
+	var spine=Vector2(929,29)
+	for side in [-1,1]:
+		var leaf=PackedVector2Array([spine+Vector2(0,-12),spine+Vector2(side*9,-15),spine+Vector2(side*9,-3),spine])
+		draw_colored_polygon(leaf,BOOK_PAPER)
+		leaf.append(leaf[0])
+		draw_polyline(leaf,BOOK_INK,1.5,true)
+		draw_line(spine+Vector2(side*3,-8),spine+Vector2(side*7,-10),BOOK_INK,1,true)
+	if rect.has_point(get_global_mouse_position()):
+		draw_rect(Rect2(805,45,143,24),INK)
+		text(Vector2(815,61),"Recipe book",CREAM)
+	buttons.append({"rect":rect,"label":"Recipe book","action":func():turn_recipe_page(0)})
+
+func recipe_book_steps(drink: String) -> Array:
+	var shaken=game.MENU[drink].mixing=="shake"
+	var garnish=recipe_portions(game.stage_ingredients(drink,6))
+	var steps=["Take a glass at Glasses. Add ice at Ice."]
+	if shaken:
+		steps.append("Set the iced glass on the workbench. Pick up the shaker.")
+		steps.append("Add the mix ingredients to the shaker.")
+		steps.append("Shake %d times, then interact with the glass to pour." % game.SHAKES_REQUIRED)
+		steps.append("Put the shaker down and pick up the glass.")
+	else:
+		steps.append("Add the mix ingredients directly to the iced glass at their shelves.")
+	if not garnish.is_empty(): steps.append("Hold the glass and add the finishing ingredients.")
+	steps.append("Serve the finished drink to the guest.")
+	return steps
+
+func draw_recipe_book():
+	var drinks=game.unlocked_drinks()
+	var shown_page=recipe_book_previous if recipe_book_previous>=0 and recipe_book_turn<0.5 else recipe_book_page
+	var drink=drinks[shown_page]
+	var entry=game.MENU[drink]
+	draw_rect(Rect2(0,43,960,497),Color(0.12,0.05,0.10,0.65))
+	art.rounded(self,Rect2(103,76,754,398),PANEL,WOOD,10)
+	draw_rect(Rect2(115,85,730,372),Color("c59b74"))
+	draw_rect(Rect2(117,82,726,369),BOOK_PAPER)
+	draw_rect(Rect2(474,82,12,369),Color("dbbc95"))
+	draw_line(Vector2(480,84),Vector2(480,449),Color("bd956f"),1)
+	var accent=Color("894c54")
+	var y=113.0
+	text(Vector2(144,y),"Recipe book",accent,13)
+	y+=39
+	text(Vector2(144,y),entry.name,BOOK_INK,26)
+	y+=28
+	text(Vector2(144,y),"Shaken" if entry.mixing=="shake" else "Built in the glass",accent,13)
+	y+=35
+	text(Vector2(144,y),"Mix ingredients",BOOK_INK,15)
+	for ingredient in recipe_portions(game.stage_ingredients(drink,3)):
+		y+=22
+		text(Vector2(144,y),ingredient,BOOK_INK,13)
+	var garnish=recipe_portions(game.stage_ingredients(drink,6))
+	if not garnish.is_empty():
+		y+=31
+		text(Vector2(144,y),"Finish",BOOK_INK,15)
+		for ingredient in garnish:
+			y+=22
+			text(Vector2(144,y),ingredient,BOOK_INK,13)
+	text(Vector2(510,120),"Preparation",BOOK_INK,20)
+	y=151
+	var steps=recipe_book_steps(drink)
+	for i in range(steps.size()):
+		text(Vector2(510,y),str(i+1),accent,13)
+		y+=draw_wrapped(Vector2(532,y),steps[i],281,BOOK_INK,13,3)+8
+	text(Vector2(510,399),"Take / place / pour / serve   E · Enter · A",accent,11)
+	text(Vector2(510,417),"Add   R · Right Shift · X     Shake   Q · / · B",accent,11)
+	if recipe_book_turn<1.0: draw_recipe_book_turn()
+	text(Vector2(449,444),"%d / %d" % [recipe_book_page+1,drinks.size()],BOOK_INK,12)
+	button(Rect2(126,427,100,27),"Previous",func():turn_recipe_page(recipe_book_page-1),CREAM,false,recipe_book_page==0)
+	button(Rect2(734,427,100,27),"Next",func():turn_recipe_page(recipe_book_page+1),CREAM,false,recipe_book_page==drinks.size()-1)
+	button(Rect2(763,48,87,25),"Close book",close_recipe_book)
+
+func draw_recipe_book_turn():
+	var opening=recipe_book_previous<0
+	var direction=1.0 if recipe_book_page>=recipe_book_previous else -1.0
+	var width=cos(recipe_book_turn*PI)*direction*360.0
+	if absf(width)<1.0: return
+	var lift=sin(recipe_book_turn*PI)*12.0
+	var leaf=PackedVector2Array([Vector2(480,82),Vector2(480+width,82-lift),Vector2(480+width,451-lift),Vector2(480,451)])
+	var color=PANEL if opening and recipe_book_turn<0.5 else Color("ead3ab")
+	draw_colored_polygon(leaf,color)
+	leaf.append(leaf[0])
+	draw_polyline(leaf,WOOD,1.0,true)
 
 func menu_preset_label(index: int) -> String:
 	if not game.pilot: return ["Gin + water","Whiskey + water","All three drinks"][index]
