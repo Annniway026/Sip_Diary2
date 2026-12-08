@@ -2,14 +2,20 @@
 
 **A two-player cooperative bar-management game.** You and a friend run a bar for one week: plan the menu and stock together, talk to returning customers, prepare and pass drinks under clock and patience pressure, and use what regulars remember about your service to decide what to serve next.
 
-## G2/G3 submission index — November 30, 2026
+## Current progress and Gate 4 — December 8, 2026
+
+Committed baseline: **godot-0.5.0 / schema 22**, game commit `0e6fbbc`, HEAD `e077b45`. The working tree also contains uncommitted T19 dialogue-tag/clue-order, recipe-book and preview changes; they are not an identified Gold release. See [current status](docs/status/SUBMISSION-STATUS.md), [tracker](docs/status/PRODUCTION-TRACKER.md) and [Gate 4 requirements/checklist](docs/status/G4-RELEASE-CHECKLIST.md).
+
+Revised assignment schedule (America/New_York): **Alpha December 10; Beta December 12; Gate 4 review December 14; post December 14, 11:59 p.m.; three replies December 17, 12:00 p.m.** Instructor decision is due by December 15 in the repository's "Gate decisions" issue. Gold recording, tagged candidate, release playtest, role-chain/revision evidence, final documents and release acceptance remain incomplete. The checklist indexes all eight required post links and their gaps.
+
+## Historical G2/G3 submission index — November 30, 2026
 
 Current build: **`godot-0.5.0`, schema 22** on `main` (December 1). The G2/G3 recording and evidence used **`godot-0.3.0`, schema 21**, game source checkpoint **`d0cf4f7`**. The review package is incomplete; **[SUBMISSION-STATUS.md](docs/status/SUBMISSION-STATUS.md)** is the single status table (current evidence and what is still missing).
 
 | Submission item | Where it lives |
 | --- | --- |
 | 3–5 minute played recording | [G2/G3 recording (Google Drive)](https://drive.google.com/file/d/1Oc2fPLxuyWskakBLH9-psWZ0rdyW1R_n/view?usp=sharing) |
-| Graded repository | `columbia-university-ai-games/final-annniway026` (private course repo; the game is at the repository root). Each gate grades the last push to `main` before that gate's recording deadline |
+| Graded repository | `columbia-university-ai-games/final-annniway026` (private course repo; the game is at the repository root). For Gate 4, the graded revision is the last push to `main` before December 14, 2026, 11:59 p.m. America/New_York (the post deadline) |
 | Update GDD / Configuration (dated "Changes since G1" at top) | [GDD](docs/gdd/INITIAL-GDD.md) · [Configuration](docs/gdd/INITIAL-CONFIGURATION.md) |
 | Coverage map | [dev-agent-history/coverage-map.md](dev-agent-history/coverage-map.md) |
 | Starter agents and origin | [Team guide](dev-agent-history/README.md) · [manifest](dev-agent-history/manifest.json) · [implementation](dev-agent-history/implementation.md) / [reviewer](dev-agent-history/reviewer.md) · [provenance](dev-agent-history/starter-agent-contracts.md) |
@@ -23,9 +29,9 @@ Current build: **`godot-0.5.0`, schema 22** on `main` (December 1). The G2/G3 re
 | Weekly PPP | [production/PPP-2026-11-30.md](production/PPP-2026-11-30.md) |
 | Risk register | [RISK-REGISTER.md](docs/status/RISK-REGISTER.md) |
 | Decision framing and post checklist | [G2-G3-REVIEW.md](docs/status/G2-G3-REVIEW.md) |
-| Planned scope revision (T19, not implemented) | [design/DRINK-DISCOVERY-SPEC.md](design/DRINK-DISCOVERY-SPEC.md) |
+| T19 design (core implemented; local refinements in progress) | [design/DRINK-DISCOVERY-SPEC.md](design/DRINK-DISCOVERY-SPEC.md) |
 
-Milestones: review November 30; gate decisions December 1; Alpha December 2; Beta December 4; Gold recording December 5. No instructor approval is inferred.
+Historical milestones above are retained as G2/G3 evidence. The revised Gate 4 schedule is listed at the top; no instructor approval is inferred.
 
 ## Run the game
 
@@ -93,4 +99,4 @@ Read classmates' repositories on GitHub. Keep their tools and your coding assist
 
 ## Handing in
 
-Your last push to `main` before each recording deadline is what the course reviews. Gate decisions appear in the "Gate decisions" issue.
+For Gate 4, the course reviews your last push to `main` before the post deadline: December 14, 2026, 11:59 p.m. America/New_York. Tag the proposed Gold commit `gold`; approval applies to that build. Gate decisions appear in the "Gate decisions" issue.

@@ -1,6 +1,22 @@
 # SipDiary 2 — Submission status
 
-Updated December 1, 2026 (America/New_York). **Single source of truth for G2/G3 evidence status.** [G2-G3-REVIEW.md](G2-G3-REVIEW.md) holds the decision framing, recording outline and post checklist; [README](../../README.md) indexes where each item lives. Historical reports retain their tested snapshots. The G2/G3 package is incomplete; no instructor gate decision is recorded.
+Updated December 8, 2026 (America/New_York). **Current progress and historical G2/G3 evidence status.** [G2-G3-REVIEW.md](G2-G3-REVIEW.md) holds the decision framing, recording outline and post checklist; [README](../../README.md) indexes where each item lives. Historical reports retain their tested snapshots. The G2/G3 package is incomplete; no instructor gate decision is recorded.
+
+## December 8 current progress / Gate 4
+
+Revised assignment supplied by the creator: Alpha **December 10**, Beta **December 12**, Gate 4 class review **December 14**, post **December 14 at 11:59 p.m.**, replies **December 17 at 12:00 p.m.**, all America/New_York. Decision expected by December 15 in the gate issue. This supersedes the old working dates below. [Full Gate 4 requirements, recording and eight-link gap checklist](G4-RELEASE-CHECKLIST.md).
+
+Committed baseline remains `godot-0.5.0` / schema 22 (`0e6fbbc`; HEAD `e077b45`). Existing uncommitted work changes dialogue tags and clue progression (flavor → strength → base; alcohol-free request first; stop asking after naming), recipe-book UI, ingredient layout and synchronized design preview/catalog tooling. These changes are development work, not a tagged or approved Gold release; preserve the working tree. T18/T19 core implementation is complete on the committed baseline; human/device acceptance, PT-01 retest and player-Agent workload tuning remain open.
+
+G4 completion is not established: no candidate-specific Gold recording/tag/deployment, post-Alpha release playtest with two distinct external players across G2–G4, qualifying three-role/two-handoff chain plus evidence-based agent revision commit, Final GDD/configuration, candidate live/CI results or creator-accepted defects list is recorded here. Historical live and G2/G3 records below retain their original build/configuration boundaries.
+
+## Offline verification — December 8
+
+Current dirty working tree, based on HEAD `e077b45`; this is local verification, not candidate CI or independent release acceptance.
+
+- `pwsh -File tools/test-godot.ps1`: Godot 4.5.2; domain **478 checks / 0 failures**, UI **104 checks / 0 failures** (synthetic input), pressure **21 checks / 0 failures**. Standard, Pilot recommendation and Pilot guess automated weeks each completed with 21 payments and Successful week (cash 140 / 161 / 176).
+- `node --test design/drink-discovery-preview.test.mjs`: **5 tests passed, 0 failed** (catalog tags/synchronization, clue order, named-drink ask refusal, alcohol-free clues and strength filtering).
+- Omitted: live customer calls, physical keyboard/gamepad/two-human acceptance, external playtests, remote candidate CI, browser deployment, clean-checkout/package release run and Gold recording. Offline passes do not establish these.
 
 ## Current build
 
@@ -25,9 +41,9 @@ Updated December 1, 2026 (America/New_York). **Single source of truth for G2/G3 
 | Scope lock and tracker | [Updated tasks, acceptance and fallbacks](PRODUCTION-TRACKER.md), native target and current menu recorded | Remaining human capacity, gate decision and accepted baseline; no Final scope claimed |
 | Role coverage, PPP, risks | [Coverage](../../dev-agent-history/coverage-map.md), [November 30 PPP](../../production/PPP-2026-11-30.md), [risks](RISK-REGISTER.md) and executed [H001 handoff](../../dev-agent-history/handoffs/H001-pressure-review.md) are recorded | Refresh production evidence as human testing, remote CI and release validation are completed |
 | Recording | [3–5 minute played recording](https://drive.google.com/file/d/1Oc2fPLxuyWskakBLH9-psWZ0rdyW1R_n/view?usp=sharing) completed and posted (creator, December 1) | — |
-| Correct repository and revision | Confirmed by the creator December 1: graded repository is the private `columbia-university-ai-games/final-annniway026` (git remote `course`), with the game at the repository root alongside the course team tooling (restructured December 1; previously under `SipDiary2/`). Each gate grades the last push to `main` before that gate's recording deadline; force-pushes to `main` are blocked. The personal `Annniway026/Sip_Diary2` repository mirrors the same `main` | Push each gate candidate to course `main` before its deadline |
+| Correct repository and revision | Confirmed by the creator December 1: graded repository is the private `columbia-university-ai-games/final-annniway026` (git remote `course`), with the game at the repository root alongside the course team tooling (restructured December 1; previously under `SipDiary2/`). For Gate 4, the graded revision is the last push to `main` before December 14, 2026, 11:59 p.m. America/New_York (the post deadline); force-pushes to `main` are blocked. The personal `Annniway026/Sip_Diary2` repository mirrors the same `main` | Push each gate candidate to course `main` before its deadline |
 | Braintrust replies (separately graded) | Three replies completed (creator, December 1) | — |
 
 **Next priorities.** The G2/G3 recording, Braintrust replies and repository confirmation are done. Read the G2/G3 decisions in the repository's "Gate decisions" issue, verify the course root CI run, act on/retest PT-01 findings and run the matched budgeted model evaluation. H001 creator acceptance is already recorded. G3 feasibility still depends on remaining capacity and the agreed scope.
 
-Review November 30; separate G2/G3 decisions expected by December 1; Alpha December 2; Beta December 4; Gold recording December 5. Local review/configuration is not remote execution or gate approval.
+Historical schedule: review November 30; separate G2/G3 decisions expected by December 1. The December 8 revision above replaces the former Alpha/Beta/Gold working dates. Local review/configuration is not remote execution or gate approval.

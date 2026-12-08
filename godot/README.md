@@ -42,17 +42,25 @@ Personality Pilot opens each day with illustrated recipe cards for the new drink
 
 `data/drinks/menu.json` retains the provenance for six imported IBA recipes and defines game portions for all eight drinks. The tutorial reads its ingredient quantities from the same recipe and finishing rules as service. Shake, stir and build share the workbench Use interaction. Mojito uses one mint portion in the drink and one at finishing.
 
+### Dialogue tags and future customer-model input
+
+Each entry under `drinks` in `data/drinks/menu.json` contains `dialogueTags`. `flavors` is an array of canonical flavor IDs, `strength` is `light`, `medium`, `strong` or `alcohol-free`, and `baseSpirit` is an ingredient ID or `none` for an alcohol-free drink. Strength is an authored game category. `alcoholFree` is the flag used for hard restrictions. Keep it consistent with `strength` and `baseSpirit` when adding a drink. Run `node tools/sync-drink-discovery-menu.mjs` from the repository root after a catalog edit to update the standalone preview.
+
+For future T19 customer-model dialogue, use `clue_pool()` in `scripts/game.gd` to get the candidate clues from the catalog, then apply the engine's turn rules before creating the model input. Pass only the clue IDs and values permitted for that turn, plus approved persona context. Include a drink name only when the engine permits a name clue. Validate the returned clue ID and wording against the allowed facts, and use a scripted line if either fails validation. T19 currently uses scripted lines.
+
 Each day starts with all unlocked drinks on the menu. From Day 2 onward, planning and the POS can narrow the menu to the starter pair or the newest drink plus water. POS changes apply to future arrivals. P1 V/C and P2 I/O (or Numpad 0 for next, gamepad Y) cycle currently unlocked materials independently. E/Enter/A adds one selected portion at INGREDIENTS, then finishing materials at the workbench. The contextual bottom hints show the selected material, stock and remaining required portions. A partial cup keeps its materials through placement and handoffs.
 
 ## Controls
 
-Guess-the-drink ordering (T19, Pilot default since `godot-0.5.0`): guests do not name their drink. At a seat, **E** greets and the guest gives a keyword clue (flavour, base spirit, strength or method); then **E = "Got it"** takes the order, **R = "Could you tell me more?"** reveals one more clue (at most 3 asks, each costs 10 s of that guest's patience). The ticket shows only the clues. Mix whatever you think they want — any unlocked ingredient can go in — and serve it with E:
+Guess-the-drink ordering (T19, Pilot default since `godot-0.5.0`): at a seat, **E** greets and **E = "Got it"** takes the order. **R = "Could you tell me more?"** reveals one more clue, up to 3 times at 10 s of patience per ask. Cocktail clues progress through flavour, strength and base spirit. Alcohol-free guests say they want an alcohol-free drink first, then describe the flavour if asked. The ask button disappears when a guest names the drink. The ticket shows the facts the guest has already said. Mix whatever you think they want and serve it with E.
 
 - **Exact** (the guest's hidden drink): price plus a tip of up to 20% of the price, proportional to the guest's remaining patience; each garnish mistake lowers the tip.
 - **Close** (another menu drink that fits every clue they gave): price, no tip; the guest says what they really wanted.
 - **Wrong** (contradicts a clue, or matches no recipe): handed back. Pour it out at the sink (E) and make a new one; the order then earns no tip.
 
-Tonight's recipes are shown at the POS during service. Rule values live in `data/rules/ordering.json`. The earlier recommendation flow (used for the P08/HPAIR evidence) remains available with `--ordering=recommend`; Standard is unchanged. Design: [DRINK-DISCOVERY-SPEC.md](../design/DRINK-DISCOVERY-SPEC.md).
+Click the book icon at the top right during planning or service to browse unlocked recipes. Each spread covers one drink, with portions on the left and preparation on the right. Use Previous/Next or Page Up/Page Down to turn pages, and Close book or Esc to return. The shift clock continues while the book is open.
+
+Rule values live in `data/rules/ordering.json`. The earlier recommendation flow (used for the P08/HPAIR evidence) remains available with `--ordering=recommend`; Standard is unchanged. Design: [DRINK-DISCOVERY-SPEC.md](../design/DRINK-DISCOVERY-SPEC.md).
 
 Pilot controls (T18 + T19). Three action keys:
 

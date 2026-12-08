@@ -1,6 +1,21 @@
 # SipDiary 2 — Updated Risk Register
 
-Updated December 1, 2026 (R07 course CI passing, R08 repository confirmed; PT-01 added November 30), America/New_York. Owner: creator / Producer. Impact/likelihood Low/Medium/High are documentation-audit judgments, not instructor decisions. [Current evidence status](SUBMISSION-STATUS.md).
+Updated December 8, 2026 (release gaps added; historical risk evidence retained), America/New_York. Owner: creator / Producer. Impact/likelihood Low/Medium/High are documentation-audit judgments, not instructor decisions. [Current evidence status](SUBMISSION-STATUS.md).
+
+## December 8 release update
+
+Revised assignment: Alpha December 10, Beta December 12, G4 review December 14, post December 14 at 11:59 p.m., replies December 17 at noon (America/New_York). Source: creator-supplied assignment, December 8. [G4 checklist](G4-RELEASE-CHECKLIST.md). Earlier dated evidence below is historical; no rating is lowered by the extension.
+
+| Risk | Current exposure | Owner / next check |
+| --- | --- | --- |
+| R05 release playtest | Only PT-01's one external player is recorded; G4 needs two distinct external players across G2–G4 and a release session after Alpha/before recording, with triage and one verified fix. | Creator / recruit second player and record revised-encounter retest and release evidence |
+| R06 release role chain | Existing Tech→QA→student handoffs do not by themselves establish the required three-role chain, decisions and agent revision commit from evidence. | Creator / production-release chain, origin notes and revision evidence before capture |
+| R07/R08 candidate identity | Historical course CI is on `c9df789`; working tree has uncommitted T19 changes, with no Gold candidate acceptance recorded here. | Creator, QA / candidate SHA, CI, tagged-build recording and release instructions before post |
+| R09 capacity | New schedule adds time; remaining hours/estimates still unknown. G4 evidence work remains substantial. | Creator / re-estimate against Dec 10/12/14 milestones |
+| R12 browser/release readiness | Only Windows export preset inspected; no playable Gold browser link or verified browser limitation is recorded. Frozen Web reference/preview is not Gold. | Creator, release / determine browser feasibility, then deployment or precise explanation and recording |
+| R13 release disclosures | Final GDD/configuration, current live evaluation, forced-fallback recording and creator-accepted defects list incomplete. | Creator / candidate-specific evidence before recording/post |
+
+R12/R13 are open release gaps, not invented runtime defects. Existing risk ratings below retain their dated evidence. No defects have been accepted for shipment by this update.
 
 ## Six-dimension profile since G1
 
@@ -11,7 +26,7 @@ Updated December 1, 2026 (R07 course CI passing, R08 repository confirmed; PT-01
 | Technology | High / High | P08 recorded independent 377/85/21 checks and current course-copy local run pass; ten real model replies establish integration. Physical input, formal live history/failure suite, course remote CI and distribution remain unverified. |
 | Team | High / Medium | Changed November 30: tailored pair, actual independent H001 route and creator acceptance now recorded. Execution uncertainty is reduced, but one creator still integrates, actual hours are unknown, and root course-format integration is open. [H001](../../dev-agent-history/handoffs/H001-pressure-review.md). |
 | Genre / Mechanics | High / High | PT-01 observes low pressure/teammate dominance in coached Human/Agent play; two-human cooperation and customer-model value remain unverified. |
-| Timeline | High / High | Nov 30 review / Dec 5 Gold are known; evidence/capture/main checks remain and actual available hours are unknown. Old 22h + 6h figure needs recalculation. |
+| Timeline | High / High | Revised Dec 10 Alpha / Dec 12 Beta / Dec 14 G4 post are known; evidence/capture/main checks remain and actual available hours are unknown. Old 22h + 6h figure needs recalculation. |
 
 ## Tracked risks
 
@@ -26,7 +41,7 @@ Updated December 1, 2026 (R07 course CI passing, R08 repository confirmed; PT-01
 | R07: local/personal CI mistaken for course CI | **Reduced Dec 1.** Course repository Actions passed on `c9df789`: Final #5, Native Godot checks #1, Deterministic tests #1; earlier failed runs (Final #1, #3) retained. Course team tests pass 111/0 on Linux; the Windows-only 1 failure/6 errors are local tooling issues. | H / L | Publishing, QA | Keep every gate push to course `main` green; retain failures and logs | Open; recheck each gate push |
 | R08: wrong graded revision | **Reduced Dec 1.** Creator confirmed `columbia-university-ai-games/final-annniway026`; each gate grades the last push to `main` before its recording deadline. On December 1 the course repository was restructured so the game is at the root and both repositories share the same `main`. Remaining exposure: each gate candidate must be pushed to course `main` before its deadline | H / M | Producer, Publishing | Push each gate candidate to course `main` and record its SHA; F09 if access fails | Open; before each gate push |
 | R09: capacity insufficient | Earlier plan estimated 22h + 6h reserve; completed work makes it stale; actual human hours unknown | H / H | Producer | Re-estimate remaining tasks; freeze systems, retain completed unlocks; F01–F03/F10 when triggered | Open; scope lock / Dec 1 |
-| R10: asset release evidence incomplete | Hand-drawn art, fonts, Suno music and five Pixabay recordings integrated; exact permitted-use records still incomplete | M / M | Art, Audio, Publishing | Review retained files/licenses; replace unresolved external media by Beta | Open; Dec 4 |
+| R10: asset release evidence incomplete | Hand-drawn art, fonts, Suno music and five Pixabay recordings integrated; exact permitted-use records still incomplete | M / M | Art, Audio, Publishing | Review retained files/licenses; replace unresolved external media by Beta | Open; Dec 12 (revised Beta) |
 | R11: currency/accounting drift | Whole-dollar engine ledger and duplicate payment/rent regressions pass; archived cents proposal not used | H / L | Tech Lead, QA | Keep one unit and invariants; reopen before a currency/tip rule change | Low likelihood retained; any rule change |
 
 ## November 30 interpretation
@@ -37,4 +52,4 @@ Original November 28 G1-risk narrative was superseded by this evidence-based upd
 
 ## November30 dialogue-scope reflection
 
-[HPAIR-02](../../evidence/AVA-HISTORY-PAIR-2026-11-30.md) provides a new mechanism risk: immediate model acceptance skips the scripted explicit recall interaction. Creator selects/refines discovery replacement T19 to preserve player inference, but it adds unestimated implementation/retest work before Dec5. Genre/Mechanics and Timeline remain High for these concrete reasons; no rating lowered for the planned fix. [Scope/fallback F11](PRODUCTION-TRACKER.md#november-30-scope-revision--hpair-02-reflection). No proven human harm/benefit or completed redesign is inferred.
+[HPAIR-02](../../evidence/AVA-HISTORY-PAIR-2026-11-30.md) provides a new mechanism risk: immediate model acceptance skips the scripted explicit recall interaction. Creator selects/refines discovery replacement T19 to preserve player inference, but it adds unestimated implementation/retest work before the revised Dec 14 post. Genre/Mechanics and Timeline remain High for these concrete reasons; no rating lowered for the planned fix. [Scope/fallback F11](PRODUCTION-TRACKER.md#november-30-scope-revision--hpair-02-reflection). No proven human harm/benefit or completed redesign is inferred.
