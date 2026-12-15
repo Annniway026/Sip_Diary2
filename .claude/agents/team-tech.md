@@ -1,6 +1,6 @@
 ---
 name: team-tech
-description: "Implements SipDiary 2 native Godot systems while preserving engine-owned deadlines, stock, ownership, payments and service history. Current phase: G3 Production."
+description: "Implements SipDiary 2 native Godot systems while preserving engine-owned deadlines, stock, ownership, payments and service history. Current phase: Production, integration, testing, and release preparation."
 tools: "Read, Grep, Glob, Edit, Write, Bash"
 ---
 

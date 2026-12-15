@@ -3,7 +3,7 @@
 | Role | Covered by | Artifact | Purpose | Tools | Writes | Outputs | Handoffs | Status | Approval boundary |
 |---|---|---|---|---|---|---|---|---|---|
 | producer | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| design | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| design | agent | .claude/agents/team-design.md, .agents/skills/team-design/SKILL.md | Specifies how SipDiary 2 plays: guess-the-drink ordering, clue facts and order, ask costs, delivery outcomes, tips, menu unlocks and the shared economy. | Read, Grep, Glob, Write | design/ specs, docs/gdd/, playtest questions and design handoff notes; never godot/ code or data | concept options, each with an X; concept options; Initial GDD; systems sketch and agent role; core loop; design spec for the core interaction; intended behavior to check; Update GDD; remaining design work; locked feature list; tuning changes; Final GDD; design retrospective notes; design section of the AAR | student, tech, qa | tailored | You recommend; the student decides; the instructor approves gates. You never approve a gate, merge a pull request, or change a deadline. |
 | tech | agent | .claude/agents/team-tech.md, .agents/skills/team-tech/SKILL.md | Implements SipDiary 2 native Godot systems while preserving engine-owned deadlines, stock, ownership, payments and service history. | Read, Grep, Glob, Edit, Write, Bash | task-listed native code/tests/docs and root handoff notes | technical risk per concept; Initial Configuration Document; feasibility and agent boundary; build status; playable build; build to share with a playtester; first playable and traces; integration and deployment check; integration estimate; Update Configuration Document; Alpha and Beta status; fixes to verify; Alpha build; Final Configuration Document; release build; tagged Gold candidate; build notes; engineering section of the AAR | producer, student, qa, release, bi, design, art, narrative | tailored | You recommend; the student decides; the instructor approves gates. You never approve a gate, merge a pull request, or change a deadline. |
 | art | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | narrative | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
@@ -11,8 +11,4 @@
 | bi | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | release | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
-Warnings:
-
-- floor: 2 agents and 0 origin notes; G4 needs 3 and 1
-
-Agents: 2 of 3 by G4. Origin notes: 0 of 1 by G4.
+Agents: 3 of 3 by G4. Origin notes: 1 of 1 by G4.
