@@ -34,7 +34,7 @@
       "frames": [
         {
           "name": "whiskey",
-          "label": "威士忌瓶",
+          "label": "Whiskey bottle",
           "rect": {
             "x": 102,
             "y": 41,
@@ -48,7 +48,7 @@
         },
         {
           "name": "gin",
-          "label": "金酒瓶",
+          "label": "Gin bottle",
           "rect": {
             "x": 411,
             "y": 28,
@@ -62,7 +62,7 @@
         },
         {
           "name": "tonic",
-          "label": "汤力水瓶",
+          "label": "Tonic water bottle",
           "rect": {
             "x": 726,
             "y": 47,
@@ -76,7 +76,7 @@
         },
         {
           "name": "soda",
-          "label": "苏打水瓶",
+          "label": "Soda water bottle",
           "rect": {
             "x": 1031,
             "y": 84,
@@ -90,7 +90,7 @@
         },
         {
           "name": "highball-glass",
-          "label": "高球杯",
+          "label": "Highball glass",
           "rect": {
             "x": 104,
             "y": 366,
@@ -104,7 +104,7 @@
         },
         {
           "name": "rocks-glass",
-          "label": "古典杯",
+          "label": "Old fashioned glass",
           "rect": {
             "x": 382,
             "y": 402,
@@ -118,7 +118,7 @@
         },
         {
           "name": "martini-glass",
-          "label": "马天尼杯",
+          "label": "Martini glass",
           "rect": {
             "x": 685,
             "y": 369,
@@ -132,7 +132,7 @@
         },
         {
           "name": "coupe-glass",
-          "label": "碟形杯",
+          "label": "Coupe glass",
           "rect": {
             "x": 1002,
             "y": 381,
@@ -146,7 +146,7 @@
         },
         {
           "name": "shaker",
-          "label": "雪克壶",
+          "label": "Shaker",
           "rect": {
             "x": 93,
             "y": 650,
@@ -160,7 +160,7 @@
         },
         {
           "name": "ice-scoop",
-          "label": "冰铲",
+          "label": "Ice scoop",
           "rect": {
             "x": 385,
             "y": 668,
@@ -174,7 +174,7 @@
         },
         {
           "name": "bar-spoon",
-          "label": "吧勺",
+          "label": "Bar spoon",
           "rect": {
             "x": 741,
             "y": 649,
@@ -188,7 +188,7 @@
         },
         {
           "name": "ice-tongs",
-          "label": "冰夹",
+          "label": "Ice tongs",
           "rect": {
             "x": 1033,
             "y": 650,
@@ -202,7 +202,7 @@
         },
         {
           "name": "ice-cube",
-          "label": "单块冰",
+          "label": "Single ice cube",
           "rect": {
             "x": 96,
             "y": 1031,
@@ -216,7 +216,7 @@
         },
         {
           "name": "lime-wedge",
-          "label": "青柠角",
+          "label": "Lime wedge",
           "rect": {
             "x": 373,
             "y": 1034,
@@ -230,7 +230,7 @@
         },
         {
           "name": "lemon-wheel",
-          "label": "柠檬片",
+          "label": "Lemon slice",
           "rect": {
             "x": 683,
             "y": 1008,
@@ -244,7 +244,7 @@
         },
         {
           "name": "tool-stand",
-          "label": "空工具架",
+          "label": "Empty tool rack",
           "rect": {
             "x": 964,
             "y": 976,
@@ -268,7 +268,7 @@
       "frames": [
         {
           "name": "lemon-tub",
-          "label": "柠檬盒",
+          "label": "Lemon box",
           "rect": {
             "x": 43,
             "y": 66,
@@ -282,7 +282,7 @@
         },
         {
           "name": "lime-tub",
-          "label": "青柠盒",
+          "label": "Lime box",
           "rect": {
             "x": 405,
             "y": 66,
@@ -296,7 +296,7 @@
         },
         {
           "name": "orange-tub",
-          "label": "橙片盒",
+          "label": "Orange slice box",
           "rect": {
             "x": 766,
             "y": 66,
@@ -310,7 +310,7 @@
         },
         {
           "name": "cherry-tub",
-          "label": "樱桃盒",
+          "label": "Cherry box",
           "rect": {
             "x": 1129,
             "y": 66,
@@ -324,7 +324,7 @@
         },
         {
           "name": "mint-tub",
-          "label": "薄荷盒",
+          "label": "Mint box",
           "rect": {
             "x": 43,
             "y": 428,
@@ -338,7 +338,7 @@
         },
         {
           "name": "olive-tub",
-          "label": "橄榄盒",
+          "label": "Olive box",
           "rect": {
             "x": 405,
             "y": 428,
@@ -352,7 +352,7 @@
         },
         {
           "name": "cash-register",
-          "label": "收银机",
+          "label": "Cash register",
           "rect": {
             "x": 745,
             "y": 403,
@@ -366,7 +366,7 @@
         },
         {
           "name": "menu-stack",
-          "label": "酒单叠",
+          "label": "Stack of drinks menus",
           "rect": {
             "x": 1111,
             "y": 453,
@@ -380,7 +380,7 @@
         },
         {
           "name": "chair-back",
-          "label": "前排椅背",
+          "label": "Front-row chair back",
           "rect": {
             "x": 12,
             "y": 789,
@@ -394,7 +394,7 @@
         },
         {
           "name": "ice-pile",
-          "label": "冰堆",
+          "label": "Ice pile",
           "rect": {
             "x": 380,
             "y": 831,
@@ -408,7 +408,7 @@
         },
         {
           "name": "round-bottle",
-          "label": "圆形装饰酒瓶",
+          "label": "Round decorative bottle",
           "rect": {
             "x": 799,
             "y": 761,
@@ -422,7 +422,7 @@
         },
         {
           "name": "blue-bottle",
-          "label": "蓝色装饰酒瓶",
+          "label": "Blue decorative bottle",
           "rect": {
             "x": 1183,
             "y": 772,

@@ -1,25 +1,25 @@
-# 酒吧场景素材分层包
+# Layered asset pack for the bar scenes
 
-打开 index.html 查看所有素材。页面可双击使用，不依赖网络或构建。
+Open index.html to see all the assets. The page works by double-clicking it and needs no network or build step.
 
-本包使用内置 image_gen 对两张扁平参考图做辅助抠图、重建与背景补绘。它不是恢复出的 PSD，也不是逐像素无损提取：遮挡部分、玻璃透明度、物件轮廓与颜色可能与原图略有差异。原图保留在 references 便于对照。
+This pack used the built-in image_gen to help cut out, rebuild and repaint the backgrounds of two flat reference images. It is not a recovered PSD and not a lossless pixel-by-pixel extraction: hidden areas, glass transparency, object outlines and colours may differ slightly from the originals. The originals are kept in references for comparison.
 
-内容：
+Contents:
 
-- backgrounds/prep-clean.png：制作台底图，1774×887。可移动瓶、杯、工具、装饰盒、冰块移除后补绘；水池、水龙头、植物与柜体保留。
-- backgrounds/lounge-clean.png：点单区底图，1671×941。移除近景三把椅背、收银机与酒单；远景固定家具和灯光保留。
-- layers/lounge-counter.png：1671×941 透明前景遮挡层，画布与点单区一致。
-- atlases/prep-tools.png + .plist：16 个独立 SpriteFrame；四种瓶、四种杯、雪克壶、冰铲、吧勺、冰夹、单块冰、青柠、柠檬、空架。
-- atlases/garnish-and-lounge.png + .plist：12 个 SpriteFrame；六种装饰盒、收银机、酒单、椅背、冰堆及两种装饰瓶。
-- manifest.json：全部图集切片的整数像素矩形。原点在左上角，按 alpha 轮廓定位并保留 10px 透明留白，原 PNG 像素未改写。
-- prompts.json：本轮五次处理的完整提示词与工具模式。
+- backgrounds/prep-clean.png: the prep-station base image, 1774×887. Movable bottles, glasses, tools, garnish boxes and ice were removed and the gaps repainted; the sink, tap, plants and cabinets are kept.
+- backgrounds/lounge-clean.png: the ordering-area base image, 1671×941. The three near chair backs, the cash register and the drinks menu were removed; distant fixed furniture and lighting are kept.
+- layers/lounge-counter.png: a 1671×941 transparent foreground occlusion layer, on the same canvas as the ordering area.
+- atlases/prep-tools.png + .plist: 16 separate SpriteFrames: four bottles, four glasses, a shaker, an ice scoop, a bar spoon, ice tongs, a single ice cube, a lime, a lemon and an empty rack.
+- atlases/garnish-and-lounge.png + .plist: 12 SpriteFrames: six garnish boxes, the cash register, the drinks menu, a chair back, an ice pile and two decorative bottles.
+- manifest.json: integer pixel rectangles for every atlas slice. The origin is the top left; slices are placed by their alpha outline with 10 px of transparent padding, and the original PNG pixels are not rewritten.
+- prompts.json: the full prompts and tool modes of the five processing steps in this pass.
 
-图集是 PNG 透明图与切片坐标组成的素材，不是 28 个分别保存的 PNG 文件。每个图块可以独立作为 SpriteFrame 使用；plist 是通用图集格式 2，导入目标 Creator 工程时应先检查图集识别结果。本轮没有修改当前游戏或验证 Creator 实际导入。
+The atlases are transparent PNGs plus slice coordinates, not 28 separately saved PNG files. Each tile can be used on its own as a SpriteFrame; the plist is the generic atlas format 2, so check the atlas detection result first when importing into the target Creator project. This pass did not change the current game or verify an actual Creator import.
 
-Cocos 接入建议：把同名 PNG 和 plist 一同复制到专用 art 目录，确认生成子 SpriteFrame；如果按坐标创建 SpriteFrame，使用 manifest 的 rect。杯子、勺子等仍须单独设置抓取点与碰撞区域。独立杯图是完整插画，若要实时绘制杯中液体，还需要进一步细分杯后壁／液体遮罩／前壁高光。
+Cocos integration notes: copy each PNG and its plist of the same name together into a dedicated art folder and confirm that child SpriteFrames are generated; if SpriteFrames are created by coordinates, use the rects in the manifest. Glasses, spoons and the like still need their own grab points and collision areas. The separate glass images are complete illustrations; drawing liquid in a glass live would need further splitting into back wall / liquid mask / front-wall highlight.
 
-点单区图层：背景 → 椅背与顾客 → 前景吧台 → 收银机、酒单和成品 → HUD。前景层与背景保持同尺寸叠放；AI 重建边缘须在实际场景中复核对齐。
+Ordering-area layers: background → chair backs and customers → foreground counter → cash register, drinks menu and finished drinks → HUD. The foreground layer is stacked at the same size as the background; the AI-rebuilt edges must be checked for alignment in the actual scene.
 
-制作台原图为 2:1，点单区约为 16:9。接入时不应直接把两张图都强拉伸到 1600×900，应先确定制作台连续画布的裁切／摄像机范围。
+The prep-station original is 2:1 and the ordering area is about 16:9. When integrating, do not stretch both images straight to 1600×900; first decide the crop/camera range of the continuous prep-station canvas.
 
-原图中额外的杯型和装饰物只是美术素材，不自动增加游戏酒品、配方或升级系统。
+The extra glass shapes and garnishes in the originals are art assets only; they do not add drinks, recipes or an upgrade system to the game.

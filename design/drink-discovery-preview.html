@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sip Diary · 今晚想喝什么？</title>
+<title>Sip Diary · What would you like tonight?</title>
 <style>
 :root{color-scheme:dark;--bg:#171c1b;--panel:#202725;--line:#3c4640;--ink:#f1e9d7;--muted:#a8b2a4;--accent:#e7ba75;--green:#b4c9a8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}button,select,input{font:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}button:disabled{cursor:default;opacity:.45}header{max-width:1440px;margin:auto;padding:28px 40px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font:italic 31px Georgia,serif;letter-spacing:-1px}.brand small{font:11px system-ui;letter-spacing:3px;color:var(--muted);margin-left:20px}.pill{font-size:11px;letter-spacing:2px;color:var(--green);border:1px solid var(--line);border-radius:30px;padding:7px 14px}.layout{max-width:1440px;margin:auto;display:grid;grid-template-columns:260px minmax(350px,1fr) 300px;gap:30px;padding:30px 40px}h1,h2,h3,p{margin:0}h1{font:34px/1.25 Georgia,"Microsoft YaHei",serif;margin:8px 0 14px}h2{font-size:16px;font-weight:500}h3{font-size:13px;letter-spacing:1px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--accent)}.muted{color:var(--muted);font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}.field{display:block;font-size:12px;color:var(--muted);margin-top:18px}.field select,.field input{display:block;width:100%;margin-top:6px;background:#161d1a;border:1px solid var(--line);padding:9px 10px;color:var(--ink);border-radius:6px}.primary,.secondary{width:100%;border:0;border-radius:7px;padding:11px 15px;margin-top:18px;background:var(--accent);color:#29251e;font-weight:600}.secondary{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:400;margin-top:10px}.small{font-size:12px}.portrait{width:72px;height:72px;border-radius:50%;background:#566856;display:grid;place-items:center;font:italic 39px Georgia;box-shadow:0 0 0 7px #b4c9a80c;margin-bottom:16px}.customer{position:relative;padding:27px;background:linear-gradient(135deg,#303e33,#202725);border:1px solid #56604d;border-radius:15px}.customer .pill{position:absolute;right:20px;top:22px}.customer p{color:#d2d9c5;font-size:13px}.stats{display:flex;justify-content:space-between;margin:24px 0 7px;color:var(--muted);font-size:12px}.track{height:5px;background:#3c443b;border-radius:8px;overflow:hidden}.fill{height:100%;background:var(--green);transition:width .2s}.chat{height:325px;overflow:auto;padding:24px 3px;scroll-behavior:smooth}.message{margin:0 0 19px;max-width:92%;animation:appear .2s ease}.message .who{font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:6px}.bubble{padding:14px 17px;border:1px solid var(--line);border-radius:2px 13px 13px;background:#252d28}.message.you{margin-left:auto}.you .bubble{background:#394135;border-color:#59634a;border-radius:13px 2px 13px 13px}.system{font-size:12px;color:var(--accent);padding:3px 0 13px}.choices{border-top:1px solid var(--line);padding-top:18px}.choice{display:flex;gap:13px;align-items:center;width:100%;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-align:left;padding:12px 14px;margin-top:9px}.choice:hover,.choice.selected{background:#333d31;border-color:var(--accent)}.key{font-size:11px;border:1px solid #626951;border-radius:4px;padding:1px 6px;color:var(--accent)}.choice em{margin-left:auto;font-style:normal;font-size:11px;color:var(--muted)}.menu-item{display:flex;align-items:flex-start;gap:12px;padding:15px 0;border-bottom:1px solid #354036}.menu-item:last-child{border-bottom:0}.glass{width:29px;color:var(--accent);font:26px Georgia;text-align:center}.drink-name{font-size:13px}.tags{color:var(--muted);font-size:11px;margin-top:3px}.price{margin-left:auto;color:var(--accent);font:14px Georgia}.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:8px}.tab{padding:0 0 12px;background:transparent;border:0;color:var(--muted)}.tab.active{color:var(--accent);border-bottom:2px solid var(--accent)}.entry{padding:16px 0;border-bottom:1px solid var(--line);font-size:12px}.entry strong{display:block;color:var(--green);margin-bottom:4px}.ticket{padding:20px;border:1px dashed var(--accent);border-radius:8px;background:#e7ba7509;margin:12px 0}.ticket b{font:24px Georgia}.result{font-size:12px;color:var(--green);margin-top:12px}.footer{max-width:1440px;padding:12px 40px 30px;margin:auto;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:20px}.hidden{display:none!important}@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(min-width:1400px){.chat{height:390px}}@media(max-width:1050px){.layout{grid-template-columns:210px minmax(300px,1fr);padding:24px;gap:22px}.reference{grid-column:1/-1}.reference .panel{display:grid;grid-template-columns:1fr}.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}}@media(max-width:650px){header{padding:20px}.brand small{display:none}.layout{display:flex;flex-direction:column;padding:20px;gap:6px}.setup{order:2}.conversation{order:0}.reference{order:1}.chat{height:300px}h1{font-size:28px}.footer{padding:12px 20px;display:block}.menu-grid{display:block}}
 
@@ -12,35 +12,35 @@
 </style>
 </head>
 <body>
-<header><div class="brand">Sip Diary <small>A LITTLE BAR, A LITTLE CLOSER</small></div><span class="pill">点单模拟 · GODOT 0.5.0</span></header>
+<header><div class="brand">Sip Diary <small>A LITTLE BAR, A LITTLE CLOSER</small></div><span class="pill">Ordering simulator · GODOT 0.5.0</span></header>
 <main class="layout">
   <aside class="setup">
     <div class="panel">
-      <h2>本次营业</h2>
-      <label class="field">客人<select id="person"></select></label>
-      <label class="field">解锁进度<select id="day"></select></label>
-      <label class="field">随机种子<input id="seed" type="number" value="28" step="1"></label>
-      <label class="field">实时倒计时<select id="clock"><option value="off">关闭 · 练习模式</option><option value="on">开启</option></select></label>
-      <button class="primary" id="newVisit">接待新客人</button>
-      <button class="secondary" id="replay">重玩本次点单</button>
-      <p class="muted setup-note">练习模式仍会扣除追问消耗的耐心。每次接待使用该天全部已解锁饮品，并重置练习库存。</p>
+      <h2>This shift</h2>
+      <label class="field">Guest<select id="person"></select></label>
+      <label class="field">Unlock progress<select id="day"></select></label>
+      <label class="field">Random seed<input id="seed" type="number" value="28" step="1"></label>
+      <label class="field">Live countdown<select id="clock"><option value="off">Off · practice mode</option><option value="on">On</option></select></label>
+      <button class="primary" id="newVisit">Serve a new guest</button>
+      <button class="secondary" id="replay">Replay this order</button>
+      <p class="muted setup-note">Practice mode still deducts the patience spent on asking. Each visit uses every drink unlocked by that day and resets the practice stock.</p>
     </div>
-    <div class="panel"><h2>营业记录</h2><button class="secondary small" id="clearHistory">清空记录并重开</button></div>
+    <div class="panel"><h2>Service log</h2><button class="secondary small" id="clearHistory">Clear the log and restart</button></div>
   </aside>
   <section class="conversation">
-    <h1>今晚想喝什么？</h1>
+    <h1>What would you like tonight?</h1>
     <div class="customer">
       <span class="pill" id="dayLabel"></span><div class="portrait" id="portrait" aria-hidden="true"></div>
       <h2 id="customerName"></h2><p id="customerDescription"></p>
       <div class="stats"><span id="patienceText"></span><span id="turnText"></span></div>
       <div class="track" aria-hidden="true"><div class="fill" id="patienceBar"></div></div>
     </div>
-    <div class="chat" id="chat" role="log" aria-live="polite" aria-label="点单对话"></div>
+    <div class="chat" id="chat" role="log" aria-live="polite" aria-label="Ordering conversation"></div>
     <div class="choices"><h2 id="choiceTitle"></h2><div id="choices"></div></div>
   </section>
   <aside class="reference">
     <div class="panel">
-      <div class="tabs"><button class="tab active" id="menuTab" aria-pressed="true">今晚酒单</button><button class="tab" id="diaryTab" aria-pressed="false">服务日记</button></div>
+      <div class="tabs"><button class="tab active" id="menuTab" aria-pressed="true">Tonight's menu</button><button class="tab" id="diaryTab" aria-pressed="false">Service diary</button></div>
       <div id="menu" class="menu-grid"></div><div id="diary" class="hidden"></div>
     </div>
   </aside>
@@ -56,17 +56,17 @@ const $ = id => document.getElementById(id);
 const {drinks, ingredientNames, garnishIngredients, profiles, rules, shakesRequired} = JSON.parse($('game-data').textContent);
 const startingPortions = 8;
 const words = {
-  citrus:'柑橘', sour:'酸', bitter:'苦', mint:'薄荷', coffee:'咖啡', botanical:'草本', oak:'橡木',
-  sweet:'甜', agave:'龙舌兰风味', refreshing:'清爽', sparkling:'气泡', aromatic:'芳香', rich:'浓郁',
-  light:'清淡', medium:'中等', strong:'烈', 'alcohol-free':'无酒精', none:'无酒精'
+  citrus:'citrus', sour:'sour', bitter:'bitter', mint:'mint', coffee:'coffee', botanical:'botanical', oak:'oak',
+  sweet:'sweet', agave:'agave', refreshing:'refreshing', sparkling:'sparkling', aromatic:'aromatic', rich:'rich',
+  light:'light', medium:'medium', strong:'strong', 'alcohol-free':'alcohol-free', none:'alcohol-free'
 };
 const adjective = {
-  citrus:'带点柑橘香', sour:'偏酸', bitter:'带点苦味', mint:'有薄荷味', coffee:'带点咖啡味',
-  botanical:'有草本香', oak:'带点橡木香', sweet:'偏甜', agave:'有龙舌兰风味',
-  refreshing:'清爽', sparkling:'有气泡', aromatic:'香气明显', rich:'浓郁'
+  citrus:'a little citrusy', sour:'on the sour side', bitter:'a little bitter', mint:'minty', coffee:'with a hint of coffee',
+  botanical:'herbal', oak:'a little oaky', sweet:'on the sweet side', agave:'with an agave note',
+  refreshing:'refreshing', sparkling:'sparkling', aromatic:'aromatic', rich:'rich'
 };
-const descriptions = {nico:'好奇，喜欢轻松随意地聊天。', theo:'谨慎，说话比较安静。', ava:'随和，话不多。', cleo:'说话明确，偏好无酒精饮品。'};
-const results = {exact:'完全猜中', close:'符合线索', lost:'客人离开'};
+const descriptions = {nico:'Curious; likes easy, casual chat.', theo:'Careful; speaks quietly.', ava:'Easygoing; does not say much.', cleo:'Speaks plainly; prefers alcohol-free drinks.'};
+const results = {exact:'Exact match', close:'Fits the clues', lost:'Guest left'};
 const menuForDay = day => Object.keys(drinks).filter(id => drinks[id].unlockDay <= day)
   .sort((a, b) => drinks[a].unlockDay - drinks[b].unlockDay);
 const lastDay = Math.max(...Object.values(drinks).map(drink => drink.unlockDay));
@@ -167,11 +167,11 @@ function keyword(hint) {
 
 function clueText(hint) {
   switch (hint.type) {
-    case 'name': return '我想喝 ' + keyword(hint) + '。';
-    case 'base': return hint.value === 'none' ? '今晚我想喝无酒精的。' : '有 ' + keyword(hint) + ' 的话就好。';
-    case 'strength': return {light:'想喝杯酒劲小一点的。', medium:'来杯酒劲适中的。', strong:'来杯烈一点的。'}[hint.value];
-    case 'restriction': return '今晚我不想喝酒，想点无酒精的。';
-    default: return '想喝点' + (adjective[hint.value] ?? '有 ' + keyword(hint)) + '的。';
+    case 'name': return 'I\'d like ' + keyword(hint) + '.';
+    case 'base': return hint.value === 'none' ? 'Something alcohol-free tonight.' : 'Something with ' + keyword(hint) + ' would be nice.';
+    case 'strength': return {light:'Something on the light side.', medium:'Something of medium strength.', strong:'Something on the strong side.'}[hint.value];
+    case 'restriction': return 'No alcohol for me tonight; something alcohol-free.';
+    default: return 'Something ' + (adjective[hint.value] ?? 'with ' + keyword(hint)) + ', please.';
   }
 }
 
@@ -239,12 +239,12 @@ function updateClock() {
 function greet() {
   if (state.phase !== 'waiting' || !updateClock()) return;
   state.phase = 'talk';
-  say('你', '晚上好，想喝点什么？', 'you');
+  say('You', 'Good evening, what can I get you?', 'you');
   const familiarity = history.filter(visit => visit.person === state.person && visit.served).length;
   const directness = Math.min(3, (state.profile.conversation?.directness ?? 1) + Number(familiarity >= 2));
   const namesDrink = directness === 3 && !drinks[state.target].alcoholFree;
   reveal(namesDrink ? clue('name', state.target) : nextClue(state, directness >= 2),
-    directness === 0 ? '今天有点累……' : '');
+    directness === 0 ? 'It has been a long day…' : '');
   render();
 }
 
@@ -254,7 +254,7 @@ function hasNamedDrink() {
 
 function ask() {
   if (state.phase !== 'talk' || hasNamedDrink() || state.asks >= rules.maxAsks || !updateClock()) return;
-  say('你', '能再给我一点线索吗？', 'you');
+  say('You', 'Could you give me one more hint?', 'you');
   state.asks += 1;
   state.patienceBudget -= rules.askPatienceCost;
   reveal(nextClue(state, true, state.asks === rules.maxAsks));
@@ -265,7 +265,7 @@ function ask() {
 function accept() {
   if (state.phase !== 'talk' || !updateClock()) return;
   state.phase = 'mix';
-  say('你', '明白了。', 'you');
+  say('You', 'Got it.', 'you');
   render();
 }
 
@@ -302,12 +302,12 @@ function finish(result, served = null, tip = 0) {
   const target = drinks[state.target].name;
   const price = served ? drinks[served].price : 0;
   const lines = {
-    exact:'对，就是这杯！',
-    close:'这杯也可以，我本来想喝 ' + target + '。',
-    lost:'我得先走了。本来想喝 ' + target + '。'
+    exact:'Yes, that is the one!',
+    close:'This works too. I was hoping for ' + target + '.',
+    lost:'I have to go. I was hoping for ' + target + '.'
   };
   say(state.profile.displayName, lines[result]);
-  say('', results[result] + ' · 营业额 $' + price + ' · 小费 $' + tip, 'system');
+  say('', results[result] + ' · Sales $' + price + ' · Tip $' + tip, 'system');
   const expiredPortions = result === 'lost' ? countPortions(state.glass?.contents ?? {}) : 0;
   history.push({person:state.person, day:state.day, target:state.target, served, result, price, tip,
     asks:state.asks, rejections:state.rejections, waste:state.waste + expiredPortions});
@@ -318,7 +318,7 @@ function finish(result, served = null, tip = 0) {
 function deliver() {
   if (!state.glass?.iced || state.glass.rejected || state.phase !== 'mix' || !updateClock()) return;
   const {id, garnishErrors} = identify(state.glass, state.menu);
-  say('你', '请慢用。', 'you');
+  say('You', 'Enjoy.', 'you');
   if (id === state.target) {
     const garnishFactor = Math.max(0, 1 - garnishErrors * rules.garnishErrorTipPenalty);
     const tip = state.rejections ? 0 : Math.round(drinks[id].price * rules.tipMaxRate * (patience() / rules.basePatience) * garnishFactor);
@@ -328,8 +328,8 @@ function deliver() {
   } else {
     state.glass.rejected = true;
     state.rejections += 1;
-    say(state.profile.displayName, '这杯我先退给你。' + clueText(state.clues.at(-1)));
-    say('', '到水槽倒掉退回的饮品，再取新杯重做。', 'system');
+    say(state.profile.displayName, 'I will hand this one back. ' + clueText(state.clues.at(-1)));
+    say('', 'Pour the returned drink out at the sink, then take a new glass and remake it.', 'system');
     render();
   }
 }
@@ -388,7 +388,7 @@ function countPortions(contents) {
 function discard(contents) {
   const portions = countPortions(contents);
   state.waste += portions;
-  say('', '水槽 · 已倒掉 ' + portions + ' 份材料。', 'system');
+  say('', 'Sink · poured out ' + portions + ' portions.', 'system');
 }
 
 function button(parent, id, label, run, disabled = false) {
@@ -418,49 +418,49 @@ function amounts(contents) {
 function renderMix(parent) {
   const {glass, shaker, stock, vessel, ingredient} = state;
   const ticket = element('div', undefined, 'ticket');
-  ticket.append(element('h3', '点单票'));
+  ticket.append(element('h3', 'Order ticket'));
   const chips = element('div', undefined, 'chips');
   for (const hint of state.clues) chips.append(element('span', keyword(hint)));
-  ticket.append(chips, element('p', '已追问 ' + state.asks + ' 次', 'muted'));
+  ticket.append(chips, element('p', 'Asked ' + state.asks + ' times', 'muted'));
   const station = element('div', undefined, 'station');
-  station.append(element('h3', '调酒台'));
+  station.append(element('h3', 'Bar station'));
   const {id} = identify(glass, state.menu);
-  const glassStatus = !glass ? '还未取杯' : !glass.iced ? '空杯，待加冰' :
-    (glass.shaken ? '已加冰、已摇和' : '已加冰') + (Object.keys(glass.contents).length ? ' · ' + amounts(glass.contents) : '');
-  station.append(element('p', '杯中 · ' + glassStatus, 'muted'));
-  if (id && !glass.rejected) station.append(element('p', '当前配方 · ' + drinks[id].name, 'result'));
+  const glassStatus = !glass ? 'No glass yet' : !glass.iced ? 'Empty glass, needs ice' :
+    (glass.shaken ? 'Iced, shaken' : 'Iced') + (Object.keys(glass.contents).length ? ' · ' + amounts(glass.contents) : '');
+  station.append(element('p', 'In the glass · ' + glassStatus, 'muted'));
+  if (id && !glass.rejected) station.append(element('p', 'Current recipe · ' + drinks[id].name, 'result'));
   if (glass?.rejected) {
-    station.append(element('p', '这杯已被退回。', 'result'));
-    button(station, 'discardGlass', '在水槽倒掉，重新取杯', () => mix('discardGlass'));
+    station.append(element('p', 'This glass was handed back.', 'result'));
+    button(station, 'discardGlass', 'Pour out at the sink and take a new glass', () => mix('discardGlass'));
   } else {
-    station.append(element('p', '摇酒壶 · ' + (amounts(shaker.contents) || '空') + ' · 摇和 ' + shaker.shakes + ' / ' + shakesRequired, 'muted'));
+    station.append(element('p', 'Shaker · ' + (amounts(shaker.contents) || 'empty') + ' · shakes ' + shaker.shakes + ' / ' + shakesRequired, 'muted'));
     const actions = element('div', undefined, 'actions');
-    button(actions, 'takeGlass', '取杯', () => mix('glass'), !!glass);
-    button(actions, 'addIce', '加冰', () => mix('ice'), !glass || glass.iced);
+    button(actions, 'takeGlass', 'Take a glass', () => mix('glass'), !!glass);
+    button(actions, 'addIce', 'Add ice', () => mix('ice'), !glass || glass.iced);
     station.append(actions);
-    selectField(station, 'vessel', '加到哪里', [['glass', '杯中'], ['shaker', '摇酒壶']], vessel,
+    selectField(station, 'vessel', 'Add to', [['glass', 'Glass'], ['shaker', 'Shaker']], vessel,
       value => { state.vessel = value; render(); });
-    selectField(station, 'ingredient', '取用材料', Object.entries(stock)
-      .map(([key, count]) => [key, ingredientNames[key] + '（剩 ' + count + ' 份）']), ingredient,
+    selectField(station, 'ingredient', 'Ingredient', Object.entries(stock)
+      .map(([key, count]) => [key, ingredientNames[key] + ' (' + count + ' left)']), ingredient,
       value => { state.ingredient = value; render(); });
     const controls = element('div', undefined, 'actions');
-    button(controls, 'addPortion', '加入 1 份', () => mix('add'),
+    button(controls, 'addPortion', 'Add 1 portion', () => mix('add'),
       !stock[ingredient] || (vessel === 'glass' ? !glass?.iced : shaker.shakes >= shakesRequired));
-    button(controls, 'shake', '摇一下 · Q', () => mix('shake'),
+    button(controls, 'shake', 'Shake · Q', () => mix('shake'),
       !Object.keys(shaker.contents).length || shaker.shakes >= shakesRequired);
-    button(controls, 'pour', '摇酒壶倒入杯中', () => mix('pour'), !glass?.iced || shaker.shakes < shakesRequired);
-    button(controls, 'discardShaker', '倒掉壶中材料', () => mix('discardShaker'), !Object.keys(shaker.contents).length);
-    button(controls, 'discardGlass', '倒掉杯中饮品', () => mix('discardGlass'), !glass);
+    button(controls, 'pour', 'Pour the shaker into the glass', () => mix('pour'), !glass?.iced || shaker.shakes < shakesRequired);
+    button(controls, 'discardShaker', 'Empty the shaker', () => mix('discardShaker'), !Object.keys(shaker.contents).length);
+    button(controls, 'discardGlass', 'Pour out the glass', () => mix('discardGlass'), !glass);
     station.append(controls);
-    button(station, 'deliver', '上酒', deliver, !glass?.iced);
+    button(station, 'deliver', 'Serve', deliver, !glass?.iced);
   }
   parent.append(ticket, station);
 }
 
 function renderPatience() {
   const remaining = patience();
-  $('patienceText').textContent = '耐心 ' + Math.ceil(remaining) + ' 秒';
-  $('turnText').textContent = '追问 ' + state.asks + ' / ' + rules.maxAsks;
+  $('patienceText').textContent = 'Patience ' + Math.ceil(remaining) + ' s';
+  $('turnText').textContent = 'Asks ' + state.asks + ' / ' + rules.maxAsks;
   $('patienceBar').style.width = (100 * remaining / rules.basePatience) + '%';
   $('patienceBar').style.background = remaining < 25 ? '#db927a' : 'var(--green)';
 }
@@ -471,16 +471,16 @@ function render() {
   const focusedId = hadFocus ? document.activeElement.id : '';
   renderPatience();
   parent.replaceChildren();
-  $('choiceTitle').textContent = {waiting:'接待', talk:'你的回应', mix:'制作与上酒', done:'本次服务已结束'}[state.phase];
-  if (state.phase === 'waiting') button(parent, 'greet', '打招呼 · E', greet);
+  $('choiceTitle').textContent = {waiting:'Greeting', talk:'Your reply', mix:'Make and serve', done:'This service is over'}[state.phase];
+  if (state.phase === 'waiting') button(parent, 'greet', 'Greet · E', greet);
   if (state.phase === 'talk') {
-    button(parent, 'accept', '明白了，接单 · E', accept);
+    button(parent, 'accept', 'Got it, take the order · E', accept);
     if (!hasNamedDrink()) {
-      button(parent, 'ask', state.asks < rules.maxAsks ? '再问一个线索 · R · −' + rules.askPatienceCost + ' 秒' : '已用完追问次数', ask, state.asks >= rules.maxAsks);
+      button(parent, 'ask', state.asks < rules.maxAsks ? 'Ask for another hint · R · −' + rules.askPatienceCost + ' s' : 'No asks left', ask, state.asks >= rules.maxAsks);
     }
   }
   if (state.phase === 'mix') renderMix(parent);
-  if (state.phase === 'done') button(parent, 'continue', '接待下一位客人', nextGuest);
+  if (state.phase === 'done') button(parent, 'continue', 'Serve the next guest', nextGuest);
   if (hadFocus) {
     const previous = focusedId ? $(focusedId) : null;
     (previous && !previous.disabled ? previous : parent.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});
@@ -499,24 +499,24 @@ function renderMenu() {
     if (!drink.alcoholFree) tags.push(keyword(clue('strength', strength)));
     tags.push(keyword(clue('base', baseSpirit)));
     const {base, garnish} = recipeParts(drink);
-    const method = drink.mixing === 'shake' ? '摇和' : drink.mixing === 'stir' ? '搅拌（游戏中无需摇和）' : '直接兑制';
-    card.append(title, element('p', tags.join(' · '), 'tags'), element('p', '制作 · ' + method, 'muted'),
-      element('p', '酒体 · ' + amounts(base), 'muted'));
-    if (Object.keys(garnish).length) card.append(element('p', '装饰 · ' + amounts(garnish), 'muted'));
+    const method = drink.mixing === 'shake' ? 'Shaken' : drink.mixing === 'stir' ? 'Stirred (no shaking needed in the game)' : 'Built';
+    card.append(title, element('p', tags.join(' · '), 'tags'), element('p', 'Method · ' + method, 'muted'),
+      element('p', 'Base · ' + amounts(base), 'muted'));
+    if (Object.keys(garnish).length) card.append(element('p', 'Garnish · ' + amounts(garnish), 'muted'));
     $('menu').append(card);
   }
 }
 
 function renderDiary() {
   $('diary').replaceChildren();
-  if (!history.length) $('diary').append(element('p', '完成一单后，这里会记录服务结果。', 'muted setup-note'));
+  if (!history.length) $('diary').append(element('p', 'Service results appear here after you finish an order.', 'muted setup-note'));
   for (const visit of [...history].reverse()) {
     const row = element('div', undefined, 'entry');
     row.append(
       element('strong', 'DAY ' + visit.day + ' · ' + profiles[visit.person].displayName),
-      element('p', '想喝 ' + drinks[visit.target].name + ' / ' + (visit.served ? '上酒 ' + drinks[visit.served].name : '未上酒')),
-      element('p', results[visit.result] + ' · 营业额 $' + visit.price + ' · 小费 $' + visit.tip, 'muted'),
-      element('p', '追问 ' + visit.asks + ' 次 · 退回 ' + visit.rejections + ' 次 · 浪费 ' + visit.waste + ' 份', 'muted')
+      element('p', 'Wanted ' + drinks[visit.target].name + ' / ' + (visit.served ? 'served ' + drinks[visit.served].name : 'nothing served')),
+      element('p', results[visit.result] + ' · Sales $' + visit.price + ' · Tip $' + visit.tip, 'muted'),
+      element('p', 'Asked ' + visit.asks + ' · handed back ' + visit.rejections + ' · wasted ' + visit.waste + ' portions', 'muted')
     );
     $('diary').append(row);
   }
@@ -537,7 +537,7 @@ function nextGuest() {
 }
 
 for (const [id, profile] of Object.entries(profiles)) $('person').add(new Option(profile.displayName, id));
-for (let day = 1; day <= lastDay; day += 1) $('day').add(new Option('Day ' + day + ' · ' + menuForDay(day).length + ' 款饮品', String(day)));
+for (let day = 1; day <= lastDay; day += 1) $('day').add(new Option('Day ' + day + ' · ' + menuForDay(day).length + ' drinks', String(day)));
 $('menuTab').onclick = () => tab('menu');
 $('diaryTab').onclick = () => tab('diary');
 $('newVisit').onclick = () => start();

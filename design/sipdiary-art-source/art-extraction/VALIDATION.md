@@ -1,11 +1,11 @@
-# 检查记录
+# Check record
 
-- 两张背景保持原图尺寸：1774×887、1671×941。
-- 透明前景与点单区画布相同：1671×941，上方为透明像素。
-- 两张物件图集均包含真实 RGBA 透明通道；alpha 为 0 的像素占比分别约 62.75%、57.59%。
-- 按 alpha≥64 的主要连通轮廓识别到 16 + 12 个物件，用完整轮廓边界加 10px 留白定义 SpriteFrame，不改变 PNG 像素。
-- 28 个图块命名唯一、矩形在图集内；两个 plist XML 解析通过。
-- 实际浏览器检查浅色与深色底：物件完整，没有相邻瓶底混入；透明区域无可见彩色毛边。
-- 预览页 console error 为空。
-- PNG 与 plist 尚未导入当前 Creator 工程进行实际运行验证；当前游戏保持原样。
-- 制作方式为内置 image_gen 的 AI 辅助抠图／重建／补绘；本包不是原始 PSD 或无损源图层。完整提示词在 prompts.json。
+- Both backgrounds keep their original sizes: 1774×887 and 1671×941.
+- The transparent foreground has the same canvas as the ordering area: 1671×941, with transparent pixels at the top.
+- Both object atlases have a real RGBA alpha channel; pixels with alpha 0 make up about 62.75% and 57.59% respectively.
+- 16 + 12 objects were identified from the main connected outlines at alpha ≥ 64; SpriteFrames are defined by the full outline bounds plus 10 px of padding, without changing PNG pixels.
+- The 28 tiles have unique names and their rects lie inside the atlases; both plist XML files parse.
+- Checked in a real browser on light and dark backgrounds: objects are complete, no neighbouring bottle bottoms bleed in, and transparent areas show no visible coloured fringes.
+- The preview page has no console errors.
+- The PNGs and plists have not been imported into the current Creator project for an actual run check; the current game is unchanged.
+- Made with AI-assisted cut-out / rebuild / repaint using the built-in image_gen; this pack is not an original PSD or lossless source layers. The full prompts are in prompts.json.
