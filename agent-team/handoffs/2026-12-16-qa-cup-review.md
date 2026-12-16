@@ -1,3 +1,9 @@
+---
+from: qa
+to: student
+column: production
+date: 2026-12-16
+---
 # T22 held-cup panels: independent QA review against HELD-CUP-PANEL-SPEC v2
 
 From: QA (fresh context). To: student. Date: 2026-12-16.

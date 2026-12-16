@@ -2,6 +2,16 @@
 
 **A two-player cooperative bar-management game.** You and a friend run a bar for one week: plan the menu and stock together, talk to returning customers, prepare and pass drinks under clock and patience pressure, and use what regulars remember about your service to decide what to serve next.
 
+## Where things live
+
+- **The game:** [`godot/`](godot/) (native Godot 4.5.2 / GDScript). Run guide: [godot/README.md](godot/README.md).
+- **Gate documents:** Final GDD [docs/gdd/FINAL-GDD.md](docs/gdd/FINAL-GDD.md) and Final Configuration [docs/gdd/FINAL-CONFIGURATION.md](docs/gdd/FINAL-CONFIGURATION.md), with the course manifest [agent-config.json](agent-config.json). The G2/G3 Update versions stay as the baseline: [INITIAL-GDD.md](docs/gdd/INITIAL-GDD.md), [INITIAL-CONFIGURATION.md](docs/gdd/INITIAL-CONFIGURATION.md). Design specs: [design/](design/).
+- **The tracker:** [docs/status/PRODUCTION-TRACKER.md](docs/status/PRODUCTION-TRACKER.md), risks in [RISK-REGISTER.md](docs/status/RISK-REGISTER.md), Gate 4 checklist in [G4-RELEASE-CHECKLIST.md](docs/status/G4-RELEASE-CHECKLIST.md).
+- **Agent team:** [agent-team/](agent-team/README.md) (roles, handoffs, origin note, [coverage map](agent-team/coverage-map.md)).
+- **Evidence:** [evidence/](evidence/) (playtest log, live evaluation, history pairs).
+
+Everything for grading lives in this course repository, `columbia-university-ai-games/final-annniway026`.
+
 ## Current progress and Gate 4 — December 8, 2026
 
 Committed baseline: **godot-0.5.0 / schema 22**, game commit `0e6fbbc`, HEAD `e077b45`. The working tree also contains uncommitted T19 dialogue-tag/clue-order, recipe-book and preview changes; they are not an identified Gold release. See [current status](docs/status/SUBMISSION-STATUS.md), [tracker](docs/status/PRODUCTION-TRACKER.md) and [Gate 4 requirements/checklist](docs/status/G4-RELEASE-CHECKLIST.md).
@@ -73,8 +83,9 @@ Each row links to that build's acceptance record. Superseded builds are kept as 
 | Material | Link |
 | --- | --- |
 | Pitch deck (G1) | [SipDiary2-Pitch.pptx](slides/SipDiary2-Pitch.pptx) |
-| Update GDD | [INITIAL-GDD.md](docs/gdd/INITIAL-GDD.md) |
-| Update Configuration | [INITIAL-CONFIGURATION.md](docs/gdd/INITIAL-CONFIGURATION.md) |
+| Final GDD (G4 draft) | [FINAL-GDD.md](docs/gdd/FINAL-GDD.md) |
+| Final Configuration (G4 draft) and course manifest | [FINAL-CONFIGURATION.md](docs/gdd/FINAL-CONFIGURATION.md) · [agent-config.json](agent-config.json) |
+| G2/G3 Update GDD / Configuration (baseline) | [INITIAL-GDD.md](docs/gdd/INITIAL-GDD.md) · [INITIAL-CONFIGURATION.md](docs/gdd/INITIAL-CONFIGURATION.md) |
 | G1 project plan (historical; superseded by the tracker) | [INITIAL-PROJECT-PLAN.md](docs/history/INITIAL-PROJECT-PLAN.md) |
 
 ## References and attribution
@@ -87,7 +98,7 @@ Audio sources and their outstanding provenance checks are listed in [godot/asset
 
 ## Repository layout and course tooling
 
-This repository is both the course final repository (`columbia-university-ai-games/final-annniway026`) and the personal repository (`Annniway026/Sip_Diary2`); both share the same `main`. Until December 1 the course repository kept the game under `SipDiary2/`; it now lives at the root, and Git history from both repositories is preserved.
+The graded repository is the course final repository, `columbia-university-ai-games/final-annniway026`; the gate documents link there. The personal repository `Annniway026/Sip_Diary2` mirrors the same `main`. Until December 1 the course repository kept the game under `SipDiary2/`; it now lives at the root, and Git history from both repositories is preserved.
 
 - `godot/` native game · `tools/` run/test scripts · `docs/` GDD, status and acceptance records · `evidence/` dated test and playtest evidence · `production/` weekly PPPs · `design/` art sources and specs · `slides/` decks · `src/`, `test/`, `index.html` frozen Web rules reference.
 - `agent-team/` is the course-format production team. Run `python -m team validate` and `python -m team render` from the repository root after editing role files; generated files must be committed. The [course tool guide](team/README.md) defines the format; `tests/` holds its checks.

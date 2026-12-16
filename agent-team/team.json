@@ -294,8 +294,24 @@
    "file": "handoffs/2026-12-08-student-to-design.md",
    "from": "student",
    "kind": "origin",
-   "routed": false,
+   "routed": true,
    "to": "design"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-15-design-to-tech-t20.md",
+   "from": "design",
+   "kind": "",
+   "routed": true,
+   "to": "tech"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-15-design-to-tech.md",
+   "from": "design",
+   "kind": "",
+   "routed": true,
+   "to": "tech"
   },
   {
    "column": "production",
@@ -312,6 +328,94 @@
    "kind": "",
    "routed": true,
    "to": "design"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-15-tech-to-qa-t20.md",
+   "from": "tech",
+   "kind": "",
+   "routed": true,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-15-tech-to-qa.md",
+   "from": "tech",
+   "kind": "",
+   "routed": true,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-16-design-to-tech-cup-v21.md",
+   "from": "design",
+   "kind": "",
+   "routed": true,
+   "to": "tech"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-16-design-to-tech-cup.md",
+   "from": "design",
+   "kind": "",
+   "routed": true,
+   "to": "tech"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-16-design-to-tech-rb.md",
+   "from": "design",
+   "kind": "",
+   "routed": true,
+   "to": "tech"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-16-qa-cup-review.md",
+   "from": "qa",
+   "kind": "",
+   "routed": true,
+   "to": "student"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-16-qa-rb-review.md",
+   "from": "qa",
+   "kind": "",
+   "routed": true,
+   "to": "student"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-16-qa-t20-review.md",
+   "from": "qa",
+   "kind": "",
+   "routed": true,
+   "to": "tech"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-16-tech-to-qa-cup-shadow.md",
+   "from": "tech",
+   "kind": "",
+   "routed": true,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-16-tech-to-qa-cup.md",
+   "from": "tech",
+   "kind": "",
+   "routed": true,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-16-tech-to-qa-rb.md",
+   "from": "tech",
+   "kind": "",
+   "routed": true,
+   "to": "qa"
   }
  ],
  "others": [
@@ -341,11 +445,11 @@
    "title": "Publishing and Release"
   }
  ],
- "rendered_on": "2026-12-08",
+ "rendered_on": "2026-12-16",
  "roles": {
   "design": {
    "docs": [
-    "docs/gdd/INITIAL-GDD.md (Update/Final GDD)",
+    "docs/gdd/FINAL-GDD.md (Final GDD; docs/gdd/INITIAL-GDD.md is the G2/G3 baseline)",
     "design/DRINK-DISCOVERY-SPEC.md (T19 rules)",
     "Playtest questions and design handoff notes"
    ],
@@ -1138,7 +1242,7 @@
   },
   "tech": {
    "docs": [
-    "docs/gdd/INITIAL-CONFIGURATION.md",
+    "docs/gdd/FINAL-CONFIGURATION.md (docs/gdd/INITIAL-CONFIGURATION.md is the G2/G3 baseline)",
     "Task-scoped source/test diff and native validation evidence",
     "Root Tech Lead-to-QA handoff with exact inputs"
    ],
@@ -1382,9 +1486,9 @@
   }
  },
  "status": {
-  "design": "tailored",
+  "design": "revised",
   "qa": "tailored",
-  "tech": "tailored"
+  "tech": "revised"
  },
  "warnings": []
 }

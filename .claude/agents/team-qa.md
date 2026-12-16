@@ -1,6 +1,6 @@
 ---
 name: team-qa
-description: "Independently checks SipDiary 2 native rules, refused actions, accounting and model knowledge boundaries against cited evidence. Current phase: Production, integration, testing, and release preparation."
+description: "Independently checks SipDiary 2 native rules, refused actions, accounting and model knowledge boundaries against cited evidence. Current phase: Release, showcase, feedback, and reflection."
 tools: "Read, Grep, Glob, Bash"
 ---
 

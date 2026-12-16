@@ -1,5 +1,7 @@
 # SipDiary 2 — Update Game Design Document
 
+> **Superseded at G4 (December 16, 2026).** This is the G2/G3 Update GDD, kept unchanged as the accepted baseline. The current document is [FINAL-GDD.md](FINAL-GDD.md).
+
 ## Changes since G1 — November 30, 2026 (current status)
 
 Current target: **native Godot/GDScript godot-0.3.0, schema 21**, game source checkpoint **d0cf4f7**, Godot 4.5.2 Standard. [Current submission status](../status/SUBMISSION-STATUS.md) indexes evidence and remaining gaps.
@@ -15,7 +17,7 @@ Current target: **native Godot/GDScript godot-0.3.0, schema 21**, game source ch
 
 ## 1. Document status and design authority
 
-This living GDD describes the current native First Playable and unproven experience hypotheses. [game.gd](../../godot/scripts/game.gd) owns outcomes; native data owns content. Implementation corrections below document existing behavior, not new rules. Creator/instructor retain scope and gate decisions. The [pre-update version at d0cf4f7](https://github.com/Annniway026/Sip_Diary2/blob/d0cf4f720aad061bf76df8ce2b54ea3167d775f7/INITIAL-GDD.md) preserves earlier Web checkpoints and G1 proposals. Current production work lives in [the tracker](../status/PRODUCTION-TRACKER.md).
+This living GDD describes the current native First Playable and unproven experience hypotheses. [game.gd](../../godot/scripts/game.gd) owns outcomes; native data owns content. Implementation corrections below document existing behavior, not new rules. Creator/instructor retain scope and gate decisions. The [pre-update version at d0cf4f7](https://github.com/columbia-university-ai-games/final-annniway026/blob/d0cf4f720aad061bf76df8ce2b54ea3167d775f7/INITIAL-GDD.md) preserves earlier Web checkpoints and G1 proposals. Current production work lives in [the tracker](../status/PRODUCTION-TRACKER.md).
 
 ## 2. The X and high concept
 

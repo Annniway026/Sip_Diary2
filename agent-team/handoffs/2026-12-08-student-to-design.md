@@ -35,3 +35,5 @@ Commit SHAs of the spec and GDD changes, the design-to-tech and
 tech-to-qa handoff notes, and the QA report for that chain.
 
 ## Student decision
+2026-12-08, student, in the development chat. Student's words: "I accept your advice. Let's add design lead to the agent team, making it finish the rest of T19 spec and once I confirm, we can send spec to Tech agent."
+Recorded as: **accept**. The Design Lead joins the team. Its first job is the rest of the T19 spec. Each spec goes to Tech only after the student confirms it. Written into this note on December 16 at the student's request; the student confirms December 8 as the decision date.
