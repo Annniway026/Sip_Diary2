@@ -14,6 +14,7 @@ Each guest has a **hidden target drink** from tonight's menu. The guest gives ke
 - Weights from `game.affinity()`: preferred 3, compatible 1, disliked 0, restricted 0. If every weight is 0, use the first allowed drink.
 - **Stock is not considered.** If the target's ingredients are short, that is a planning consequence and part of the game.
 - The UI, order ticket, Diary and player-Agent use only revealed information. The guest can reveal their target through a name clue, on delivery or on departure.
+- **Superseded December 15, 2026 by [LLM-DIALOGUE-SPEC.md](LLM-DIALOGUE-SPEC.md) LD-13 (student decision):** delivery and departure no longer reveal the target. Targets are shown only on the settlement summary list (LD-14). A name clue spoken by the guest is unchanged.
 
 ## 2. Clues
 
@@ -79,7 +80,64 @@ Judged against **what the guest has said**: a drink that fits every revealed clu
 
 **Wrong → redo:** the guest hands the glass back. That glass is marked `rejected`: it cannot be delivered again or added to; the player must **pour it out at the sink** (waste recorded, the order returns to "needs a glass") and make a new one. Redos are unlimited while patience lasts. If patience runs out the guest leaves unpaid, the target is revealed, trust −1 (existing lost rule).
 
-Ledger: sale and tip are posted once each with unique order references (existing duplicate guard). The Diary records revealed visits, e.g. "Day 3: wanted Margarita, served Daiquiri (close)".
+Ledger: sale and tip are posted once each with unique order references (existing duplicate guard).
+
+### 6a. Change, December 16, 2026: a handed-back glass can go to another guest
+
+**Status:** accepted by the student on December 16, 2026, with R1 and R2 as recommended ("As recommended; hand it to Tech.", translated from Chinese). Handed to Tech. **Accepted as implemented on December 16, 2026** after an independent QA review with no blocking findings ([review](../agent-team/handoffs/2026-12-16-qa-rb-review.md)). One addition is accepted: every guest who has handed the glass back refuses it again, not only the first (`already_handed_back_here`).
+
+**Source [C-1216-RB].** Student report in the development chat, December 16, 2026. Student's words (translated from Chinese):
+> "Found a bug: a drink rejected by an earlier guest can only be poured out. Change this rule so it can also be given to other guests; if another guest happens to have ordered exactly this drink, it can be accepted too."
+
+This change replaces the line above, "it cannot be delivered again … the player must pour it out at the sink". Pouring out stays available.
+
+- **RB-01 Who can receive it.**
+  - A glass marked `rejected` may be delivered, with E at the seat, to a **different** guest.
+  - That guest must have a taken order (after "Got it") that has not been paid yet.
+  - Delivering it back to the guest who handed it back stays refused, with the miss `already_handed_back_here`.
+  - Adding to the glass or shaking it stays refused.
+  - Pouring it out at the sink still works, as today.
+- **RB-02 How it is judged.** The receiving guest judges it **exactly like a fresh glass**, against that guest's own target and revealed clues (section 6). Under choice R1 (recommended):
+  - **exact:** paid, with that order's normal tip rule. That guest has no rejections, so a tip is possible, and garnish errors count.
+  - **close:** paid at the served drink's price, with no tip.
+  - **wrong:** handed back again. It counts as a rejection on the receiving order, and the glass stays `rejected`.
+- **RB-03 The glass changes order.**
+  - On a paid delivery, the glass's `orderId` and `customerId` become the receiving order's.
+  - The ingredients move from the first order's `consumed` record to the receiving order's, so they are not counted as waste for either order.
+  - The first order goes back to "needs a glass" (prepStep 1, no item), exactly as after pouring out. It keeps its rejection count, so it still gets no tip.
+- **RB-04 What happens to the receiving guest's own glass.** Under choice R2 (recommended), a rejected glass can be delivered only to a guest whose order **has no glass yet** (prepStep 1, no item). Otherwise the miss is `guest_has_a_glass`. This means no glass ever becomes ownerless.
+- **RB-05 Ledger and history.**
+  - The sale and tip are posted once, under the **receiving** order's reference, with the existing duplicate guard.
+  - The first order records nothing extra.
+  - The settlement summary (T20 LD-14) shows the receiving guest's row normally. The first guest's row still shows "Handed back ×N", then whatever that guest finally got.
+- **RB-06 Unchanged.** Standard mode and recommend ordering have no handed-back glasses and are unchanged. The player-Agent teammate keeps pouring out handed-back glasses; it is not taught to redirect them.
+
+**Accepted:**
+- Guest A hands back a Daiquiri. Guest B's taken order has target Daiquiri and no glass yet. Delivering the glass to B is **exact**: B pays the Daiquiri price and a tip. A's order returns to "needs a glass", and the Daiquiri's ingredients are not counted as waste.
+- Same glass, but B's clues fit a Daiquiri and B's target is something else: **close**, paid with no tip.
+
+**Refused:**
+- Delivering the glass back to A → `already_handed_back_here`.
+- Delivering it to B when B's order already has a glass → `guest_has_a_glass`.
+- Delivering it to C, whose order has not been taken yet → the existing miss.
+- A sale posted twice for the same glass.
+- The ingredients counted as waste after a paid redirect.
+
+**Choices for the student**
+
+| # | Choice | Recommended | Alternative and its cost |
+|---|---|---|---|
+| R1 | What the receiving guest accepts | Judged normally: **exact or close** is accepted and wrong is handed back again. This is the same rule as any delivery. | **Exact only.** That is stricter than a fresh glass: a close redirect would be handed back, even though the same drink freshly made would be accepted. |
+| R2 | Receiving guest who already has a glass in progress | **Refused** (`guest_has_a_glass`). The player first pours out or uses the other glass. | Allowed, and the guest's own in-progress glass becomes unassigned and must be poured out or redirected. This is more flexible, but it needs a new "unassigned glass" state. |
+
+**Tests (for Tech):**
+- each accepted and refused case above;
+- the ledger shows one sale and one tip, under the receiving order;
+- `consumed` and waste moved correctly;
+- the first order is back at prepStep 1;
+- the three WEEK lines are unchanged, because the scripted week and the Agent teammate do not redirect.
+
+ The Diary records revealed visits, e.g. "Day 3: wanted Margarita, served Daiquiri (close)".
 
 ## 7. Player-Agent teammate
 

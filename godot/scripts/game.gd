@@ -73,6 +73,19 @@ var now_ms: Callable = func(): return Time.get_ticks_msec()
 var ordering="guess"
 var rules: Dictionary={"maxAsks":3,"askPatienceCost":10,"basePatience":110,"tipMaxRate":0.2,"garnishErrorTipPenalty":0.25}
 var clue_state=1
+## T20 live guess dialogue (design/LLM-DIALOGUE-SPEC.md v2): per-visit calls and pending reactions.
+const GUESS_CALLS_PER_VISIT=5
+const GUESS_LINE_MAX=120
+## LD-11 wait bands from an encounter's waitSeconds: short < 40 s <= ok < 70 s <= long.
+const WAIT_SHORT_BELOW=40.0
+const WAIT_LONG_FROM=70.0
+var guess_call_counts: Dictionary={}
+var reaction_tasks: Dictionary={}
+## T20 v4: LD-15 per-order option-shuffle streams (never clue_random), LD-16 accepted lines per
+## guest for the repeatLine flag, and voice notes refused by profile validation.
+var shuffle_states: Dictionary={}
+var accepted_lines: Dictionary={}
+var profile_issues: Array=[]
 
 func _init(days: int=7,dialogue_pilot: bool=true,seed_number: int=1):
 	total_days=clampi(days,1,7); pilot=dialogue_pilot; seed_value=seed_number; random_state=seed_number
@@ -90,7 +103,8 @@ func _init(days: int=7,dialogue_pilot: bool=true,seed_number: int=1):
 		phase="tutorial"
 	else: menu=["gin","water"]
 	for key in PRICES: stock[key]=0; draft[key]=0
-	for i in range(2): players.append({"id":i+1,"position":map.SPAWNS[i],"held":false,"passHeld":false,"pickupHeld":false,"choiceHeld":false,"count":0})
+	# T21 L-15: each player's liquor-cabinet state is engine-owned (open flag, cursor [row, col], held direction).
+	for i in range(2): players.append({"id":i+1,"position":map.SPAWNS[i],"held":false,"passHeld":false,"pickupHeld":false,"choiceHeld":false,"count":0,"cabinetOpen":false,"cabinetCell":[0,0],"cabinetDir":Vector2.ZERO})
 	for t in map.seats: seats.append({"id":t.id,"kind":t.kind,"state":"Empty","customerId":"","orderId":"","cupId":"","dirtyCupIds":[]})
 	if pilot:
 		items.append(new_shaker())
@@ -106,6 +120,11 @@ func _init(days: int=7,dialogue_pilot: bool=true,seed_number: int=1):
 			if name.ends_with(".json") and name!="profile.schema.json":
 				var p=JSON.parse_string(FileAccess.get_file_as_string("res://data/customers/"+name))
 				profiles[p.id]=p
+				# T20 LD-16: an invalid voice note fails validation and is never sent.
+				var why=voice_issue(String(p.get("interaction",{}).get("voice",""))) if p.get("interaction",{}).has("voice") else ""
+				if why!="":
+					profile_issues.append({"profile":p.id,"field":"interaction.voice","reason":why})
+					printerr("T20 profile voice refused: ",p.id," ",why)
 				if p.kind=="regular": relationships[p.id]={"trust":1,"familiarity":0,"firstNumber":0,"discovered":false,"encounters":[],"summary":{"visits":0,"served":0,"lost":0,"unserved":0}}
 
 static func neutral() -> Dictionary:
@@ -200,6 +219,8 @@ func command(action: Dictionary,player_id: int=1,source: String="human") -> Dict
 				tutorial_page=0
 				phase="tutorial"
 				reset_shaker()
+			# L-15: the cabinet cursor is remembered for one day only.
+			for p in players: p.cabinetCell=[0,0]; p.cabinetDir=Vector2.ZERO
 	elif type=="pos-close":
 		if pos_owner!=player_id: why="terminal_required"
 		else: pos_owner=0; emit_event("pos_closed",{"playerId":player_id})
@@ -268,6 +289,8 @@ func menu_options() -> Array:
 	return [unlocked.slice(0,2),["water",unlocked.back()],unlocked]
 
 func unlocked_ingredients() -> Array:
+	# T21 L-19: in Pilot every ingredient is unlocked from Day 1; drinks still unlock by day.
+	if pilot: return PRICES.keys()
 	var unlocked=unlocked_drinks()
 	return PRICES.keys().filter(func(k):return unlocked.any(func(d):return MENU[d].recipe.has(k)))
 
@@ -426,7 +449,7 @@ func advance_interval(dt: float):
 
 func depart(o: Dictionary,reason: String,at: float):
 	o.status="lost" if o.prepStep>0 else "departed"; o.owner=0; o.resolvedAt=at; o.departureReason=reason
-	if o.has("targetDrink"): o.targetRevealed=true
+	# T20 LD-13: leaving no longer reveals the target; settle() does.
 	var c=find_item(o.itemId)
 	if not c.is_empty(): c.holder="discarded"
 	if o.seatId!="": dirty_seat(seat_state(o.seatId),o,false)
@@ -441,6 +464,9 @@ func finish_tick():
 func settle():
 	if phase in ["settlement","result"]: return
 	pos_owner=0
+	# L-18: an open cabinet closes when service ends.
+	for p in players:
+		if p.cabinetOpen: close_cabinet(p,"service_ended")
 	post("rent",-10,"rent-%d" % day)
 	var today=orders.filter(func(o):return o.day==day)
 	var waste={}
@@ -452,6 +478,18 @@ func settle():
 		if d.day==day and d.orderId=="":
 			for k in d.waste: waste[k]=waste.get(k,0)+d.waste[k]
 	var receipt={"day":day,"endShiftRequested":ended_early,"endedEarly":ended_early and seconds<120,"closedAtSeconds":seconds,"cash":cash,"stock":stock.duplicate(),"waste":waste,"lost":today.filter(func(o):return o.status=="lost").size(),"unserved":today.filter(func(o):return o.status=="departed").size(),"unadmitted":3-next_arrival,"dirtySeats":seats.filter(func(t):return t.state=="Dirty").size(),"overtimeSeconds":maxf(0,seconds-120)}
+	if guessing():
+		# T20 LD-13: targets are revealed only now, for every guess order of the day,
+		# and the day's relationship records get their targetDrink.
+		var rows=[]
+		for o in today:
+			if not o.has("targetDrink"): continue
+			o.targetRevealed=true
+			for e in relationships.get(o.customerId,{}).get("encounters",[]):
+				if e.get("orderId","")==o.id: e.targetDrink=o.targetDrink
+			rows.append(guess_summary_row(o))
+		receipt.guests=rows
+		emit_event("guess_targets_revealed",{"day":day,"orderIds":rows.map(func(r): return r.orderId)})
 	receipt.merge(totals(day)); receipts.append(receipt)
 	phase="result" if cash<0 or day==total_days else "settlement"
 	if phase=="result": result="Bankrupt" if cash<0 else "Test completed (%d days)" % total_days if total_days<7 else "Successful week" if totals().profit>=30 else "Week completed below target"
@@ -504,7 +542,8 @@ func public_diary() -> Array:
 		var r=relationships[id]
 		if not r.discovered: continue
 		var encounters=[]
-		for e in r.encounters: encounters.append({"id":e.id,"day":e.day,"drink":e.drink,"outcome":e.outcome,"feedback":e.get("feedback","")})
+		# T20 LD-13: a guess encounter shows only what was served, never the hidden target.
+		for e in r.encounters: encounters.append({"id":e.id,"day":e.day,"drink":e.get("servedDrink","") if e.has("targetDrink") else e.drink,"outcome":e.outcome,"feedback":e.get("feedback","")})
 		rows.append({"name":profiles[id].displayName if r.familiarity>=2 else "Customer #%02d" % r.firstNumber,"familiarity":r.familiarity,"clue":profiles[id].interaction.publicClue,"encounters":encounters})
 	return rows
 
@@ -525,7 +564,9 @@ func step(inputs: Array,dt: float):
 		var p=players[i]
 		var input=inputs[i] if i<inputs.size() else neutral()
 		var before=p.position
-		if pos_owner!=p.id: p.position=map.move(p.position,input.get("move",Vector2.ZERO).limit_length()*160*dt)
+		# L-15: while a player's cabinet is open, directions move its cursor and the player does not walk.
+		if p.cabinetOpen: cabinet_cursor(p,input.get("move",Vector2.ZERO))
+		elif pos_owner!=p.id: p.position=map.move(p.position,input.get("move",Vector2.ZERO).limit_length()*160*dt)
 		moving.append(before!=p.position)
 		var choice=input.get("choice",0)
 		var action=""
@@ -547,6 +588,34 @@ func step(inputs: Array,dt: float):
 	dual_moving=dual
 	if frame%30==0: emit_event("move_sample",{"players":players.duplicate(true)})
 	finish_tick()
+
+func cabinet_direction(move: Vector2) -> Vector2:
+	# A direction counts as pressed past 0.5; a diagonal uses its larger axis.
+	if maxf(absf(move.x),absf(move.y))<=0.5: return Vector2.ZERO
+	return Vector2(signf(move.x),0) if absf(move.x)>=absf(move.y) else Vector2(0,signf(move.y))
+
+func cabinet_cursor(p: Dictionary,move: Vector2):
+	# One cell per new press: no repeat while held (released below 0.3), clamped at the edges, no wrap.
+	if p.cabinetDir!=Vector2.ZERO:
+		if move.dot(p.cabinetDir)>=0.3: return
+		p.cabinetDir=Vector2.ZERO
+	var dir=cabinet_direction(move)
+	if dir==Vector2.ZERO: return
+	p.cabinetDir=dir
+	var cell=[clampi(int(p.cabinetCell[0])+int(dir.y),0,map.CABINET_ROWS-1),clampi(int(p.cabinetCell[1])+int(dir.x),0,map.CABINET_COLS-1)]
+	if cell!=p.cabinetCell:
+		p.cabinetCell=cell
+		emit_event("cabinet_cursor",{"playerId":p.id,"cell":cell.duplicate()})
+
+func open_cabinet(p: Dictionary,move: Vector2):
+	p.cabinetOpen=true
+	# A direction already held while opening is not a new press.
+	p.cabinetDir=cabinet_direction(move)
+	emit_event("cabinet_opened",{"playerId":p.id,"cell":p.cabinetCell.duplicate()})
+
+func close_cabinet(p: Dictionary,reason: String):
+	p.cabinetOpen=false; p.cabinetDir=Vector2.ZERO
+	emit_event("cabinet_closed",{"playerId":p.id,"reason":reason})
 
 func clear_input(reason: String):
 	for p in players: p.held=true; p.passHeld=true; p.pickupHeld=true; p.choiceHeld=true
@@ -572,6 +641,13 @@ func resolve(intents: Array):
 		if acted.has(p.id): miss(p,"one_action_per_frame"); continue
 		acted[p.id]=true
 		if pos_owner==p.id: miss(p,"pos_panel_open"); continue
+		# T21 L-13/L-15: E opens the liquor cabinet; while open, E closes it, R adds the selected bottle
+		# through the normal add path below, and any other action is refused.
+		if pilot and p.cabinetOpen:
+			if action=="interact": close_cabinet(p,"player"); continue
+			if action!="add": miss(p,"cabinet_open"); continue
+		elif pilot and action=="interact" and map.cabinet_reach(p.position):
+			open_cabinet(p,intent.get("move",Vector2.ZERO)); continue
 		if action=="interact" and map.nearby_pos(p.position):
 			if pos_owner and pos_owner!=p.id: miss(p,"pos_busy")
 			else: pos_owner=p.id; emit_event("pos_opened",{"playerId":p.id})
@@ -585,7 +661,7 @@ func resolve(intents: Array):
 			var here=map.nearby(p.position,map.stations).get("id","")
 			if action=="add":
 				# R adds the ingredient you stand next to; there is no selection key in Pilot.
-				shelf=map.shelf_at(p.position)
+				shelf=map.cabinet_cell(p.cabinetCell) if p.cabinetOpen else map.shelf_at(p.position)
 				intent=intent.merged({"ingredient":shelf.get("ingredient","")},true)
 				if not shelf.is_empty():
 					if not shelf.ingredient in unlocked_ingredients(): miss(p,"ingredient_not_unlocked_yet"); continue
@@ -857,6 +933,12 @@ func request_reply(o: Dictionary,kind: String,fallback: Dictionary,context: Dict
 		customer_request.emit(task.request.duplicate(true))
 
 func receive_reply(order_id: String,response: Dictionary,request_id: String=""):
+	if reaction_tasks.has(request_id):
+		var reaction=reaction_tasks[request_id]
+		if reaction.orderId!=order_id or reaction.has("result"): return
+		reaction.result=response.duplicate(true)
+		reaction.completed=now_ms.call()
+		return
 	var task=pending.get(order_id,{})
 	if task.has("request") and (request_id=="" or task.request.request_id==request_id):
 		if task.has("result"): return
@@ -909,19 +991,27 @@ func validate_reply(reply: Dictionary,request: Dictionary) -> bool:
 		var line=request.expressions[reply.response_id]
 		return reply.dialogue==line or (line.length()<=212 and reply.dialogue==line+" Thanks.")
 	if reply.dialogue.strip_edges()=="" or reply.dialogue.length()>180: return false
+	return not guard_rejects(reply.dialogue)
+
+## The existing dialogue guard: digits, $, braces, brackets, newlines, and memory/promise/price words.
+static func guard_rejects(line: String) -> bool:
 	var guard=RegEx.new()
 	guard.compile("(?i)[0-9${}<>\\[\\]\\n\\r]|\\b(last|previous|yesterday|remember|remembered|ago|served|paid|promis\\w*|always|never|discount|free|price|dollars?|refund)\\b|上次|昨天|记得|记忆|以前|曾经|免费|折扣|承诺")
-	return guard.search(reply.dialogue)==null
+	return guard.search(line)!=null
 
 func current_reply(o: Dictionary,task: Dictionary) -> bool:
 	return o in queue and o.status=="open" and o.prepStep==0 and fingerprint(o)==task.fingerprint
 
 func flush_replies():
+	flush_reactions()
 	for id in pending.keys():
 		var task=pending[id]
 		var o=find_order(id)
 		if not current_reply(o,task):
 			discard_reply(id,"stale-state")
+			continue
+		if task.kind=="clue":
+			flush_guess_clue(id,task,o)
 			continue
 		# Presentation uses active shift time; the provider cap uses wall time.
 		var matched=task.delayMs!=null
@@ -967,8 +1057,8 @@ func export_session(controllers: Array) -> Dictionary:
 	var comparison_metadata={"condition":"agent" if customer_mode=="agent" else "scripted","scenarioSeed":seed_value,"pairId":comparison.get("pairId"),"conditionOrder":comparison.get("conditionOrder"),"responseDelayMode":"natural" if comparison.is_empty() else "matched","delayScheduleSeed":comparison.get("delayScheduleSeed"),"delaySamplesMs":comparison.get("delaySamplesMs",[]),"delayScheduleAlgorithm":null if comparison.is_empty() else "sha256-slot-v1"}
 	if not provider_configuration.is_empty(): configuration.customerProvider=provider_configuration
 	var configuration_hash=JSON.stringify([BUILD,configuration,controllers,comparison_metadata,profiles,MENU,PRICES]).sha256_text()
-	var outstanding=pending.values().map(func(task): return reply_details(task))
-	return serializable({"schemaVersion":22,"build":BUILD,"buildHash":build_identity.hash,"buildHashBasis":build_identity.basis,"configurationHash":configuration_hash,"promptHash":Provider.prompt_template_hash(),"comparison":comparison_metadata,"pendingReplies":outstanding,"evidenceKind":"godot-session","sessionId":session_id,"startedAt":started_at,"arrivalSeed":seed_value,"controllers":controllers.duplicate(),"runConfiguration":configuration,"summary":{"dualMoveSeconds":dual_seconds,"dualInteractions":dual_interactions,"service":{"day":day,"phase":phase,"cash":cash,"stock":stock,"orders":orders,"items":items,"seats":seats,"ledger":ledger,"payments":payments,"receipts":receipts,"relationships":relationships,"result":result}},"records":records})
+	var outstanding=pending.values().map(func(task): return reply_details(task))+reaction_tasks.values().map(func(task): return reply_details(task))
+	return serializable({"schemaVersion":22,"build":BUILD,"buildHash":build_identity.hash,"buildHashBasis":build_identity.basis,"configurationHash":configuration_hash,"promptHash":Provider.prompt_template_hash(),"guessPromptHash":Provider.guess_prompt_hash(),"comparison":comparison_metadata,"pendingReplies":outstanding,"evidenceKind":"godot-session","sessionId":session_id,"startedAt":started_at,"arrivalSeed":seed_value,"controllers":controllers.duplicate(),"runConfiguration":configuration,"summary":{"dualMoveSeconds":dual_seconds,"dualInteractions":dual_interactions,"service":{"day":day,"phase":phase,"cash":cash,"stock":stock,"orders":orders,"items":items,"seats":seats,"ledger":ledger,"payments":payments,"receipts":receipts,"relationships":relationships,"result":result}},"records":records})
 
 func serializable(value):
 	if value is Vector2: return {"x":value.x,"y":value.y}
@@ -1178,9 +1268,14 @@ func has_named_drink(o: Dictionary) -> bool:
 	return o.clues.any(func(k): return k.type=="name")
 
 func next_clue(o: Dictionary,most_specific: bool,last_ask: bool=false) -> Dictionary:
+	return clue_choice(o,most_specific,last_ask).clue
+
+## LD-03: the seeded pick plus the legal option set it was drawn from (the tie set, first 3 in
+## clue_pool order). A name clue has no options. The random draw is unchanged from next_clue.
+func clue_choice(o: Dictionary,most_specific: bool,last_ask: bool=false) -> Dictionary:
 	var shown=o.clues.map(func(k): return k.type)
 	var options=clue_pool(o.targetDrink).filter(func(k): return not k.type in shown)
-	if options.is_empty(): return name_clue(o)
+	if options.is_empty(): return {"clue":name_clue(o),"options":[]}
 	var next_type=options[0].type
 	options=options.filter(func(k): return k.type==next_type)
 	var best=[]
@@ -1190,17 +1285,17 @@ func next_clue(o: Dictionary,most_specific: bool,last_ask: bool=false) -> Dictio
 		var better=best_score<0 or (score<best_score if most_specific else score>best_score)
 		if better: best=[clue]; best_score=score
 		elif score==best_score: best.append(clue)
-	if last_ask and best_score>1: return name_clue(o)
-	return best[mini(best.size()-1,int(clue_random()*best.size()))]
+	if last_ask and best_score>1: return {"clue":name_clue(o),"options":[]}
+	return {"clue":best[mini(best.size()-1,int(clue_random()*best.size()))],"options":best.slice(0,3)}
 
 func reveal_clue(o: Dictionary,clue: Dictionary) -> String:
-	var shown=clue.duplicate(); shown.text=clue_text(clue); shown.keyword=clue_keyword(clue)
+	var shown=clue.duplicate(); shown.text=clue_text(clue); shown.keyword=clue_keyword(clue); shown.source="template"
 	o.clues.append(shown)
 	return shown.text
 
-func guess_turn_event(o: Dictionary,p: Dictionary,action: String):
+func guess_turn_event(o: Dictionary,p: Dictionary,action: String,extra: Dictionary={}):
 	var last=o.clues.back() if not o.clues.is_empty() else {}
-	emit_event("guess_turn",{"orderId":o.id,"customerId":o.customerId,"playerId":p.id,"action":action,"clueId":last.get("id",""),"clueType":last.get("type",""),"asks":o.asks,"candidatesRemaining":clue_candidates(o.clues).size(),"patienceAfter":patience(o).seconds})
+	emit_event("guess_turn",{"orderId":o.id,"customerId":o.customerId,"playerId":p.id,"action":action,"clueId":last.get("id",""),"clueType":last.get("type",""),"asks":o.asks,"candidatesRemaining":clue_candidates(o.clues).size(),"patienceAfter":patience(o).seconds}.merged(extra,true))
 
 func guess_talk(p: Dictionary,o: Dictionary,intent: Dictionary,area: Dictionary):
 	var action=intent.action
@@ -1215,18 +1310,24 @@ func guess_talk(p: Dictionary,o: Dictionary,intent: Dictionary,area: Dictionary)
 		var directness=clampi(int(profiles[o.customerId].get("conversation",{}).get("directness",1))+(1 if r.familiarity>=2 else 0),0,3)
 		o.talk={"owner":p.id}; o.directness=directness
 		var names_drink=directness==3 and not MENU[o.targetDrink].alcoholFree
-		var line=reveal_clue(o,name_clue(o) if names_drink else next_clue(o,directness>=2))
-		if directness==0: line="Long day... "+line
-		o.dialogue={"stage":"choice","speaker":"customer","playerId":p.id,"text":line,"eventIds":[],"responseId":"clue"}
+		o.dialogue={"stage":"choice","speaker":"customer","playerId":p.id,"text":"","eventIds":[],"responseId":"clue"}
+		# T20: the opening clue may be voiced by the model (LD-01); a name clue never is.
+		speak_clue(o,"greet",{"clue":name_clue(o),"options":[]} if names_drink else clue_choice(o,directness>=2),"Long day... " if directness==0 else "")
 		observe(o); o.stepChangedAt=seconds; p.count+=1
 		guess_turn_event(o,p,"greet"); interaction(p,"greeted",o); return
 	if o.talk.owner!=p.id: miss(p,"conversation_owned_by_partner"); return
+	if pending.has(o.id) and pending[o.id].kind=="clue":
+		# LD-06: R waits for the guest; E interrupts at a patience cost of askPatienceCost.
+		if action=="add": miss(p,"guest_is_speaking"); return
+		interrupt_guess_clue(o)
+		o.patienceBudget-=float(rules.askPatienceCost)
+		o.dialogue.stage="confirmed"; o.confirmedAt=seconds; o.prepStep=1; o.stepChangedAt=seconds
+		guess_turn_event(o,p,"accept",{"interrupted":true}); interaction(p,"received",o); return
 	if action=="add":
 		if has_named_drink(o): miss(p,"drink_already_named_press_E"); return
 		if o.asks>=int(rules.maxAsks): miss(p,"no_more_questions_press_E"); return
 		o.asks+=1; o.patienceBudget-=float(rules.askPatienceCost)
-		var clue=next_clue(o,true,o.asks==int(rules.maxAsks))
-		o.dialogue.text=reveal_clue(o,clue)
+		speak_clue(o,"ask",clue_choice(o,true,o.asks==int(rules.maxAsks)))
 		o.stepChangedAt=seconds; p.count+=1
 		guess_turn_event(o,p,"ask"); interaction(p,"asked",o); return
 	o.dialogue.stage="confirmed"; o.confirmedAt=seconds; o.prepStep=1; o.stepChangedAt=seconds
@@ -1255,9 +1356,11 @@ func identify(c: Dictionary) -> Dictionary:
 	return best
 
 func tip_for(o: Dictionary,price: int,garnish_errors: int) -> int:
-	if o.get("matchQuality","")!="exact" or o.rejections>0: return 0
 	var fraction=clampf(patience(o).seconds/float(rules.basePatience),0.0,1.0)
 	var garnish=maxf(0.0,1.0-float(rules.garnishErrorTipPenalty)*garnish_errors)
+	# T20 LD-14: keep the inputs so the settlement list can explain the tip.
+	o.tipPatienceFraction=fraction; o.tipGarnishFactor=garnish
+	if o.get("matchQuality","")!="exact" or o.rejections>0: return 0
 	return roundi(price*float(rules.tipMaxRate)*fraction*garnish)
 
 func resolve_guess(p: Dictionary,o: Dictionary,c: Dictionary,intent: Dictionary,area: Dictionary,seat: Dictionary,snapshot: Array):
@@ -1275,6 +1378,8 @@ func resolve_guess(p: Dictionary,o: Dictionary,c: Dictionary,intent: Dictionary,
 		items.append(c); o.itemId=c.id; o.owner=p.id; o.status="preparing"; o.prepStep=2; o.stepChangedAt=seconds
 		interaction(p,"glass",o,c); return
 	if not holding: miss(p,"hold_the_glass_first"); return
+	# DRINK-DISCOVERY-SPEC 6a RB-01: a handed-back glass may be served (E) at another guest's seat.
+	if c.get("rejected",false) and action=="interact" and not seat.is_empty(): redirect_rejected(p,o,c,seat); return
 	if c.get("rejected",false): miss(p,"pour_it_out_at_the_sink"); return
 	if action=="add":
 		if area_id=="ice":
@@ -1298,7 +1403,34 @@ func resolve_guess(p: Dictionary,o: Dictionary,c: Dictionary,intent: Dictionary,
 	if seat.id!=o.seatId: miss(p,"wrong_customer"); return
 	deliver_guess(p,o,c)
 
-func deliver_guess(p: Dictionary,o: Dictionary,c: Dictionary):
+func glassless(o: Dictionary) -> bool:
+	# RB-04: the order is taken and needs a glass (the same test as the glasses station queue).
+	var item=find_item(o.get("itemId",""))
+	return int(o.prepStep)==1 and (item.is_empty() or item.holder in ["discarded","washed","customer"])
+
+func redirect_rejected(p: Dictionary,first: Dictionary,c: Dictionary,seat: Dictionary):
+	# RB-01/RB-04: only a different guest with a taken, unpaid order and no glass yet.
+	var t=seat_state(seat.id)
+	var o=find_order(t.orderId) if t.state=="Occupied" else {}
+	if seat.id==first.seatId or (not o.is_empty() and o.id in c.get("handedBackBy",[])): miss(p,"already_handed_back_here"); return
+	if o.is_empty() or o.id==first.id or not o in queue or int(o.prepStep)<1 or not o.status in ["open","preparing","prepared"]: miss(p,"wrong_customer"); return
+	if not glassless(o): miss(p,"guest_has_a_glass"); return
+	deliver_guess(p,o,c,first)
+
+func move_rejected_glass(p: Dictionary,first: Dictionary,o: Dictionary,c: Dictionary):
+	# RB-03: on a paid redirect the glass and its ingredients change order; neither order records waste.
+	for k in c.consumed:
+		var left=int(first.consumed.get(k,0))-int(c.consumed[k])
+		if left>0: first.consumed[k]=left
+		else: first.consumed.erase(k)
+		o.consumed[k]=int(o.consumed.get(k,0))+int(c.consumed[k])
+	first.itemId=""; first.prepStep=1; first.status="preparing"; first.owner=0; first.stepChangedAt=seconds
+	c.redirectedFrom=first.id; c.orderId=o.id; c.customerId=o.customerId; c.rejected=false
+	o.itemId=c.id
+	emit_event("rejected_glass_redirected",{"itemId":c.id,"fromOrderId":first.id,"toOrderId":o.id,"playerId":p.id,"consumed":c.consumed.duplicate()})
+
+func deliver_guess(p: Dictionary,o: Dictionary,c: Dictionary,first: Dictionary={}):
+	# `first` is set when a handed-back glass from that order is served here (6a).
 	var t=seat_state(o.seatId)
 	if t.state!="Occupied" or t.orderId!=o.id or not o in queue: miss(p,"wrong_customer"); return
 	if seconds<o.seatedAt: miss(p,"customer_walking"); return
@@ -1309,12 +1441,16 @@ func deliver_guess(p: Dictionary,o: Dictionary,c: Dictionary):
 	if served==o.targetDrink: quality="exact"
 	elif served!="" and o.clues.all(func(k): return clue_fits(served,k)): quality="close"
 	if quality=="wrong":
-		# Handed back: this glass can only be poured out at the sink before a redo.
+		# Handed back: pour it out at the sink, or serve it to another guest (6a). A redirected
+		# glass handed back again stays with its first order and counts on this one (RB-02).
 		c.rejected=true; o.rejections+=1; o.stepChangedAt=seconds
+		var refusers: Array=c.get("handedBackBy",[]); refusers.append(o.id); c.handedBackBy=refusers
 		var reminder=o.clues.back().text if not o.clues.is_empty() else ""
 		o.dialogue={"stage":"confirmed","speaker":"customer","playerId":p.id,"text":"That's not what I asked for. "+reminder,"eventIds":[],"responseId":"rejected"}
-		emit_event("guess_delivery",{"orderId":o.id,"customerId":o.customerId,"playerId":p.id,"result":"wrong","served":served,"rejections":o.rejections})
+		emit_event("guess_delivery",{"orderId":o.id,"customerId":o.customerId,"playerId":p.id,"result":"wrong","served":served,"rejections":o.rejections}.merged({} if first.is_empty() else {"redirectedFrom":first.id}))
+		speak_reaction(o,"wrong")
 		interaction(p,"rejected",o,c); return
+	if not first.is_empty(): move_rejected_glass(p,first,o,c)
 	var price=int(MENU[served].price)
 	o.matchQuality=quality; o.servedDrink=served; o.garnishErrors=detail.garnishErrors
 	o.drink=served; o.recipe=MENU[served].name; o.price=price; c.recipe=served
@@ -1323,14 +1459,16 @@ func deliver_guess(p: Dictionary,o: Dictionary,c: Dictionary):
 	queue.erase(o); t.state="Eating"; t.cupId=c.id; o.finishedDrinkingAt=seconds+10
 	post("sale",price,o.id)
 	if o.tip>0: post("tip",o.tip,"tip-"+o.id)
-	payments.append({"orderId":o.id,"customerId":o.customerId,"seatId":o.seatId,"itemId":c.id,"recipe":served,"amount":price,"tip":o.tip,"playerId":p.id})
-	o.targetRevealed=true
+	payments.append({"orderId":o.id,"customerId":o.customerId,"seatId":o.seatId,"itemId":c.id,"recipe":served,"amount":price,"tip":o.tip,"playerId":p.id}.merged({} if first.is_empty() else {"redirectedFrom":first.id}))
+	# T20 LD-13: the target stays hidden until settle().
 	var taste=affinity(o.customerId,served)
 	o.feedback="liked" if taste=="preferred" else "disliked" if taste=="disliked" else "neutral"
-	o.dialogue={"stage":"confirmed","speaker":"customer","playerId":p.id,"text":"That's exactly it!" if quality=="exact" else "Not bad, though I was really after a %s." % MENU[o.targetDrink].name,"eventIds":[],"responseId":quality}
+	o.dialogue={"stage":"confirmed","speaker":"customer","playerId":p.id,"text":"That's exactly it!" if quality=="exact" else "Not bad, though it's not quite what I had in mind.","eventIds":[],"responseId":quality}
 	emit_event("guess_delivery",{"orderId":o.id,"customerId":o.customerId,"playerId":p.id,"result":quality,"served":served,"target":o.targetDrink,"tip":o.tip,"garnishErrors":detail.garnishErrors,"asks":o.asks,"rejections":o.rejections})
 	emit_event("customer_feedback",{"orderId":o.id,"customerId":o.customerId,"feedback":o.feedback})
 	record_encounter(o)
+	# LD-06: everything above is settled already; the reaction line never delays it.
+	speak_reaction(o,quality)
 	interaction(p,"delivered",o,c)
 
 func resolve_free_shaker(p: Dictionary,s: Dictionary,intent: Dictionary,here: String,snapshot: Array,changed_orders: Dictionary):
@@ -1379,3 +1517,346 @@ func resolve_free_shaker(p: Dictionary,s: Dictionary,intent: Dictionary,here: St
 	glass.recipe=identify(glass).drink
 	reset_shaker(); o.stepChangedAt=seconds
 	interaction(p,"poured",o,glass)
+
+# --- T20 live customer dialogue for guess-the-drink ------------------------------
+# design/LLM-DIALOGUE-SPEC.md v2. The engine picks the target, the legal options and every
+# outcome; a model may only choose one offered clue and voice it (or voice a delivery
+# reaction). Anything else falls back to the seeded pick and template line (LD-05).
+
+func guess_block(o: Dictionary) -> String:
+	# LD-01 / LD-08: "" when a model call may be made for this guest now.
+	if customer_mode!="agent": return "scripted"
+	if not provider_available: return "missing-config"
+	if attempts>=84 or guess_call_counts.get(o.id,0)>=GUESS_CALLS_PER_VISIT: return "call-cap"
+	return ""
+
+func guest_personality(id: String) -> Dictionary:
+	var p=profiles[id]
+	var guest={"displayName":p.displayName,"description":p.get("description",""),"tone":p.interaction.get("tone",""),"verbosity":p.interaction.get("verbosity",""),"style":p.get("ordering",{}).get("style",""),"traits":p.get("conversation",{}).duplicate(true)}
+	# LD-16: the voice note is sent only when the profile has one that passes validation.
+	if p.interaction.has("voice") and voice_issue(String(p.interaction.voice))=="": guest["voice"]=String(p.interaction.voice)
+	return guest
+
+func wait_band(wait_seconds: float) -> String:
+	return "short" if wait_seconds<WAIT_SHORT_BELOW else "ok" if wait_seconds<WAIT_LONG_FROM else "long"
+
+func past_experience(o: Dictionary) -> Dictionary:
+	# LD-11: only the engine relationship record, as it stood before this visit. No drink
+	# names, tips, feedback or prose. A first visit is {visits:0, familiarity:0, trust:1, recent:[]}.
+	var r=relationships.get(o.customerId,{})
+	if r.is_empty(): return {"visits":0,"familiarity":0,"trust":1,"recent":[]}
+	var visits=int(r.summary.visits)
+	var familiarity=int(r.familiarity)
+	var trust=int(r.trust)
+	var recent=[]
+	for e in r.encounters:
+		if e.get("orderId","")==o.id:
+			# A reaction comes after this visit is recorded; send the record from before it.
+			visits-=1; familiarity=int(e.familiarityBefore); trust=int(e.trustBefore); continue
+		var quality=e.get("matchQuality","")
+		var match_result="wrong" if int(e.get("rejections",0))>0 else quality if quality in ["exact","close"] else "none"
+		recent.append({"daysAgo":maxi(0,int(o.day)-int(e.day)),"outcome":e.outcome,"match":match_result,"wait":wait_band(float(e.get("waitSeconds",0.0)))})
+	var cap=int(profiles[o.customerId].interaction.get("memory",{}).get("maxEncounters",3))
+	return {"visits":maxi(0,visits),"familiarity":clampi(familiarity,0,3),"trust":clampi(trust,0,3),"recent":recent.slice(maxi(0,recent.size()-cap))}
+
+func revealed_keywords(o: Dictionary) -> Array:
+	# Name-clue keywords are drink names, which are never sent (LD-02).
+	return o.clues.filter(func(k): return k.type!="name").map(func(k): return clue_keyword(k))
+
+func new_guess_request(o: Dictionary,fields: Dictionary) -> Dictionary:
+	attempts+=1; request_sequence+=1; guess_call_counts[o.id]=guess_call_counts.get(o.id,0)+1
+	var request_id="%s-%d" % [session_id,request_sequence]
+	var body={"request_id":request_id}
+	body.merge(fields)
+	# encounter_id routes the provider callback; only `body` is sent to the model.
+	return {"request_id":request_id,"customer_id":o.customerId,"encounter_id":o.id,"body":body}
+
+func guess_task(o: Dictionary,kind: String,request: Dictionary,context: Dictionary) -> Dictionary:
+	return {"orderId":o.id,"day":day,"phase":phase,"customerId":o.customerId,"fingerprint":"","fallback":{"text":"","responseId":kind,"eventIds":[]},"kind":kind,"context":context,"started":now_ms.call(),"startedAt":seconds,"exemptSeconds":0.0,"delayMs":null,"skipReason":"","request":request,"promptHash":JSON.stringify(Provider.messages(request)).sha256_text()}
+
+func guess_trace(o: Dictionary,fields: Dictionary,task: Dictionary={}):
+	# LD-09: the existing reply-trace fields plus turnKind, options, clueId, source, reason.
+	var detail=reply_details(task) if not task.is_empty() else {"orderId":o.id,"customerId":o.customerId,"day":day,"phase":phase,"replyKind":"reaction" if fields.turnKind=="reaction" else "clue","requestId":null,"promptHash":null,"latencyMs":null,"providerResponseId":null,"requestedModel":null,"resolvedModel":null,"providerOutcome":null,"usage":{}}
+	detail.merge({"options":[],"clueId":null,"interrupted":false,"optionIndex":null,"templateEcho":null,"repeatLine":null,"validation":"not-requested"},true)
+	emit_event("guess_dialogue",detail.merged(fields,true))
+
+func commit_clue(o: Dictionary,clue: Dictionary,line: String,prefix: String):
+	# LD-07: the chip keyword always comes from the engine; the line is display text only.
+	var shown=clue.duplicate()
+	shown.text=line if line!="" else clue_text(clue)
+	shown.keyword=clue_keyword(clue)
+	shown.source="model" if line!="" else "template"
+	o.clues.append(shown)
+	o.dialogue.text=line if line!="" else prefix+shown.text
+
+func speak_clue(o: Dictionary,turn: String,choice: Dictionary,prefix: String=""):
+	var seed=choice.clue
+	var ids=choice.options.map(func(k): return k.id)
+	var block="name-clue" if seed.type=="name" or choice.options.is_empty() else guess_block(o)
+	if block!="":
+		commit_clue(o,seed,"",prefix)
+		guess_trace(o,{"turnKind":turn,"options":ids,"clueId":seed.id,"seededClueId":seed.id,"source":"template","reason":block,"line":o.dialogue.text})
+		return
+	# LD-15: shown in a shuffled order; LD-16: no template is sent (the engine keeps it for fallback).
+	var shown=shuffle_options(o,choice.options)
+	var options=shown.map(func(k): return {"clueId":k.id,"type":k.type,"keyword":clue_keyword(k)})
+	var request=new_guess_request(o,{"kind":"clue","guest":guest_personality(o.customerId),"pastExperience":past_experience(o),"turn":turn,"asksSoFar":int(o.asks),"options":options,"revealedKeywords":revealed_keywords(o)})
+	o.dialogue.text="…"
+	var task=guess_task(o,"clue",request,{"turn":turn,"seed":seed.duplicate(),"options":choice.options.duplicate(true),"shown":shown.map(func(k): return k.id),"prefix":prefix})
+	task.fingerprint=fingerprint(o)
+	pending[o.id]=task
+	o.customerReplyPending=true
+	emit_event("customer_agent_request",reply_details(task).merged({"turnKind":turn,"options":task.context.shown}))
+	customer_request.emit(request.duplicate(true))
+
+func guess_reason(provider_reason: String) -> String:
+	# LD-05 names for adapter outcomes.
+	if provider_reason=="": return ""
+	if provider_reason in ["missing-api-key","missing-model","invalid-token-rates","invalid-endpoint","provider-not-configured"]: return "missing-config"
+	if provider_reason=="deadline": return "timeout"
+	if provider_reason in ["call-cap","reservation-cap","input-cap"]: return provider_reason
+	if provider_reason=="invalid-usage-or-output": return "invalid-json"
+	return "network-error"
+
+func flush_guess_clue(id: String,task: Dictionary,o: Dictionary):
+	var has_result=task.has("result")
+	var wall_timeout=task.get("completed",now_ms.call())-task.started>=Comparison.MAX_DELAY_MS
+	if not has_result and not wall_timeout: return
+	var context=task.context
+	var reason="timeout" if wall_timeout else guess_reason(String(task.result.get("reason","")))
+	var clue=context.seed
+	var line=""
+	if reason=="":
+		reason=validate_guess_reply(task.result.get("reply"),task)
+		if reason=="":
+			for k in context.options:
+				if k.id==task.result.reply.clueId: clue=k
+			line=String(task.result.reply.line).strip_edges()
+	close_reply(id,task,reason)
+	commit_clue(o,clue,line,context.prefix)
+	o.stepChangedAt=seconds
+	var quality=line_quality(o,line,clue_text(clue) if line!="" else "")
+	guess_trace(o,{"turnKind":context.turn,"options":context.shown,"optionIndex":context.shown.find(clue.id) if line!="" else null,"clueId":clue.id,"seededClueId":context.seed.id,"source":"model" if line!="" else "template","reason":null if reason=="" else reason,"validation":"accepted" if reason=="" else "rejected","line":o.dialogue.text,"templateEcho":quality.templateEcho,"repeatLine":quality.repeatLine,"displayedAtShiftMs":roundi(seconds*1000)},task)
+
+func interrupt_guess_clue(o: Dictionary):
+	# LD-06: E during a pending clue reply. The reply is discarded as stale and the seeded
+	# clue is revealed with its template (LD-05), so the order is never taken on no clue.
+	var task=pending[o.id]
+	close_reply(o.id,task,"stale")
+	commit_clue(o,task.context.seed,"",task.context.prefix)
+	guess_trace(o,{"turnKind":task.context.turn,"options":task.context.shown,"clueId":task.context.seed.id,"seededClueId":task.context.seed.id,"source":"template","reason":"stale","validation":"discarded","interrupted":true,"line":o.dialogue.text},task)
+
+func speak_reaction(o: Dictionary,outcome: String):
+	# LD-01 reaction turn, after the engine has settled the delivery. The template text is
+	# already in o.dialogue; a valid model line replaces it when it arrives (LD-06).
+	o.reactionSerial=int(o.get("reactionSerial",0))+1
+	o.dialogue.source="template"
+	var block=guess_block(o)
+	if block!="":
+		guess_trace(o,{"turnKind":"reaction","outcome":outcome,"source":"template","reason":block,"line":o.dialogue.text})
+		return
+	var revealed=o.clues.filter(func(k): return k.type!="name").map(func(k): return {"id":k.id,"type":k.type,"value":k.value})
+	# LD-17: the moment tells the model the drink was just served or handed back.
+	var request=new_guess_request(o,{"kind":"reaction","guest":guest_personality(o.customerId),"pastExperience":past_experience(o),"outcome":outcome,"moment":"handed_back" if outcome=="wrong" else "served","revealedKeywords":revealed_keywords(o)})
+	var task=guess_task(o,"reaction",request,{"turn":"reaction","revealed":revealed,"template":o.dialogue.text})
+	task.serial=o.reactionSerial; task.outcome=outcome
+	reaction_tasks[request.request_id]=task
+	emit_event("customer_agent_request",reply_details(task).merged({"turnKind":"reaction"}))
+	customer_request.emit(request.duplicate(true))
+
+func flush_reactions():
+	for request_id in reaction_tasks.keys():
+		var task=reaction_tasks[request_id]
+		var o=find_order(task.orderId)
+		var stale=o.is_empty() or task.day!=day or int(o.get("reactionSerial",0))!=task.serial
+		var has_result=task.has("result")
+		var wall_timeout=task.get("completed",now_ms.call())-task.started>=Comparison.MAX_DELAY_MS
+		if not stale and not has_result and not wall_timeout: continue
+		reaction_tasks.erase(request_id)
+		task.closedAt=seconds
+		var reason="stale" if stale else "timeout" if wall_timeout else guess_reason(String(task.result.get("reason","")))
+		if reason=="": reason=validate_guess_reply(task.result.get("reply"),task)
+		var line=""
+		if reason=="":
+			line=String(task.result.reply.line).strip_edges()
+			o.dialogue.text=line; o.dialogue.source="model"
+		elif not has_result:
+			task.closedReason=reason; closed_requests[request_id]=task
+		var quality=line_quality(o,line,"")
+		guess_trace(o,{"turnKind":"reaction","outcome":task.outcome,"moment":task.request.body.moment,"source":"model" if line!="" else "template","reason":null if reason=="" else reason,"validation":"accepted" if reason=="" else "rejected","line":line if line!="" else task.context.template,"repeatLine":quality.repeatLine,"displayedAtShiftMs":roundi(seconds*1000)},task)
+
+# T20 v4 (LD-15, LD-16) -------------------------------------------------------------
+
+func shuffle_options(o: Dictionary,options: Array) -> Array:
+	# LD-15: a per-order stream seeded from the run seed and the order id. It never touches
+	# clue_random() or random_value(), so the seeded fallback pick and Scripted runs are unchanged.
+	if not shuffle_states.has(o.id):
+		shuffle_states[o.id]=int(("%d/%s" % [seed_value,o.id]).hash())&0xffffffff
+	var shown=options.duplicate()
+	for i in range(shown.size()-1,0,-1):
+		shuffle_states[o.id]=(int(shuffle_states[o.id])*1664525+1013904223)&0xffffffff
+		var j=int(float(shuffle_states[o.id])/4294967296.0*(i+1))
+		var held=shown[i]; shown[i]=shown[j]; shown[j]=held
+	return shown
+
+static func normalized_line(line: String) -> String:
+	# Case and punctuation ignored; runs of spaces collapse to one.
+	var letters=RegEx.new()
+	letters.compile("[^a-z0-9\\s]")
+	var spaces=RegEx.new()
+	spaces.compile("\\s+")
+	return spaces.sub(letters.sub(line.to_lower(),"",true)," ",true).strip_edges()
+
+func line_quality(o: Dictionary,line: String,template: String) -> Dictionary:
+	# LD-16 flags, measured only and never used to reject. null on template turns.
+	if line=="": return {"templateEcho":null,"repeatLine":null}
+	var key=normalized_line(line)
+	var earlier: Array=accepted_lines.get(o.customerId,[])
+	var flags={"templateEcho":(key==normalized_line(template)) if template!="" else null,"repeatLine":key in earlier}
+	earlier.append(key); accepted_lines[o.customerId]=earlier
+	return flags
+
+func voice_issue(voice: String) -> String:
+	# LD-16 profile validation for interaction.voice: "" when it may be sent.
+	var text=voice.strip_edges()
+	if text=="": return "empty"
+	if voice.length()>200: return "too-long"
+	if guard_rejects(text): return "guard-word"
+	if names_a_drink(text): return "drink-name"
+	if not facts_in(text).is_empty(): return "fact-word"
+	return ""
+
+# LD-04 validation ----------------------------------------------------------------
+
+static func word_pattern(word: String) -> String:
+	# Case-insensitive, starting at a word boundary; inflections such as "citrusy",
+	# "minty" or "stronger" count as the same fact word.
+	var escaped=""
+	for ch in word:
+		escaped+=("[\\s-]+" if ch==" " else ("\\"+ch if ch in ".^$*+?()[]{}|\\&-" else ch))
+	return "(?<![a-z])"+escaped+"[a-z]*"
+
+func fact_vocabulary() -> Array:
+	# LD-04 rule 6: [class, value, word] for every catalog fact word.
+	var words=[]
+	var bases={}
+	for d in MENU:
+		var tags=MENU[d].get("dialogueTags",{})
+		for f in tags.get("flavors",[]): words.append(["flavor",f,f])
+		var base=String(tags.get("baseSpirit","none"))
+		if base!="none" and PRICES.has(base) and not bases.has(base):
+			bases[base]=true
+			words.append(["base",base,base.replace("_"," ")])
+			words.append(["base",base,ingredient_name(base)])
+			# LD-21: spelling variants count as the same base fact (refused outside that base turn).
+			for synonym in BASE_SYNONYMS.get(base,[]): words.append(["base",base,synonym])
+	for strength in ["light","medium","strong"]: words.append(["strength",strength,strength])
+	for word in ["alcohol","alcoholic","alcohol-free","non-alcoholic"]: words.append(["alcohol","alcohol-free",word])
+	return words
+
+func facts_in(line: String) -> Array:
+	var hits=[]
+	var pattern=RegEx.new()
+	for entry in fact_vocabulary():
+		pattern.compile("(?i)"+word_pattern(String(entry[2])))
+		if pattern.search(line)!=null: hits.append([entry[0],entry[1]])
+	return hits
+
+## LD-21: base-spirit spelling variants, synonyms of the catalog base word.
+const BASE_SYNONYMS={"whiskey":["whisky","whiskies","scotch","bourbon"]}
+## LD-20: short forms refused as drink names, keyed by catalog name. Plurals, &/and and
+## space/hyphen variants of every entry are added by drink_name_pattern().
+const DRINK_SHORT_FORMS={"Gin & Tonic":["gin tonic","G&T","G and T"],"Espresso Martini":["martini","martinis"],"Old Fashioned":["old-fashioned"],"Sparkling Water":["sparkling waters"]}
+
+static func drink_name_pattern(name: String) -> String:
+	# LD-20: case-insensitive whole words; spaces and hyphens are the same; "&" and "and"
+	# are swapped (with or without spaces around "&"); the last word may take "s" or "es".
+	var tokens=Array(name.to_lower().replace("&"," & ").replace("-"," ").split(" ",false))
+	var pattern=""
+	var joined=false
+	for token in tokens:
+		if token in ["&","and"] and pattern!="":
+			joined=true; continue
+		var escaped=""
+		for ch in token: escaped+=("\\"+ch if ch in ".^$*+?()[]{}|\\&-" else ch)
+		if pattern!="": pattern+="(?:[\\s-]*&[\\s-]*|[\\s-]+and[\\s-]+)" if joined else "[\\s-]+"
+		pattern+=escaped; joined=false
+	var last=String(tokens[-1])
+	if last.length()>1: pattern+="(?:s|es)?"
+	return "(?i)(?<![a-z])"+pattern+"(?![a-z])"
+
+func names_a_drink(line: String) -> bool:
+	var pattern=RegEx.new()
+	for d in MENU:
+		var name=String(MENU[d].name)
+		for form in [name]+DRINK_SHORT_FORMS.get(name,[]):
+			pattern.compile(drink_name_pattern(form))
+			if pattern.search(line)!=null: return true
+	return false
+
+func names_base(line: String,base: String) -> bool:
+	# LD-21: a base turn must still use the catalog word (id or ingredient name), not only a synonym.
+	var pattern=RegEx.new()
+	for word in [base.replace("_"," "),ingredient_name(base)]:
+		pattern.compile("(?i)"+word_pattern(word))
+		if pattern.search(line)!=null: return true
+	return false
+
+func validate_guess_reply(reply,task: Dictionary) -> String:
+	# LD-04. Returns "" when accepted, else the LD-05 fallback reason.
+	if not reply is Dictionary: return "invalid-json"
+	var kind=task.request.body.kind
+	var keys=["request_id","clueId","line"] if kind=="clue" else ["request_id","line"]
+	if reply.size()!=keys.size() or not keys.all(func(k): return reply.has(k)): return "invalid-json"
+	if not reply.request_id is String or reply.request_id!=task.request.request_id: return "stale"
+	var chosen={}
+	if kind=="clue":
+		if not reply.clueId is String: return "invalid-json"
+		for k in task.context.options:
+			if k.id==reply.clueId: chosen=k
+		if chosen.is_empty(): return "illegal-clue"
+	if not reply.line is String: return "invalid-json"
+	var raw: String=reply.line
+	var line=raw.strip_edges()
+	if line.length()<1 or line.length()>GUESS_LINE_MAX or "\n" in raw or "\r" in raw: return "banned-content"
+	if guard_rejects(line) or names_a_drink(line): return "banned-content"
+	var hits=facts_in(line)
+	if kind=="clue":
+		match chosen.type:
+			"flavor","base":
+				if hits.is_empty() or not hits.all(func(h): return h[0]==chosen.type and h[1]==chosen.value): return "banned-content"
+				if chosen.type=="base" and not names_base(line,chosen.value): return "banned-content"
+			"strength":
+				if not hits.all(func(h): return h[0]=="strength"): return "banned-content"
+			"restriction":
+				if hits.is_empty() or not hits.all(func(h): return h[0]=="alcohol"): return "banned-content"
+			_: return "illegal-clue"
+		return ""
+	# Reaction: only facts already revealed on this order.
+	var allowed=task.context.revealed.map(func(k): return ["alcohol","alcohol-free"] if k.type=="restriction" else [k.type,k.value])
+	if not hits.all(func(h): return h in allowed): return "banned-content"
+	return ""
+
+# --- T20 LD-14 settlement summary rows ---------------------------------------------
+# Structured values (and display strings built from them) so the UI applies no rules.
+func guess_summary_row(o: Dictionary) -> Dictionary:
+	var paid=o.status=="paid"
+	var result=String(o.get("matchQuality","exact")) if paid else "lost" if o.status=="lost" else "left"
+	var served=String(o.get("servedDrink","")) if paid else ""
+	var tip=int(o.get("tip",0))
+	var reason=""
+	if tip==0:
+		if not paid: reason="no sale"
+		elif int(o.rejections)>0: reason="drink handed back"
+		elif result=="close": reason="close, not exact"
+		elif float(o.get("tipGarnishFactor",1.0))<=0.0: reason="garnish mistakes"
+		else: reason="waited too long"
+	var r=relationships.get(o.customerId,{})
+	var guest="#%02d" % o.customerNumber+(" "+profiles[o.customerId].displayName if int(r.get("familiarity",0))>=2 else "")
+	var served_name=MENU[served].name if served!="" else "—"
+	var rejections=int(o.rejections)
+	var patience_percent=roundi(float(o.get("tipPatienceFraction",0.0))*100)
+	var garnish_errors=int(o.get("garnishErrors",0))
+	var penalty=roundi(float(rules.garnishErrorTipPenalty)*100)
+	var tip_text="$%d (patience %d%%)" % [tip,patience_percent]+(", garnish −%d%% ×%d" % [penalty,garnish_errors] if garnish_errors>0 else "") if tip>0 else "No tip — "+reason
+	return {"day":int(o.day),"orderId":o.id,"customerId":o.customerId,"guest":guest,"wantedId":o.targetDrink,"wanted":MENU[o.targetDrink].name,"servedId":served,"handedBack":rejections,"result":result,"asks":int(o.asks),"tip":tip,"patiencePercent":patience_percent,"garnishErrors":garnish_errors,"garnishPenaltyPercent":penalty,"tipReason":reason,"servedText":("Handed back ×%d, then %s" % [rejections,served_name]) if rejections>0 else served_name,"resultText":result.capitalize(),"tipText":tip_text}

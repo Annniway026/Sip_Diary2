@@ -31,6 +31,7 @@
   },
   "interaction": {
     "tone": "gentle and concise",
+    "voice": "Gentle and concise. Quiet, minimal words, unhurried, and happy to leave a silence.",
     "verbosity": "brief",
     "publicClue": "Botanical notes appeal to me more than oak.",
     "requestTemplate": "{memory}{clue} A {drink} would be lovely.",

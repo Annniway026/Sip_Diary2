@@ -29,6 +29,7 @@
   },
   "interaction": {
     "tone": "confident and precise",
+    "voice": "Confident and exact. Speaks in short, complete sentences and politely corrects anything vague.",
     "verbosity": "brief",
     "publicClue": "Alcohol-free is a fixed requirement for me.",
     "requestTemplate": "{memory}{clue} A {drink}. Alcohol-free, as always.",

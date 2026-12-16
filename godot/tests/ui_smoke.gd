@@ -1,6 +1,7 @@
 extends SceneTree
 const Main=preload("res://scenes/main.tscn")
 const Game=preload("res://scripts/game.gd")
+const HeldCupUI=preload("res://tests/held_cup_ui.gd")
 var app
 var failures=0
 var checks=0
@@ -260,6 +261,116 @@ func check_guess_ui():
 	check(app.recipe_book_page==-1 and not app.paused,"Esc closes the recipe book before pausing")
 	check(app.recipe_book_steps("daiquiri").any(func(step):return "Shake %d times" % g.SHAKES_REQUIRED in step) and app.recipe_book_steps("gin").any(func(step):return "directly to the iced glass" in step),"recipes distinguish shaking and pouring from building in the glass")
 
+func check_guess_pending_ui():
+	# T20 LD-06/LD-07 in the real scene. The scene's provider is disconnected first, so a fake
+	# sink receives the request and nothing is ever sent over the network.
+	app.reset_game(); app.ordering="guess"; app.start_game(); tick()
+	finish_tutorial()
+	var g=app.game
+	for connection in g.customer_request.get_connections(): g.customer_request.disconnect(connection.callable)
+	var sent=[]
+	g.customer_request.connect(func(r): sent.append(r))
+	g.customer_mode="agent"; g.provider_available=true
+	for k in g.stock: g.stock[k]=5
+	g.command({"type":"ready"},1); g.command({"type":"ready"},2)
+	g.advance(0); g.advance(4)
+	var o=g.queue[0]
+	o.targetDrink="gin"; o.drink="gin"; g.update_recipe(o)
+	g.profiles[o.customerId].conversation.directness=2
+	g.players[0].position=g.map.by_id(o.seatId).point
+	tick(); await key(KEY_E,true); tick(); await key(KEY_E,false)
+	await redraw()
+	check(sent.size()==1 and o.customerReplyPending and app.compact_dialogue(o).pending and app.compact_dialogue(o).text=="…","T20 LD-06 the scene shows the pending bubble while the model reply is outstanding")
+	check(labelled_buttons("Got it (interrupt").size()==1 and labelled_buttons("TELL ME MORE").is_empty() and labelled_buttons("Guest is speaking").is_empty(),"T20 LD-06 pending card offers E as an interruption; the ask is a disabled 'Guest is speaking' label")
+	if sent.is_empty(): return
+	var request=sent[0]
+	var clue_id=request.body.options[0].clueId
+	var line="Something %s, if you please." % request.body.options[0].keyword
+	g.receive_reply(o.id,{"reply":{"request_id":request.request_id,"clueId":clue_id,"line":line}},request.request_id)
+	tick()
+	await redraw()
+	check(not o.customerReplyPending and app.compact_dialogue(o).text==line and app.clue_chips(o)=="["+g.clue_keyword(o.clues[0])+"]" and o.clues[0].source=="model","T20 LD-07 the model line is shown with the engine chip")
+	check(labelled_buttons("TELL ME MORE").size()==1 and labelled_buttons("interrupt").is_empty(),"T20 LD-06 the normal choices return once the line lands")
+	g.guess_trace(o,{"turnKind":"reaction","outcome":"exact","source":"model","reason":null,"line":"Lovely, just right."})
+	tick()
+	check(app.departed_reply_notices.any(func(n): return n.orderId==o.id and n.line=="Lovely, just right."),"T20 LD-06 a resolved reaction line appears as a notice")
+	g.guess_trace(o,{"turnKind":"reaction","outcome":"exact","source":"template","reason":"stale","line":"Old line."})
+	tick()
+	check(not app.departed_reply_notices.any(func(n): return n.line=="Old line."),"T20 LD-06 a stale reaction is never shown")
+	for connection in g.customer_request.get_connections(): g.customer_request.disconnect(connection.callable)
+
+func end_shift_scene():
+	var g=app.game
+	g.players[1].position=g.map.pos.point
+	g.resolve([{"playerId":2,"action":"interact"}]); g.command({"type":"end-shift"},2)
+	app.phase_changed()
+
+func check_guess_settlement_ui():
+	# T20 LD-13 / LD-14 in the real scene.
+	app.reset_game(); app.ordering="guess"; app.start_game(); tick()
+	finish_tutorial()
+	var g=app.game
+	for k in g.stock: g.stock[k]=5
+	g.command({"type":"ready"},1); g.command({"type":"ready"},2)
+	g.advance(0); g.advance(40)
+	var o=g.queue[0]
+	# LD-13: a model close line is shown as-is, with no target chip, during service.
+	app.show_guess_reaction({"orderId":o.id,"turnKind":"reaction","outcome":"close","source":"model","line":"Nice, though not quite it."})
+	check(app.departed_reply_notices.back().line=="Nice, though not quite it.","T20 LD-13 a model close reaction gets no target chip")
+	var wanted=g.queue.map(func(q): return String(g.MENU[q.targetDrink].name))
+	await redraw()
+	var during=JSON.stringify(app.buttons.map(func(b): return b.label))+JSON.stringify(app.departed_reply_notices)+JSON.stringify(g.public_diary())+app.agent_connection_status()
+	for q in g.queue: during+=app.compact_dialogue(q).text+app.clue_chips(q)
+	check(wanted.all(func(name): return not during.contains(name)) and g.queue.all(func(q): return not q.targetRevealed),"T20 LD-13 no target name in cards, chips, notices, buttons or Diary during service")
+	end_shift_scene()
+	await redraw()
+	var lay=app.summary_layout()
+	var card=Rect2(100,72,760,414)
+	var win: Rect2=lay.window
+	check(g.phase=="settlement" and lay.rows==3 and lay.visible>=3 and lay.maxFirst==0,"T20 LD-14 Day 1 with 3 guests: all rows visible without scrolling")
+	check(card.encloses(win) and card.encloses(lay.totals) and card.encloses(lay.button) and Rect2(0,0,960,540).encloses(card),"T20 LD-14 window, totals and button sit inside the receipt card at 960x540")
+	check(not win.intersects(lay.totals) and not win.intersects(lay.button) and not lay.totals.intersects(lay.button),"T20 LD-14 window, totals and button do not overlap")
+	var next=labelled_buttons("E / Enter / next day")
+	check(next.size()==1 and next[0].rect==lay.button,"T20 LD-14 the next-day button keeps its place and action")
+	check(g.receipts.back().guests.all(func(r): return r.wanted in wanted),"T20 LD-14 the list shows what each guest wanted only after settlement")
+	# The week list: 7 days of rows (engine rows reused as a display fixture), grouped by day.
+	var day_rows=g.receipts.back().guests
+	var base=g.receipts.back()
+	g.receipts.clear()
+	for d in range(1,8):
+		var copy=base.duplicate(true); copy.day=d
+		g.receipts.append(copy)
+	g.phase="result"; g.result="Successful week"; app.phase_changed()
+	await redraw()
+	lay=app.summary_layout()
+	check(lay.rows==7*(day_rows.size()+1) and app.summary_rows()[0].get("header","")=="Day 1" and lay.maxFirst==lay.rows-lay.visible,"T20 LD-14 the week result lists every guest under Day N headers")
+	var state=JSON.stringify([g.phase,g.day,g.cash,g.ledger,g.receipts,g.orders.size(),g.payments.size()])
+	var records=g.records.size()
+	for i in range(lay.rows+3):
+		var wheel=InputEventMouseButton.new(); wheel.button_index=MOUSE_BUTTON_WHEEL_DOWN; wheel.pressed=true
+		app._input(wheel)
+	await redraw()
+	check(app.summary_scroll==lay.maxFirst and app.summary_layout().button==lay.button and app.summary_layout().totals==lay.totals,"T20 LD-14 the mouse wheel scrolls to the last row; totals and button stay fixed")
+	check(state==JSON.stringify([g.phase,g.day,g.cash,g.ledger,g.receipts,g.orders.size(),g.payments.size()]) and g.records.size()==records,"T20 LD-14 scrolling changes no game state")
+	# The screen change requires released controls first (clear_controls), so send one neutral frame.
+	tick(); tick()
+	await key(KEY_W,true); tick(); await key(KEY_W,false); tick()
+	check(app.summary_scroll==lay.maxFirst-1,"T20 LD-14 P1 W scrolls up one row")
+	await key(KEY_S,true); tick(); await key(KEY_S,false); tick()
+	check(app.summary_scroll==lay.maxFirst,"T20 LD-14 P1 S scrolls down one row and stops at the end")
+	await key(KEY_UP,true); tick(); await key(KEY_UP,false); tick()
+	check(app.summary_scroll==lay.maxFirst-1,"T20 LD-14 P2 Up scrolls")
+	check(labelled_buttons("Back to setup").size()==1 and labelled_buttons("Back to setup")[0].rect==lay.button,"T20 LD-14 the week result keeps its button")
+	# Refused: no list in Standard or recommendation ordering.
+	for mode in ["standard","recommend"]:
+		app.reset_game(); app.pilot=mode!="standard"; app.ordering="recommend"; app.start_game(); tick()
+		finish_tutorial()
+		app.game.command({"type":"ready"},1); app.game.command({"type":"ready"},2); app.game.advance(0)
+		end_shift_scene()
+		await redraw()
+		check(app.summary_rows().is_empty() and labelled_buttons("E / Enter / next day").size()==1,"T20 LD-14 %s keeps today's receipt without the list" % mode)
+	app.pilot=true; app.ordering="guess"
+
 func check_pos_keyboard_approach():
 	app.reset_game()
 	app.start_game()
@@ -288,6 +399,113 @@ func check_pos_keyboard_approach():
 	tick()
 	await key(KEY_ENTER,true); tick(); await key(KEY_ENTER,false); tick()
 	check(g.pos_owner==2,"P2 can open the POS with Enter from the other side of the terminal")
+
+func check_table_layout():
+	# T21 (design/INGREDIENT-LAYOUT-SPEC.md v3): drawn positions follow the rule-space layout.
+	app.reset_game()
+	app.pilot=true
+	app.prepare_capture("tables")
+	var g=app.game
+	var map=g.map
+	var tables=g.seats.filter(func(t):return t.kind=="table")
+	check(tables.all(func(t):return t.state=="Occupied") and g.queue.size()==3 and g.queue.all(func(o):return g.seconds>=o.seatedAt),"L-11 capture staging seats a guest at each of the three tables")
+	var markers=app.guest_feedback()
+	var bar_bottom=0.0
+	for m in markers: bar_bottom=maxf(bar_bottom,m.rect.end.y)
+	var clear=markers.size()==3
+	for t in tables:
+		var at=app.world(map.by_id(t.id).customer)
+		# "#NN" tag top is 32 px above the guest; the sprite top is 23 px above (main.gd draw_service, BarArt.person).
+		clear=clear and at.y-32>=112 and at.y-32>bar_bottom
+	check(clear and bar_bottom==106,"L-11 every table guest's tag starts at screen y>=112, below the order bar (y 80-106)")
+	var prep_top=app.screen_rect(map.PREP_TOP)
+	var inside=true
+	var tags_clear=true
+	for cell in map.shelves:
+		var icon=app.shelf_icon_rect(cell)
+		inside=inside and prep_top.encloses(icon)
+		for label in ["Coffee beans",g.ingredient_name(cell.ingredient)]:
+			tags_clear=tags_clear and not app.shelf_label_rect(cell,label).intersects(icon)
+	check(inside,"L-09 every drawn prep icon lies inside the drawn prep table top")
+	check(tags_clear,"L-09 a prep spot's name tag never covers that spot's icon")
+	for i in range(3):
+		var guest=app.world(map.by_id(tables[i].id).customer)
+		var chair=map.by_id("chair-%d-left" % (3+i)).rect
+		check(Rect2(app.world(chair.position),chair.size*0.5).has_point(guest),"L-12 the drawn guest stands on the drawn left chair / table %d" % (i+1))
+	await redraw()
+	check(app.game==g and tables.all(func(t):return t.state=="Occupied"),"occupied-tables screen draws without changing seats")
+
+func check_cabinet_draw():
+	# T21 v5 L-17/L-20: per-cell selection box, name tags above the cabinet, no pop-out, real icons.
+	app.reset_game()
+	app.pilot=true
+	app.prepare_capture("cabinets")
+	var g=app.game
+	var map=g.map
+	var p1=g.players[0]
+	var p2=g.players[1]
+	check(p1.cabinetOpen and p2.cabinetOpen and p1.cabinetCell==[0,1] and p2.cabinetCell==[1,3],"cabinets capture: both open, cursors on gin and coffee liqueur")
+	var cabinet=app.screen_rect(map.CABINET_RECT)
+	var icons_ok=true
+	for cell in map.cabinet_cells():
+		var drawn=app.screen_rect(cell.rect)
+		icons_ok=icons_ok and cabinet.encloses(drawn) and drawn.encloses(app.shelf_icon_rect(cell))
+	check(icons_ok,"L-20 every bottle icon is drawn inside its own cell inside the cabinet")
+	var marks=[app.cabinet_marks(0),app.cabinet_marks(1)]
+	check(marks[0].size()==1 and marks[1].size()==1 and marks[0][0].rect==app.screen_rect(map.cabinet_cell([0,1]).rect).grow(-1) and marks[1][0].rect==app.screen_rect(map.cabinet_cell([1,3]).rect).grow(-1),"L-17 each open cabinet outlines only its selected cell")
+	check(not marks[0][0].rect.encloses(cabinet) and not marks[1][0].rect.encloses(cabinet),"L-17 refused: the whole cabinet is never outlined")
+	var top=app.world(map.CABINET_RECT.position).y
+	var tags_ok=true
+	for i in range(2):
+		var tag=app.cabinet_tag_rect(i,marks[i][0])
+		tags_ok=tags_ok and tag.end.y<=top and tag.position.y>=top-24
+		for cell in map.cabinet_cells(): tags_ok=tags_ok and not tag.intersects(app.shelf_icon_rect(cell))
+	check(tags_ok and marks[0][0].label==g.ingredient_name("gin") and marks[1][0].label==g.ingredient_name("coffee_liqueur"),"L-17 name tags sit above the cabinet's top edge, name the bottle and cover no icon")
+	var p2_hint="Stick / D-pad choose · X add · A close" if app.router.modes[1]=="gamepad" else "Arrows choose · Right Shift add · Enter close"
+	check(app.cabinet_controls(1)==p2_hint and app.pilot_here_text(1).begins_with(" / "+g.ingredient_name("coffee_liqueur")+" / stock "),"L-17 P2 hint line shows the bottle, its stock and the P2 controls")
+	# Same cell: P2's box sits 2 px inside P1's.
+	for step in [Vector2.UP,Vector2.LEFT,Vector2.LEFT]:
+		g.step([Game.neutral(),Game.neutral().merged({"move":step},true)],0); g.step([Game.neutral(),Game.neutral()],0)
+	check(p2.cabinetCell==[0,1] and app.cabinet_marks(1)[0].rect==app.cabinet_marks(0)[0].rect.grow(-2),"L-17 both cursors on one cell: P2's outline is 2 px inside P1's")
+	g.resolve([{"playerId":1,"action":"interact"}])
+	var faint=app.cabinet_marks(0)
+	check(not p1.cabinetOpen and faint.size()==1 and faint[0].alpha<1.0 and faint[0].label.ends_with("open") and faint[0].rect==app.screen_rect(map.cabinet_cell([0,1]).rect).grow(-1),"L-17 in reach but closed: only the start cell is outlined faintly with an open tag")
+	# L-22: in reach with the cabinet closed, no R/add wording on either hint line.
+	check(app.context_hint(0)=="E open cabinet" and app.pilot_here_text(0)==" / Liquor cabinet (%s open)" % ("A" if app.router.modes[0]=="gamepad" else "E"),"L-22 P1 closed at (228,596): 'Liquor cabinet (E open)' / 'E open cabinet'")
+	var no_add=true
+	for line in [app.context_hint(0),app.pilot_here_text(0)]:
+		# R as a whole token (not the r in "Liquor"), plus Right Shift, pad X and any "add".
+		var tokens=line.replace("("," ").replace(")"," ").replace("/"," ").replace(","," ").split(" ",false)
+		no_add=no_add and not "R" in tokens and not line.contains("Right Shift") and not line.contains("Pad X") and not line.to_lower().contains("add")
+	check(no_add,"L-22 refused: no R / Right Shift / pad X / add wording while the cabinet is in reach but closed")
+	g.resolve([{"playerId":2,"action":"interact"}])
+	check(not p2.cabinetOpen and app.context_hint(1)=="Enter open cabinet (Pad A)","L-22 P2 closed in reach: 'Enter open cabinet (Pad A)'")
+	g.players[0].position=g.map.by_id("ing-lime").point
+	check(app.context_hint(0)=="Stand at an ingredient / R add" and app.pilot_here_text(0).begins_with(" / "+g.ingredient_name("lime")+" / stock "),"L-22 the prep-spot hint is unchanged and still offers R add")
+	g.players[0].position=g.map.by_id("ice").point
+	check(app.cabinet_marks(0).is_empty(),"L-17 out of reach: no cabinet outline")
+	# L-21: selection tags are drawn after everything in the room and never overlap each other.
+	g.players[0].position=Vector2(138,596)
+	g.resolve([{"playerId":1,"action":"interact"}])
+	g.step([Game.neutral().merged({"move":Vector2.DOWN},true),Game.neutral()],0); g.step([Game.neutral(),Game.neutral()],0)
+	check(p1.cabinetOpen and p1.cabinetCell==[1,1] and app.cabinet_marks(0)[0].label==g.ingredient_name("triple_sec"),"L-21 P1 under its own column 1 with the cursor on (1,1) Triple sec")
+	await redraw()
+	var order=app.draw_order
+	var last=order.find("cabinet_tags")
+	check(last>=0 and last==order.size()-1 and ["guests","players","shelf_labels","flash"].all(func(k):return order.find(k)>=0 and order.find(k)<last),"L-21 selection tags are drawn after guests, players, held items, prep tags and floating text")
+	var t1=app.cabinet_tag_rect(0,app.cabinet_marks(0)[0])
+	var marker=Rect2(app.world(p1.position)+Vector2(-11,-37),Vector2(24,12))
+	check(t1.get_center().x==app.screen_rect(g.map.cabinet_cell([1,1]).rect).get_center().x and not t1.intersects(marker),"L-21 P1's tag is centred on column 1 and clear of P1's own marker")
+	g.resolve([{"playerId":2,"action":"interact"}])
+	for step in [Vector2.UP,Vector2.UP]:
+		g.step([Game.neutral(),Game.neutral().merged({"move":step},true)],0); g.step([Game.neutral(),Game.neutral()],0)
+	var t2=app.cabinet_tag_rect(1,app.cabinet_marks(1)[0])
+	check(p2.cabinetOpen and p2.cabinetCell[1]==1 and not t1.intersects(t2) and t2.position.y==t1.position.y-t2.size.y,"L-21 both cursors on column 1: P2's tag moves up by its own height; the tags do not overlap")
+	g.step([Game.neutral(),Game.neutral().merged({"move":Vector2.DOWN},true)],0); g.step([Game.neutral(),Game.neutral()],0)
+	var t2b=app.cabinet_tag_rect(1,app.cabinet_marks(1)[0])
+	check(p2.cabinetCell==[1,1] and not t1.intersects(t2b),"L-21 both cursors on the same cell: the tags still do not overlap")
+	await redraw()
+	check(app.game==g,"cabinet screen draws")
 
 func run():
 	app=Main.instantiate(); root.add_child(app)
@@ -371,12 +589,29 @@ func run():
 	check(order.prepStep==3 and audio.effects.ice.playing,"accepted ice action plays the original recording")
 	await key(KEY_F7,true); await key(KEY_F7,false)
 	check(not audio.effects_enabled and not audio.effects.ice.playing and audio.music_enabled and not audio.music.stream_paused,"F7 stops effects independently of music")
-	app.game.players[0].position=app.game.map.by_id("ing-gin").point
+	# T21 v5: bottles come from the liquor cabinet (E open, directions choose, R add, E close).
+	var cabinet_p=app.game.players[0]
+	cabinet_p.position=app.game.map.by_id("cabinet").point
 	tick(); await key(KEY_E,true); tick(); await key(KEY_E,false); tick()
-	check(app.game.held_by(1).consumed.is_empty(),"real keyboard E does not add materials (T18)")
+	check(cabinet_p.cabinetOpen and app.game.held_by(1).consumed.is_empty(),"real keyboard E opens the liquor cabinet and adds nothing (T21 L-13)")
+	var cabinet_spot=cabinet_p.position
+	await key(KEY_D,true)
+	for i in range(10): tick()
+	await key(KEY_D,false); tick()
+	check(cabinet_p.cabinetCell==[0,1] and cabinet_p.position==cabinet_spot,"holding real D moves the cursor one cell, to gin, and the player does not walk (L-15)")
+	check(app.pilot_here_text(0)==" / %s / stock %d" % [app.game.ingredient_name("gin"),app.game.stock.gin] and app.cabinet_controls(0)=="WASD choose · R add · E close","P1 hint line shows the selected bottle, its stock and the cabinet controls (L-17)")
 	tick(); await key(KEY_R,true); tick(); await key(KEY_R,false); tick()
-	check(order.prepStep==3 and app.game.held_by(1).consumed.get("gin",0)==1,"real keyboard R adds the ingredient the player stands at")
+	check(order.prepStep==3 and app.game.held_by(1).consumed.get("gin",0)==1 and cabinet_p.cabinetOpen,"real keyboard R adds the selected bottle; the cabinet stays open (L-16)")
 	check(not audio.effects.measure.playing,"muted effects ignore a successful ingredient addition")
+	app.toggle_pause(); tick(); tick()
+	var paused_open=app.paused and cabinet_p.cabinetOpen
+	app.toggle_pause()
+	check(paused_open and not app.paused and cabinet_p.cabinetOpen and cabinet_p.cabinetCell==[0,1],"pause and resume through toggle_pause() keep the cabinet open (L-18)")
+	tick(); await key(KEY_Q,true); tick(); await key(KEY_Q,false); tick()
+	var misses=app.game.records.filter(func(e):return e.type=="interaction_missed" and e.playerId==1)
+	check(not misses.is_empty() and misses.back().reason=="cabinet_open" and cabinet_p.cabinetOpen,"real keyboard Q while the cabinet is open is refused with cabinet_open (L-15)")
+	tick(); await key(KEY_E,true); tick(); await key(KEY_E,false); tick()
+	check(not cabinet_p.cabinetOpen,"real keyboard E closes the cabinet (L-15)")
 	app.game.players[0].position=app.game.map.pos.point
 	app.game.resolve([{"playerId":1,"action":"interact"}])
 	await key(KEY_ESCAPE,true); await key(KEY_ESCAPE,false)
@@ -395,7 +630,7 @@ func run():
 	await redraw()
 	check(app.buttons.size()==1 and labelled_buttons("NEXT DAY").size()==1,"daily settlement exposes only the core next-day action")
 	await key(KEY_ENTER,true); tick(); await key(KEY_ENTER,false); tick()
-	check(app.game.phase=="tutorial" and app.game.day==2 and app.game.new_drinks()==["daiquiri"] and "rum" in app.game.unlocked_ingredients() and not "mint" in app.game.unlocked_ingredients(),"settlement routes into the next day's card and updates the shelf")
+	check(app.game.phase=="tutorial" and app.game.day==2 and app.game.new_drinks()==["daiquiri"] and "rum" in app.game.unlocked_ingredients() and "mint" in app.game.unlocked_ingredients() and app.game.unlocked_drinks()==["water","gin","daiquiri"],"settlement routes into the next day's card; drinks unlock by day while every ingredient stays unlocked (T21 L-19)")
 	finish_tutorial()
 	app.game.total_days=2
 	app.game.command({"type":"ready"},1); app.game.command({"type":"ready"},2)
@@ -433,7 +668,13 @@ func run():
 		for tie in [false,true]:
 			await check_departed_reply_notice(mock_agent,tie)
 	await check_guess_ui()
+	await check_guess_pending_ui()
+	await check_guess_settlement_ui()
 	await check_pos_keyboard_approach()
+	await check_table_layout()
+	await check_cabinet_draw()
+	# T22 held-cup panels (design/HELD-CUP-PANEL-SPEC.md v2).
+	await HeldCupUI.new().run(self)
 	app.reset_game()
 	app.load_comparison("user://missing-comparison-smoke.json")
 	app.start_game()

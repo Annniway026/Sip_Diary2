@@ -29,6 +29,7 @@
   },
   "interaction": {
     "tone": "relaxed and concise",
+    "voice": "Few words and no small talk. States the order like a regular who knows the place, then waits.",
     "verbosity": "brief",
     "publicClue": "Something light and easy suits me.",
     "requestTemplate": "{memory}{clue} A {drink} sounds good tonight.",

@@ -3,6 +3,7 @@ extends "res://tests/history_pair.gd"
 var gate_samples=[]
 
 func report_path() -> String:
+	if report_override()!="": return report_override()
 	return "res://../.tools/ava-history-pair-dry.json" if dry else "res://../.tools/ava-history-pair-live.json"
 
 func save_report(report: Dictionary):

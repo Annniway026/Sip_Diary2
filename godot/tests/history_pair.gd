@@ -10,7 +10,14 @@ var dry=false
 var network_rerun=false
 var max_calls=3
 
+func report_override() -> String:
+	# Optional --report=<path> (dry runs only) keeps existing .tools evidence untouched.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--report=") and "--dry-run" in OS.get_cmdline_user_args(): return arg.trim_prefix("--report=")
+	return ""
+
 func report_path() -> String:
+	if report_override()!="": return report_override()
 	return "res://../.tools/history-pair-dry.json" if dry else "res://../.tools/history-pair-network-rerun.json" if network_rerun else "res://../.tools/history-pair-live.json"
 
 func save_report(report: Dictionary):
@@ -29,6 +36,22 @@ func check(ok: bool,label: String):
 	if not ok: failures.append(label); printerr("FAIL: ",label)
 
 func use(g,target: String,action="interact",extra: Dictionary={}):
+	if target.begins_with("ing-") and target.trim_prefix("ing-") in g.map.BACK_BAR:
+		# T21 v5: bottles come from the liquor cabinet: E open, single direction presses, the action, E close.
+		var p=g.players[0]
+		var cell=g.map.cabinet_cell_of(target.trim_prefix("ing-"))
+		p.position=g.map.by_id("cabinet").point
+		if not p.cabinetOpen: g.resolve([{"playerId":1,"action":"interact"}])
+		var guard=0
+		while p.cabinetOpen and p.cabinetCell!=cell and guard<12:
+			var row=int(cell[0])-int(p.cabinetCell[0])
+			var col=int(cell[1])-int(p.cabinetCell[1])
+			g.step([Game.neutral().merged({"move":Vector2(signf(col),0) if col!=0 else Vector2(0,signf(row))},true),Game.neutral()],0)
+			g.step([Game.neutral(),Game.neutral()],0); guard+=1
+		var add={"playerId":1,"action":action,"recipe":"gin"}
+		add.merge(extra,true); g.resolve([add])
+		if p.cabinetOpen: g.resolve([{"playerId":1,"action":"interact"}])
+		return
 	g.players[0].position=g.map.by_id(target).point
 	var intent={"playerId":1,"action":action,"recipe":"gin"}
 	intent.merge(extra,true); g.resolve([intent])

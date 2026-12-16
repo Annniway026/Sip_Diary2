@@ -1,11 +1,13 @@
 extends SceneTree
 const Game=preload("res://scripts/game.gd")
+const Geometry=preload("res://scripts/geometry.gd")
 const Agent=preload("res://scripts/agent.gd")
 const Conversation=preload("res://scripts/conversation.gd")
 const Router=preload("res://scripts/input_router.gd")
 const Parity=preload("res://tests/parity.gd")
 const Provider=preload("res://scripts/customer_provider.gd")
 const Comparison=preload("res://scripts/comparison.gd")
+const GuessDialogue=preload("res://tests/guess_dialogue.gd")
 var failures: Array=[]
 var checks=0
 
@@ -31,10 +33,15 @@ func _initialize():
 	test_matched_boundary_order()
 	test_agent_dialogue_impact()
 	test_map()
+	test_table_layout()
+	test_cabinet()
 	test_week(false)
 	test_week(true)
 	test_guess()
+	test_rejected_redirect()
 	test_week(true,true)
+	# T20 live guess dialogue: offline fake/recorded replies only.
+	GuessDialogue.new().run(check)
 	print("GODOT NATIVE: %d checks / %d failures" % [checks,failures.size()])
 	quit(0 if failures.is_empty() else 1)
 
@@ -91,10 +98,39 @@ func test_daily_unlocks():
 	check(g.phase=="result" and g.day==7,"seven-day progression ends on the final result")
 
 func use(g,id: int,target: String,action: String="interact",recipe: String="gin",extra: Dictionary={}):
+	if g.pilot and target.begins_with("ing-") and target.trim_prefix("ing-") in g.map.BACK_BAR:
+		cabinet_use(g,id,target.trim_prefix("ing-"),action,recipe,extra); return
 	g.players[id-1].position=g.map.by_id(target).point
 	var intent={"playerId":id,"action":action,"recipe":recipe}
 	intent.merge(extra,true)
 	g.resolve([intent])
+
+func press(g,id: int,fields: Dictionary={},dt: float=0.0):
+	# One simulation frame where only player id sends input (the partner sends neutral).
+	var inputs=[Game.neutral(),Game.neutral()]
+	inputs[id-1].merge(fields,true)
+	g.step(inputs,dt)
+
+func cabinet_move_to(g,id: int,cell: Array):
+	# Single direction presses, each released, until the engine's cursor is on the cell.
+	var p=g.players[id-1]
+	var guard=0
+	while p.cabinetOpen and p.cabinetCell!=cell and guard<12:
+		var row=int(cell[0])-int(p.cabinetCell[0])
+		var col=int(cell[1])-int(p.cabinetCell[1])
+		press(g,id,{"move":Vector2(signf(col),0) if col!=0 else Vector2(0,signf(row))}); press(g,id)
+		guard+=1
+
+func cabinet_use(g,id: int,key: String,action: String="add",recipe: String="gin",extra: Dictionary={}):
+	# T21 v5: a bottle comes from the liquor cabinet: E opens, directions choose, the action, then E closes.
+	var p=g.players[id-1]
+	p.position=g.map.by_id("cabinet").point
+	if not p.cabinetOpen: g.resolve([{"playerId":id,"action":"interact"}])
+	cabinet_move_to(g,id,g.map.cabinet_cell_of(key))
+	var intent={"playerId":id,"action":action,"recipe":recipe}
+	intent.merge(extra,true)
+	g.resolve([intent])
+	if p.cabinetOpen: g.resolve([{"playerId":id,"action":"interact"}])
 
 func confirm(g,id: int=1):
 	var o=g.queue[0]
@@ -157,7 +193,7 @@ func test_individual_ingredients():
 	check(g.stock.lime==19 and g.stock.rum==20,"the shelf spot decides the ingredient, not a selection")
 	g.stock.lime=20; g.find_item(o.itemId).consumed.erase("lime"); o.consumed.erase("lime")
 	use(g,1,"ing-rum","interact","mojito")
-	check(g.stock==before and last_miss(g)=="press_R_to_add","E does not add ingredients")
+	check(g.stock==before and not g.players[0].cabinetOpen and g.records.back().type=="cabinet_closed","E at the open cabinet closes it and adds nothing (T21 L-15)")
 	use(g,1,"ing-vodka","add","mojito")
 	check(g.stock==before,"wrong ingredient rejected without stock loss")
 	g.stock.rum=0
@@ -196,8 +232,8 @@ func test_shaker():
 	eo.drink="gin"; early.update_recipe(eo); eo.prepStep=1
 	use(early,1,"glass"); use(early,1,"ice","add")
 	use(early,1,"ing-rum","add","gin")
-	check(early.stock.rum==20 and last_miss(early)=="ingredient_not_unlocked_yet","a locked ingredient spot cannot be used")
-	check(early.map.by_id("materials").is_empty() and early.map.shelves.size()==24,"Pilot replaces the Ingredients station with 24 shelf spots")
+	check(early.stock.rum==20 and last_miss(early)=="wrong_or_already_added_ingredient" and not early.records.any(func(e):return e.get("reason","")=="ingredient_not_unlocked_yet"),"Day 1 rum is unlocked (T21 L-19); a wrong ingredient is still refused without stock loss")
+	check(early.map.by_id("materials").is_empty() and early.map.shelves.size()==12 and early.map.cabinet_cells().size()==12 and not early.map.by_id("cabinet").is_empty(),"Pilot replaces the Ingredients station with 12 prep spots and the 12-cell cabinet")
 	var standard=Game.new(7,false,1)
 	check(not standard.map.by_id("materials").is_empty() and standard.map.shelves.is_empty(),"Standard keeps its Ingredients station")
 	check(standard.shaker_item().is_empty(),"Standard flow has no shaker")
@@ -738,6 +774,341 @@ func test_map():
 	var before=Vector2(300,620)
 	check(g.map.move(before,Vector2(-200,0)).x>218,"long movement cannot tunnel through glass cabinet")
 
+func reachable(map,a: Vector2,b: Vector2) -> bool:
+	# A path exists on the walking graph between the nearest standable cells of a and b.
+	var from=map.nearest(a)
+	var to=map.nearest(b)
+	return from>=0 and to>=0 and (from==to or map.graph.get_id_path(from,to).size()>0)
+
+func tables_game():
+	# Day 7 Pilot service where the engine seats all three guests at the room tables: the bar seats are
+	# held only while the guests choose, then restored (same staging as the main.gd "tables" capture).
+	var g=Game.new(7,true,1)
+	g.ordering="recommend"; g.day=7; g.menu=g.unlocked_drinks()
+	finish_tutorial(g)
+	for k in g.stock: g.stock[k]=20
+	g.command({"type":"ready"},1); g.command({"type":"ready"},2)
+	held_bar_guests(g)
+	return g
+
+func held_bar_guests(g):
+	var held=[]
+	for t in g.seats:
+		if t.kind=="bar" and t.state in ["Empty","Clean"]: held.append([t,t.state]); t.state="Held"
+	g.advance(40)
+	for pair in held: pair[0].state=pair[1]
+	g.advance(4)
+
+func test_table_layout():
+	# T21, design/INGREDIENT-LAYOUT-SPEC.md v5: section 4 items 1-9c as amended by section 2c (prep table
+	# walk-up spots, room tables and chairs). Cabinet items 10-18 are in test_cabinet().
+	var g=Game.new(7,true,1)
+	var map=g.map
+	var prep=map.shelves.filter(func(s):return s.shelf=="prep")
+	# 1/10 (L-01 as amended): 12 walk-up spots, all on one Prep table collider; no back-bar walk-up spots.
+	check(map.shelves.size()==12 and prep.size()==12 and not map.shelves.any(func(s):return s.shelf in ["front","back"]),"L-01/2c Pilot has 12 walk-up spots, all on the prep table")
+	check(map.by_id("prep").get("rect",Rect2())==Rect2(264,796,320,64) and map.colliders.filter(func(c):return c.id=="prep").size()==1,"L-01 one prep table collider Rect2(264,796,320,64)")
+	check(not map.colliders.any(func(c):return c.id.begins_with("ing-")),"L-01 ingredient spots are not separate colliders")
+	# 2 (L-02): prep order; the back order lives on as the cabinet reading order (checked in test_cabinet).
+	var prep_order=["salt","lime","sugar","mint","lime_slice","orange","cherry","sugar_cube","plain_water","syrup","espresso","coffee_beans"]
+	check(prep.map(func(s):return s.ingredient)==prep_order,"L-02 prep table order left to right")
+	check(map.by_id("ing-coffee_beans").index==11 and map.by_id("ing-gin").is_empty(),"L-02 coffee beans is prep 11; gin has no walk-up spot")
+	# L-03 prep coordinates.
+	var coords=true
+	for i in range(12):
+		var px=268+26*i
+		coords=coords and prep[i].rect==Rect2(px,796,26,64) and prep[i].icon==Rect2(px,800,26,32) and prep[i].point==Vector2(px+13,776)
+	check(coords and prep[11].point==Vector2(567,776),"L-03 every prep hit rect, icon rect and stand point matches the spec")
+	# 3 (L-04): each stand point can stand and picks its own spot, not a neighbour.
+	for s in map.shelves:
+		check(map.can_stand(s.point) and map.shelf_at(s.point).get("id","")==s.id,"L-04 stand point picks its own spot / "+s.id)
+	check(map.shelf_at(Vector2(307,776)).get("id","")=="ing-lime","L-04 at (307,776) the lime is picked, not salt or sugar")
+	var boundary=true
+	for i in range(11):
+		var mid=(prep[i].point.x+prep[i+1].point.x)/2.0
+		boundary=boundary and map.shelf_at(Vector2(mid-2,776)).get("id","")==prep[i].id and map.shelf_at(Vector2(mid+2,776)).get("id","")==prep[i+1].id
+	check(boundary,"L-04 no wrong-spot pick 2 px either side of each prep boundary")
+	# 4 (L-05): stations keep priority at their own stand points.
+	for id in ["glass","ice","work","sink","tap","cabinet"]:
+		check(map.can_stand(map.by_id(id).point) and map.shelf_at(map.by_id(id).point).is_empty(),"L-05 no prep spot is picked at a station stand point / "+id)
+	# Accepted: R at the Ice stand point adds ice, never salt (L-05).
+	var iced=stocked(true,7)
+	var io=iced.queue[0]
+	io.drink="margarita"; iced.update_recipe(io); io.prepStep=1
+	use(iced,1,"glass"); var salt=iced.stock.salt
+	use(iced,1,"ice","add")
+	check(io.prepStep==3 and iced.stock.salt==salt and not iced.held_by(1).consumed.has("salt"),"L-05 R at the Ice stand point adds ice, not salt")
+	# 7 (L-08): every stand point reachable from both spawns and from Ice.
+	var targets=map.shelves.map(func(s):return s.point)
+	for id in ["glass","ice","work","sink","tap","cabinet","seat-3","seat-4","seat-5"]: targets.append(map.by_id(id).point)
+	targets.append(map.SPAWNS[1])
+	var paths=true
+	for start in [map.SPAWNS[0],map.SPAWNS[1],map.by_id("ice").point]:
+		for t in targets: paths=paths and reachable(map,start,t)
+	check(paths,"L-08 every prep, station, cabinet and table stand point is reachable from both spawns and Ice")
+	check(map.can_stand(Vector2(240,780)) and map.can_stand(Vector2(450,728)) and map.can_stand(Vector2(450,778)),"L-08 Ice-prep gap and workbench-prep corridor stay standable")
+	var clearance=true
+	for p in (map.stations+map.slots).map(func(a):return a.point):
+		clearance=clearance and map.distance(p,map.by_id("prep").rect)>=18
+	check(clearance,"L-08 the prep table is at least 18 from every station and slot stand point")
+	# 8 (L-09, prep part): icons lie inside the prep top.
+	check(prep.all(func(s):return map.PREP_TOP.encloses(s.icon) and s.icon.end.y<=838 and map.by_id("prep").rect.encloses(s.rect)),"L-09 every prep icon is inside the prep table top")
+	# 9 (L-10): Standard unchanged.
+	var standard=Game.new(7,false,1)
+	check(not standard.map.by_id("materials").is_empty() and standard.map.shelves.is_empty() and standard.map.by_id("prep").is_empty() and not standard.map.colliders.any(func(c):return c.id=="prep"),"L-10 Standard keeps Ingredients, no shelves, no prep table")
+	check(standard.map.stations.size()==6 and standard.map.by_id("cabinet").is_empty() and standard.map.cabinet_cells().is_empty(),"L-10 Standard keeps its six stations and has no cabinet")
+	# 21 (L-10/L-11/L-12, v6): the room tables and chairs apply to every mode, Standard included.
+	for i in range(3):
+		var x=200+i*420
+		var st=standard.map.by_id("seat-%d" % (3+i))
+		check(st.rect==Rect2(x-80,230,160,74) and st.point==Vector2(x,336) and st.customer==Vector2(x-108,262) and standard.map.customer_route(st)==[Vector2(1200,380),Vector2(1200,352),Vector2(x-108,352),Vector2(x-108,262)],"L-11 Standard table rect, stand point, guest point and route / "+st.id)
+		var sl=standard.map.by_id("chair-%d-left" % (3+i))
+		var sr=standard.map.by_id("chair-%d-right" % (3+i))
+		check(sl.get("rect",Rect2())==Rect2(x-128,243,40,48) and sr.get("rect",Rect2())==Rect2(x+88,243,40,48) and sl in standard.map.colliders and sr in standard.map.colliders and not standard.map.can_stand(sl.rect.get_center()),"L-12 Standard has both chair colliders / table %d" % (i+1))
+		check(standard.map.can_stand(st.point) and standard.map.nearby_seat(st.point).get("id","")==st.id and reachable(standard.map,standard.map.SPAWNS[0],st.point),"L-11 Standard table stand point is standable, picks its table and is reachable / "+st.id)
+	check(standard.map.chairs.size()==6,"L-12 Standard has six chairs")
+	# 9b (L-11): room tables 64 px lower.
+	for i in range(3):
+		var x=200+i*420
+		var t=map.by_id("seat-%d" % (3+i))
+		check(t.rect==Rect2(x-80,230,160,74) and t.point==Vector2(x,336) and t.customer==Vector2(x-108,262),"L-11/L-12 table rect, stand point and guest point / "+t.id)
+		check(map.customer_route(t)==[Vector2(1200,380),Vector2(1200,352),Vector2(x-108,352),Vector2(x-108,262)],"L-12 guest route / "+t.id)
+		check(map.can_stand(t.point) and map.nearby_seat(t.point).get("id","")==t.id and not map.work_area(t.point),"L-11 table stand point can stand, picks its table and is outside the work area / "+t.id)
+		var crosses=false
+		var route=map.customer_route(t)
+		for k in range(1,route.size()):
+			for n in range(41):
+				var q=route[k-1].lerp(route[k],n/40.0)
+				for other in map.seats.filter(func(a):return a.kind=="table"): crosses=crosses or other.rect.has_point(q)
+		check(not crosses,"L-12 guest route crosses no table / "+t.id)
+		# Screen mapping (main.gd world()): y=56+p.y*0.5; the "#NN" tag reaches 32 px above the guest.
+		check(56+t.customer.y*0.5-32>=112,"L-11 guest tag top at screen y>=112, clear of the order bar / "+t.id)
+	check(map.seats.filter(func(a):return a.kind=="bar").all(func(a):return a.customer.y in [445.0,626.0,730.0]),"L-11 bar seats and their guests are unchanged")
+	# 9c (L-12): two chair colliders per table; the guest sits on the left chair.
+	check(map.chairs.size()==6,"L-12 six chairs")
+	for i in range(3):
+		var x=200+i*420
+		var left=map.by_id("chair-%d-left" % (3+i))
+		var right=map.by_id("chair-%d-right" % (3+i))
+		check(left.get("rect",Rect2())==Rect2(x-128,243,40,48) and right.get("rect",Rect2())==Rect2(x+88,243,40,48),"L-12 left and right chair rects / table %d" % (i+1))
+		check(left in map.colliders and right in map.colliders,"L-12 both chairs are colliders / table %d" % (i+1))
+		var solid=true
+		for c in [left,right]:
+			for q in [c.rect.get_center(),c.rect.position+Vector2(2,2),c.rect.end-Vector2(2,2)]: solid=solid and not map.can_stand(q)
+		check(solid,"L-12 refused: no one can stand inside a chair / table %d" % (i+1))
+		check(left.rect.has_point(map.by_id("seat-%d" % (3+i)).customer) and not right.rect.has_point(map.by_id("seat-%d" % (3+i)).customer),"L-12 the guest point is on the left chair, the right stays empty / table %d" % (i+1))
+		check(map.nearby_seat(left.point).is_empty() and map.shelf_at(left.point).is_empty() and not map.nearby_pos(left.point),"L-12 a chair has no interaction reach of its own / table %d" % (i+1))
+	check(map.seats.size()==9 and map.seats.filter(func(a):return a.kind=="table").size()==3,"L-12 still one guest per table, nine seats")
+	var room=tables_game()
+	var seated=room.queue.filter(func(o):return o.seatId in ["seat-3","seat-4","seat-5"])
+	check(seated.size()==3 and room.seats.filter(func(t):return t.kind=="table" and t.state=="Occupied").size()==3,"L-12 the engine seats three guests at the three tables")
+	var at_chair=true
+	for o in seated:
+		at_chair=at_chair and room.map.route_position(o.customerRoute,1.0)==room.map.by_id(o.seatId).customer
+	check(at_chair,"L-12 each table guest's walk ends on the left chair")
+	# Rejected: E or R beside a chair does nothing to seats, orders, stock or money.
+	var snapshot=[JSON.stringify(room.seats),JSON.stringify(room.queue),room.stock.duplicate(),room.ledger.size(),room.payments.size()]
+	room.players[0].position=Vector2(52,267)
+	check(room.map.can_stand(Vector2(52,267)),"L-12 a player can stand beside the left chair")
+	room.resolve([{"playerId":1,"action":"interact"}]); room.resolve([{"playerId":1,"action":"add"}])
+	check([JSON.stringify(room.seats),JSON.stringify(room.queue),room.stock,room.ledger.size(),room.payments.size()]==snapshot and not room.players[0].cabinetOpen,"L-12 refused: E or R beside a chair changes no seat, order, stock or ledger")
+	var guest=room.find_order(room.seat_state("seat-3").orderId)
+	var guest_before=JSON.stringify(guest)
+	var records_before=room.records.size()
+	use(room,1,"seat-3")
+	check(JSON.stringify(guest)!=guest_before and room.records.slice(records_before).any(func(e):return e.get("orderId","")==guest.id and e.type!="interaction_missed"),"L-11 E at the table stand point still greets the table guest")
+
+func cabinet_events(g,type: String,id: int) -> Array:
+	return g.records.filter(func(e):return e.type==type and e.get("playerId",0)==id)
+
+func test_cabinet():
+	# T21 v5 section 2c, section 4 items 10-18 (L-13..L-20 and the Agent rule).
+	var g=Game.new(7,true,1)
+	var map=g.map
+	# 10: the cabinet is a Pilot station whose collider stays the `return` rect.
+	var cab=map.by_id("cabinet")
+	check(cab.get("rect",Rect2())==Rect2(40,470,376,104) and cab.get("point",Vector2())==Vector2(228,596) and cab in map.stations,"L-13 cabinet station on the return rect, Agent stand point (228,596)")
+	check(map.colliders.filter(func(c):return c.rect==Rect2(40,470,376,104)).size()==1 and not map.colliders.any(func(c):return c.id=="cabinet"),"L-13 walking is unchanged: one collider, the existing return rect")
+	# 12 (L-14): 6x2 grid, row-major in the L-02 back order, cells and icons inside the cabinet.
+	var cells=map.cabinet_cells()
+	var order=["tonic","gin","campari","vermouth","rum","soda","tequila","triple_sec","vodka","coffee_liqueur","whiskey","bitters"]
+	check(cells.size()==12 and cells.map(func(c):return c.ingredient)==order,"L-14 twelve cells, read row by row in the back order, none empty")
+	var grid_ok=true
+	for r in range(2):
+		for c in range(6):
+			var cell=map.cabinet_cell([r,c])
+			grid_ok=grid_ok and cell.rect==Rect2(48+60*c,476+48*r,60,46) and cell.icon==Rect2(63+60*c,482+48*r,30,34) and cab.rect.encloses(cell.rect) and cell.rect.encloses(cell.icon)
+	check(grid_ok,"L-14 every cell rect and icon rect matches the spec and lies inside the cabinet")
+	var day7=stocked(true,7)
+	check(map.cabinet_cell([1,2]).ingredient=="vodka" and day7.map.cabinet_cell([1,2]).ingredient=="vodka","L-14 cell (1,2) is vodka on Day 1 and Day 7")
+	check(map.cabinet_cell([5,9]).id=="cabinet-1-5" and map.cabinet_cell([-1,-3]).id=="cabinet-0-0","L-14 refused: an out-of-grid index is clamped into the grid")
+	# 11 (L-13): open and close; priority versus Glasses and seats; room side refused.
+	var o=day7.queue[0]
+	o.drink="gin"; day7.update_recipe(o); o.prepStep=1
+	var p=day7.players[0]
+	check(map.cabinet_reach(Vector2(228,596)) and map.distance(Vector2(228,596),map.by_id("glass").rect)>36,"L-13 the cabinet wins at (228,596); Glasses are 36.9 away")
+	p.position=Vector2(228,596)
+	day7.resolve([{"playerId":1,"action":"interact"}])
+	check(p.cabinetOpen and cabinet_events(day7,"cabinet_opened",1).size()==1 and day7.held_by(1).is_empty(),"L-13 E at (228,596) opens the cabinet and takes nothing")
+	day7.resolve([{"playerId":1,"action":"interact"}])
+	check(not p.cabinetOpen and cabinet_events(day7,"cabinet_closed",1).size()==1,"L-15 E closes the cabinet and records cabinet_closed")
+	p.position=Vector2(97,596)
+	day7.resolve([{"playerId":1,"action":"interact"}])
+	check(p.cabinetOpen and day7.held_by(1).is_empty(),"L-13 distinguishing: on the stand line the cabinet (22) beats Glasses (24) for E")
+	day7.resolve([{"playerId":1,"action":"interact"}])
+	use(day7,1,"glass")
+	check(not p.cabinetOpen and not day7.held_by(1).is_empty() and o.prepStep==2,"L-13 E at the Glasses stand point still takes a glass")
+	var before=day7.records.size()
+	p.position=Vector2(200,452)
+	day7.resolve([{"playerId":1,"action":"interact"}])
+	check(not p.cabinetOpen and day7.records.slice(before).any(func(e):return e.type=="interaction_missed") and not map.cabinet_reach(Vector2(200,452)),"L-13 refused: E on the room side (200,452) opens nothing and records a miss")
+	var room_side=true
+	for x in range(52,413,2): room_side=room_side and not map.cabinet_reach(Vector2(x,452)) and map.shelf_at(Vector2(x,452)).is_empty()
+	check(room_side,"L-06/L-13 nothing is reached from the room side y=452, x=52..412")
+	var seated=stocked(true,7)
+	var guest=seated.queue[0]
+	use(seated,1,guest.seatId)
+	check(not seated.players[0].cabinetOpen and seated.records.any(func(e):return e.get("orderId","")==guest.id and e.type!="interaction_missed") and not map.cabinet_reach(map.by_id(guest.seatId).point),"L-13 E within reach of a seat greets the guest and opens no cabinet")
+	# 13 (L-15): cursor, one cell per press, no repeat, no wrap, no walking; Q refused.
+	var m=stocked(true,7)
+	var mo=m.queue[0]
+	mo.drink="margarita"; m.update_recipe(mo); mo.prepStep=1
+	use(m,1,"glass"); use(m,1,"ice","add"); use(m,1,"slot-1"); use(m,1,m.SHAKER_HOME)
+	var q=m.players[0]
+	q.position=Vector2(228,596)
+	m.resolve([{"playerId":1,"action":"interact"}])
+	check(q.cabinetOpen and q.cabinetCell==[0,0],"L-15 the cursor starts at (0,0)")
+	var spot=q.position
+	press(m,1,{"move":Vector2.RIGHT},0.05)
+	check(q.cabinetCell==[0,1],"L-15 Right moves the cursor to (0,1)")
+	for i in range(40): press(m,1,{"move":Vector2.RIGHT},0.05)
+	check(q.cabinetCell==[0,1] and q.position==spot,"L-15 refused: holding Right for 2 s moves one cell only, and the player does not walk")
+	press(m,1,{},0.05); press(m,1,{"move":Vector2.DOWN},0.05); press(m,1,{},0.05)
+	check(q.cabinetCell==[1,1],"L-15 Down moves the cursor to (1,1)")
+	var shaker=m.shaker_item()
+	var triple=m.stock.triple_sec
+	m.resolve([{"playerId":1,"action":"pickup"}])
+	check(shaker.consumed.get("triple_sec",0)==1 and m.stock.triple_sec==triple-1 and q.cabinetOpen,"L-15/L-16 R at (1,1) adds triple sec into the shaker; the cabinet stays open")
+	var progress=shaker.progress
+	m.resolve([{"playerId":1,"action":"pass"}])
+	check(last_miss(m)=="cabinet_open" and shaker.progress==progress and q.cabinetOpen,"L-15 refused: Q while the cabinet is open records cabinet_open and does not shake")
+	for i in range(8): press(m,1,{"move":Vector2.RIGHT}); press(m,1)
+	check(q.cabinetCell==[1,5],"L-15 refused: Right at column 5 stays at column 5 (no wrap)")
+	press(m,1,{"move":Vector2.DOWN}); press(m,1)
+	check(q.cabinetCell==[1,5],"L-15 refused: Down at row 1 stays at row 1")
+	for i in range(8): press(m,1,{"move":Vector2.LEFT}); press(m,1)
+	press(m,1,{"move":Vector2.UP}); press(m,1); press(m,1,{"move":Vector2.UP}); press(m,1)
+	check(q.cabinetCell==[0,0],"L-15 refused: Left at column 0 and Up at row 0 stay put")
+	press(m,1,{"move":Vector2(0.9,0.4)}); press(m,1)
+	check(q.cabinetCell==[0,1],"L-15 a diagonal moves along its larger axis")
+	press(m,1,{"move":Vector2(0.6,0)}); press(m,1,{"move":Vector2(0.4,0)}); press(m,1,{"move":Vector2(0.6,0)})
+	check(q.cabinetCell==[0,2],"L-15 a stick counts as released only below 0.3")
+	press(m,1,{"move":Vector2(0.2,0)}); press(m,1,{"move":Vector2(0.6,0)}); press(m,1)
+	press(m,1,{"move":Vector2(0.45,0)}); press(m,1)
+	check(q.cabinetCell==[0,3],"L-15 a stick press needs more than 0.5; release below 0.3 allows the next press")
+	check(q.position==spot,"L-15 the player's position never changed while the cabinet was open")
+	var partner=m.players[1].position
+	press(m,2,{"move":Vector2.LEFT},0.05)
+	check(m.players[1].position!=partner,"L-15 the partner still walks while P1's cabinet is open")
+	m.players[1].position=Vector2(340,596)
+	m.resolve([{"playerId":2,"action":"interact"}])
+	for i in range(3): press(m,2,{"move":Vector2.RIGHT}); press(m,2)
+	press(m,2,{"move":Vector2.DOWN}); press(m,2)
+	check(m.players[1].cabinetOpen and q.cabinetOpen and m.players[1].cabinetCell==[1,3] and q.cabinetCell==[0,3],"L-15 both cabinets can be open with independent cursors")
+	m.resolve([{"playerId":1,"action":"interact"}])
+	m.resolve([{"playerId":1,"action":"interact"}])
+	check(q.cabinetOpen and q.cabinetCell==[0,3],"L-15 the last cell is remembered when reopened the same day")
+	# 14 (L-16): R on a cell matches the old walk-up R.
+	var t=stocked(true,7)
+	var to=t.queue[0]
+	to.drink="gin"; t.update_recipe(to); to.prepStep=1
+	t.players[0].position=Vector2(228,596)
+	var stock_before=t.stock.duplicate()
+	t.resolve([{"playerId":1,"action":"interact"}]); t.resolve([{"playerId":1,"action":"pickup"}])
+	check(t.stock==stock_before and last_miss(t)=="no_order_here","L-16 refused: R with nothing in hand gives the existing miss and changes no stock")
+	t.resolve([{"playerId":1,"action":"interact"}])
+	use(t,1,"glass"); use(t,1,"ice","add")
+	t.stock.gin=0
+	use(t,1,"ing-gin","add")
+	check(last_miss(t)=="out_of_stock_gin" and t.held_by(1).consumed.is_empty(),"L-16 refused: R on gin with gin stock 0 gives out_of_stock_gin")
+	t.stock.gin=20
+	use(t,1,"ing-gin","add")
+	check(t.held_by(1).consumed.get("gin",0)==1 and t.stock.gin==19 and t.records.any(func(e):return e.type=="ingredient_added" and e.ingredient=="gin"),"L-16 R on gin with an iced Gin & Tonic glass adds gin and lowers stock by 1")
+	# 16 (L-18): auto-close when service ends; the cursor resets on the next day.
+	var e=stocked(true,7)
+	e.total_days=7; e.day=6
+	e.players[0].position=Vector2(228,596)
+	e.resolve([{"playerId":1,"action":"interact"}])
+	press(e,1,{"move":Vector2.RIGHT}); press(e,1)
+	e.players[1].position=e.map.pos.point
+	e.resolve([{"playerId":2,"action":"interact"}])
+	e.command({"type":"end-shift"},2)
+	check(not e.players[0].cabinetOpen and not e.players[1].cabinetOpen and cabinet_events(e,"cabinet_closed",1).back().reason=="service_ended","L-18 End Shift closes an open cabinet")
+	e.command({"type":"next"})
+	finish_tutorial(e)
+	e.command({"type":"ready"},1); e.command({"type":"ready"},2)
+	var here=e.players[0].position
+	press(e,1,{"move":Vector2.DOWN},0.05)
+	check(e.players[0].position!=here and e.players[0].cabinetCell==[0,0],"L-18 refused: the next day's service does not start frozen; the cursor resets to (0,0)")
+	# 17 (L-19): every ingredient unlocked from Day 1; drinks still unlock by day.
+	var d1=stocked(true,1)
+	var all=map.BACK_BAR+map.PREP_TABLE
+	all.sort()
+	var unlocked=d1.unlocked_ingredients().duplicate()
+	unlocked.sort()
+	check(unlocked==all and d1.unlocked_drinks()==["water","gin"],"L-19 Day 1 unlocks all 24 ingredients; drinks still unlock by day")
+	var standard=Game.new(7,false,1)
+	check(standard.unlocked_ingredients().size()<24 and not "mint" in standard.unlocked_ingredients(),"L-10/L-19 Standard ingredient unlocks are unchanged")
+	var mo1=d1.queue[0]
+	mo1.drink="mojito"; d1.update_recipe(mo1); mo1.prepStep=1
+	use(d1,1,"glass"); use(d1,1,"ice","add")
+	d1.stock.mint=0
+	use(d1,1,"ing-mint","add","mojito")
+	check(last_miss(d1)=="out_of_stock_mint","L-19 Day 1 R at mint with stock 0 gives out_of_stock_mint, not a lock")
+	d1.stock.mint=20
+	use(d1,1,"ing-mint","add","mojito")
+	check(d1.held_by(1).consumed.get("mint",0)==1 and d1.stock.mint==19,"L-19 Day 1 R at mint adds mint")
+	check(not d1.records.any(func(r):return r.get("reason","")=="ingredient_not_unlocked_yet"),"L-19 refused: no ingredient_not_unlocked_yet in Pilot")
+	# v6 strengthening 3: E at a prep spot gives press_R_to_add and changes nothing (design choice 3).
+	var pe=stocked(true,7)
+	var peo=pe.queue[0]
+	peo.drink="mojito"; pe.update_recipe(peo); peo.prepStep=1
+	use(pe,1,"glass"); use(pe,1,"ice","add")
+	var pe_stock=pe.stock.duplicate()
+	var pe_cup=JSON.stringify(pe.held_by(1))
+	use(pe,1,"ing-lime","interact","mojito")
+	check(last_miss(pe)=="press_R_to_add" and pe.stock==pe_stock and JSON.stringify(pe.held_by(1))==pe_cup and peo.prepStep==3 and not pe.players[0].cabinetOpen,"prep table: E at a prep spot gives press_R_to_add and changes nothing")
+	# v6 strengthening 4: seats keep E priority over the cabinet. A synthetic map (test code only) places a
+	# bar seat's reach on the cabinet stand point; cabinet_reach must then be false.
+	var overlap=Geometry.new()
+	overlap.use_shelves()
+	var stand=overlap.by_id("cabinet").point
+	check(overlap.cabinet_reach(stand),"L-13 synthetic map: the cabinet is in reach at its stand point before a seat is added")
+	var fake=overlap.fixture("seat-test","BAR TEST",stand.x,stand.y,Rect2(stand.x-20,620,40,40))
+	fake.merge({"kind":"bar","customer":stand+Vector2(0,60)})
+	overlap.seats.append(fake)
+	check(overlap.nearby_seat(stand).get("id","")=="seat-test" and overlap.nearby(stand,overlap.stations).get("id","")=="cabinet" and not overlap.cabinet_reach(stand),"L-13 distinguishing: where a seat and the cabinet are both in reach, the seat keeps E and the cabinet does not open")
+
+func agent_cabinet_ok(g) -> bool:
+	# Agent rule (v6 strengthening 2): every bottle added in the week was added while that player's cabinet
+	# was open, and the engine's recorded cursor path (cabinet_opened cell, then one-cell cabinet_cursor
+	# steps) ends on the added bottle's cell. The Agent has no other way to move the cursor.
+	var open={1:false,2:false}
+	var cell={1:[0,0],2:[0,0]}
+	var bottles=0
+	var steps=0
+	for r in g.records:
+		if r.type=="cabinet_opened": open[r.playerId]=true; cell[r.playerId]=r.cell
+		elif r.type=="cabinet_closed": open[r.playerId]=false
+		elif r.type=="cabinet_cursor":
+			var before=cell[r.playerId]
+			if not open[r.playerId] or absi(int(r.cell[0])-int(before[0]))+absi(int(r.cell[1])-int(before[1]))!=1: return false
+			cell[r.playerId]=r.cell; steps+=1
+		elif r.type=="ingredient_added" and r.ingredient in g.map.BACK_BAR:
+			bottles+=1
+			if not open[r.playerId] or cell[r.playerId]!=g.map.cabinet_cell_of(r.ingredient): return false
+	return bottles>0 and steps>0
+
 func guess_order(day: int,target: String):
 	var g=stocked(true,day,true)
 	var o=g.queue[0]
@@ -882,7 +1253,7 @@ func test_guess():
 	take(cg,co,["flavor:sour"])
 	mix(cg,co,1,"daiquiri")
 	use(cg,1,co.seatId)
-	check(co.status=="paid" and co.matchQuality=="close" and cg.payments[0].amount==15 and co.tip==0 and co.targetRevealed and co.dialogue.text.contains("Margarita"),"close drink pays its price without a tip and reveals the target")
+	check(co.status=="paid" and co.matchQuality=="close" and cg.payments[0].amount==15 and co.tip==0 and not co.targetRevealed and not co.dialogue.text.contains("Margarita"),"close drink pays its price without a tip and does not name the target (T20 LD-13)")
 	# Wrong: contradicts a clue — handed back; pour it out at the sink before a redo; redo earns no tip.
 	var wrong=guess_order(3,"margarita"); var wg=wrong[0]; var wo=wrong[1]
 	take(wg,wo,["flavor:sour","base:tequila"])
@@ -890,7 +1261,7 @@ func test_guess():
 	use(wg,1,wo.seatId)
 	check(wg.payments.is_empty() and bad.rejected and wo.rejections==1 and wo.dialogue.text.contains("Tequila"),"wrong drink is handed back with the key clue repeated")
 	use(wg,1,wo.seatId)
-	check(wg.payments.is_empty() and last_miss(wg)=="pour_it_out_at_the_sink","a rejected glass cannot be served again")
+	check(wg.payments.is_empty() and last_miss(wg)=="already_handed_back_here","a rejected glass cannot be served again to the guest who handed it back (6a RB-01)")
 	use(wg,1,"ing-lime","add")
 	check(last_miss(wg)=="pour_it_out_at_the_sink","nothing can be added to a rejected glass")
 	use(wg,1,"sink")
@@ -920,10 +1291,111 @@ func test_guess():
 	use(tg,1,to.seatId)
 	for i in range(3): use(tg,1,to.seatId,"add")
 	tg.advance(to.admittedAt+80.0-tg.seconds+0.05)
-	check(to.status=="departed" and to.targetRevealed,"three asks shorten patience by 30 s and leaving reveals the target")
+	check(to.status=="departed" and not to.targetRevealed,"three asks shorten patience by 30 s; leaving no longer reveals the target (T20 LD-13)")
 	# Standard is unchanged.
 	var standard=stocked()
 	check(not standard.guessing() and not standard.queue[0].has("targetDrink"),"Standard keeps its own ordering")
+
+# --- DRINK-DISCOVERY-SPEC 6a: a handed-back glass can go to another guest (RB-01 to RB-06) ---
+
+func redirect_setup(day: int,a_target: String,glass_drink: String,b_target: String,b_clues: Array,take_b: bool=true,skip: String=""):
+	# A (player 1) is handed back `glass_drink`; B's order is then taken by player 2.
+	var g=stocked(true,day,true)
+	while g.queue.size()<2 or g.seconds<g.queue[1].seatedAt: g.advance(0.5)
+	var a=g.queue[0]; var b=g.queue[1]
+	a.targetDrink=a_target; a.drink=a_target; g.update_recipe(a)
+	b.targetDrink=b_target; b.drink=b_target; g.update_recipe(b)
+	take(g,a,["flavor:sour","base:tequila"])
+	var glass=mix(g,a,1,glass_drink,null,skip)
+	use(g,1,a.seatId)
+	if take_b:
+		use(g,2,b.seatId)
+		b.clues=[]
+		for id in b_clues:
+			var parts=id.split(":")
+			g.reveal_clue(b,{"type":parts[0],"value":parts[1],"id":id})
+		use(g,2,b.seatId)
+	return [g,a,b,glass]
+
+func test_rejected_redirect():
+	# Accepted, exact (RB-02/03/05): B's target is the handed-back Daiquiri.
+	var r=redirect_setup(3,"margarita","daiquiri","daiquiri",["flavor:sour"]); var g=r[0]; var a=r[1]; var b=r[2]; var glass=r[3]
+	check(glass.rejected and a.rejections==1 and b.prepStep==1 and g.glassless(b) and g.payments.is_empty(),"6a fixture: A handed the Daiquiri back; B's order is taken and has no glass")
+	var a_step=int(a.prepStep)
+	var contents=glass.consumed.duplicate()
+	check(a.consumed==contents and b.consumed.is_empty(),"6a fixture: the glass's ingredients are on A's consumed record")
+	var price=int(g.MENU.daiquiri.price)
+	var expected=roundi(price*0.2*clampf(g.patience(b).seconds/float(g.rules.basePatience),0,1))
+	use(g,1,b.seatId)
+	check(b.status=="paid" and b.matchQuality=="exact" and b.servedDrink=="daiquiri" and b.tip==expected and expected>0,"6a RB-02 exact redirect: B pays the price and that order's normal tip")
+	check(g.payments.size()==1 and g.payments[0].orderId==b.id and g.payments[0].customerId==b.customerId and g.payments[0].itemId==glass.id and g.payments[0].amount==price and g.payments[0].redirectedFrom==a.id,"6a RB-05 one payment, under the receiving order")
+	var sales=g.ledger.filter(func(row): return row.type=="sale")
+	var tips=g.ledger.filter(func(row): return row.type=="tip")
+	check(sales.size()==1 and sales[0].reference==b.id and tips.size()==1 and tips[0].reference=="tip-"+b.id and not g.ledger.any(func(row): return row.reference in [a.id,"tip-"+a.id]),"6a RB-05 one sale and one tip, under B; nothing under A")
+	check(not g.post("sale",price,b.id) and g.ledger.filter(func(row): return row.type=="sale").size()==1,"6a RB-05 the duplicate guard refuses a second sale for the same order")
+	check(glass.orderId==b.id and glass.customerId==b.customerId and glass.holder=="customer" and not glass.rejected and glass.redirectedFrom==a.id and b.itemId==glass.id,"6a RB-03 the glass now belongs to B")
+	check(a.consumed.is_empty() and b.consumed==contents and a.discarded.is_empty() and b.discarded.is_empty(),"6a RB-03 consumed moved from A to B; no discard recorded")
+	check(a.prepStep==1 and a.itemId=="" and a.status=="preparing" and a.rejections==1 and a_step>1 and a in g.queue and g.glassless(a),"6a RB-03 A goes back to needs-a-glass and keeps its rejection")
+	check(not b.targetRevealed and not a.targetRevealed and not b.dialogue.text.contains("Daiquiri") and not a.dialogue.text.contains("Margarita"),"6a LD-13 still holds: no target is revealed during service")
+	check(g.records.filter(func(e): return e.type=="rejected_glass_redirected" and e.fromOrderId==a.id and e.toOrderId==b.id).size()==1,"6a the redirect is recorded once")
+	# Waste: if A then leaves (lost), its consumed record no longer holds the redirected glass.
+	g.depart(a,"patience",g.seconds)
+	g.settle()
+	var receipt=g.receipts.back()
+	check(a.status=="lost" and receipt.waste.is_empty(),"6a RB-03 no waste is recorded for either order after a paid redirect")
+	var rows={}
+	for row in receipt.guests: rows[row.orderId]=row
+	check(rows[a.id].handedBack==1 and rows[a.id].result=="lost" and rows[a.id].servedText=="Handed back ×1, then —" and rows[a.id].tipText=="No tip — no sale","6a RB-05 A's summary row: handed back once, nothing served")
+	check(rows[b.id].result=="exact" and rows[b.id].servedText=="Daiquiri" and rows[b.id].handedBack==0 and rows[b.id].tip==expected and rows[b.id].tipText.begins_with("$%d (patience" % expected),"6a RB-05 B's summary row shows the redirected sale normally")
+	# Distinguishing regression: pouring the same glass out still records it as A's waste.
+	var poured=redirect_setup(3,"margarita","daiquiri","daiquiri",["flavor:sour"]); var pg=poured[0]; var pa=poured[1]
+	use(pg,1,"sink")
+	check(poured[3].holder=="discarded" and pa.prepStep==1 and pa.discarded==poured[3].consumed and pg.payments.is_empty(),"6a pouring out at the sink still works and records A's waste")
+	# Accepted, close: B's clues fit a Daiquiri but B wants a Margarita.
+	var c=redirect_setup(3,"margarita","daiquiri","margarita",["flavor:sour"]); var cg=c[0]; var ca=c[1]; var cb=c[2]
+	use(cg,1,cb.seatId)
+	check(cb.status=="paid" and cb.matchQuality=="close" and cb.tip==0 and cg.payments.size()==1 and cg.payments[0].orderId==cb.id and cg.payments[0].amount==int(cg.MENU.daiquiri.price) and cg.ledger.filter(func(row): return row.type=="tip").is_empty(),"6a RB-02 close redirect: paid at the served price, no tip")
+	check(ca.prepStep==1 and ca.itemId=="" and ca.consumed.is_empty() and c[3].orderId==cb.id,"6a RB-03 a close redirect also moves the glass")
+	# Garnish errors count on the receiving order (exact, tip reduced).
+	var gr=redirect_setup(6,"margarita","old-fashioned","old-fashioned",["flavor:oak"],true,"cherry"); var gg=gr[0]; var gb=gr[2]
+	var fraction=clampf(gg.patience(gb).seconds/float(gg.rules.basePatience),0,1)
+	use(gg,1,gb.seatId)
+	check(gb.matchQuality=="exact" and gb.garnishErrors==1 and gb.tip==roundi(int(gg.MENU["old-fashioned"].price)*0.2*fraction*0.75),"6a RB-02 garnish errors still lower the receiving guest's tip")
+	# Wrong: handed back again, counted on B; the glass stays rejected and stays A's.
+	var w=redirect_setup(3,"margarita","daiquiri","margarita",["base:tequila"]); var wg=w[0]; var wa=w[1]; var wb=w[2]; var wglass=w[3]
+	var wa_step=int(wa.prepStep)
+	use(wg,1,wb.seatId)
+	check(wg.payments.is_empty() and wb.rejections==1 and wb.status!="paid" and wb.prepStep==1 and wglass.rejected and wglass.orderId==wa.id and wa.prepStep==wa_step and wa.rejections==1,"6a RB-02 wrong redirect: handed back again, a rejection on B, the glass stays rejected")
+	use(wg,1,wb.seatId)
+	check(last_miss(wg)=="already_handed_back_here" and wb.rejections==1,"6a a guest who handed the glass back cannot be served it again")
+	use(wg,1,"ing-lime","add")
+	check(last_miss(wg)=="pour_it_out_at_the_sink","6a RB-01 nothing can be added to a rejected glass")
+	use(wg,1,"sink")
+	check(wglass.holder=="discarded" and wa.prepStep==1 and wa.discarded==wglass.consumed,"6a RB-01 pouring out still works after a refused redirect")
+	# Refused: back to A.
+	var back=redirect_setup(3,"margarita","daiquiri","daiquiri",["flavor:sour"]); var bg=back[0]; var ba=back[1]
+	use(bg,1,ba.seatId)
+	check(last_miss(bg)=="already_handed_back_here" and bg.payments.is_empty() and ba.rejections==1 and back[3].rejected,"6a RB-01 refused: serving the glass back to A")
+	# Refused: B already has a glass (R2); allowed once B's glass is poured out.
+	var has=redirect_setup(3,"margarita","daiquiri","daiquiri",["flavor:sour"]); var hg=has[0]; var hb=has[2]
+	use(hg,2,"glass")
+	check(hb.prepStep==2 and hg.held_by(2).orderId==hb.id,"6a fixture: player 2 took a glass for B")
+	use(hg,1,hb.seatId)
+	check(last_miss(hg)=="guest_has_a_glass" and hg.payments.is_empty() and has[3].rejected and has[3].orderId==has[1].id,"6a RB-04 refused: B's order already has a glass")
+	use(hg,2,"sink")
+	check(hb.prepStep==1 and hg.glassless(hb),"6a fixture: B's own glass poured out")
+	use(hg,1,hb.seatId)
+	check(hb.status=="paid" and hg.payments.size()==1 and hg.payments[0].orderId==hb.id,"6a RB-04 the same redirect is accepted once B has no glass")
+	# Refused: C, whose order has not been taken yet, gets the existing miss.
+	var untaken=redirect_setup(3,"margarita","daiquiri","daiquiri",[],false); var ug=untaken[0]; var ub=untaken[2]
+	use(ug,1,ub.seatId)
+	check(last_miss(ug)=="wrong_customer" and ub.prepStep==0 and ug.payments.is_empty() and untaken[3].rejected,"6a RB-01 refused: a guest whose order is not taken")
+	# A fresh (not handed-back) glass at another guest's seat is still wrong_customer.
+	var fresh=redirect_setup(3,"margarita","daiquiri","daiquiri",["flavor:sour"]); var fg=fresh[0]; var fa=fresh[1]; var fb=fresh[2]
+	use(fg,1,"sink")
+	mix(fg,fa,1,"daiquiri")
+	use(fg,1,fb.seatId)
+	check(last_miss(fg)=="wrong_customer" and fg.payments.is_empty(),"6a only a handed-back glass may be served to another guest")
 
 func test_week(pilot: bool,guess: bool=false):
 	var g=Game.new(7,pilot,1)
@@ -941,6 +1413,9 @@ func test_week(pilot: bool,guess: bool=false):
 	check(g.seats.all(func(t):return t.state in ["Empty","Clean"]),"seven-day cleanup complete / pilot="+str(pilot)+(" guess" if guess else ""))
 	check(g.cash==100+g.totals().profit and g.totals().rent==70,"seven-day ledger reconciles / pilot="+str(pilot)+(" guess" if guess else ""))
 	check(g.ledger.filter(func(r):return r.type=="sale").size()==g.payments.size(),"no duplicate sale entries / pilot="+str(pilot)+(" guess" if guess else ""))
+	if pilot:
+		check(agent_cabinet_ok(g),"T21 Agent adds every bottle through an opened cabinet / guess="+str(guess))
+		check(not g.records.any(func(r):return r.get("reason","")=="ingredient_not_unlocked_yet"),"T21 L-19 no ingredient_not_unlocked_yet in the Pilot week / guess="+str(guess))
 	print("WEEK pilot=",pilot," guess=",guess," ticks=",ticks," payments=",g.payments.size()," cash=",g.cash," result=",g.result)
 	DirAccess.make_dir_recursive_absolute("res://test-output")
 	var f=FileAccess.open("res://test-output/week-%s.json" % (("guess" if guess else "pilot") if pilot else "standard"),FileAccess.WRITE)

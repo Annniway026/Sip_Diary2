@@ -31,6 +31,7 @@
   },
   "interaction": {
     "tone": "friendly and decisive",
+    "voice": "Friendly and decisive. Makes up their mind at once and says it with a grin, no second thoughts.",
     "verbosity": "brief",
     "publicClue": "Oak flavors are my usual choice.",
     "requestTemplate": "{memory}{clue} I will take a {drink}. Thanks!",

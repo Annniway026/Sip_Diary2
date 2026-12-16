@@ -29,6 +29,7 @@
   },
   "interaction": {
     "tone": "polite and measured",
+    "voice": "Polite and measured. Careful 'please' and 'thank you', speaks slowly and checks it is no trouble.",
     "verbosity": "brief",
     "publicClue": "I prefer gentle, light drinks.",
     "requestTemplate": "{memory}{clue} A {drink}, if you please.",

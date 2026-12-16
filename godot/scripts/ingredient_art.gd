@@ -16,7 +16,7 @@ const SPECS = {
 	"bitters": {"shape":"dropper","body":Color("6b3a1e"),"label":Color("f2d16b"),"cap":Color("f4e5c6")},
 	"tonic": {"shape":"can","body":Color("e8f4f8"),"label":Color("2c7fb8"),"cap":Color("9aa5b1")},
 	"soda": {"shape":"can","body":Color("dff2ea"),"label":Color("2e8b57"),"cap":Color("9aa5b1")},
-	# Front shelf: fruit and pantry
+	# Prep table: fruit and pantry
 	"lime": {"shape":"fruit","body":Color("6cbf3a"),"label":Color("b5e37a")},
 	"sugar": {"shape":"bowl","body":Color("f7f3ea"),"label":Color("8e7a63")},
 	"salt": {"shape":"shaker","body":Color("f4f4f4"),"label":Color("9aa5b1")},

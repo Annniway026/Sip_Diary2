@@ -29,6 +29,7 @@
   },
   "interaction": {
     "tone": "cheerful and open",
+    "voice": "Cheerful and open. Easygoing and happy to be guided, but still says clearly what matters tonight.",
     "verbosity": "brief",
     "publicClue": "I enjoy both botanical and oak flavors.",
     "requestTemplate": "{memory}{clue} Let us start with a {drink} tonight.",

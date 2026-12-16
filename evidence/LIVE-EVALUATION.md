@@ -2,6 +2,34 @@
 
 Status reconciled November 30, 2026 (America/New_York); measurements below are dated November 28 and November 30. Status: **ten-reply native smoke plus two accepted history-pair replies recorded; larger formal suite remains planned**. Ten November 28 smoke replies plus two November 30 history-pair replies have been accepted; their evidence and costs are separated below. Current game is godot-0.3.0/schema 21 at d0cf4f7. The [recorded 377/85/21 offline checks and course CI repair](../dev-agent-history/handoffs/course-ci.md) are separate from the live runs below; neither offline tests nor configuration alone count as live results. This document does not assert account-wide billing totals.
 
+## T20 live guess-dialogue smoke — December 15, 2026
+
+The student ran this smoke. Development agents only read the export afterwards: they made no calls and read no credentials.
+
+**Session**
+- Export: `.tools/play-user-data/Godot/app_userdata/SipDiary 2/godot-1797393898-745295055.json`, ignored by Git.
+- Pilot guess ordering, Agent guests, a 3-day week, 3 guests a day.
+- Controllers: P1 keyboard and P2 Agent teammate.
+- Scenario seed 262874695.
+- Requested and resolved model: `gpt-5.6-luna`, reasoning `none`.
+- Configured rates: $0.20 input / $1.20 output per million tokens. These were not re-checked for this run.
+- Guess prompt hash `251626da…` (the export's `guessPromptHash`). The per-turn `promptHash` is `4dbb0166…`.
+- The export was taken before Day 3 was settled, so it covers Day 1–2 settlement and Day 3 service.
+
+**Results** (spec [LLM-DIALOGUE-SPEC.md](../design/LLM-DIALOGUE-SPEC.md) v3)
+- **21 model turns** (9 greet, 3 ask, 9 reaction). **21 accepted, 0 fallbacks.** No interruptions, and no `guest_is_speaking` misses.
+- Latency: 1,103–2,257 ms; median 1,273 ms; mean 1,326 ms. All under the 3 s deadline.
+- Tokens: 330–433 input and 31–43 output per call.
+- Estimated cost from the reported tokens: **$0.0026** in total. This is not an invoice.
+- Outcomes: all 9 deliveries were exact. So no close or wrong reaction, and no fallback path, was exercised live.
+- No drink name appeared in any model line.
+
+**Observations, not yet acted on**
+- **Option position bias.** In all 4 turns with two tied options (`flavor:citrus` and `flavor:sour`), the model chose the first option, citrus. The seeded engine pick would have been sour in 3 of those 4.
+- **Little persona variation.** Clue lines are mostly the template, word for word. For example, "Something citrusy, please." and "No alcohol for me tonight." each appear several times, across different guests.
+- **Some reaction lines read oddly.** Two reactions to an exact delivery were "Nice—botanical sounds intriguing!" and "That sounds reassuring."
+- One 3-day session with 21 turns cannot show any gameplay effect.
+
 ## HPAIR-02 — Ava history gate live pair completed
 
 [Ava scenario](AVA-HISTORY-PAIR-2026-11-30.md): actual Day1 liked-water service, Day2 same-water recommendation; offline51/0. Same-clarify detached memory ablation changes Scripted fallback accept vs decline, while model legal choices remain open. Scripted path hesitate→recall→accept. Initial command was blocked with zero dispatches; creator then explicitly approved payload/OpenAI egress. One live run passed51/0,oneaccepted reply: Agent firstaccept vs Scripted firsthesitate/recallaccept. Same final water ticket, one fewer response opportunity.334input/29output,$0.0001016 token estimate,$0.000672reserved,no fallback. Model history causality/human benefit not established; native lifecycle latency1915ms is not direct HTTP measurement.

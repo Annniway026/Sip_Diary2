@@ -29,6 +29,7 @@
   },
   "interaction": {
     "tone": "energetic and inquisitive",
+    "voice": "Energetic and inquisitive. Talks fast, says 'wait' and 'what if', and often tacks on a quick question.",
     "verbosity": "brief",
     "publicClue": "Crisp botanical drinks are my favorite.",
     "requestTemplate": "{memory}{clue} How about a {drink} to begin?",

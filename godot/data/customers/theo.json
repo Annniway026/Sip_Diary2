@@ -31,6 +31,7 @@
   },
   "interaction": {
     "tone": "quiet and thoughtful",
+    "voice": "Quiet and thoughtful. Pauses to think, hedges with 'maybe' or 'if that's all right' and apologises for being picky.",
     "verbosity": "brief",
     "publicClue": "I tend to avoid bitter flavors.",
     "requestTemplate": "{memory}{clue} I think I will have a {drink}, please.",

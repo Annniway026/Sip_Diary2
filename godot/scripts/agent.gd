@@ -50,6 +50,35 @@ func act(game,p: Dictionary,target: Dictionary,kind: String="interact") -> Dicti
 	return input
 
 func input(game,id: int,modes: Array) -> Dictionary:
+	# T21 Agent rule: the cabinet is used only through input edges (walk, E, directions, R, E). Whenever the
+	# teammate's next step is not a cabinet bottle while its cabinet is open, it presses E to close it.
+	var answer=decide(game,id,modes)
+	var p=game.players[id-1]
+	if game.active() and p.get("cabinetOpen",false) and not answer.get("cabinet",false):
+		answer=Game.neutral(); answer.interact=not p.held
+	answer.erase("cabinet")
+	return answer
+
+func cabinet(game,p: Dictionary,ingredient: String) -> Dictionary:
+	var cell=game.map.cabinet_cell_of(ingredient)
+	var answer=Game.neutral()
+	answer.cabinet=true
+	if not p.cabinetOpen:
+		if not game.map.cabinet_reach(p.position):
+			answer=towards(game,p,game.map.by_id("cabinet")); answer.cabinet=true; return answer
+		answer.interact=not p.held
+		return answer
+	if p.cabinetCell==cell:
+		answer.pickup=not p.pickupHeld
+		return answer
+	# Release between presses: the engine moves the cursor once per new press.
+	if p.cabinetDir!=Vector2.ZERO: return answer
+	var row=int(cell[0])-int(p.cabinetCell[0])
+	var col=int(cell[1])-int(p.cabinetCell[1])
+	answer.move=Vector2(signf(col),0) if col!=0 else Vector2(0,signf(row))
+	return answer
+
+func decide(game,id: int,modes: Array) -> Dictionary:
 	if not game.active(): return Game.neutral()
 	var p=game.players[id-1]
 	var other=game.players[2-id]
@@ -126,9 +155,11 @@ func place(game,p: Dictionary) -> Dictionary:
 	return act(game,p,slot) if not slot.is_empty() else Game.neutral()
 
 func fetch(game,p: Dictionary,remaining: Dictionary) -> Dictionary:
-	# Walk to the next needed ingredient's shelf spot and press R there.
+	# Bottles: open the liquor cabinet and choose the cell (T21). Prep items: walk to the spot and press R.
 	if remaining.is_empty(): return Game.neutral()
-	return act(game,p,game.map.by_id("ing-"+String(remaining.keys()[0])),"pickup")
+	var key=String(remaining.keys()[0])
+	if key in game.map.BACK_BAR: return cabinet(game,p,key)
+	return act(game,p,game.map.by_id("ing-"+key),"pickup")
 
 func shaken_drink(game,o: Dictionary) -> bool:
 	return game.MENU[o.drink].get("mixing","")=="shake"
@@ -213,6 +244,9 @@ func overfilled(have: Dictionary,want: Dictionary) -> bool:
 
 func guess_talk(game,p: Dictionary,o: Dictionary,id: int) -> Dictionary:
 	if o.has("talk") and o.talk.owner!=id: return Game.neutral()
+	# T20 LD-12: while this guest's clue reply is pending, wait (no E interrupt, no refused R).
+	# The engine resets stepChangedAt when the line lands, so the 1 s pause below follows it.
+	if game.pending.has(o.id) and game.pending[o.id].kind=="clue": return Game.neutral()
 	var seat=game.map.by_id(o.seatId)
 	if game.map.nearby_seat(p.position).get("id","")!=seat.id: return towards(game,p,seat)
 	if game.seconds<o.seatedAt or game.seconds-o.stepChangedAt<1.0: return Game.neutral()

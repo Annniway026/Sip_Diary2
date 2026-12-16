@@ -193,6 +193,12 @@
           "maxLength": 80,
           "minLength": 1
         },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "T20 LD-16: how the guest talks (word choice, rhythm, habits). No flavor, spirit, strength, alcohol or drink words, no memory/promise/price words. Sent to the customer model as guest.voice."
+        },
         "verbosity": {
           "type": "string",
           "enum": [

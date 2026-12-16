@@ -5,12 +5,21 @@ const SPAWNS = [Vector2(280, 610), Vector2(900, 610)]
 const STEPS = ["counter", "glass", "ice", "materials", "work", "work", "work", "counter"]
 var stations: Array = []
 var slots: Array = []
-## Pilot ingredient shelves: one spot per ingredient (T18). Bottles on the back bar under the
-## left counter; fruit and pantry on the front shelf, replacing the single Ingredients station.
-const BACK_BAR = ["gin","rum","tequila","triple_sec","campari","vermouth","vodka","coffee_liqueur","whiskey","bitters","tonic","soda"]
-const FRONT_SHELF = ["lime","sugar","salt","orange","espresso","syrup","coffee_beans","sugar_cube","plain_water","cherry","mint","lime_slice"]
+## Pilot ingredients (T21, design/INGREDIENT-LAYOUT-SPEC.md v5). Bottles live in the liquor cabinet, a
+## 6x2 grid inside the existing `return` collider, opened with E (L-13..L-18). Fruit and pantry stand on the
+## Prep table as walk-up spots (L-01..L-04), replacing the single Ingredients station. Order L-02 / L-14.
+const BACK_BAR = ["tonic","gin","campari","vermouth","rum","soda","tequila","triple_sec","vodka","coffee_liqueur","whiskey","bitters"]
+const PREP_TABLE = ["salt","lime","sugar","mint","lime_slice","orange","cherry","sugar_cube","plain_water","syrup","espresso","coffee_beans"]
+const CABINET_RECT = Rect2(40,470,376,104)
+const CABINET_COLS = 6
+const CABINET_ROWS = 2
+const PREP_RECT = Rect2(264,796,320,64)
+## Prep table top surface (L-09): every prep icon rect lies inside it.
+const PREP_TOP = Rect2(264,796,320,42)
 var shelves: Array = []
 var seats: Array = []
+## Room-table chairs (L-12): furniture colliders only, with no stand point, interaction or seat state.
+var chairs: Array = []
 var colliders: Array = []
 var pos: Dictionary
 var graph = AStar2D.new()
@@ -31,32 +40,57 @@ func _init():
 		seats.append(s)
 	pos = fixture("pos","POS",1006,834,Rect2(1040,782,104,104))
 	for i in range(3):
+		# L-11: tables 64 px lower so table guests clear the order bar; L-12: the guest sits on the left chair.
 		var x = 200+i*420
-		var s = fixture("seat-%d" % (3+i),"TABLE %d" % (i+1),x,272,Rect2(x-80,166,160,74))
-		s.merge({"kind":"table","customer":Vector2(x,136)})
+		var s = fixture("seat-%d" % (3+i),"TABLE %d" % (i+1),x,336,Rect2(x-80,230,160,74))
+		s.merge({"kind":"table","customer":Vector2(x-108,262)})
 		seats.append(s)
-	colliders = [fixture("return","",0,0,Rect2(40,470,376,104)),pos] + slots + seats
+		for side in [["left",x-128],["right",x+88]]:
+			var chair = fixture("chair-%d-%s" % [3+i,side[0]],"",side[1]+20,267,Rect2(side[1],243,40,48))
+			chair.merge({"kind":"chair","table":s.id,"side":side[0]})
+			chairs.append(chair)
+	colliders = [fixture("return","",0,0,Rect2(40,470,376,104)),pos] + slots + seats + chairs
 	for s in stations:
 		if s.id != "work": colliders.append(s)
 	build_graph()
 
 func use_shelves():
 	stations = stations.filter(func(s): return s.id != "materials")
+	# L-13: the cabinet joins the Pilot stations for the reach test only; its collider stays `return`.
+	stations.append(fixture("cabinet","",228,596,CABINET_RECT))
 	shelves.clear()
-	for i in range(BACK_BAR.size()):
-		var x = 52+i*30
-		var back = fixture("ing-"+BACK_BAR[i], "", x+15, 596, Rect2(x,544,30,30))
-		back.merge({"ingredient":BACK_BAR[i],"shelf":"back"})
-		shelves.append(back)
-	for i in range(FRONT_SHELF.size()):
-		var x = 264+i*28
-		var front = fixture("ing-"+FRONT_SHELF[i], "", x+14, 782, Rect2(x,804,28,56))
-		front.merge({"ingredient":FRONT_SHELF[i],"shelf":"front"})
-		shelves.append(front)
-	# Back-bar spots sit on the existing counter collider; front spots become the wall shelf.
-	colliders = colliders.filter(func(c): return c.id != "materials") + shelves.filter(func(s): return s.shelf == "front")
+	for i in range(PREP_TABLE.size()):
+		var x = 268+i*26
+		var prep = fixture("ing-"+PREP_TABLE[i], "", x+13, 776, Rect2(x,796,26,64))
+		prep.merge({"ingredient":PREP_TABLE[i],"shelf":"prep","index":i,"icon":Rect2(x,800,26,32)})
+		shelves.append(prep)
+	# The prep spots share one Prep table collider (L-01).
+	colliders = colliders.filter(func(c): return c.id != "materials") + [fixture("prep","",0,0,PREP_RECT)]
 	graph.clear(); grid.clear(); paths.clear()
 	build_graph()
+
+func cabinet_cell(cell: Array) -> Dictionary:
+	# L-14: cell [row, col], clamped to the 6x2 grid, read row by row in the L-02 back order.
+	if shelves.is_empty() or cell.size()!=2: return {}
+	var r = clampi(int(cell[0]),0,CABINET_ROWS-1)
+	var c = clampi(int(cell[1]),0,CABINET_COLS-1)
+	var key = BACK_BAR[r*CABINET_COLS+c]
+	return {"id":"cabinet-%d-%d" % [r,c],"ingredient":key,"shelf":"cabinet","row":r,"col":c,"rect":Rect2(48+60*c,476+48*r,60,46),"icon":Rect2(63+60*c,482+48*r,30,34)}
+
+func cabinet_cells() -> Array:
+	var cells = []
+	if shelves.is_empty(): return cells
+	for r in range(CABINET_ROWS):
+		for c in range(CABINET_COLS): cells.append(cabinet_cell([r,c]))
+	return cells
+
+func cabinet_cell_of(ingredient: String) -> Array:
+	var i = BACK_BAR.find(ingredient)
+	return [] if i<0 or shelves.is_empty() else [floori(i/float(CABINET_COLS)),i%CABINET_COLS]
+
+func cabinet_reach(p: Vector2) -> bool:
+	# L-13: work side only, no seat in reach, and the cabinet is the nearest station within reach 42.
+	return not shelves.is_empty() and work_area(p) and nearby_seat(p).is_empty() and nearby(p,stations).get("id","")=="cabinet"
 
 func shelf_at(p: Vector2) -> Dictionary:
 	# Nearest ingredient spot, unless a station is closer (Ice, Glasses keep working).
@@ -117,8 +151,10 @@ func nearby_pos(p: Vector2) -> bool:
 	return distance(p,pos.rect)<=42 and nearby_seat(p).is_empty()
 
 func by_id(id: String) -> Dictionary:
-	for a in stations+slots+seats+[pos]+shelves:
+	for a in stations+slots+seats+[pos]+shelves+chairs:
 		if a.id==id: return a
+	for c in colliders:
+		if c.id==id: return c
 	return {}
 
 func build_graph():
@@ -161,7 +197,8 @@ func waypoint(p: Vector2,target: Vector2) -> Vector2:
 
 func customer_route(t: Dictionary) -> Array:
 	if t.kind=="bar" and t.point.x==1006: return [Vector2(1200,380),Vector2(1190,380),Vector2(1190,t.customer.y),t.customer]
-	if t.kind=="table": return [Vector2(1200,380),Vector2(1200,320),Vector2(t.rect.position.x-36,320),Vector2(t.rect.position.x-36,t.customer.y),t.customer]
+	# L-12: cross the room 48 px below the tables, then walk straight up into the left chair.
+	if t.kind=="table": return [Vector2(1200,380),Vector2(1200,352),Vector2(t.customer.x,352),t.customer]
 	return [Vector2(1200,380),Vector2(t.customer.x,380),t.customer]
 
 func route_position(route: Array, progress: float) -> Vector2:

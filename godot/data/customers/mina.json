@@ -29,6 +29,7 @@
   },
   "interaction": {
     "tone": "warm and inquisitive",
+    "voice": "Warm and inquisitive. Curious about how things are made and happy to be surprised a little.",
     "verbosity": "brief",
     "publicClue": "Botanical flavors are my favorite.",
     "requestTemplate": "{memory}{clue} A {drink}, please.",

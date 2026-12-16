@@ -29,6 +29,7 @@
   },
   "interaction": {
     "tone": "upbeat and casual",
+    "voice": "Excitable and thinks out loud. Starts with 'Ooh' or 'Okay so', loves trying new things and says so.",
     "verbosity": "brief",
     "publicClue": "I like clean, botanical flavors.",
     "requestTemplate": "{memory}{clue} Could I have a {drink}, please?",

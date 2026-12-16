@@ -29,6 +29,7 @@
   },
   "interaction": {
     "tone": "plainspoken and friendly",
+    "voice": "Plainspoken and friendly. Short, unfussy working-day talk, like 'Keep it simple, mate.'",
     "verbosity": "brief",
     "publicClue": "I usually lean toward oak flavors.",
     "requestTemplate": "{memory}{clue} Just a {drink} for me, thanks.",

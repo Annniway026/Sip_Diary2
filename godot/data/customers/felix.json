@@ -29,6 +29,7 @@
   },
   "interaction": {
     "tone": "lively and welcoming",
+    "voice": "Lively and welcoming. Calls the bartender 'friend', laughs easily and sounds glad to be here.",
     "verbosity": "brief",
     "publicClue": "Something crisp and botanical is welcome.",
     "requestTemplate": "{memory}{clue} I would love a {drink}, thanks.",

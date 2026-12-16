@@ -31,6 +31,7 @@
   },
   "interaction": {
     "tone": "gentle and measured",
+    "voice": "Gentle and measured. Prefers the familiar, speaks softly and a little slowly, grateful for patience.",
     "verbosity": "brief",
     "publicClue": "I like mild drinks and avoid bitter flavors.",
     "requestTemplate": "{memory}{clue} A {drink}, please.",

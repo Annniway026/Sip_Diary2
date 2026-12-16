@@ -29,6 +29,7 @@
   },
   "interaction": {
     "tone": "bright and direct",
+    "voice": "Bright and direct. Upbeat one-liners that start with 'Right!' or 'Okay!' and get straight to the point.",
     "verbosity": "brief",
     "publicClue": "I like crisp drinks without alcohol.",
     "requestTemplate": "{memory}{clue} A {drink}, please. Keep it alcohol-free.",

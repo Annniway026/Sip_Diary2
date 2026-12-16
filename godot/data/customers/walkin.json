@@ -26,6 +26,7 @@
   },
   "interaction": {
     "tone": "polite and concise",
+    "voice": "A polite stranger passing through. Neutral, brief and courteous; shares nothing personal.",
     "verbosity": "brief",
     "publicClue": "",
     "requestTemplate": "I'd like a {drink}, please.",

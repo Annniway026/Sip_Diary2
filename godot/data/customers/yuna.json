@@ -31,6 +31,7 @@
   },
   "interaction": {
     "tone": "soft-spoken and careful",
+    "voice": "Soft-spoken and careful. Tentative phrasing like 'um' and 'would it be okay', worried about being a bother.",
     "verbosity": "brief",
     "publicClue": "I like botanical flavors but avoid oak.",
     "requestTemplate": "{memory}{clue} Could you make me a {drink}, please?",

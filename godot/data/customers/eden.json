@@ -29,6 +29,7 @@
   },
   "interaction": {
     "tone": "warm and firm",
+    "voice": "Warm but immovable. Softens a firm request with kindness, like 'Sorry, love, no exceptions.'",
     "verbosity": "brief",
     "publicClue": "No alcohol, even in a recommendation.",
     "requestTemplate": "{memory}{clue} May I have a {drink}? No alcohol, please.",

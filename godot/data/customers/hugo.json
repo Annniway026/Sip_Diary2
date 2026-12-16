@@ -31,6 +31,7 @@
   },
   "interaction": {
     "tone": "reserved and courteous",
+    "voice": "Reserved and courteous. Formal phrasing such as 'If I may' and 'I would prefer'; does not raise the voice.",
     "verbosity": "brief",
     "publicClue": "Mild oak flavors suit me; bitter ones do not.",
     "requestTemplate": "{memory}{clue} A {drink} will do nicely, thank you.",

@@ -29,6 +29,7 @@
   },
   "interaction": {
     "tone": "playful and curious",
+    "voice": "Playful and curious. Teases a little, enjoys wordplay and treats ordering like a small game.",
     "verbosity": "brief",
     "publicClue": "I enjoy trying botanical and oak flavors.",
     "requestTemplate": "{memory}{clue} Tonight feels like a {drink} night.",

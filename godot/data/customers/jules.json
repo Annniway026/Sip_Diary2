@@ -29,6 +29,7 @@
   },
   "interaction": {
     "tone": "friendly and clear",
+    "voice": "Friendly and matter-of-fact. Jokes about being predictable, then states the requirement plainly.",
     "verbosity": "brief",
     "publicClue": "Alcohol-free only, every visit.",
     "requestTemplate": "{memory}{clue} A {drink}, please.",

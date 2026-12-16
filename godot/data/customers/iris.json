@@ -29,6 +29,7 @@
   },
   "interaction": {
     "tone": "calm and clear",
+    "voice": "Calm and clear. One plain statement with no hedging, then a brief 'thank you'.",
     "verbosity": "brief",
     "publicClue": "I always choose alcohol-free drinks.",
     "requestTemplate": "{memory}{clue} A {drink}, please. Alcohol-free for me.",
