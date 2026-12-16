@@ -63,10 +63,10 @@ The reviewed file hashes match Tech's handoff:
 
 ## Evidence
 - Probe and capture scripts, outside the repository:
-  - `C:\Users\anniw\AppData\Local\Temp\claude\s\687663663997\scratchpad\qa-rb\probe.gd`
-  - `C:\Users\anniw\AppData\Local\Temp\claude\s\687663663997\scratchpad\qa-rb\capture.gd`
+  - `<scratchpad>\qa-rb\probe.gd`
+  - `<scratchpad>\qa-rb\capture.gd`
 - Captures, which are gitignored: `godot/test-output/qa-rb-handed-back-hint*.png`.
-- Suite log: `C:\Users\anniw\AppData\Local\Temp\claude\s\687663663997\scratchpad\qa-rb-run1.txt`.
+- Suite log: `<scratchpad>\qa-rb-run1.txt`.
 
 ## Student decision
 2026-12-16, student, in the development chat, after reading this review and the stricter refusal (every guest who handed the glass back is refused, not only the first): "Accept." (translated from Chinese)
