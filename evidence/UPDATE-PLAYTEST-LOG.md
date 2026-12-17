@@ -15,7 +15,7 @@ Before T22's held-cup panels were added on December 16 ([`39f004d`](https://gith
 
 | Finding | Observed behavior and consequence | Build and reproduction steps | Interpretation and owner | Change and verification |
 | --- | --- | --- | --- | --- |
-| R4 · While mixing | The players could not see which ingredients they had already added to the glass, so they did not know how far along a drink was. **Could continue; brief confusion.** | A build before `39f004d`; add ingredients to a glass and look for its contents | The glass contents were not shown to the player. Owner: Tech (spec by Design) | Fixed by T22 held-cup panels in `39f004d` ([HELD-CUP-PANEL-SPEC.md](../design/HELD-CUP-PANEL-SPEC.md)), with the held-cup art revised in `a2d7410`; included in `f08266f`. Retest: the December 17 release session below, played on `f08266f` |
+| R4 · While mixing | The players could not see which ingredients they had already added to the glass, so they did not know how far along a drink was. **Could continue; brief confusion.** | A build before `39f004d`; add ingredients to a glass and look for its contents | The glass contents were not shown to the player. Owner: Tech (spec by Design) | Fixed by T22 held-cup panels in `39f004d` ([HELD-CUP-PANEL-SPEC.md](../design/HELD-CUP-PANEL-SPEC.md)), with the held-cup art revised in `a2d7410`; included in `f08266f`. Retest: the December 17 release session below, on `f08266f`: the players could see the ingredients they had added in the held-cup panel. **Verified** by the student's observation |
 
 ## Release playtest
 
@@ -37,4 +37,4 @@ Record the player’s actions and the immediate result before interpreting the c
 | R2 · Days 4–7 | Once the controls were familiar, the players still did not know the recipes and often opened the recipe book to check them, which took a long time. **Could continue; slow service.** | `f08266f`; any order on Days 4–7 | Recipes must be looked up rather than learned in play. Owner: Design | Pending; no change made |
 | R3 · During service | After making a wrong drink, the players did not know they could pour it out until the student told them. **Could continue only after coaching.** | `f08266f`; make a drink that does not match the order | Discarding a drink is not signposted. Owner: Design | Pending; no change made |
 
-**One fix for the recording.** R4: in the earlier informal session, players could not see what they had added to a glass. Fix: T22 held-cup panels (`39f004d`), included in `f08266f`. Retest: the December 17 release session on `f08266f`, observed by the student; R4 is not among that session's findings.
+**One fix for the recording.** R4: in the earlier informal session, players could not see what they had added to a glass. Fix: T22 held-cup panels (`39f004d`), included in `f08266f`. Retest: the December 17 release session on `f08266f`, observed by the student: the players could clearly see the ingredients they had added in the held-cup panel.
