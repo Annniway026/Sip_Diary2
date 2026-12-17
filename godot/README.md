@@ -216,4 +216,18 @@ godot --main-pack godot/build/SipDiary2.pck
 
 An optimized release executable requires matching Godot export templates, then `--export-release "Windows Desktop"`. The local development build can also pair the official portable Godot executable renamed `SipDiary2.exe` with the adjacent `SipDiary2.pck`; this is a runnable native development package, not a template-built optimized Gold release. Builds and engine binaries are ignored by Git.
 
+### Web build
+
+The browser build is live at <https://annniway026.github.io/Sip_Diary2/>, served by GitHub Pages from the `gh-pages` branch of the personal repository. It was exported from the `gold` tag (`f08266f`) on December 17, 2026.
+
+- **Template.** Godot 4.5.2 official export templates, `web_nothreads_release.zip` (SHA-512 of the `.tpz` checked against the release's `SHA512-SUMS.txt`). Install them with *Editor → Manage Export Templates*, or set `custom_template/release` in the `Web` preset to the extracted zip.
+- **Single-threaded.** `variant/thread_support=false`, so the page needs no COOP/COEP headers and runs on GitHub Pages.
+- **Guests.** The browser has no environment variables, so the customer adapter reports `missing-api-key` and every guest uses scripted replies. Session export (F5) writes to the browser's `user://` storage.
+
+```text
+godot --headless --path godot --export-release "Web" build/web/index.html
+```
+
+Publish the contents of `godot/build/web/` plus an empty `.nojekyll` file on the `gh-pages` branch. Checked online on December 17: the title screen loads with no console errors and fills a 1280×800 window. Not yet verified in the browser: a full two-player keyboard session, gamepad and audio.
+
 Still pending: creator visual approval, actual two-human keyboard and keyboard/gamepad acceptance, physical disconnect/reconnect checks, a human seven-day playthrough, real provider acceptance, and a production-template release package. Existing Web acceptance is not relabeled as native acceptance.

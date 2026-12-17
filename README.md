@@ -4,6 +4,8 @@ A local two-player cooperative bar-management game. You share a menu, stockroom 
 
 ## Run the game
 
+**Play in the browser:** [annniway026.github.io/Sip_Diary2](https://annniway026.github.io/Sip_Diary2/) (desktop browser with a keyboard; build `gold` / `f08266f`). Guests use scripted replies in the browser; the live model voice needs the native build. Click the game once so it receives keyboard input.
+
 Open [godot/project.godot](godot/project.godot) in **Godot 4.5.2 Standard** and press F5, or run `.\tools\run-godot.ps1` from the repository root. Both players can share a keyboard, or Player 2 can use a gamepad. Select **Scripted** guests for offline play. See the [native run guide](godot/README.md) for controls, setup and packaging. Run `.\tools\test-godot.ps1` for native checks.
 
 ## Where things live
