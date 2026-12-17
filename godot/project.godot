@@ -14,6 +14,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
+run/max_fps=60
 config/name="SipDiary 2"
 config/description="A week behind the bar, together."
 run/main_scene="res://scenes/main.tscn"
@@ -21,6 +22,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
 
+window/vsync/vsync_mode=0
 window/size/viewport_width=960
 window/size/viewport_height=540
 window/size/window_width_override=1920

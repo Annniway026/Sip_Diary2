@@ -173,6 +173,8 @@ For Table 1–3, x = 200, 620, 1040 (ids `seat-3`, `seat-4`, `seat-5`, unchanged
 - Bar seats, their guests and routes are unchanged.
 - **L-11 and L-12 apply to every mode**, Standard and Pilot alike [C-1215f item 3].
 
+> **Revised December 16, 2026 by [SERVICE-LABELS-SPEC.md](SERVICE-LABELS-SPEC.md) [C-1216-UI]:** the "#NN" tag and the order bar are gone; each guest's patience pill sits above its head at screen y ≥ 80 (UI-04). The checks below are the v6 text; the test now checks the pill instead.
+
 Accepted:
 - The topmost pixel of a table guest, the "#NN" tag, is at screen y ≥ 112. For the L-12 guest point y 262, the tag top is screen y 155.
 - `can_stand((x,336))` is true, and `nearby_seat((x,336))` returns that table.

@@ -35,6 +35,23 @@
     "syrup": 1,
     "coffee_beans": 1
   },
+  "standardDrinks": {
+    "gin": {
+      "name": "Gin & Tonic",
+      "price": 15,
+      "recipe": {"gin": 1, "tonic": 1, "garnish": 1}
+    },
+    "whiskey": {
+      "name": "Whiskey Highball",
+      "price": 15,
+      "recipe": {"whiskey": 1, "soda": 1, "garnish": 1}
+    },
+    "water": {
+      "name": "Sparkling Water",
+      "price": 5,
+      "recipe": {"soda": 1}
+    }
+  },
   "drinks": {
     "daiquiri": {
       "name": "Daiquiri",

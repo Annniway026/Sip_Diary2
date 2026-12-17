@@ -1,100 +1,212 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Noto Sans SC, sans-serif">
-  <!-- T22 held-cup panel, v2.1 draft (CP-04a, CP-18, CP-19, CP-20). Screen space 960x540. Sketch only, not final art.
-       Scene: Pilot recommend ordering. P1 holds an iced Gin & Tonic glass with gin added (1 of 2 segments).
-       P2 holds nothing, so nothing is drawn on the right (CP-01). Dashed shapes and small amber notes are annotations, not game UI.
-       Panel P1 Rect2(4,108,96,103): no shadow; everything inside the rect. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">SipDiary 2 held-cup panel — Menu-style approval mock</title>
+  <desc id="desc">At native resolution, P1 holds a returned Negroni with three drink layers, faceted ice, an orange garnish and a bare-name footer (v2.4, CP-11b: no "=" prefix). Its rocks vessel is a confirmed-recipe shape, kept only under choice R1-B; the mock does not show the v2.4 rectangle. P2 holds a shaker with six visible layers, two hidden body portions and three extra garnishes. V2-A and V3-A.</desc>
   <defs>
-    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <rect width="4" height="4" fill="#583747"/>
-      <line x1="0" y1="0" x2="0" y2="4" stroke="#6e4a5c" stroke-width="1"/>
-    </pattern>
+    <linearGradient id="wall" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#183e40"/>
+      <stop offset="1" stop-color="#39665c"/>
+    </linearGradient>
+    <linearGradient id="wood" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f4ca92"/>
+      <stop offset=".52" stop-color="#dc9b64"/>
+      <stop offset="1" stop-color="#b87551"/>
+    </linearGradient>
+    <linearGradient id="glass-shine">
+      <stop stop-color="#b3ced3" stop-opacity=".55"/>
+      <stop offset=".11" stop-color="#fffbed" stop-opacity=".42"/>
+      <stop offset=".20" stop-color="#fffbed" stop-opacity="0"/>
+      <stop offset=".80" stop-color="#fffbed" stop-opacity="0"/>
+      <stop offset=".9" stop-color="#fffbed" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#688b95" stop-opacity=".4"/>
+    </linearGradient>
+    <linearGradient id="steel">
+      <stop stop-color="#658483"/>
+      <stop offset=".25" stop-color="#b5c8c3"/>
+      <stop offset=".52" stop-color="#ecede0"/>
+      <stop offset=".76" stop-color="#bac4ba"/>
+      <stop offset="1" stop-color="#5d7775"/>
+    </linearGradient>
+    <clipPath id="glass-inner"><path d="M8 28H54V65L53 75Q53 81 49 84H13Q9 81 9 75L8 65Z"/></clipPath>
+    <clipPath id="shaker-inner"><path d="M8 28H54V33L50 66L48 74H14L12 66L8 33Z"/></clipPath>
+    <g id="frame">
+      <rect x=".5" y=".5" width="95" height="102" rx="8" fill="#214b53"/>
+      <rect x="1.5" y="1.5" width="93" height="100" rx="7" fill="#ffd583"/>
+      <rect x="2.5" y="2.5" width="91" height="98" rx="6" fill="#fff5d9" stroke="#fffbed"/>
+      <rect x="3" y="3" width="90" height="14" rx="6" fill="#214b53"/>
+      <path d="M9 4.5H87" stroke="#4d716f" stroke-linecap="round"/>
+      <rect x="4.5" y="18.5" width="53" height="69" rx="12" fill="#f5e5c1" stroke="#e5c693"/>
+    </g>
+    <g id="cube" stroke="#708fa4" stroke-width=".65" stroke-linejoin="round">
+      <path d="M0 3 3.5 0 9 1.5 10 5.5 6.5 8 1 7Z" fill="#d9f0fa"/>
+      <path d="M0 3 3.5 0 9 1.5 6 4.5Z" fill="#fffbed"/>
+      <path d="M6 4.5 9 1.5 10 5.5 6.5 8Z" fill="#a9cede"/>
+    </g>
+    <g id="cherries">
+      <path d="M2 5 4 1 6.5 5M4 1 7 1" fill="none" stroke="#487537" stroke-width="1"/>
+      <circle cx="2.5" cy="6" r="2" fill="#be3935"/><circle cx="6.4" cy="6" r="2" fill="#d34945"/>
+      <circle cx="1.8" cy="5.6" r=".55" fill="#ffc5a0"/>
+    </g>
+    <g id="leaf"><path d="M1 8Q0 1 9 1 9 8 1 8Z" fill="#659c46" stroke="#759641"/><path d="M1 8 7 3" stroke="#bfc461" stroke-width=".7"/></g>
+    <g id="sugar"><path d="M1 6Q1 9 5 9 9 9 9 6Z" fill="#a25b3b"/><path d="M1 6 3 3 6 2 9 6Z" fill="#fffbed" stroke="#ebc2ae" stroke-width=".5"/></g>
+    <g id="coffee_liqueur-row">
+      <rect y="2" width="4" height="6" rx="1" fill="#563726"/>
+      <g fill="#563726" stroke="#fff5d9" stroke-width=".45" transform="translate(5 0)">
+      <path d="M3.4 1H6.5V3L8 4.4V8.8Q5 10 2 8.8V4.4L3.4 3Z"/>
+      <path d="M3.3 1.2H6.6" stroke="#e7b774" stroke-width="1.3"/>
+      <path d="M3 6H7" stroke="#fff5d9" stroke-width="1.5"/>
+    </g>
+    </g>
+    <g id="tonic-row">
+      <rect y="2" width="4" height="6" rx="1" fill="#8bb4d7"/>
+      <g fill="#8bb4d7" stroke="#fff5d9" stroke-width=".6" transform="translate(5 0)">
+      <rect x="2" y="1" width="6" height="8" rx="1.3"/>
+      <path d="M2.5 2H7.5M3.5 5H6.5" stroke="#fffbed"/>
+    </g>
+    </g>
+    <g id="sugar-row">
+      <rect y="2" width="4" height="6" rx="1" fill="#ebc2ae"/>
+      <g transform="translate(5 0)"><path d="M1 6Q1 9 5 9 9 9 9 6Z" fill="#a25b3b"/><path d="M1 6 3 3 6 2 9 6Z" fill="#fffbed" stroke="#ebc2ae" stroke-width=".5"/></g>
+    </g>
+    <g id="mint-row">
+      <rect y="2" width="4" height="6" rx="1" fill="#659c46"/>
+      <g transform="translate(5 0)"><path d="M1 8Q0 1 9 1 9 8 1 8Z" fill="#659c46" stroke="#759641"/><path d="M1 8 7 3" stroke="#bfc461" stroke-width=".7"/></g>
+    </g>
+    <g id="lime-row">
+      <rect y="2" width="4" height="6" rx="1" fill="#a6bc42"/>
+      <g transform="translate(5 0)">
+      <path d="M.5 8A7.5 7.5 0 0 1 8.5.5L8 8Z" fill="#a6bc42" stroke="#fff5d9" stroke-width=".65"/>
+      <path d="M8 8 3 4M8 8 6 2" stroke="#fff4b2" stroke-width=".55"/>
+    </g>
+    </g>
+    <g id="rum-row">
+      <rect y="2" width="4" height="6" rx="1" fill="#a25b3b"/>
+      <g fill="#a25b3b" stroke="#fff5d9" stroke-width=".45" transform="translate(5 0)">
+      <path d="M3.4 1H6.5V3L8 4.4V8.8Q5 10 2 8.8V4.4L3.4 3Z"/>
+      <path d="M3.3 1.2H6.6" stroke="#e7b774" stroke-width="1.3"/>
+      <path d="M3 6H7" stroke="#fff5d9" stroke-width="1.5"/>
+    </g>
+    </g>
+    <g id="gin-row">
+      <rect y="2" width="4" height="6" rx="1" fill="#438e8a"/>
+      <g fill="#438e8a" stroke="#fff5d9" stroke-width=".45" transform="translate(5 0)">
+      <path d="M3.4 1H6.5V3L8 4.4V8.8Q5 10 2 8.8V4.4L3.4 3Z"/>
+      <path d="M3.3 1.2H6.6" stroke="#e7b774" stroke-width="1.3"/>
+      <path d="M3 6H7" stroke="#fff5d9" stroke-width="1.5"/>
+    </g>
+    </g>
+    <g id="campari-row">
+      <rect y="2" width="4" height="6" rx="1" fill="#c7332d"/>
+      <g fill="#c7332d" stroke="#fff5d9" stroke-width=".45" transform="translate(5 0)">
+      <path d="M3.4 1H6.5V3L8 4.4V8.8Q5 10 2 8.8V4.4L3.4 3Z"/>
+      <path d="M3.3 1.2H6.6" stroke="#e7b774" stroke-width="1.3"/>
+      <path d="M3 6H7" stroke="#fff5d9" stroke-width="1.5"/>
+    </g>
+    </g>
+    <g id="vermouth-row">
+      <rect y="2" width="4" height="6" rx="1" fill="#712b3b"/>
+      <g fill="#712b3b" stroke="#fff5d9" stroke-width=".45" transform="translate(5 0)">
+      <path d="M3.4 1H6.5V3L8 4.4V8.8Q5 10 2 8.8V4.4L3.4 3Z"/>
+      <path d="M3.3 1.2H6.6" stroke="#e7b774" stroke-width="1.3"/>
+      <path d="M3 6H7" stroke="#fff5d9" stroke-width="1.5"/>
+    </g>
+    </g>
   </defs>
-  <rect x="0" y="0" width="960" height="540" fill="#452b3c"/>
 
-  <!-- Room: screen x 170-790, y 56-506 -->
-  <rect x="170" y="56" width="620" height="450" fill="#d98a7f" opacity="0.55"/>
-  <text x="480" y="300" font-size="14" fill="#f4e5c6" text-anchor="middle" opacity="0.8">room (unchanged)</text>
-
-  <!-- Header y 0-43 -->
-  <text x="16" y="29" font-size="20" fill="#f4e5c6">Sip Diary</text>
-  <text x="150" y="27" font-size="12" fill="#ddc3c1">A week, together</text>
-  <text x="395" y="27" font-size="12" fill="#e9ae54">Day 01 / 07</text>
-  <text x="515" y="27" font-size="20" fill="#f4e5c6">20:24</text>
-  <text x="626" y="27" font-size="12" fill="#f4e5c6">Cash $79</text>
-  <rect x="738" y="13" width="78" height="22" rx="4" fill="#805264"/><text x="746" y="28" font-size="12" fill="#ddc3c1">F5 save</text>
-  <rect x="824" y="13" width="78" height="22" rx="4" fill="#805264"/><text x="832" y="28" font-size="12" fill="#ddc3c1">Esc pause</text>
-  <rect x="910" y="9" width="38" height="30" rx="4" fill="#f6e4bf"/><text x="929" y="29" font-size="11" fill="#503140" text-anchor="middle">book</text>
-  <line x1="12" y1="43" x2="948" y2="43" stroke="#b77a75" stroke-width="2"/>
-
-  <!-- Controls line (unchanged) -->
-  <text x="16" y="59" font-size="12" fill="#ddc3c1">J diary   E/Enter take, place, pour, serve   R/Right Shift add   Q/Slash shake   Esc pause</text>
-
-  <!-- Guest / patience bar y 80-106 -->
-  <rect x="16" y="80" width="928" height="26" fill="#452b3c" stroke="#805264"/>
-  <text x="24" y="92" font-size="12" fill="#f4e5c6">#01 / Table 1 / 97s</text>
-  <rect x="24" y="98" width="820" height="4" fill="#74c6ae"/>
-
-  <!-- P1 panel Rect2(4,108,96,103): fill #583747, 1 px mint border, radius 4, NO shadow (CP-18) -->
-  <rect x="4.5" y="108.5" width="95" height="102" rx="4" fill="#583747" stroke="#74c6ae" stroke-width="1"/>
-  <!-- Header baseline y 119 (local 11) -->
-  <text x="8" y="119" font-size="10" fill="#74c6ae">P1</text>
-  <text x="24" y="119" font-size="10" fill="#f4e5c6">#01</text>
-  <!-- Rim row local y 13-23 -> screen y 121-131: empty (no garnish yet) -->
-  <!-- Body local Rect2(5,23,50,56) -> screen x 9-59, y 131-187; 2 segments of 28 px -->
-  <rect x="9" y="131" width="50" height="28" fill="url(#hatch)"/>
-  <rect x="9" y="159" width="50" height="28" fill="#4f8fe0"/>
-  <!-- Ice local Rect2(5,79,50,10) -> screen y 187-197: #c4ecfa with cube outlines #5a8fb0 -->
-  <rect x="9" y="187" width="50" height="10" fill="#c4ecfa"/>
-  <rect x="14" y="189" width="6" height="6" fill="none" stroke="#5a8fb0" stroke-width="1"/>
-  <rect x="31" y="189" width="6" height="6" fill="none" stroke="#5a8fb0" stroke-width="1"/>
-  <rect x="48" y="189" width="6" height="6" fill="none" stroke="#5a8fb0" stroke-width="1"/>
-  <line x1="9" y1="187" x2="59" y2="187" stroke="#2a1f33" stroke-width="1"/>
-  <!-- Glass outline 1 px cream around local Rect2(5,23,50,66) -> screen x 9-59, y 131-197 -->
-  <rect x="9.5" y="131.5" width="49" height="65" fill="none" stroke="#f4e5c6" stroke-width="1"/>
-  <!-- Legend column local x 58-93: chip x 58-61, icon 12x12 at x 62; centred on the gin group (screen y 159-187, centre 173) -->
-  <rect x="62" y="167" width="3" height="12" fill="#4f8fe0"/>
-  <!-- gin icon (sketch of IngredientArt "tall" bottle) at screen Rect2(66,167,12,12) -->
-  <rect x="69" y="170" width="6" height="9" fill="#cfe8f0" stroke="#2a1f33" stroke-width="0.8"/>
-  <rect x="69" y="173" width="6" height="3" fill="#3a6fb0"/>
-  <rect x="70.5" y="167" width="3" height="3" fill="#9aa5b1"/>
-  <!-- Footer baseline y 207 (local 99): no label yet (gin alone forms no recipe) -->
-
-  <!-- Annotations for the P1 panel -->
-  <text x="104" y="124" font-size="9" fill="#e9ae54">P1 Rect2(4,108,96,103), no shadow</text>
-  <text x="104" y="136" font-size="9" fill="#e9ae54">glass 50x56 + ice 50x10, icons 12x12</text>
-  <text x="104" y="148" font-size="9" fill="#e9ae54">gin #4f8fe0 · empty = hatch · ice #c4ecfa + cubes</text>
-
-  <!-- Palette sketch for the pale group (annotation): the v2.1 panel colours -->
-  <g font-size="9" fill="#f4e5c6">
-    <text x="104" y="166" fill="#e9ae54">pale group, panel colours (CP-19):</text>
-    <rect x="104" y="171" width="12" height="10" fill="#4f8fe0"/><text x="119" y="180">gin</text>
-    <rect x="140" y="171" width="12" height="10" fill="#e0c8ff"/><text x="155" y="180">tonic</text>
-    <rect x="184" y="171" width="12" height="10" fill="#b8f0d0"/><text x="199" y="180">soda</text>
-    <rect x="226" y="171" width="12" height="10" fill="#f5f5f0"/><text x="241" y="180">vodka</text>
-    <rect x="104" y="185" width="12" height="10" fill="#5fb8e0"/><text x="119" y="194">water</text>
-    <rect x="148" y="185" width="12" height="10" fill="#f7c6d0"/><text x="163" y="194">sugar</text>
-    <rect x="194" y="185" width="12" height="10" fill="#a89a8c"/><text x="209" y="194">sugar cube</text>
-    <rect x="104" y="199" width="12" height="10" fill="#efe6b0"/><text x="119" y="208">tequila</text>
-    <rect x="156" y="199" width="12" height="10" fill="#c4ecfa"/><text x="171" y="208">ice (+cubes)</text>
+  <!-- Simplified cafe setting for scale. These are design drawings, not captured gameplay. -->
+  <rect width="960" height="540" fill="url(#wall)"/>
+  <rect y="117" width="960" height="423" fill="url(#wood)"/>
+  <path d="M0 117H960M0 126H960" stroke="#8f5738" stroke-width="5"/>
+  <path d="M340 0v117m140-117v117m140-117v117" stroke="#62826c" stroke-width="2" opacity=".45"/>
+  <path d="M0 0Q61 23 122 0 184 23 246 0 309 23 372 0 434 23 496 0 558 23 620 0 683 23 746 0 809 23 872 0 916 15 960 0" fill="none" stroke="#ffd583" stroke-width="2"/>
+  <g fill="#f1c68c" stroke="#a46844" stroke-width="4">
+    <rect x="174" y="164" width="162" height="42" rx="20"/>
+    <rect x="399" y="164" width="162" height="42" rx="20"/>
+    <rect x="624" y="164" width="162" height="42" rx="20"/>
+  </g>
+  <g fill="#fff1be" stroke="#d69758">
+    <ellipse cx="255" cy="180" rx="5" ry="8"/><ellipse cx="480" cy="180" rx="5" ry="8"/><ellipse cx="705" cy="180" rx="5" ry="8"/>
+  </g>
+  <path d="M265 309H678V474H265Z" fill="#589077" stroke="#e6be82" stroke-width="5"/>
+  <path d="M290 323H665M290 456H665" stroke="#a7ba85" fill="none"/>
+  <g fill="#edc596" stroke="#a86d4c" stroke-width="3">
+    <rect x="295" y="304" width="100" height="55" rx="12"/>
+    <rect x="412" y="304" width="100" height="55" rx="12"/>
+    <rect x="528" y="304" width="100" height="55" rx="12"/>
+  </g>
+  <g fill="#214b53" stroke="#fff5d9">
+    <rect x="12" y="10" width="257" height="34" rx="17"/>
+    <rect x="736" y="10" width="82" height="34" rx="17"/>
+    <rect x="824" y="10" width="90" height="34" rx="17"/>
+    <rect x="13" y="495" width="460" height="38" rx="18"/>
+    <rect x="487" y="495" width="460" height="38" rx="18"/>
+  </g>
+  <path d="M26 22 27.5 26 32 27 27.5 28 26 32 24.5 28 20 27 24.5 26Z" fill="#ffd583"/>
+  <g font-family="Noto Sans SC" fill="#fff5d9" font-weight="700">
+    <text x="39" y="32" font-size="13">Day 5 / 7　 │　 20:24　 │　 $79</text>
+    <text x="777" y="31" font-size="11" text-anchor="middle">F5 Save</text>
+    <text x="869" y="31" font-size="11" text-anchor="middle">Esc Pause</text>
+    <text x="35" y="519" font-size="14" fill="#99f5d8">P1　 Handed back</text>
+    <text x="511" y="519" font-size="14" fill="#ffbba6">P2　 Shaker 3/8</text>
   </g>
 
-  <!-- P2 side: hands empty, nothing drawn. Annotation only. -->
-  <rect x="860" y="108" width="96" height="103" fill="none" stroke="#ddc3c1" stroke-dasharray="3 3" opacity="0.5"/>
-  <text x="908" y="152" font-size="9" fill="#ddc3c1" text-anchor="middle" opacity="0.8">P2 area</text>
-  <text x="908" y="164" font-size="9" fill="#ddc3c1" text-anchor="middle" opacity="0.8">hands empty:</text>
-  <text x="908" y="176" font-size="9" fill="#ddc3c1" text-anchor="middle" opacity="0.8">nothing drawn</text>
+  <g transform="translate(4 108)" font-family="Noto Sans SC" font-weight="700">
+    <use xlink:href="#frame"/>
+    <text x="7" y="13.5" fill="#99f5d8" font-size="9">P1</text>
+    <text x="26" y="13.5" fill="#ffbba6" font-size="9">back</text>
+    <g clip-path="url(#glass-inner)">
+      <rect x="6" y="28" width="50" height="15.667" fill="#712b3b"/>
+      <rect x="6" y="43.667" width="50" height="15.666" fill="#c7332d"/>
+      <rect x="6" y="59.333" width="50" height="15.667" fill="#438e8a"/>
+      <rect x="6" y="75" width="50" height="10" fill="#c1e5f4"/>
+      <path d="M8 43.667H54M8 59.333H54" stroke="#fff5d9" stroke-opacity=".75" stroke-width="1"/>
+      <use xlink:href="#cube" x="12" y="76"/><use xlink:href="#cube" x="26" y="76.5"/><use xlink:href="#cube" x="40" y="76"/>
+      <rect x="7" y="28" width="48" height="57" fill="url(#glass-shine)"/>
+    </g>
+    <path d="M7.5 28H54.5V64.5L53.5 76Q53 82 49.5 84.5H12.5Q9 82 8.5 76L7.5 64.5Z" fill="none" stroke="#ae433d"/>
+    <path d="M10 30H52M13 84H49" fill="none" stroke="#fffbed" stroke-width="1" stroke-linecap="round"/>
+    <g transform="translate(8 19)">
+      <path d="M.5 8A7.5 7.5 0 0 1 8.5.5L8 8Z" fill="#ec963c" stroke="#fff5d9" stroke-width=".65"/>
+      <path d="M8 8 3 4M8 8 6 2" stroke="#fff4b2" stroke-width=".55"/>
+    </g>
+    <use xlink:href="#vermouth-row" x="59" y="31"/>
+    <use xlink:href="#campari-row" x="59" y="47"/>
+    <use xlink:href="#gin-row" x="59" y="62"/>
+    <rect x="3.5" y="89.5" width="89" height="11" rx="5" fill="#fff5d9" stroke="#e6b275"/>
+    <text x="48" y="98" fill="#234441" font-size="9" text-anchor="middle">Negroni</text>
+  </g>
 
-  <!-- Table 1 P1 card (x 66-366, y 213-345): must be untouched, no shadow above it -->
-  <rect x="66.5" y="213.5" width="299" height="131" rx="6" fill="#583747" stroke="#74c6ae" stroke-width="1"/>
-  <text x="76" y="229" font-size="10" fill="#74c6ae">P1</text>
-  <text x="76" y="249" font-size="12" fill="#f4e5c6">Something refreshing.</text>
-  <text x="76" y="300" font-size="9" fill="#e9ae54">Table 1 card top border y 213: same colour at x 70-100 as at x 200 (CP-18)</text>
-
-  <!-- Hint bars y 494-536 (unchanged, CP-15) -->
-  <rect x="16" y="494" width="458" height="42" fill="#452b3c" stroke="#805264"/>
-  <text x="24" y="508" font-size="12" fill="#74c6ae">P1</text>
-  <text x="24" y="522" font-size="10" fill="#ddc3c1">Add: Tonic water 1</text>
-  <rect x="490" y="494" width="458" height="42" fill="#452b3c" stroke="#805264"/>
-  <text x="498" y="508" font-size="12" fill="#dc7887">P2</text>
-  <text x="498" y="522" font-size="10" fill="#ddc3c1">Stand at an ingredient / Right Shift add (Pad X)</text>
+  <g transform="translate(860 108)" font-family="Noto Sans SC" font-weight="700">
+    <use xlink:href="#frame"/>
+    <text x="7" y="13.5" fill="#ffbba6" font-size="9">P2</text>
+    <text x="26" y="13.5" fill="#fff5d9" font-size="9">Shaker 3/8</text>
+    <rect x="9.5" y="18.5" width="19" height="9" rx="2" fill="url(#steel)" stroke="#526c6b"/>
+    <path d="M11 21H27M11 26H27" stroke="#fffbed" stroke-opacity=".7"/>
+    <use xlink:href="#cherries" x="31" y="19"/>
+    <g transform="translate(41 19)">
+      <path d="M.5 8A7.5 7.5 0 0 1 8.5.5L8 8Z" fill="#92b24f" stroke="#fff5d9" stroke-width=".65"/>
+      <path d="M8 8 3 4M8 8 6 2" stroke="#fff4b2" stroke-width=".55"/>
+    </g>
+    <rect x="50.5" y="18.5" width="15" height="9" rx="4.5" fill="#fff5d9" stroke="#e5c693"/>
+    <text x="58" y="25.5" fill="#496660" font-size="7.5" text-anchor="middle">+3</text>
+    <rect x="67.5" y="18.5" width="24" height="9" rx="4.5" fill="#fff5d9" stroke="#ae433d"/>
+    <text x="79.5" y="25.5" fill="#ae433d" font-size="8" text-anchor="middle">+2</text>
+    <g clip-path="url(#shaker-inner)">
+      <rect x="5" y="28.000" width="52" height="7.848" fill="#563726"/>
+        <rect x="5" y="35.833" width="52" height="7.848" fill="#8bb4d7"/>
+        <rect x="5" y="43.667" width="52" height="7.848" fill="#ebc2ae"/>
+        <rect x="5" y="51.500" width="52" height="7.848" fill="#659c46"/>
+        <rect x="5" y="59.333" width="52" height="7.848" fill="#a6bc42"/>
+        <rect x="5" y="67.167" width="52" height="7.848" fill="#a25b3b"/>
+      <path d="M7 35.83H55M7 43.67H55M7 51.5H55M7 59.33H55M7 67.17H55" stroke="#234441" stroke-opacity=".72" stroke-width=".75"/>
+      <rect x="7" y="28" width="48" height="47" fill="url(#glass-shine)"/>
+    </g>
+    <path d="M7.5 28H54.5V33L50.5 66 48.5 74.5H13.5L11.5 66 7.5 33Z" fill="none" stroke="#425e5b"/>
+    <path d="M10 29H51M16 74H46" stroke="#fffbed" stroke-width="1" stroke-linecap="round"/>
+    <use xlink:href="#coffee_liqueur-row" x="59" y="28"/>
+      <use xlink:href="#tonic-row" x="59" y="38"/>
+      <use xlink:href="#sugar-row" x="59" y="48"/>
+      <use xlink:href="#mint-row" x="59" y="58"/>
+      <use xlink:href="#lime-row" x="59" y="68"/>
+      <use xlink:href="#rum-row" x="59" y="78"/>
+  </g>
 </svg>

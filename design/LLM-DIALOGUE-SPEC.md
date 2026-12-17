@@ -4,6 +4,7 @@ Status: **v4.1. Section 1d fixes QA findings F1–F3 and was decided by the stud
 - v1: Design's draft.
 - v2: the student's five decisions, implemented by Tech.
 - v4 (draft): section 1c. It improves line quality after the December 15 live smoke [SMOKE-1215] and is not accepted yet.
+- v4.2 note: **Revised December 16, 2026 by [SERVICE-LABELS-SPEC.md](SERVICE-LABELS-SPEC.md) [C-1216-UI]:** LD-14's Guest column shows the name only (UI-05).
 - v3: section 1b. The Agent teammate waits for a speaking guest (LD-12). Target drinks are revealed only on the settlement screen (LD-13). Settlement gets a scrollable per-guest summary list (LD-14).
 - v2 detail: Choices 1–3 are as recommended. Choice 4 is changed: interrupting costs patience. A new rule makes every call include the guest's personality and verified past experiences (LD-02, LD-11).
 
@@ -281,7 +282,7 @@ Each row shows:
 
 | Field | Content |
 |---|---|
-| Guest | "#NN" plus the display name if familiarity ≥ 2. This is the same naming rule as the Diary. |
+| Guest | The display name only, from the first visit on (**Revised December 16, 2026 by [SERVICE-LABELS-SPEC.md](SERVICE-LABELS-SPEC.md) [C-1216-UI]:** UI-05; it was "#NN" plus the name at familiarity ≥ 2). The Diary uses the same rule (UI-06). |
 | Wanted | The target drink's name (LD-13). |
 | Served | The drink accepted and paid for; "Handed back ×N, then <drink>" when it was handed back first; "—" if nothing was accepted. |
 | Result | Exact, Close, Left (departed unserved) or Lost (left during preparation). |

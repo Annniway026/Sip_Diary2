@@ -1,6 +1,6 @@
-# Spec: Held-cup panel (T22, v2.1)
+# Spec: Held-cup panel (T22, v2.4 rectangle and bare-name revision)
 
-Status: **v2.1, narrowed by the student on December 16, 2026: only the shadow fix (CP-18, choice V1-A) is accepted and handed to Tech. Implemented and accepted by the student on December 16, 2026, without a QA re-review of the revision; the 7.6 item 2 range at row y 213 starts at x 73 (x 70–72 is the card's own corner).** CP-04a (layout), CP-19 (palette), CP-20 (rim and overflow positions) and choices V2 and V3 are **deferred** to a later full UI revision; until then the v2 rules they would override stay in force, including Tech's implemented overflow position (Deviation A). See section 7.0.
+Status: **The creator approved v2.4 on December 16, 2026, with choices R1-B, R2-A and R3-A [C-1216-CUPd, C-1216-CUPe]. Section 7.8 has the details.** Tech may implement v2.4. Fresh-context QA and an independent review follow, as for v2.3. The v2.1 shadow fix (CP-18 / V1-A) and the v2.2 service labels remain in force.
 
 History:
 - v1: Design's draft. Two panels side by side in a strip under the header, an icon row, Pilot only. Choices H1–H5.
@@ -12,14 +12,23 @@ History:
 
   Section 0b records what v2 replaced.
 - v2 was accepted by the student on December 16, 2026 ("As recommended; hand it to Tech.", translated from Chinese). The decisions were H1-A, H2 show, H3 layered glass, H4 Standard and Pilot, H5-A, H6-A and H7-C. It was handed to Tech as T22, and Tech implemented it.
-- v2.1 (this draft) covers:
+- v2.2: **Revised December 16, 2026 by [SERVICE-LABELS-SPEC.md](SERVICE-LABELS-SPEC.md) [C-1216-UI]:** the header no longer shows "#NN" and the handed-back flag reads " back" or " back ×N" (UI-03). The top guest bar is gone (UI-04), so the placement limits below that cite it are historical; the panels keep their rects.
+- v2.1 covers:
   - the shadow fix and legibility, after the independent QA review [QA-CUP] and the student's decision [C-1216-CUPc];
   - the QA coverage gaps;
   - the wording for Deviation A.
 
   See section 7.
+- v2.3: the Menu-style revision, approved in [C-MENU-DECISION] and implemented by Tech (see [the Tech note](../agent-team/handoffs/2026-12-16-tech-to-qa-cup-menu.md); no independent QA review yet).
+- **v2.4:** the creator's decisions [C-1216-CUPd], approved with R1-B, R2-A and R3-A [C-1216-CUPe], December 16, 2026:
+  - one plain rectangle (same width top to bottom, no taper, no stem) replaces the neutral tumbler for every order glass until the engine's exact fact names a recipe; then the v2.3 confirmed shapes apply (CP-04b);
+  - the courtesy water glass is also the rectangle, and the shaker is unchanged;
+  - the footer shows the bare drink name with no "= " prefix (CP-11b);
+  - CP-21 states which vessel each held item uses, with the edge cases.
 
-Sketch: [held-cup-panel-mock.svg](held-cup-panel-mock.svg) (960×540, **v2.1 layout**). P1 at the top left holds a half-filled Gin & Tonic with ice, in Pilot recommend ordering. P2's side is empty.
+  See [section 7.8](#78-rectangle-and-bare-name-revision-v24).
+
+Approved [section 7](#7-menu-style-revision-v23) and the [960×540 mock](held-cup-panel-mock.svg). The mock pairs a handed-back Negroni with an overflowing shaker to show both sides. In v2.4 its footer reads "Negroni" with no prefix (CP-11b). Its Negroni is an exact recipe in a confirmed-recipe rocks glass, which is correct under R1-B. The shaker is unchanged under R3-A. The mock does not show the CP-04b rectangle, which applies only to glasses without the exact fact. The v2.2 service labels remain in force.
 
 ## Sources
 
@@ -50,8 +59,24 @@ Sketch: [held-cup-panel-mock.svg](held-cup-panel-mock.svg) (960×540, **v2.1 lay
 - **[LD-13]** [LLM-DIALOGUE-SPEC.md](LLM-DIALOGUE-SPEC.md) LD-13: no target drink name anywhere during service, except a name clue the guest said.
 - **[T21]** [INGREDIENT-LAYOUT-SPEC.md](INGREDIENT-LAYOUT-SPEC.md): cabinet tags, hint lines, screen-rectangle conventions.
 - **[AGENTS]** `AGENTS.md`: `game.gd` owns state; the UI displays engine state and computes no rules.
+- **[C-MENU]** Creator's full held-cup revision request, December 16, 2026. Match the Menu artwork, keep current placement and segment semantics, read no order data, and show a name only for an exact Menu recipe.
+- **[C-MENU-DECISION]** Creator's reply approving section 7, December 16, 2026, in this development chat. It supersedes the earlier blanket order-read restriction, selects V2-A and V3-A, and requires catalog-derived capacity. See 7.7.
+- **[C-1216-CUPd]** Creator decisions, December 16, 2026, in the development chat. The coordinator passed them on to Design after the creator looked at the six-profile contact sheet (`godot/test-output/t22/cup-profiles-sheet.png`) and asked how many glass shapes there are. Creator's words (translated from Chinese):
+  > 1. Until it is done, there is no need to tell glass types apart; use one rectangle, the same width at the top and the bottom, to represent the glass.
+  > 2. Once [the glass] perfectly matches one drink's recipe, show the name directly, without the prefix "=".
+
+  Design reading:
+  - Item 1 leaves out its subject: "until it is done". It could mean "until the drink is made" or "until the glass art is done properly".
+  - The creator confirmed "until the drink is made" in [C-1216-CUPe]. That is **R1-B**.
+  - Item 2 is taken as written. Naming still needs the v2.3 exact-recipe fact, unchanged.
+- **[C-1216-CUPe]** Creator's choices on v2.4, December 16, 2026, in the development chat. The coordinator relayed them to Design.
+  1. The coordinator restated decision 1 to the creator as: rectangle until the exact fact names the recipe, then the v2.3 confirmed shapes, with the shapes themselves left as an open item. The creator replied (translated from Chinese): "The reading is right; show me when Design is done." This was given before Design's draft. It selects **R1-B**, and Design's draft recommendation of R1-A does not apply.
+  2. The coordinator asked (translated from Chinese): "Follow Design's recommendation for both R2, the water glass, and R3, the shaker?" The creator replied (translated from Chinese): "Follow the recommendations for both." This selects **R2-A** (a rectangle courtesy glass with no ice band) and **R3-A** (the shaker unchanged).
+- **[PROFILE-SHEET]** `godot/test-output/t22/cup-profiles-sheet.png`, which I examined. Balloon, coupe and martini look alike, and their stems are hidden behind the ice band. This is a capture, **not a playtest observation**.
+- **[MENU-ART]** [Harbor Menu](../godot/scripts/harbor_menu.gd), [resin atlas accessors](../godot/scripts/resin.gd), [inventory artwork](../godot/assets/inventory.png), and `draw_recipe_book()` in [main.gd](../godot/scripts/main.gd). Harbor provides the control and card treatment. The recipe book and atlas provide the finished drink imagery and ingredient art.
 - **[CODE]** Read only for this spec. Line numbers are from the working tree on December 16, 2026.
   - `godot/scripts/main.gd`: `_draw()` 592–631, `draw_header()` 661–670, `draw_service()` 938–1010 (the controls line at 1008–1010, the Agent status at 1007), `guest_feedback()` 1025–1033, `dialogue_rect()` 1053–1056, `draw_context_hints()` 1145–1153, `context_hint()` 1155–1189, `draw_pos()` 1239–1241, `draw_recipe_book_button()` 1283–1296, `draw_recipe_book()` 1318–1319, `draw_diary()` 1377, `draw_departed_reply_notices()` 652–657, `world()` 840. The T22 panel code is at about 1507–1712 (constants `CUP_*` at 1507–1516).
+  - v2.4 reads (same working tree): `main.gd` `CUP_RECIPE_PROFILES` 1620, `fit_cup_label()` 1668–1671, `held_cup_view()` 1673–1724 (courtesy profile at 1684, exact-fact label at 1700–1704), `cup_vessel_edge()` 1851–1864 (stem and foot at 1862–1864), `cup_ice_facets()` 1866–1877, `draw_held_cup()` 1938–1972. `held_cup_art.gd` `PROFILE_DEPTHS` and `PROFILES` 29–37, `_profile_left()` 42–50, `vessel_edges()` 52–57 (right edge = 62 − left, mirrored about x 31).
   - `godot/scripts/bar_art.gd`: `rounded()` 21–31.
   - `godot/scripts/game.gd`: see section 3.
   - `godot/scripts/geometry.gd`: guest points used for the card check. Bars 1–4 at `(676+104i, 445)` (line 35), Bars 5–6 at `(1177, 626+104i)` (line 39), tables at `(x−108, 262)` for x = 200, 620, 1040 (line 46). `STEPS` at line 5.
@@ -69,7 +94,7 @@ Sketch: [held-cup-panel-mock.svg](held-cup-panel-mock.svg) (960×540, **v2.1 lay
 | y 0–43 | Header: "Sip Diary" (x 16, size 20, ends at about x 130), "A week, together" (x 150–245), Day (x 395), clock (x 515), Cash (x 626), F5 `Rect2(738,13,78,22)`, Esc `Rect2(824,13,78 or 124,22)`, book icon `Rect2(910,9,38,30)`. Line at y 43, x 12–948. |
 | y ≈49–62, x 16 to ≈450–466 | Controls line, size 12. In the guess-mode capture it ends at x ≈ 450. |
 | y ≈68–78, from x 16 | Agent-guest status, size 10, with Agent guests only. |
-| y 80–106, x 16–944 | Guest/patience bar (the "#01 / Bar 1 / 97s" markers). |
+| y 80–106, x 16–944 | Guest/patience bar (the "#01 / Bar 1 / 97s" markers). Removed December 16, 2026 (SERVICE-LABELS-SPEC UI-04). |
 | x 170–790, y 56–506 | The room. Screen = (170 + world.x/2, 56 + world.y/2). |
 | y 494–536 | Hint bars. |
 | `Rect2(112,144,520,274)` | POS panel. |
@@ -122,12 +147,16 @@ So:
 |---|---|
 | CP-01/CP-02: two panels in a strip `Rect2(482,46,…)` and `Rect2(716,46,…)`, always drawn | CP-01 to CP-03: P1 at the left, P2 at the right, drawn only while holding a cup |
 | CP-06/CP-07: icon row, up to 8 entries, "+N" | CP-07 to CP-10: layered glass picture |
-| H2 open | H2 decided: show "= Drink" (CP-11) |
+| H2 open | H2 decided: show "= Drink" (CP-11). **v2.4: the bare name, with no "= " (CP-11b).** |
 | H3 icons or names | Decided: layered picture [C-1216-CUPb item 3] |
 | H4 Pilot only | Decided: Standard and Pilot (CP-14) |
 | CP-09: one forbidden-read list for all modes | CP-12: the list depends on the mode |
 
-## 1. Rules (v2; see section 7 for the v2.1 overrides)
+## 1. Rules (v2 and v2.2 service-label notes)
+
+Section 7 defines the approved Menu-style changes. The rules below record the original baseline where section 7 replaces them.
+
+> **v2.4 note [C-1216-CUPd]:** wherever sections 1–5 show a footer as "= Drink" (for example "= Gin & Tonic" or "= Daiquiri"), v2.4 shows the bare name ("Gin & Tonic", "Daiquiri"). CP-11b in section 7.8 governs. Those examples stay as historical text.
 
 Every rule lists its source, one accepted case and one refused case. "Held item" means `game.held_by(game.players[i].id)` (`game.gd` 334).
 
@@ -212,6 +241,8 @@ Accepted: P1 puts the glass on slot 3 → on the next frame nothing is drawn on 
 Refused: the left panel still showing that glass.
 
 ### CP-06 Header and picture for each kind of cup [C-1216-CUPb]
+> **Revised December 16, 2026 by [SERVICE-LABELS-SPEC.md](SERVICE-LABELS-SPEC.md) [C-1216-UI]:** "#NN" and " back #AA" are no longer shown. An order glass's header is empty after "P1 " (plus " shaken" when shaken); a handed-back glass shows " back", or " back ×N" for more than one guest (UI-03). The table below is the v2.1 text.
+
 "#NN" is `"#%02d" % find_order(item.orderId).customerNumber`. It is left out if no order is found.
 
 | Cup | Header after "P1 " | Picture | Footer |
@@ -256,27 +287,27 @@ Pilot body counts:
 | Old Fashioned | 4 (orange and cherry are rim) |
 | Mojito | 6 (mint 2, lime slice is rim) |
 
-The largest is **C = 6**. In Standard: gin 2, whiskey 2, water 1.
+Currently Pilot C is 6. In Standard: gin 2, whiskey 2, water 1. Under [C-MENU-DECISION], derive C from the largest body count in the current mode's catalog, including locked recipes. Both mode catalogs source portion counts from `menu.json`. Move the existing Standard ratios there verbatim. The live ratios stay the same.
 
 | Mode | Segments in the body (order glass) | Reads |
 |---|---|---|
 | **Standard** | body count of the **order's** drink, `find_order(item.orderId).drink` | allowed: the order is public |
 | **Pilot recommend** (`--ordering=recommend`) | same: body count of the order's drink | allowed: the drink was named in conversation |
-| **Pilot guess** | **H7-C (decided)**: while `item.recipe == ""`, **"grow"**: the body is drawn as C = 6 equal slots, filled slots are coloured, and the empty space above them is plain glass **with no dividers**, so it shows no total. Once `item.recipe != ""` (the player's own mix forms a recipe, set by the engine), the body is redrawn as exactly the body count of `item.recipe`. | `item.consumed`, `item.recipe`, `MENU[item.recipe].recipe`, `garnish_ingredients`, and the catalog constant C. **Never the order's drink.** |
-| **Shaker** (Pilot, both orderings) | always "grow" with C = 6 slots and no dividers above the fill | `item.consumed` only |
+| **Pilot guess** | **H7-C**: while `item.recipe == ""`, draw C equal grow slots. Fill bottom-up with no dividers above the fill. Once the engine assigns an item recipe, fit its body count. The legacy item recipe that drives the v2 fit is independent of the exact footer fact. | `item.consumed`, `item.recipe`, the current mode's catalog and rim set. No order read. |
+| **Shaker** (Pilot, both orderings) | always grow with C slots and no dividers above the fill | item contents and the current mode's catalog/rim set |
 | Water glass | no segments | — |
 
-- The segment height is (body height) / N. N is the number of segments; in "grow" mode N = 6. The body height is set in CP-04a.
+- Segment height is CP-04a body height / N. Grow mode uses N = C. Fit uses the appropriate catalog recipe's body count. Evaluate the actual derived counts against the CP-04a fit limits.
 - **Over-fill:** if the body portions exceed N, all N segments are drawn full and the overflow mark shows the extra (CP-09). This happens:
   - in Standard, when the measured recipe has more portions than the order's, for example a Gin & Tonic measured for a Sparkling Water order;
-  - in guess mode, with more than 6 body portions, or with extra mint on a formed Mojito.
+  - in guess mode, with more than C body portions, or with extra mint on a legacy fitted Mojito.
   - In Pilot recommend the engine refuses extras (850).
 
 Accepted:
 - Pilot recommend, Gin & Tonic order, iced glass with gin only → 2 segments, 1 filled (the mock).
-- Standard, Gin & Tonic order, after the one measuring press → 2 segments, both full, "= Gin & Tonic".
+- Standard, Gin & Tonic order, after the one measuring press → 2 segments, both full. CP-11 names the drink once the bench steps and garnish are complete.
 - Guess mode, target Mojito, iced glass with gin only → 6 grow slots, 1 filled, no dividers above it.
-- Guess mode, after gin and tonic → `item.recipe == "gin"` (the catalog id of Gin & Tonic) → 2 segments, both full, "= Gin & Tonic".
+- Guess mode, after gin and tonic → `item.recipe == "gin"` (the catalog id of Gin & Tonic) → 2 segments, both full, "= Gin & Tonic" (v2.4: "Gin & Tonic").
 
 Refused:
 - **in guess mode, any segment count derived from the order** (`o.drink`, `o.recipe`, `o.ingredients`, `o.targetDrink`);
@@ -297,7 +328,7 @@ Refused: orange drawn as a body segment; a hidden extra portion with no overflow
 Accepted: gin and tonic in a 2-segment glass → two different colours and two different icons.
 Refused: segments with colour only and no icon; overlapping icons.
 
-### CP-11 Label "= Drink" [DDS-5, decided by [C-1216-CUPb] item 2]
+### CP-11 Label "= Drink" [DDS-5, decided by [C-1216-CUPb] item 2] — **superseded by 7.5a (v2.3) and CP-11b (v2.4): the label is the bare name**
 - When the held cup is an order glass (including a handed-back one) and `item.recipe` is not "" and not "tap-water", the footer shows "= {MENU[item.recipe].name}" in amber, size 10.
 - If the measured width is more than 88 px, it drops the "= " prefix. If it is still too wide, it is truncated with "…". Tech's test lists the measured width of every catalog name.
 - The engine sets `item.recipe`. The UI never calls `identify()`.
@@ -317,7 +348,7 @@ Refused: a label on the unshaken glass with the same contents (the engine leaves
   - functions: `remaining_ingredients()`, `shaker_remaining()`, `stage_ingredients()`, `shaker_candidate()`, `identify()`, `clue_fits()`;
   - event records (`game.records`, for example `ingredient_added`).
   - **Why:** in guess mode `admit()` sets `o.drink` to the target and `update_recipe()` copies its name, recipe and price (`game.gd` 366–374).
-  - The only order field allowed is `customerNumber`.
+  - The only order field allowed is `customerNumber`. **Revised December 16, 2026 by [SERVICE-LABELS-SPEC.md](SERVICE-LABELS-SPEC.md) [C-1216-UI]:** the panel no longer reads it either (UI-03).
 - **Standard and Pilot recommend:** reading `find_order(item.orderId).drink` and `MENU[that].recipe` is **allowed**, because the order is public. `targetDrink` does not exist there. The other functions above stay unused; the panel does not need them.
 - The mode switch is `game.guessing()` (1200). Panel code branches on it once, at the top.
 
@@ -325,6 +356,8 @@ Accepted: in guess mode, two engine states identical except the order's `targetD
 Refused: any guess-mode panel output that changes when only those fields change.
 
 ### CP-13 Handed-back glass [DDS-6a]
+> **Revised December 16, 2026 by [SERVICE-LABELS-SPEC.md](SERVICE-LABELS-SPEC.md) [C-1216-UI]:** the flag is " back" (or " back ×N"), with no guest number. Accepted now: "P1 back" with a red outline, 3 full segments and "= Daiquiri" (v2.4: "Daiquiri"; vessel per CP-21).
+
 - CP-06 applies: a red outline and "back #AA" in the header.
 - The contents and the label stay visible, so players can decide whether to redirect the glass (RB-01) or pour it out.
 - No suggested guest.
@@ -379,7 +412,7 @@ Decided in [C-1216-CUPb], and at the v2 acceptance recorded in the status histor
 | H6 | What counts as a cup | **A. Glasses (including handed back), water glasses and the shaker; not the dirty cup** | B. All four; C. Glasses only |
 | H7 | Guess-mode segment count | **C. Grow, then fit a formed recipe** | A. Grow only; B. Tonight's largest |
 
-The v2.1 choices are in section 7.
+The v2.1 choices are in section 7. The v2.4 choices (R1-B, R2-A, R3-A, decided) are in section 7.8.
 
 ## 3. Engine contract
 
@@ -427,7 +460,7 @@ Each test needs a distinguishing regression and the refused case of its rule. Se
 8. **Ice (CP-07):** empty at `prepStep` 2, filled at 3 or more; none on the water glass or the shaker.
 9. **Rim and overflow (CP-09):** Negroni orange on the rim; 8 body portions in guess mode → "+2"; Standard Gin & Tonic measured for a water order → "+1".
 10. **Icons (CP-10):** one icon per group; no overlaps.
-11. **Label (CP-11):** "= Daiquiri" when shaken; none when unshaken; none on the shaker; the measured widths of all 8 Pilot and 3 Standard names, with the fallback applied.
+11. **Label (CP-11):** "= Daiquiri" when shaken; none when unshaken; none on the shaker; the measured widths of all 8 Pilot and 3 Standard names, with the fallback applied. (v2.4: "Daiquiri", see 7.6 item 8.)
 12. **Visibility (CP-14):** Standard and Pilot service yes; Diary no; pause overlay above; book (H5-A) above the dim; not on planning, settlement or tutorial.
 13. **Agent (CP-16):** the Agent's panel is shown; the Agent week is 21/21.
 14. **Read-only (CP-17):** 100 redraws leave the state unchanged; the `buttons` count is unchanged; identical with Reduced motion on and off.
@@ -444,6 +477,8 @@ Each test needs a distinguishing regression and the refused case of its rule. Se
 
 ## 5. Acceptance
 
+This is the historical T22 acceptance list. Section 7.6 defines the checks for the Menu-style revision, including its read-only engine display fact.
+
 - Every rule CP-01 to CP-17 (v2) and CP-04a, CP-18 to CP-20 (v2.1) has its accepted and refused cases tested (sections 4 and 7.6).
 - `game.gd`, `agent.gd` and `godot/data/` are unchanged.
 - The Agent week is 21/21, and the WEEK lines are unchanged.
@@ -458,208 +493,259 @@ Each test needs a distinguishing regression and the refused case of its rule. Se
 - Shortening the bottom hint once the panel exists. Decide after a playtest.
 - A garnish-error marker on a formed recipe. The engine does not store garnish errors on the item.
 - Panels for items on the workbench or at seats. Out of scope ("holding").
+- **v2.4, open:** a redesign of the confirmed-recipe shapes (rocks, highball, balloon, coupe, martini). [C-1216-CUPd] and [C-1216-CUPe] do not ask for one, and the creator's confirmed reading leaves the shapes as an open item. Under R1-B these shapes still appear on exact glasses. The problems seen in [PROFILE-SHEET] remain:
+  - balloon, coupe and martini look alike;
+  - their stems are hidden behind the ice band;
+  - the "short rounded transitions" that CP-04a asks for are missing since Tech switched to linear interpolation (Tech note).
 - **Playtest question** (no observation exists yet): with the next external pair, on a Day 5+ shift, note:
   - whether either player looks at the side panels before handing off at the workbench;
   - whether anyone can name what is in the partner's glass from the panel alone;
   - whether anyone reads the grow-mode glass as "unfinished".
+  - **v2.4 addition:** whether either player notices when a glass becomes an exact recipe. At that moment the rectangle changes to the confirmed shape and the name footer appears. Note whether anyone says or points at the name or the new shape before serving.
 
   Record what they do before explaining the panel.
 
 ---
 
-## 7. v2.1 amendment: shadow and legibility [QA-CUP, CAP-T22, C-1216-CUPc]
+## 7. Menu-style revision (v2.3)
 
-### 7.0 Scope accepted for T22 (student decision, December 16, 2026)
-The student said: "No need to change the colours for now; the UI will get a full revision later." Asked for the scope of this round, they chose "Shadow fix only." (translated from Chinese)
+### 7.0 Scope and precedence
 
-In scope now:
-- **CP-18** with **V1-A**: the held-cup panel style has no shadow and no expansion; nothing draws outside the panel rect.
-- From 7.6, the tests that do not depend on the deferred layout or palette: item 1 (inside the rect, including shadow), item 2 (Table 1 card pixel check), item 7 restricted to the v2 positions (Standard `garnish` leaf on the rim, 5 rim portions → 3 marks and "+2", overflow mark as implemented, no change to shaker drawing), item 8 (tutorial and overtime), item 9 (CP-12 scan strengthening), item 10 (regenerated captures at the v2 layout) and item 11 (full run).
+The creator reopened CP-04a, CP-19, CP-20 and choices V2/V3 in [C-MENU] and approved the Menu revision in [C-MENU-DECISION]. The earlier v2.1 decision accepted CP-18 only. The approved revision supersedes the display details in CP-04, CP-07 to CP-11 and the historical engine contract where they differ. CP-12's per-mode public-order permissions still apply. The v2.2 guest-label decision and CP-01 to CP-03 and CP-13 to CP-18 still govern placement, visibility, returned glasses and paint bounds.
 
-Deferred to the later full UI revision (not implemented in T22): CP-04a, CP-19, CP-20, choices V2 and V3, and 7.6 items 3–6. The ΔE check found 2 of 190 palette pairs below 18 (vodka/ice 17.1, rum/whiskey 17.9); this stays open with the palette. Note: `design/held-cup-panel-mock.svg` was redrawn for the full v2.1 draft, so it shows the deferred layout and palette, not what T22 ships.
+**v2.4 precedence (approved [C-1216-CUPe]).** Section 7.8 overrides these parts of section 7:
+- CP-04a's neutral-tumbler rule;
+- CP-04a's "Examples" entry for the courtesy glass;
+- 7.5a's footer text and fit rule;
+- the parts of 7.6 that those rules change.
 
-### 7.1 What v2.1 overrides
+CP-04a's confirmed-recipe shapes stay in force for exact glasses (R1-B). Everything else in section 7 stands.
 
-| v2 rule | v2.1 |
+### 7.1 Menu references
+
+| Reference in the current build | Application in the panel |
 |---|---|
-| CP-04: the "same rounded plum panel as the POS and the Diary" (which carries a 2 px drop shadow) | **CP-18**: the same fill, edge and radius, but **no shadow**; nothing outside the rect |
-| CP-04 layout: 32 px glass, 9×9 icons, rim `Rect2(8,14,32,8)`, body `Rect2(8,22,32,54)`, ice `Rect2(8,76,32,9)`, icons at x 44–53 | **CP-04a**: 50 px glass, 12×12 icons with a colour chip, new rects |
-| CP-07/CP-10: colours from `IngredientArt.SPECS[key].body`, ice `#e8f4f8`, dividers `#2a1f33` | **CP-19**: a panel-only palette with a distinctness rule; ice with a pattern; a hatch for empty glass; divider rule |
-| CP-09: overflow "at the right end of the rim band" (Deviation A) | **CP-20**: exact positions for the rim marks, the rim "+N" and the body overflow chip; Tech's current position is replaced, not ratified |
-| Deviation C (shaker): rim marks over the cap; tint and dividers wider than the taper | **CP-04a and CP-20**: the shaker shape is defined, segments are clipped to the taper, and the rim row beside a narrowed cap is choice **V3** |
+| Harbor's `frame()`, `box()` and `keycap()` use a warm edge, cream inset, teal face, small highlight and rounded corners. | Use nested shapes with inset depth. The held-cup frame has zero outside shadow or expansion (CP-18). |
+| Harbor's `caption()` uses the Menu's bold font. Jade/coral and mint/peach distinguish the players in setup and service. | Use the same caption face, with a player accent in the top plate and a gold-rimmed cream inset footer. The returned state copies the service warning color. |
+| The recipe book's recessed dish and `kit.drink()` render clear, softly rounded glassware with a bright lip, side reflections, warm base and cut ice. | Draw a dynamically filled vessel in an inset well. Use the atlas silhouettes as references for the vessel profile. Draw only the contents the held item actually has. A finished atlas sprite would paint its own liquid, ice and garnish and cannot serve as the panel's vessel. |
+| The inventory atlas contrasts juniper glass, cool cans, warm spirits, fruit, creamy sugar and dark coffee. Its garnish sprites also appear in the recipe book. | Reuse atlas ingredient and garnish icons via the existing lookup. Use a measured color for the central pigment of each band, with the same pigment in its legend chip. |
 
-**The panel rects are unchanged:** P1 `Rect2(4,108,96,103)`, P2 `Rect2(860,108,96,103)`. I found no hard reason to move them. The legibility gain comes from using the panel's empty right half, which held 9 px icons in v2.
+CP-18 applies to every painted primitive, including text ink, antialiasing, inset lips and any StyleBox margin. For the paired Table 1 captures, compare y 211–212 and x 2–3 against the empty-handed frame and compare row y 213 at x 73–100 against x 203–230. Check x 70–72 against the empty-handed frame as the corner has its own coverage. A returning 2 px drop shadow is the refused case.
 
-### CP-18 Nothing draws outside the panel rect, including shadow [QA-CUP Finding 1, CP-03, CP-04]
-- Every primitive the panel draws lies inside its panel rect: the box, the border, anti-aliasing fringes, text, icons, segments, outlines, chips and patterns. This includes any StyleBox expansion: `shadow_size`, `shadow_offset`, `expand_margin_*`.
-- **Panel style (choice V1-A, recommended):**
-  - a `StyleBoxFlat` with fill `#583747` (`PANEL`), a 1 px border in the player colour, corner radius 4 and anti-aliasing on;
-  - `shadow_size = 0`, and every `expand_margin_*` set to 0;
-  - drawn with exactly `Rect2(4,108,96,103)` or `Rect2(860,108,96,103)`.
-- `art.rounded()` keeps its shadow for every other panel. Tech either adds an opt-out parameter there (`bar_art.gd` is in the T22 write scope) or builds this panel's StyleBox itself. **No other panel changes.**
+### CP-04a Panel layout and vessel drawing [C-MENU, MENU-ART]
 
-Accepted:
-- In `cap-cup-table1-card.png`, the Table 1 P1 card's top border row (y 213) has the same colour at x 70–100 as at x 200–230.
-- The background rows y 211–212 under the panel, and column x 2–3 beside it, equal the same pixels in a capture of the same frame with P1 empty-handed.
+> **v2.4 [C-1216-CUPd, C-1216-CUPe]:** the neutral rocks tumbler is replaced by the CP-04b rectangle in two cases: every order glass without an exact recipe, and the courtesy glass (R2-A). The profile table below stays in force for exact recipes (R1-B) and for the shaker (R3-A). The frame, plate, well, y bands, legend and footer rect below are unchanged.
 
-Refused: any non-background pixel outside the rect, caused by the panel; the measured tint at the card border (QA: (106,166,149) at x 80 against (116,198,174) at x 200).
+P1 remains `Rect2(4,108,96,103)` and P2 remains `Rect2(860,108,96,103)`. The following coordinates are panel-local and use the 960×540 logical canvas.
 
-### CP-04a Panel layout, v2.1 [C-1216-CUPc, CAP-T22]
-The panel is 96×103. Coordinates are panel-local. The content limit is x 4–93, y 2–101, leaving 2 px inside the 1 px border.
-
-| Part | Rect or position | Notes |
+| Part | Rect or placement | Treatment |
 |---|---|---|
-| Header | baseline y 11, x 4–92 (88 px), size 10 | "P1"/"P2" in the player colour, then the CP-06 text in cream; clipped with "…" |
-| Rim row | y 13–23 | rim marks, rim "+N", shaker cap (CP-20) |
-| **Glass body** | `Rect2(5,23,50,56)` | **50×56** (v2: 32×54). Segments are 56/N tall: 28 px for 2, 18.7 for 3, 14 for 4, 9.3 for 6 (grow mode) |
-| **Ice segment** | `Rect2(5,79,50,10)` | **50×10** (v2: 32×9) |
-| Glass outline | 1 px cream `#f4e5c6` around `Rect2(5,23,50,66)` (body plus ice). Red `#df6066` for a handed-back glass. Water glasses outline the body only. | inside the content limit |
-| **Legend column** | x 58–93: colour chip `Rect2(58,y,3,12)`, icon `Rect2(62,y,12,12)`, "×N" size 10 at x 76, baseline y+10 | **12×12 icons** (v2: 9×9), one per visible group |
-| Footer | baseline y 99, x 4–92 (88 px), size 10 | CP-11 label, unchanged rule |
-| Overflow chip | `Rect2(37,24,17,10)` | CP-20 |
+| Frame | Outer ink-teal 96×103, radius 8; gold lip inset 1; cream face inset 2; 1 px light edge inside the face | Harbor `TEAL #214b53`, `GOLD #ffd583`, `MILK #fff5d9`. Inset depth only. |
+| Player plate | `Rect2(3,3,90,14)`, radius 6; player mark and caption inside x 6–90 | Teal with 1 px lighter top lip. Player mark in mint or peach. Keep the existing held-item text and back flag, fitting it within the plate at 9–10 px. |
+| Well | `Rect2(4,18,54,70)`, radius 12 | Settings' cream inset `#f5e5c1` and warm edge `#e5c693`. |
+| Body and ice | Body is 47 px high, y 28–75, maximum width 50 px, x 6–56. Order-glass ice is y 75–85, 10 px high. Water and shaker have no ice band. | Symmetrical clear silhouette, warm/cool highlights and a 1 px perimeter. Change outline to coral `#ae433d` for a returned glass while retaining all contents. Reserve y 86–88 for stem/foot or base specular. |
+| Ingredient legend | Chip `Rect2(59,t+2,4,6)`; atlas icon `Rect2(64,t,10,10)`; count area `Rect2(75,t,17,10)` | Exactly one row per visible group, no row for a group whose portions all overflow. Draw `×N` only for repeated portions in bold ink, width-fitted at 8–9 px. |
+| Name footer | `Rect2(3,89,90,12)`, text inside x 5–91 | Warm capsule with 1 px gold edge and bold teal text. Draw only when CP-11 supplies a name. |
 
-**Legend placement:**
-- Each group's icon is centred vertically on its filled segments.
-- If it would overlap the icon below it, it moves up so its bottom touches that icon's top (12 px pitch).
-- Icon tops are clamped to y 15–77.
-- Groups with no visible segment (all their portions in the overflow) get no legend row.
-- Six one-portion groups in grow mode therefore sit at tops 77, 65, 53, 41, 29 and 17, all inside y 15–89 and not overlapping.
+Derive the legend row count from distinct ingredients with a visible segment. In the 60 px legend lane at y 28–88, use pitch `min(10, floor(60 / visible_rows))` for a nonempty legend. Use a square icon of that pitch and center the chip and count vertically. Lay out rows bottom to top, aiming for each group's visible midpoint minus half the pitch and reserving space for the remaining rows. Six rows use 10 px and eight use 7 px. A fixture with eight body portions across six ingredients gives eight 5.875 px bands and six legend rows. A fitted two-portion body has two 23.5 px bands. Grow mode has no dividers in the empty area.
 
-**Shaker shape:**
-- The body is a tapered quad: top (5,23)–(55,23), bottom (11,79)–(49,79). There is no ice segment.
-- Every segment, tint, hatch and divider is clipped to this quad. Nothing is drawn outside the taper.
-- The cap sits in the rim row (CP-20).
+**Fit protection and future choices [C-MENU-DECISION].** A segment needs at least 4 logical px and a legend icon at least 7 px. If a future catalog exceeds either limit in a displayed cup, retain the derived counts and render an explicit “Layout limit” notice in place of the body and legend. Keep the holder, rim, true overflow and exact footer. No live recipe reaches this limit. If later ratios do, the creator can choose a taller panel (requires renewed placement checks), a two-column legend, or a compact count summary (less emphasis on individual bands). The warning exposes the condition without selecting a permanent overflow layout.
 
-**Checks against the hard cases:**
+Use the cross-sections below as outer x extents at the given y. Connect them with short rounded transitions so the rim and base read like the atlas. Keep the interior fills, dividers, glints and ice clipped to the inner profile, at least 1 px inside its x extents. A filled band keeps its required y interval across the widest part of the vessel. The rounded mouth is a cream top glint above a muted blue bottom lip. Draw a broken side reflection and a warm base edge. A shaker uses a satin steel gradient and shoulder glint.
 
-| Case | Result |
+| Profile | y 28 | y 33 | y 66 | y 75 | y 85 | Examples |
+|---|---|---|---|---|---|---|
+| Rocks tumbler | 7–55 | 7–55 | 8–54 | 9–53 | 12–50 | ~~Neutral or incomplete cup~~ (v2.4: CP-04b rectangle), Negroni, Old Fashioned |
+| Highball | 12–50 | 12–50 | 13–49 | 14–48 | 16–46 | Mojito, Sparkling Water, Whiskey Highball, ~~courtesy water~~ (v2.4, R2-A: CP-04b rectangle) |
+| Balloon | 8–54 | 6–56 | 10–52 | 15–47 | 22–40 | Gin & Tonic |
+| Coupe | 8–54 | 7–55 | 14–48 | 19–43 | 22–40 | Daiquiri, Margarita |
+| Martini | 7–55 | 8–54 | 17–45 | 21–41 | 24–38 | Espresso Martini |
+| Shaker | 7–55 | 7–55 | 11–51 | 13–49 | — | Shaker only, y 75 is the bottom (v2.4, R3-A: unchanged) |
+
+Balloon, coupe and martini have a short centered stem and a rounded foot within y 85–88. The silhouette follows only the held kind or an engine-confirmed recipe (see CP-11). ~~Use the neutral tumbler until a recipe is known.~~ **v2.4 (R1-B): use the CP-04b rectangle until the exact fact names a recipe. Then use that recipe's profile from this table.** All profiles share the same segment capacity and ice height rules.
+
+**Accepted:** six visible portions remain readable beside the same narrow panel. An exact Gin & Tonic shows a rounded balloon with a clear rim. An exact Negroni shows its actual orange garnish in a rocks tumbler. **Refused:** an incomplete glass takes the shape of the guest's target, an atlas sprite adds an unearned garnish, a legend row overlaps another, or a taper paints fill outside its outline.
+
+### CP-19 Palette, glass finish and distinctness [C-MENU, MENU-ART]
+
+The proposed pigment cores are derived from the atlas families, adjusted for separation on the cream well. These are opaque sRGB anchors for every rendered liquid/ice pigment and the matching legend chips. The rendered base pigment covers at least 60% of each band at every full-width interior row. Shadows and reflections stay in the margins. The rightmost column indicates the Menu reference for the hue, including where the reference is a bottle/ingredient rather than its liquid.
+
+| Pigment | Core | Menu reference |
+|---|---|---|
+| Gin | `#438e8a` | Blue-green bottle glass |
+| Vodka | `#f4e8e6` | Near-clear body with warm pearl light |
+| Rum | `#a25b3b` | Copper round bottle |
+| Tequila | `#ecd36c` | Straw-yellow spirit |
+| Whiskey | `#a66a1f` | Golden amber in the square bottle and rocks glass |
+| Triple sec | `#e97c24` | Orange cordial bottle |
+| Campari | `#c7332d` | Red bitter liqueur |
+| Vermouth | `#712b3b` | Wine-red bottle |
+| Bitters | `#8b4973` | Dark red-brown bottle, shifted toward plum to separate it from vermouth |
+| Coffee liqueur | `#563726` | Brown bottle |
+| Espresso | `#291b16` | Dark espresso martini bowl |
+| Tonic | `#8bb4d7` | Powder blue can |
+| Soda | `#a3c49d` | Soft green can |
+| Plain water | `#428cbe` | Blue pitcher, deepened to separate it from tonic |
+| Lime | `#a6bc42` | Yellow-green cut lime |
+| Mint | `#659c46` | Darker leaf green |
+| Sugar | `#ebc2ae` | Warm sugar and terracotta bowl |
+| Sugar cube | `#aea19f` | Cooler shaded cube face |
+| Syrup | `#d9a339` | Honey-gold jar |
+| Ice | `#c1e5f4` | Clear ice with cool blue edges |
+
+Test 190 distinct pairs of the 20 sRGB cores at CIE76 ΔE ≥ 18 with D65 white. Each core must also be at least ΔE 15 from the well `#f5e5c1`. Computed on the exact hex values above, the minimum pair distance is **18.74** (vodka/ice), rum/whiskey is **20.16**, and the closest well distance is **15.93** (sugar). These are numerical checks on the design tokens. QA also checks the pixels that actually carry these colors.
+
+Use a short colored meniscus and bright edge like the Menu drinks. At boundaries use a 1 px separator with contrast against both neighboring cores. Use deep teal `#234441` for light pairs and cream `#fff5d9` for dark pairs. For mixed light/dark pairs, keep the boundary between the pigments and add a short gleam only on the dark side. The well's neutral color and a side reflection show empty space. Keep empty spaces free of core pigments, dividers in grow mode and ingredient chips. Ice has a bottom-only field of its own color and **three translucent faceted cubes** with 1 px cool rim and white lit faces, fitting the narrower stemmed bowls. The core swatch, cube geometry and position jointly separate ice from vodka and tonic. Garnishes use CP-20, outside the 20-core palette.
+
+**Accepted:** Gin & Tonic has a blue-green layer, a powder blue layer and a bottom facet band. Vodka/ice and rum/whiskey pass their measured comparisons. **Refused:** substituting literal identical tonic and ice colors, replacing a matched painted core with a gradient, painting cubes in an empty ice chamber, or drawing an ingredient-colored ghost in empty space.
+
+### CP-20 Rim, overflow and shaker cap [C-MENU, MENU-ART, QA-CUP]
+
+All positions depend on CP-04a's y 28 mouth and y 28–88 legend.
+
+| Element | Placement and behavior |
 |---|---|
-| "= Whiskey Highball" (QA measured 88 px at size 10) | Fits the 88 px footer exactly. If the measured width with "= " exceeds 88, CP-11 drops the "= ". The test asserts the drawn footer ≤ 88 px and inside x 4–92. |
-| "= Espresso Martini" (85) and "= Sparkling Water" (82) | fit |
-| C = 6 grow mode | 6 slots of 9.3 px across 50 px; legend tops 77…17 as above |
-| 8-portion shaker (for example rum 2, lime 2, sugar 2, mint 1, soda 1) | 6 slots full, "+2" in the overflow chip, legend rows only for groups with a visible slot |
+| Glass rim | Paint up to 3 actual garnish portions, atlas icons 9×9 with tops at y 19 and x 8, 19, 30. Keep the bottom pixel at the mouth. Standard's `garnish` remains its existing leaf mark, redrawn as a soft-vinyl sprig. At x 42–65, y 18–28, use the Menu's muted cream capsule and ink `+N` for remaining portions. |
+| Body overflow | `Rect2(67,18,25,10)` under the header, above the legend. Use a cream chip edged in coral and a measured coral `+N`. The count is portions beyond the body's capacity, independent of the muted rim count. Use the V3-B alternate placement for that option only. |
+| Shaker with V3-A | Resin cap `Rect2(9,18,20,10)`, 2 px corner radius and steel collar. Actual garnish marks 9×9 at (31,19) and (41,19), at most two. Rim remainder fits in x 50–66, y 18–28. Body overflow stays at (67,18). |
+| Shaker with V3-B | Wider cap `Rect2(14,18,30,10)`; garnish marks in the raised tray at (46,19), (56,19), (66,19), at most three; rim remainder x 77–92, y 18–28. Body overflow moves to `Rect2(26,28,25,10)` over the full top segment; draw the chip inside the taper. |
 
-Accepted: every primitive inside the panel rect (CP-18), at the sizes above; no two legend icons overlap; the 8-portion shaker shows 6 full slots and "+2".
-Refused: a 9×9 icon; a glass narrower than 50 px; a legend icon outside y 15–89.
+The rim uses the existing CP-07 rim classification and portion grouping. Keep the Standard leaf, the Pilot garnish sprites and the existing split-mint grouping semantics. Both V3 choices keep garnish portions out of the shaker body diagram and preserve the same engine ownership and recipe behavior. Keep each painted mark and label within its assigned area, fitting count text to width without abbreviating the quantity for reachable stock counts.
 
-### CP-19 Panel palette and distinctness [C-1216-CUPc, CAP-T22, CP-10]
-**Why:** the v2 colours come from `IngredientArt.SPECS`, where several pale ingredients nearly coincide:
-- gin `#cfe8f0`, vodka `#eef2f5`, tonic `#e8f4f8`, soda `#dff2ea`, sugar `#f7f3ea`, sugar cube `#fbfaf6`;
-- ice was `#e8f4f8`, **the same hex as tonic**.
+**Accepted:** five glass rim portions produce three marks and a separate muted `+2`. Eight shaker body portions produce six filled segments and a coral `+2`. With V3-A and five rim portions, the same shaker also shows two marks and a muted `+3`. **Refused:** a garnish touching the cap, counting garnish as a liquid portion, hiding a body overflow because a rim count is present, or moving the glass's overflow into the legend rows.
 
-**The panel uses its own palette (choice V2-A, recommended).** It is used only inside the held-cup panel. Room art, cabinet and prep icons, and `ingredient_art.gd` are unchanged. Icons in the legend still come from `IngredientArt.draw()`, so the icon a player learned at the cabinet is the same.
+### 7.5 Selected options and alternatives
 
-| Ingredient | Art body colour (unchanged) | **Panel segment colour** | Note |
-|---|---|---|---|
-| gin | `#cfe8f0` | **`#4f8fe0`** | juniper blue |
-| vodka | `#eef2f5` | **`#f5f5f0`** | the only near-white liquid |
-| rum (white rum) | `#b06a2c` | **`#c2703a`** | copper |
-| tequila | `#e8d27a` | **`#efe6b0`** | pale straw |
-| whiskey | `#c8802a` | **`#8a4b1a`** | dark amber |
-| triple_sec | `#f0a040` | **`#ff8a1f`** | bright orange |
-| campari | `#c0392b` | **`#d7263d`** | red |
-| vermouth | `#7a2a3a` | **`#8e2c48`** | wine |
-| bitters | `#6b3a1e` | **`#7b3fa0`** | purple (panel-only, chosen to stand apart) |
-| coffee_liqueur | `#3b2416` | **`#5c3a21`** | brown |
-| espresso | `#f4e5c6` (cup art) | **`#2a1810`** | near-black |
-| tonic | `#e8f4f8` | **`#e0c8ff`** | lavender (panel-only) |
-| soda | `#dff2ea` | **`#b8f0d0`** | pale green |
-| plain_water | `#8fc9e8` | **`#5fb8e0`** | water blue |
-| lime (juice) | `#6cbf3a` | **`#9be15d`** | lime green |
-| mint | `#3fa84f` | **`#2fa84f`** | leaf green |
-| sugar (cane) | `#f7f3ea` | **`#f7c6d0`** | pale pink (panel-only) |
-| sugar_cube | `#fbfaf6` | **`#a89a8c`** | taupe (panel-only) |
-| syrup | `#e0a43a` | **`#ffc94a`** | honey |
-| Standard `garnish` (rim leaf) | none | `#6cbf3a` | rim mark only, never a segment |
-| **Ice** | ice was `#e8f4f8` | **`#c4ecfa`**, with 1 px cube outlines `#5a8fb0` (3 cubes 6×6) | always the bottom segment; the pattern is its second cue |
-| **Empty glass space** | 7 % white tint | **hatch**: `#583747` with 1 px `#6e4a5c` diagonal lines every 4 px | never a flat colour, so it cannot be mistaken for an ingredient |
-| **Filled water glass** | `#8fc9e8` | **`#5fb8e0`** | whole body |
-
-Rim ingredients (salt, lime_slice, orange, cherry, coffee_beans) are drawn as icons on the rim. They need no segment colour.
-
-**Distinctness rule (tested):**
-- Every pair of panel segment colours in the table, the ice colour included, differs by **CIE76 ΔE ≥ 18**. Lab is computed from sRGB with a D65 white. Every pair is checked, because free-form mixing can put any two next to each other.
-- Every segment colour differs from the panel fill `#583747` by **ΔE ≥ 15**.
-- **Design check status:**
-  - I chose these values by hue and lightness spread, and estimated the closest pairs by hand: whiskey/rum, espresso/coffee liqueur, vodka/ice, soda/vodka, tequila/vodka and plain water/soda. Each estimate is about ΔE 19–26.
-  - I did **not** compute all pairs.
-  - If Tech's test finds a pair below the threshold, Tech reports the pair to Design and does not retune the colours on its own.
-
-**Dividers:**
-- A 1 px line between adjacent filled segments, in `#2a1f33`.
-- If either neighbour is espresso or coffee liqueur, the line is `#f4e5c6` at 50 % alpha, so it stays visible on dark fills.
-- In grow mode there are no dividers above the fill (H7-C, unchanged).
-
-**Colour plus icon (CP-10 stands):** the 3×12 chip in the legend has the segment's exact colour, so every legend row is linked to its band by colour and identified by its icon.
-
-Accepted:
-- Gin & Tonic → a blue band (`#4f8fe0`) and a lavender band (`#e0c8ff`) above a patterned ice band, each with its own icon and chip.
-- The palette test passes for every pair.
-
-Refused: two pale bands that differ only by icon shape; ice and tonic with the same colour; an empty slot drawn as a flat colour.
-
-### CP-20 Rim row, overflow and the shaker cap [QA-CUP Deviation A and C, CP-09]
-v2 placed the overflow mark "at the right end of the rim band". Tech's current position, right of the rim band at panel x 42 and baseline y 21, is **replaced** by these exact positions:
-
-| Mark | Position (panel-local) | Content |
+| Choice | Recommended | Alternative and trade-off |
 |---|---|---|
-| Rim marks (glass) | 8×8 at `(7+10j, 14)`, j = 0, 1, 2 | up to 3 garnish icons (Standard: the leaf) |
-| Rim "+N" | size 10, muted `#ddc3c1`, x 38, baseline y 22 | the number of rim portions beyond 3 |
-| **Overflow chip** | `Rect2(37,24,17,10)` inside the top-right of the body: `#452b3c` fill, red `#df6066` "+k" at size 10 | body portions beyond the segments. It is drawn over the top segment, which is always full when there is overflow. |
+| V2 — pigment vs. art fidelity | **A. Menu-derived, ΔE-checked cores** above, with a light glass gleam. The previous V2-A's independent cobalt gin, lavender tonic and pink sugar detached the bands from the Menu's mint glass, blue can and cream pantry props. The new palette keeps the Menu families and uses modest hue/lightness moves where separation requires it. | **B. Same checked cores, with a literal atlas-flavored side edge.** Keep each checked core as ≥60% of the width and the matching legend chip. Reserve at most 20% of the width for a glaze tinted from that ingredient's atlas/stock-art body color. This favors the exact stock-art look, at the cost of a busier 6-layer stack. An exact literal body palette in the center is incompatible with CP-19 (the old tonic and ice are both `#e8f4f8`); literal artwork is an accent under B. |
+| V3 — shaker cap and rim | **A. Short cap, two marks alongside, overflow above the legend.** Three adjacent regions remain readable without obscuring liquid. The trade-off is a shorter cap and at most two individual shaker rim marks. | **B. Full cap with a three-mark side tray.** The silhouette more closely matches the atlas shaker and the tray shows one more mark. Body overflow overlays the upper liquid band; top-band fill must remain visible. Both options preserve portion counts. |
 
-**Shaker cap and garnish (choice V3):**
-- **V3-A (recommended):** the shaker's cap is narrowed to `Rect2(8,14,14,9)`. Rim-ingredient portions in the shaker are drawn as rim marks at `(26,14)` and `(36,14)` (at most 2), then "+N" at x 46, baseline y 22. This is consistent with the glass: what will sit on the rim after pouring is shown on the rim now.
-- **V3-B:** on the shaker every portion, garnish included, counts as a body segment, and the full-width cap `Rect2(17,14,26,9)` stays clean. **Cost:** a garnish shown inside the shaker jumps to the rim when poured into the glass.
+The mock shows **V2-A + V3-A** at actual screen size. Its labels illustrate the rules and are not captured gameplay.
 
-Either way, nothing is drawn over the cap.
+### 7.5a CP-11 and CP-12 — exact naming and per-mode reads [C-MENU-DECISION, DDS-5, LD-13]
 
-Accepted (V3-A): salt in the shaker → a narrowed cap and one salt mark at (26,14). Five rim portions on a glass → 3 marks and "+2". 8 body portions → the "+2" chip at `Rect2(37,24,17,10)`.
-Refused: a rim mark over the cap; overflow drawn outside the glass column; a rim "+N" that reaches the legend column (x ≥ 58).
+> **v2.4 [C-1216-CUPd, C-1216-CUPe]:** the footer is the bare name and the fit order is 10 px, 9 px, then ellipsis (CP-11b). The vessel before the exact fact is the CP-04b rectangle; after it, the CP-04a confirmed shape (CP-21). The naming condition in this section is unchanged.
 
-### 7.5 Choices for the student (v2.1)
+Use a read-only **exact Menu recipe ID** from `game.gd` for the held drink's name and vessel shape. ~~Use a neutral tumbler until this ID is known.~~ (v2.4: the CP-04b rectangle; see CP-21.) CP-12 allows Standard and recommend to read the public order drink for segmenting only. The guess panel and exact ID calculation read no order data. No target, verdict or customer/Agent history reaches the panel.
 
-| # | Choice | Recommended (A) | Alternative and its cost |
+The engine derives the optional ID from the current glass and catalog. Require complete exact integer counts in the **full** recipe, including finish portions, with no extra portions. Respect preparation requirements already used in that mode, including shake/pour state where applicable. Pilot recommend's successful shaker transfer is authoritative preparation evidence; if it does not currently persist that fact on the glass, expose it as item-local display evidence at the existing successful transfer. A present `item.recipe` alone is insufficient: Standard and recommend assign it before finishing, and guess `identify()` can name a base with missing or extra garnish. Use a separate display fact to leave delivery, garnish-error tips, stock, unlocks, order IDs, existing recipe writes and agent/model inputs as they are. Empty, dirty, courtesy and unpoured shaker items have no recipe footer.
+
+~~Fit the confirmed name in 86 px using Harbor's bold 10 px face. Drop `= ` first, then fit down to 9 px if necessary. Only use an ellipsis if the bare name still exceeds 86 px at 9.~~ (v2.4: replaced by CP-11b. There is no prefix to drop.) Use the same footer treatment for a complete glass held after a rejection. No visual match marker is attached to its name.
+
+Keep CP-08's v2 capacity switch. Standard and Pilot recommend fit the public order. Guess fits the recipe already identified on the item and grows while that field is empty. A shaker always grows. In Standard require the legacy bench prep steps to have completed for the exact name, even if the selected components are already measured. Grow capacity is catalog-derived. The exact fact is separate from the v2 capacity switch.
+
+**Accepted:** a finished Daiquiri shows its name and coupe on either of two different guest orders, and still shows them after a hand-back. An exact Standard Gin & Tonic gains its name after preparation and the leaf. **Refused:** a name for a missing portion, wrong/extra garnish or an unpoured shaken recipe. Changing only an order must not affect name or shape in any mode, or capacity in guess mode. A public order can affect capacity in Standard/recommend.
+
+### 7.6 QA regressions and rejected cases
+
+Retain the existing CP-18 geometry/paint, Table 1 paired pixel, tutorial/overtime, rim and forbidden-read coverage. Use fresh-context QA to author the deferred items and an independent reviewer who does not repair the review target. Use separate cases for each approved alternative if both remain supported.
+
+| Item | Accepted regression | Rejected comparison |
+|---|---|---|
+| **3 — CP-04a / CP-08 layout and grouping** | Same panel rects and y 75–85 ice. Fitted two-portion body gives two 23.5 px segments. A test recipe with 8 body portions makes guess/shaker capacity 8 with 5.875 px bands. Repeated portions still share one legend row. Test eight compact rows and the visible notice for a beyond-fit fixture. | A hardcoded 6 survives the data change, repeated portions get duplicate rows, a beyond-fit cup silently clips, or paint spills into another region. |
+| **4 — CP-11 and CP-12 name** | Measure all 8 Pilot and 3 Standard names in the actual bold renderer. Validate a finished Standard drink, a Pilot built and shaken drink, a handed-back glass, and a valid recipe different from the guest target. Vary/omit orders in guess and verify that public order reads affect segmenting only in Standard/recommend. **v2.4: every expected label is the bare name (item 8).** | Remove a portion including a garnish, add wrong/extra garnish, stage unfinished preparation, or leave a legacy recipe ID on an incomplete glass. The name disappears. Reject a guess-panel order read or order-derived name or shape in any mode. |
+| **5 — CP-20 shaker, overflow and rim** | Eight body portions plus five rim portions. Count six body fills, coral `+2`, and the selected V3 option's rim marks/remainder. Check painted fills and edges against the profile and cap. Verify the Standard leaf and five-portions glass example independently. | Draw through taper, paint a mark over cap, count garnish as body, place a chip at the old v2 position or show one shared count for both overflows. |
+| **6 — CP-19 pigment and finish** | Test all 190 ΔE pair distances and 20 well distances against the actual core values. Use painted samples for the core of adjacent layers and the legend chips. Check ice facets only in the bottom band and a non-ingredient finished glass surface in empty space. | Restore either old failed pair, tint the painted cores enough to lose separation, paint an unearned garnish/cube, or give an empty slot a pigment or icon. |
+| **7 — CP-04b rectangle geometry (v2.4)** | For an order glass with no exact fact (iced, empty), the view profile is the rectangle. Painted outline ink on every row y 28–85 lies in x 10–52 (panel-local). Its left and right edges sit at the same x on every row, within 0.5 px antialiasing. Fill, divider, glint and ice pixels lie in x 11–51. Nothing from the vessel is painted at y 86–88. Body y 28–75 and ice y 75–85 are unchanged, so a fitted two-portion body still gives two 23.5 px segments. Run in Standard, Pilot recommend and Pilot guess. Repeat the geometry for a spare and a filled courtesy glass, with no ice band and the fill in y 28–75 (R2-A). | Any row where an edge moves inward (taper), any stem or foot pixel at y 86–88, fill outside x 11–51, outline ink at x ≤ 9 or x ≥ 53, or the v2.3 rocks extents (7–55 at y 28, 12–50 at y 85) on a glass without an exact fact. An ice band on a courtesy glass. |
+| **8 — CP-11b bare name (v2.4)** | For every glass whose exact fact names a recipe, the view label equals `MENU[id].name` byte for byte. Test all 8 Pilot and 3 Standard names. The painted size is 10 px when max(advance, ink) at 10 px is ≤ 86 px, otherwise 9 px when it fits at 9 px, otherwise an ellipsis at 9 px. Report each name's measured width at 10 and 9 px. "Whiskey Highball" is the known case: 86.47 px ink at 10 px per the Tech note, so it drops to 9 px. A handed-back exact glass shows the same bare name. | Any footer that starts with "=" or contains "= " (for example "= Negroni" or "=Negroni"). The v2.3 path that measures "= Name" before the bare name. A name drawn at 10 px whose ink crosses x 5–91. An ellipsis on a name that fits at 9 px. A footer on a glass without an exact fact. |
+| **9 — CP-21 vessel by state (v2.4)** | Run each case in the CP-21 table, in its accepted and rejected forms. Distinguishing case: in Pilot guess, an iced glass with gin only (one portion short of a Gin & Tonic) draws the rectangle with no footer. Adding tonic changes the footer to "Gin & Tonic" and the vessel to the balloon. Order invariance: two engine states that differ only in the order's drink give the same profile and label in every mode. In guess mode they also give the same capacity. The shaker keeps its profile and cap (R3-A). | A glass without an exact fact drawn as balloon, coupe, martini, highball or rocks. An exact glass that stays the rectangle. A profile or label that changes when only the guest's order changes. A courtesy glass drawn as highball. A shaker drawn as the rectangle. |
+
+**Existing assertions that v2.4 changes** (in `godot/tests/held_cup_ui.gd`, working tree, December 16, 2026; read only, for whoever updates them):
+- The expected labels become bare names: "= Gin & Tonic" (lines 126, 171, 384), "= Daiquiri" (355, 381) and "= Negroni" (367, 374).
+- `profile=="rocks"` for an incomplete Negroni (362) becomes the rectangle.
+- `profile=="coupe"` (356) and `profile=="balloon"` (384) are exact glasses and **stay valid** under R1-B.
+- The courtesy glass's expected profile, if any test asserts it, changes from highball to the rectangle (R2-A).
+- `godot/README.md` line 105 still describes the "= Drink" footer.
+
+After implementation regenerate Standard and Pilot capture fixtures. Capture a Standard glass and a partially finished Standard glass. Capture a Pilot glass, shaker, overflow and handed-back glass. Shaker overflow and handed-back states require Pilot guess under the existing rules; use actual engine-legal staging. Show both player positions in at least one shot and retain the Table 1 paired frames. Run `pwsh -File tools/test-godot.ps1`, reporting exact exit status, suite counts and skipped checks. Captures are evidence for the creator's visual decision. They do not establish physical-device, human or live-model acceptance.
+
+**v2.4 captures:**
+- Regenerate `cup-profiles-sheet.png`, adding an incomplete glass (the rectangle) and a courtesy glass beside the confirmed shapes. The creator can then see the rectangle-to-shape change.
+- Add an incomplete handed-back glass.
+
+### 7.7 Approval and handoff
+
+**[C-MENU-DECISION], December 16, 2026:** the creator approved V2-A, V3-A, exact full-recipe naming from a display-only engine fact, and confirmed-recipe vessel shapes. The creator retained v2 segmenting and CP-12 read permissions, and required catalog-derived capacity, segment height and distinct-ingredient legend size. Live ingredient ratios are outside this revision.
+
+Tech implements the approved scope. QA authors the deferred tests, and a separate fresh-context QA reviewer inspects the implementation and tests without editing them. Validate that repeated display reads leave gameplay state, delivery results, ledger, and existing customer/Agent inputs unchanged.
+
+**[C-1216-CUPd], December 16, 2026:** in the development chat, the creator decided two things:
+1. Glass types are not told apart "until it is done", and one rectangle the same width at the top and the bottom represents the glass.
+2. A glass that perfectly matches a recipe shows the name directly, with no "=" prefix.
+
+**[C-1216-CUPe], December 16, 2026:** the creator confirmed the reading of item 1: "The reading is right; show me when Design is done" (translated from Chinese). That reading is a rectangle until the exact fact names the recipe, then the v2.3 confirmed shapes, with the shapes left open. This selects **R1-B**. The creator then answered "Follow the recommendations for both" (translated from Chinese) to the R2 and R3 question, selecting **R2-A** (rectangle courtesy glass, no ice band) and **R3-A** (shaker unchanged). Design's draft had recommended R1-A, but the creator's reading came first and governs. **v2.4 (CP-04b, CP-11b, CP-21 in section 7.8) is approved with R1-B, R2-A and R3-A.** The approval covers the spec. It is not acceptance of an implementation.
+
+Next steps: Tech implements v2.4. QA authors or updates the 7.6 items 7–9 and the affected assertions. A separate fresh-context reviewer inspects them without editing. The creator judges the regenerated captures ("show me when Design is done" asks to see Design's result; the visual acceptance of the build is a separate creator decision).
+
+### 7.8 Rectangle and bare-name revision (v2.4)
+
+Sources: [C-1216-CUPd] and [C-1216-CUPe] for every rule in this section. [PROFILE-SHEET] and [CODE] provide the facts. No playtest has observed this panel. Approved with R1-B, R2-A and R3-A.
+
+**Knowledge boundary (unchanged).** The hidden target drink stays engine-owned. The panel still reads only three things: the held item, the mode catalog and, in Standard and recommend only, the public order drink for segment count (CP-12). The vessel and the name depend only on the item's kind and the engine's exact fact (`held_cup_exact_recipe`). They never depend on the order. The shape changes at the same moment the name appears, so it reveals nothing the footer does not.
+
+**Customer-model request size: unchanged.** This revision adds no request field, profile text, history entry or instruction to anything sent to the customer model. The input bound in `godot/scripts/customer_provider.gd` (UTF-8 bytes of all messages plus 128, at most 2,400) and the configuration limits are unaffected, so no request needs sizing here.
+
+#### CP-04b The rectangle vessel [C-1216-CUPd item 1, C-1216-CUPe]
+
+The rectangle is used for every order glass without the exact fact and for the courtesy glass (R2-A). All coordinates are panel-local. Outer extents follow CP-04a's convention, with the 1 px perimeter on the extents.
+
+| Part | Placement | Treatment |
+|---|---|---|
+| Outline | Closed rectangle with outer x 10–52 and y 28–85 (42 × 57 px) for an order glass. A courtesy glass uses y 28–75, because it has no ice band. The left and right edges are straight and vertical: every row has the same x extents. Square corners, with no rounding beyond antialiasing. | 1 px glass edge `#668789` (`CUP_GLASS_EDGE`), or coral `#ae433d` for a handed-back glass. Same depth treatment as CP-04a. |
+| Interior | x 11–51 (at least 1 px inside the outline), y 29 to 1 px above the bottom edge. | Fills, dividers, meniscus, glints and ice stay in the interior. |
+| Body | y 28–75 (47 px), unchanged. | Segments per CP-07, CP-08 and CP-19. Every band spans the full interior width. A filled courtesy glass fills the body with plain water `#428cbe` (CP-06). |
+| Ice band | y 75–85 (10 px), unchanged, for order glasses only. | Ice colour across the full interior width, with a 1 px glass-edge line at y 75. Three faceted cubes, evenly spaced across the interior (x 11.5–50.5 gives cubes 7 px wide, as `cup_ice_facets()` computes now). An empty, outlined band at `prepStep 2`. |
+| Lip | The mouth is the outline's top edge at y 28, with a cream `#fffbed` glint 1 px below it (y 29, x 12–50). | There is no rounded or flared mouth and no muted blue lower lip. |
+| Side reflections | Two broken vertical glints at x 12 (warm) and x 50 (cool), in the existing 8 px runs between y 33 and the bottom edge. | The same colours and alpha as CP-04a's reflections. They are only vertical because the sides are vertical. |
+| Base | A warm `#e6b275` line 1.5 px above the bottom edge (y 83.5 for an order glass), x 12–50, as now. | No stem and no foot. The vessel paints nothing at y 86–88, where the well shows. |
+
+Why these values:
+- **y bands kept.** Body y 28–75 and ice y 75–85 keep the segment heights (23.5 px for a fitted two-portion body, 5.875 px for an eight-portion fixture). They also keep the legend row targets, the rim marks resting on the y 28 mouth and the footer at y 89. The existing 7.6 item 3 numbers therefore stay valid.
+- **x 10–52, not the full x 6–56.** The well `Rect2(4,18,54,70)` has 12 px corners. At y 85 its bottom corner arcs (centres (16,76) and (46,76)) put the well's inner edges at x ≈ 8.06 and ≈ 53.94. A rectangle reaching x 6 or 56 at y 85 would cross the well corner. At x 10–52 the bottom corners clear the arc by about 1.9 px on each side. At y 28 the well edges are at x ≈ 4.2 and ≈ 57.8, so the top is clear too. The right edge is 62 − 10 = 52, matching the mirror about x 31 that `vessel_edges()` uses. The legend lane starts at x 59, 7 px clear.
+- **Alternative extents rejected.** x 9–53 (44 px) leaves under 1 px between the bottom corners and the well arc, so antialiasing could touch the well edge.
+- **Paint bounds.** Everything lies inside the well and the panel rect, so CP-18 holds unchanged.
+
+An implementation hint, not a rule: a `rect` entry with left x 10 at every CP-04a depth gives these extents through the existing `vessel_edges()` and `vessel_band()`.
+
+**Accepted:** an iced empty order glass in Pilot guess has outline ink only in x 10–52, the same left and right x on rows y 28, 50 and 85, three cubes in y 75–85, and no vessel pixel at y 86–88. **Refused:** the v2.3 rocks taper (12–50 at y 85) on that glass; a 2 px foot under it; a gin band whose fill reaches x 10.
+
+#### CP-11b Bare drink name in the footer [C-1216-CUPd item 2]
+
+- **When:** unchanged from 7.5a. The engine's exact fact names a recipe: complete exact counts of the full recipe with no extras, the mode's preparation complete, any recipe in the mode's Menu, whatever the guest ordered.
+- **Text:** exactly `MENU[id].name`. No prefix ("=", "= ", "→"), no suffix, no quotes, no ✓ and no colour by correctness.
+- **Fit**, in the 86 px lane x 5–91 of the footer `Rect2(3,89,90,12)`, using Harbor bold. Width means max(advance width, painted ink width), as Tech's `cup_text_width()` now measures it:
+  1. if the width at 10 px is ≤ 86, draw at 10 px;
+  2. otherwise, if the width at 9 px is ≤ 86, draw at 9 px;
+  3. otherwise, draw at 9 px, truncated to the longest leading part plus "…" whose width is ≤ 86.
+- Centred on x 48, with the baseline at y 98, as now.
+- The same rule applies to a handed-back glass.
+- There is no footer without the exact fact: no footer on the shaker, the courtesy glass, an empty or dirty glass, or an incomplete glass.
+
+**Accepted:** an exact Negroni → "Negroni" at 10 px. An exact Whiskey Highball → "Whiskey Highball" at 9 px, because Tech measured 86.47 px of ink at 10 px. A handed-back exact Daiquiri → "Daiquiri". **Refused:** "= Negroni"; "=Negroni"; a fit that tries "= Whiskey Highball" first; "Whiskey High…" when the full name fits at 9 px; any footer on the same Negroni contents without the orange.
+
+#### CP-21 Which vessel each held item uses [C-1216-CUPd item 1, C-1216-CUPe, CP-02, CP-08, CP-13]
+
+"Confirmed vessel" means the CP-04a profile for the exact recipe (R1-B), taken from the CP-04a table: balloon, coupe, martini, highball or rocks.
+
+| Case | Vessel | Segments and footer | Accepted example | Rejected example |
+|---|---|---|---|---|
+| Empty glass, `prepStep 2` | Rectangle; empty, outlined ice band | Standard and recommend: fit to the public order (dividers per CP-19). Guess: grow, no dividers. No footer. | Standard, Gin & Tonic order, fresh glass → rectangle, empty ice band, two empty fit segments. | Rocks tumbler; filled cubes in an empty ice band. |
+| Empty iced glass, `prepStep ≥ 3`, no body portions | Rectangle; filled ice band with three cubes | As above. No footer. | Guess, target Mojito, iced empty glass → rectangle, grow capacity C, no dividers, no footer. | A Mojito highball, or 6 fitted slots taken from the target. |
+| Partial glass, Standard (measured at step 3, bench or garnish not done) | Rectangle | Fit to the public order: full after the one measuring press. No footer until step 6 and the leaf. | Gin & Tonic order at step 5 → rectangle, 2 of 2 full, no leaf, no footer. At step 6 with the leaf → "Gin & Tonic", with the balloon. | Balloon or name at step 5 because the order or `item.recipe` says gin. |
+| Partial glass, Pilot recommend | Rectangle | Fit to the public order (v2 unchanged). No footer. | Gin & Tonic order, iced glass with gin only → rectangle, 2 segments with 1 filled, no footer. | Balloon because the public order is Gin & Tonic. The public order may set capacity, never shape. |
+| Partial or non-recipe glass, Pilot guess | Rectangle | Grow until `item.recipe` is set, then fit (H7-C). No footer without the exact fact. | Gin only → rectangle, 1 of C filled. A Negroni base without the orange → rectangle, 3 fitted segments (legacy `item.recipe`), no footer. | Rocks for the orange-less Negroni; any shape that changes when only the target changes. |
+| Overflow glass (body portions > capacity) | Rectangle, unless the exact fact names a recipe | All segments full, coral `+N` (CP-20). | Guess, 8 body portions → rectangle, 6 full, coral "+2". | Overflow hidden or drawn outside x 11–51. |
+| Exact glass | Confirmed vessel | v2 segmenting; bare-name footer (CP-11b). | Guess, gin and tonic → "Gin & Tonic" in the balloon. Exact Negroni → "Negroni" in the rocks tumbler. | "= Gin & Tonic"; the exact glass left as the rectangle; a shape or name that changes when only the order changes. |
+| Incomplete handed-back glass | Rectangle with a coral outline | Contents kept. Flag " back" (UI-03). No footer. | Guess, gin-only glass handed back → coral rectangle, 1 of C filled, "P1 back", no footer. | A grey outline; rocks; a name; a suggested guest. |
+| Complete handed-back glass | Confirmed vessel with a coral outline | Contents kept; bare-name footer. | Exact Daiquiri handed back → coral coupe, "Daiquiri" (the mock's handed-back Negroni in a coral rocks glass is the same case). | "= Daiquiri"; the rectangle; name dropped because the glass was refused. |
+| Courtesy glass, spare or filled water | **R2-A (decided):** rectangle, no ice band | No segments, no footer. A filled glass fills the body with plain water `#428cbe`. | "Water" header, rectangle x 10–52, y 28–75, filled in plain water, no ice band. "Spare glass" → the same rectangle, empty. | Highball; an ice band or a footer on a courtesy glass. |
+| Shaker | **R3-A (decided):** shaker profile and V3-A cap, unchanged | Grow; no footer. | "Shaker 3/8" → tapered steel body, cap at `Rect2(9,18,20,10)`. | The shaker drawn as the rectangle; a footer on the shaker. |
+
+#### Choices (decided [C-1216-CUPe], December 16, 2026)
+
+| # | Choice | Decided | Not selected, kept for the record |
 |---|---|---|---|
-| V1 | Panel style | **A. No shadow** (CP-18). Simplest; the panel reads as a flat card at 96 px. | **B. Inset shadow**: draw the box as `Rect2(4,108,96,101)` with its 2 px shadow ending at y 211, inside the rect. **Cost:** 2 px less height, which squeezes the footer (baseline y 99 would sit 1 px above the box edge), and a slightly different look from the POS and the Diary anyway. |
-| V2 | Segment colours | **A. A panel-only palette** (CP-19 table). It fixes the pale cluster at the source, and each ingredient gets its own hue. | **B. Keep the art colours and override only the pale group** (gin, vodka, tonic, soda, sugar, sugar cube, plain water, ice). **Cost:** less work, but the art's oranges and browns stay close together (rum `#b06a2c`, whiskey `#c8802a`, triple sec `#f0a040`, syrup `#e0a43a`), so an Old Fashioned next to a rum mix may again rely on icons. |
-| V3 | Garnish put into the shaker | **A. Narrowed cap with rim marks beside it** (CP-20) | **B. Count the garnish as a shaker body segment.** **Cost:** it jumps to the rim on pouring. |
-
-The rects are not offered as a choice: v2.1 keeps H1-A unchanged.
-
-### 7.6 Tests to add for v2.1 (Tech)
-Each test needs a distinguishing regression.
-
-1. **Inside the rect, including shadow (CP-18):**
-   - for each panel, the bounding box of every primitive, plus any StyleBox expansion (`shadow_size`, `shadow_offset`, `expand_margin_*`), lies inside `Rect2(4,108,96,103)` or `Rect2(860,108,96,103)`;
-   - the panel StyleBox has `shadow_size == 0`.
-   - Distinguishing: restoring the 2 px shadow fails the test.
-2. **Pixel check at the Table 1 card (CP-18):**
-   - in a fresh `cap-cup-table1-card.png`, row y 213 at x 70–100 equals row y 213 at x 200–230;
-   - rows y 211–212 for x 2–102, and columns x 2–3 for y 106–213, equal the same pixels in a capture of the same frame with P1 empty-handed.
-3. **v2.1 geometry (CP-04a):**
-   - body `Rect2(5,23,50,56)`, ice `Rect2(5,79,50,10)`, legend icons 12×12 at x 62;
-   - six one-portion groups in grow mode → icon tops 77, 65, 53, 41, 29, 17 and no overlaps;
-   - a 2-segment fit → two 28 px segments.
-4. **Label width (CP-04a, CP-11):** all 8 Pilot and 3 Standard names; the drawn footer is ≤ 88 px and inside x 4–92; "= Whiskey Highball" is shown with "= " only if its measured width is ≤ 88.
-5. **8-portion shaker (CP-04a, CP-20):** 6 full slots, the "+2" chip at `Rect2(37,24,17,10)`, every segment, divider and hatch pixel inside the taper quad, and nothing over the cap.
-6. **Palette (CP-19):**
-   - every pair of the 19 segment colours plus ice has ΔE ≥ 18;
-   - each has ΔE ≥ 15 against `#583747`;
-   - the drawn Gin & Tonic bands have different colours;
-   - ice has its cube pattern; empty space uses the hatch;
-   - the divider is cream when next to espresso or coffee liqueur.
-   - Any failing pair is reported to Design, not retuned.
-7. **CP-09 / CP-20 coverage (QA gaps):**
-   - the Standard `garnish` leaf is on the rim and is not the grey bottle;
-   - 5 rim portions → 3 marks and "+2";
-   - the overflow chip position;
-   - shaker garnish per V3.
-8. **Tutorial and overtime (CP-14, QA gap):** no panel during the Pilot tutorial phase; a panel during `overtime` while a cup is held.
-9. **CP-12 scan strengthening (QA gap; rule unchanged):** the guess-branch source scan also rejects `get("drink"`, `["drink"]`, `get("recipe"`, `["recipe"]`, `get("ingredients"`, `["ingredients"]` and `get("targetDrink"` on order dictionaries. Item fields such as `item.recipe` remain allowed, so the scan must target order variables.
-10. **Regenerated captures** at the v2.1 layout (the same seven names as section 4, item 16), for the student to look at.
-11. Full `pwsh -File tools/test-godot.ps1`, with exact counts and the three WEEK lines unchanged. All v2 tests still pass, with layout constants updated to CP-04a.
-
-### 7.7 Not changed by v2.1
-- The panel rects, the visibility rules, the cup definition, the segment counts per mode, the "= Drink" label rule and the hint lines.
-- **The guess-mode knowledge boundary, CP-12, is untouched.** The palette and layout read no new engine field.
-- `game.gd`, `agent.gd` and `godot/data/` stay unchanged.
+| R1 | What "until it is done" means in item 1 | **B. Until the drink is made:** the rectangle until the exact fact, then the CP-04a confirmed shapes. The creator confirmed this reading ("The reading is right", translated from Chinese). It keeps a second "made" cue, because the shape changes when the name appears. Known cost: the three look-alike shapes with hidden stems stay on exact glasses ([PROFILE-SHEET]). Their redesign is open (section 6). | A. Until the glass art is done: the rectangle in every state. Design's draft recommended it without knowing the creator had already confirmed B. Not selected. |
+| R2 | Courtesy water glass | **A. Rectangle, no ice band.** Cost accepted: a spare glass and a fresh order glass differ only by the header ("Spare glass") and the order glass's ice band. | B. Keep the highball. Not selected. |
+| R3 | Shaker | **A. Unchanged** (shaker profile and V3-A cap). Cost accepted: one non-rectangular vessel remains, marked by its cap and header. | B. Rectangle with the V3-A cap. Not selected. |

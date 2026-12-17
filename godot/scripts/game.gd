@@ -15,7 +15,7 @@ var build_identity=BuildIdentity.get_identity()
 var PRICES={"gin":2,"whiskey":2,"tonic":1,"soda":1,"garnish":1}
 var ingredient_names: Dictionary={}
 var garnish_ingredients: Array=[]
-var MENU={"gin":{"name":"Gin & Tonic","price":15,"recipe":{"gin":1,"tonic":1,"garnish":1}},"whiskey":{"name":"Whiskey Highball","price":15,"recipe":{"whiskey":1,"soda":1,"garnish":1}},"water":{"name":"Sparkling Water","price":5,"recipe":{"soda":1}}}
+var MENU: Dictionary={}
 var map = Geometry.new()
 var profiles: Dictionary = {}
 var relationships: Dictionary = {}
@@ -91,14 +91,15 @@ func _init(days: int=7,dialogue_pilot: bool=true,seed_number: int=1):
 	total_days=clampi(days,1,7); pilot=dialogue_pilot; seed_value=seed_number; random_state=seed_number
 	session_id="godot-%d-%d" % [Time.get_unix_time_from_system(),Time.get_ticks_usec()]
 	started_at=Time.get_datetime_string_from_system(true)
+	var catalog=JSON.parse_string(FileAccess.get_file_as_string("res://data/drinks/menu.json"))
+	MENU=catalog.drinks if pilot else catalog.standardDrinks
+	for entry in MENU.values():
+		if not pilot: entry.price=int(entry.price)
+		for ingredient in entry.recipe: entry.recipe[ingredient]=int(entry.recipe[ingredient])
 	if pilot:
-		var catalog=JSON.parse_string(FileAccess.get_file_as_string("res://data/drinks/menu.json"))
-		MENU=catalog.drinks
 		PRICES=catalog.ingredientPrices
 		ingredient_names=catalog.ingredientNames
 		garnish_ingredients=catalog.garnishIngredients
-		for drink in MENU:
-			for key in MENU[drink].recipe: MENU[drink].recipe[key]=int(MENU[drink].recipe[key])
 		menu=unlocked_drinks()
 		phase="tutorial"
 	else: menu=["gin","water"]
@@ -544,7 +545,8 @@ func public_diary() -> Array:
 		var encounters=[]
 		# T20 LD-13: a guess encounter shows only what was served, never the hidden target.
 		for e in r.encounters: encounters.append({"id":e.id,"day":e.day,"drink":e.get("servedDrink","") if e.has("targetDrink") else e.drink,"outcome":e.outcome,"feedback":e.get("feedback","")})
-		rows.append({"name":profiles[id].displayName if r.familiarity>=2 else "Customer #%02d" % r.firstNumber,"familiarity":r.familiarity,"clue":profiles[id].interaction.publicClue,"encounters":encounters})
+		# The diary names every guest by name (student decision, December 16, 2026); "portrait" keeps the first-visit look.
+		rows.append({"name":profiles[id].displayName,"portrait":int(r.firstNumber) if r.familiarity<2 else 0,"familiarity":r.familiarity,"clue":profiles[id].interaction.publicClue,"encounters":encounters})
 	return rows
 
 func miss(p: Dictionary,reason: String):
@@ -1182,6 +1184,8 @@ func resolve_shaker(p: Dictionary,s: Dictionary,intent: Dictionary,here: String,
 	changed_orders[o.id]=true
 	for k in s.consumed: glass.consumed[k]=glass.consumed.get(k,0)+s.consumed[k]
 	glass.recipe=o.drink
+	# CP-11 v2.3 display evidence. Recommendation delivery keeps using its existing prep state.
+	glass.heldCupShakePoured=true
 	reset_shaker()
 	set_step(o,glass,6); o.stepChangedAt=seconds
 	interaction(p,"poured",o,glass)
@@ -1332,6 +1336,30 @@ func guess_talk(p: Dictionary,o: Dictionary,intent: Dictionary,area: Dictionary)
 		guess_turn_event(o,p,"ask"); interaction(p,"asked",o); return
 	o.dialogue.stage="confirmed"; o.confirmedAt=seconds; o.prepStep=1; o.stepChangedAt=seconds
 	guess_turn_event(o,p,"accept"); interaction(p,"received",o)
+
+func held_cup_exact_recipe(c: Dictionary) -> String:
+	# CP-11 v2.3. Read the prepared glass and full mode catalog, including finish portions.
+	# Delivery's identify() permits some garnish errors, so its result is not a display fact.
+	# Spec 7.5a / CP-11b: the mode's preparation must be complete. Standard and Pilot recommend
+	# finish at prepStep 7 (Standard steps 4-6 are bench presses; recommend's set_step skips an
+	# empty finishing stage to 7), so a Standard glass at step 6 is not named (QA T22 Finding 1).
+	if c.is_empty() or c.get("kind","")!="" or c.get("dirty",false): return ""
+	var min_step=3 if guessing() else 7
+	if int(c.get("prepStep",0))<min_step: return ""
+	var consumed: Dictionary=c.get("consumed",{})
+	if consumed.is_empty(): return ""
+	var shake_poured=bool(c.get("shaken",false)) if guessing() else bool(c.get("heldCupShakePoured",false))
+	for id in MENU:
+		var recipe: Dictionary=MENU[id].recipe
+		if pilot and (MENU[id].get("mixing","")=="shake")!=shake_poured: continue
+		if consumed.size()!=recipe.size(): continue
+		var exact=true
+		for ingredient in recipe:
+			if consumed.get(ingredient,0)!=recipe[ingredient]:
+				exact=false
+				break
+		if exact: return id
+	return ""
 
 func identify(c: Dictionary) -> Dictionary:
 	# A glass is drink X when its base portions and method match X exactly; extra or
@@ -1851,8 +1879,8 @@ func guess_summary_row(o: Dictionary) -> Dictionary:
 		elif result=="close": reason="close, not exact"
 		elif float(o.get("tipGarnishFactor",1.0))<=0.0: reason="garnish mistakes"
 		else: reason="waited too long"
-	var r=relationships.get(o.customerId,{})
-	var guest="#%02d" % o.customerNumber+(" "+profiles[o.customerId].displayName if int(r.get("familiarity",0))>=2 else "")
+	# Settlement names every guest by name only (student decision, December 16, 2026; revises LD-14 "#NN").
+	var guest=String(profiles[o.customerId].displayName)
 	var served_name=MENU[served].name if served!="" else "—"
 	var rejections=int(o.rejections)
 	var patience_percent=roundi(float(o.get("tipPatienceFraction",0.0))*100)

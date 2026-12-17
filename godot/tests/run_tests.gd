@@ -539,6 +539,9 @@ func test_conversation():
 	check(mem.id==o.id+"-outcome" and mem.text.contains("On day 1"),"memory cites a verified same-customer outcome")
 	var diary=JSON.stringify(g.public_diary())
 	check(not diary.contains("trust") and not diary.contains("drinkAffinity"),"public diary excludes hidden preference and trust")
+	# Student decision, December 16, 2026: the diary names guests, never "Customer #NN".
+	var named=g.public_diary()
+	check(not named.is_empty() and named.all(func(row): return row.name==g.profiles[g.relationships.keys().filter(func(k): return g.relationships[k].discovered)[named.find(row)]].displayName) and not diary.contains("Customer #"),"diary rows show each guest's name, with no number")
 
 func test_provider():
 	var g=stocked(true)

@@ -2,6 +2,7 @@ extends SceneTree
 const Main=preload("res://scenes/main.tscn")
 const Game=preload("res://scripts/game.gd")
 const HeldCupUI=preload("res://tests/held_cup_ui.gd")
+const RoomArt=preload("res://scripts/room_art.gd")
 var app
 var failures=0
 var checks=0
@@ -47,14 +48,24 @@ func check_visible_patience(label: String):
 			continue
 		var item=matches[0]
 		var expected=app.game.patience(order)
-		complete=complete and is_equal_approx(item.fraction,expected.fraction) and is_equal_approx(item.remaining,expected.seconds) and item.label!=""
+		complete=complete and is_equal_approx(item.fraction,expected.fraction) and is_equal_approx(item.remaining,expected.seconds) and item.label!="" and not item.label.contains("#")
 		visible=visible and Rect2(0,44,960,450).encloses(item.rect)
-		for card in app.floating_dialogues(): visible=visible and not item.rect.intersects(card.rect)
+		# A talking guest's marker sits in its own card's header (drawn after the card); never under another card.
+		for card in app.floating_dialogues():
+			if card.order.id==order.id: visible=visible and item.inCard and card.rect.encloses(item.rect)
+			else: visible=visible and not item.rect.intersects(card.rect)
+		if not item.inCard:
+			var head=app.world(app.guest_point(order))+Vector2(158,0)
+			if item.aboveCard>0:
+				# Covered by another player's card: rests just above that card's top edge.
+				var cover=app.floating_dialogues().filter(func(c): return c.player==item.aboveCard)
+				visible=visible and cover.size()==1 and is_equal_approx(item.rect.end.y,cover[0].rect.position.y-2)
+			else: visible=visible and item.rect.end.y<=head.y-35 and absf(item.rect.get_center().x-head.x)<1
 		for b in app.buttons: visible=visible and not item.rect.intersects(b.rect)
 		for other in feedback:
 			if other.orderId!=item.orderId: visible=visible and not item.rect.intersects(other.rect)
-	check(complete,"%s: each waiting guest exposes authoritative patience and an identifying label" % label)
-	check(visible,"%s: all patience indicators stay visible outside floating cards and controls" % label)
+	check(complete,"%s: each waiting guest exposes authoritative patience, with no guest number" % label)
+	check(visible,"%s: each patience bar sits above its own guest's head (or in that guest's card header) and stays clear of other cards and controls" % label)
 
 func check_typography():
 	var body_font=app.font.base_font if app.font is FontVariation else app.font
@@ -410,14 +421,13 @@ func check_table_layout():
 	var tables=g.seats.filter(func(t):return t.kind=="table")
 	check(tables.all(func(t):return t.state=="Occupied") and g.queue.size()==3 and g.queue.all(func(o):return g.seconds>=o.seatedAt),"L-11 capture staging seats a guest at each of the three tables")
 	var markers=app.guest_feedback()
-	var bar_bottom=0.0
-	for m in markers: bar_bottom=maxf(bar_bottom,m.rect.end.y)
 	var clear=markers.size()==3
 	for t in tables:
-		var at=app.world(map.by_id(t.id).customer)
-		# "#NN" tag top is 32 px above the guest; the sprite top is 23 px above (main.gd draw_service, BarArt.person).
-		clear=clear and at.y-32>=112 and at.y-32>bar_bottom
-	check(clear and bar_bottom==106,"L-11 every table guest's tag starts at screen y>=112, below the order bar (y 80-106)")
+		var at=app.world(map.by_id(t.id).customer)+Vector2(158,0)
+		var own=markers.filter(func(m): return m.orderId==t.orderId)
+		# The patience pill replaces the old "#NN" tag above the head, below the status header and agent line.
+		clear=clear and own.size()==1 and own[0].rect.position.y>=80 and own[0].rect.end.y<=at.y-35
+	check(clear,"L-11 rev. every table guest's patience bar sits above its head, below the header (screen y>=80)")
 	var prep_top=app.screen_rect(map.PREP_TOP)
 	var inside=true
 	var tags_clear=true
@@ -434,6 +444,45 @@ func check_table_layout():
 		check(Rect2(app.world(chair.position),chair.size*0.5).has_point(guest),"L-12 the drawn guest stands on the drawn left chair / table %d" % (i+1))
 	await redraw()
 	check(app.game==g and tables.all(func(t):return t.state=="Occupied"),"occupied-tables screen draws without changing seats")
+
+func check_reach_tags():
+	# Student decision, December 16, 2026: fixture names (Bar 1, Glasses, Ice, slot numbers...) show only in reach.
+	app.reset_game(); app.pilot=true; app.start_game(); tick()
+	finish_tutorial()
+	var g=app.game
+	var map=g.map
+	for p in g.players: p.position=Vector2(560,420)
+	check(app.reach_tags(0).is_empty() and app.reach_tags(1).is_empty(),"reach tags refused: no fixture name shows while both players stand out of reach")
+	g.players[0].position=map.by_id("glass").point
+	var tags=app.reach_tags(0).map(func(t): return t.label)
+	check(tags==["Glasses"],"reach tags: P1 at the glasses sees only 'Glasses' (got %s)" % [tags])
+	var bar=map.by_id("seat-1")
+	g.players[1].position=bar.point
+	var p2=app.reach_tags(1).map(func(t): return t.id)
+	check(p2.has("seat-1") and app.reach_tags(1).all(func(t): return not t.label.contains("#")),"reach tags: P2 at Bar 1 sees the seat's name")
+	var room_tags=0
+	for fixture in map.colliders:
+		if fixture.id in ["glass","ice","sink","tap","pos"] or fixture.id.begins_with("seat-") or fixture.id.begins_with("slot-"): room_tags+=1
+	check(room_tags>0 and not app.reach_tags(0).any(func(t): return t.id=="ice" or t.id.begins_with("seat-")),"reach tags: a fixture out of P1's reach shows no name")
+
+func check_standard_display_bottles():
+	# Standard keeps no cabinet (L-10) but its furniture shows the twelve back-bar bottles as decoration.
+	app.reset_game(); app.pilot=false; app.start_game(); tick()
+	var map=app.game.map
+	var shown=RoomArt.display_bottles(map)
+	var cabinet=app.screen_rect(map.CABINET_RECT)
+	var inside=true
+	for cell in shown: inside=inside and cabinet.encloses(app.screen_rect(cell.rect)) and app.screen_rect(cell.rect).encloses(app.screen_rect(cell.icon))
+	check(shown.size()==12 and shown.map(func(c): return c.ingredient)==Array(map.BACK_BAR) and inside,"Standard display bottles: the twelve back-bar bottles, each inside its compartment of the cabinet furniture")
+	# Refused: decoration never becomes an interaction.
+	check(map.cabinet_cells().is_empty() and map.by_id("cabinet").is_empty() and not map.cabinet_reach(Vector2(228,596)) and not map.by_id("materials").is_empty(),"Standard display bottles: no cabinet cells, cabinet station or reach; the Ingredients station stays")
+	# The decoration uses the Pilot cabinet's own cell positions.
+	app.reset_game(); app.pilot=true; app.start_game(); tick()
+	var pilot_cells=app.game.map.cabinet_cells()
+	var same=pilot_cells.size()==shown.size()
+	for i in range(mini(pilot_cells.size(),shown.size())):
+		same=same and pilot_cells[i].ingredient==shown[i].ingredient and pilot_cells[i].rect==shown[i].rect and pilot_cells[i].icon==shown[i].icon
+	check(same,"Standard display bottles sit where the Pilot cabinet draws the same bottles")
 
 func check_cabinet_draw():
 	# T21 v5 L-17/L-20: per-cell selection box, name tags above the cabinet, no pop-out, real icons.
@@ -673,6 +722,8 @@ func run():
 	await check_pos_keyboard_approach()
 	await check_table_layout()
 	await check_cabinet_draw()
+	await check_standard_display_bottles()
+	await check_reach_tags()
 	# T22 held-cup panels (design/HELD-CUP-PANEL-SPEC.md v2).
 	await HeldCupUI.new().run(self)
 	app.reset_game()

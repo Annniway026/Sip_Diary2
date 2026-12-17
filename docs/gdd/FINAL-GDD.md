@@ -223,8 +223,8 @@ A deterministic policy (`godot/scripts/agent.gd`) can play either seat. It uses 
 ## 15. Feedback and interface
 
 - **Planning:** recipe cards, shared menu and purchase draft, cash, two confirmations.
-- **Service:** guest bar with patience; seat dialogue cards with clue chips and lines; "…" while a reply is pending; tickets; held-cup panels; cabinet selection box and name tag; recipe book; notices for reactions; Diary.
-- **Settlement and week result:** scrollable per-guest list with wanted/served/result/asks/tip reason, then costs and total profit.
+- **Service:** a patience pill above each waiting guest; fixture names only within a player's reach; no guest numbers on screen ([SERVICE-LABELS-SPEC.md](../../design/SERVICE-LABELS-SPEC.md), student decision, December 16, 2026); seat dialogue cards with clue chips and lines; "…" while a reply is pending; tickets; held-cup panels; cabinet selection box and name tag; recipe book; notices for reactions; Diary.
+- **Settlement and week result:** scrollable per-guest list, guests named by name only, with wanted/served/result/asks/tip reason, then costs and total profit.
 - Hand-drawn art, native fonts and audio. English only. A further full UI revision is in progress in the working tree (**open**, not described here).
 
 ## 16. Edge cases (engine rules)
@@ -261,7 +261,8 @@ Values live in `game.gd` and `godot/data/rules/ordering.json`: 3 asks, 10 s per 
 | [Good Pizza, Great Pizza](https://www.goodpizzagreatpizza.com/) | Guests describe, the player interprets and makes it, the reaction comes at delivery. Design reference only; no code or media. |
 | [Overcooked! 2](https://www.team17.com/games/overcooked-2) | Cooperative task division toward a shared score. Design reference only. |
 | IBA cocktail recipes | Drink specifications in `menu.json` (`sourceMetadata`) |
-| Art, music, effects and fonts | Credits and outstanding provenance checks: [godot/assets/audio/CREDITS.md](../../godot/assets/audio/CREDITS.md), font licenses in `godot/assets/` |
+| Soft-vinyl UI textures (9 files, December 16 UI integration) | Generated with OpenAI's GPT-6.3 Astra on December 15 (creator's statement, December 16); prompt and terms summary in [godot/assets/ART-CREDITS.md](../../godot/assets/ART-CREDITS.md). Made with ChatGPT's image feature from an outside reference: a start screen by 竹子 (Zhuzi), seen in a public post (<https://xhslink.com/o/9HNc0zBI9x>); the title screen follows its composition, so 竹子 and the post must be credited. |
+| Earlier art, music, effects and fonts | Credits and outstanding provenance checks: [godot/assets/audio/CREDITS.md](../../godot/assets/audio/CREDITS.md), font licenses in `godot/assets/` |
 
 ## 21. Open questions
 

@@ -671,7 +671,11 @@ func test_summary_rows():
 	var r=row_for(eg,eo)
 	var pct=roundi(eo.tipPatienceFraction*100)
 	check.call(r.wanted=="Margarita" and r.servedText=="Margarita" and r.result=="exact" and r.resultText=="Exact" and r.asks==0 and r.tip==eo.tip and eo.tip>0 and r.tipText=="$%d (patience %d%%)" % [eo.tip,pct] and r.tipReason=="","T20 LD-14 exact row: wanted, served, result, asks and tip with patience")
-	check.call(r.guest==("#%02d" % eo.customerNumber),"T20 LD-14 an unfamiliar guest is shown by number only")
+	# Revised December 16, 2026 (student): settlement names every guest by name only, never "#NN".
+	check.call(r.guest==eg.profiles[eo.customerId].displayName and not r.guest.contains("#"),"LD-14 rev. a first-visit guest is shown by name only")
+	eg.relationships[eo.customerId].familiarity=3
+	var familiar=eg.guess_summary_row(eo)
+	check.call(familiar.guest==eg.profiles[eo.customerId].displayName,"LD-14 rev. a familiar guest is shown by the same name, with no number")
 	check.call(eg.receipts.back().guests.size()==eg.orders.filter(func(o): return o.day==eg.day).size(),"T20 LD-14 one row per guest admitted that day")
 	var c=setup(3,"margarita",2,false); var cg=c[0]; var co=c[1]
 	use(cg,1,co.seatId); co.clues=[]; cg.reveal_clue(co,{"type":"flavor","value":"sour","id":"flavor:sour"})
