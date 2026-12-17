@@ -4,7 +4,7 @@
 
 In PT-01 on November 30, one external player took time to act on waiting guests, received coaching on the keys and mostly watched the local Agent teammate serve on Days 4–7. PT-01 F1 identifies control recall as a problem worth retesting. The later build consolidated interaction around E / Enter / gamepad A, with a dedicated ask/add action and shake action. The first guest encounter is the proposed retest. [PT-01 observations and findings](INITIAL-PLAYTEST-LOG.md) · [Current controls](../godot/README.md#controls)
 
-- **Build and date** December 17, 2026; build to be confirmed by the student (see the release session below). Same session as the release playtest.
+- **Build and date** December 17, 2026, on the UI-update build (`f08266f`, `gold`; same game files as `a2d7410`), `godot-0.5.0`. Same session as the release playtest.
 - **Task** Ask the player to greet a guest, decide whether to ask for a clue, and take and serve an order. Start with the instructions a player would ordinarily receive.
 - **Observation** Both players spent Days 1–3 learning the controls and only just finished three orders a day within the time limit.
 - **Finding and verification** Control recall (PT-01 F1) still slowed the first three days, and the players became familiar with them later in the week. Unlike PT-01, both seats were played by external players rather than one player with the local Agent teammate, so the comparison is not like for like.
@@ -16,8 +16,8 @@ In PT-01 on November 30, one external player took time to act on waiting guests,
 | Session field | Record |
 | --- | --- |
 | Date/time and relation to Alpha/recording | December 17, 2026 (time not recorded). The combined Alpha/Beta check build `f08266f` was designated the same day; the Gold recording has not been made yet. |
-| Participant and consent | **haal** and **A** (anonymous IDs), both outside the course. Prior familiarity and consent are not yet recorded. |
-| Build and setup | Build to be confirmed by the student. Full seven-day week, two local human players. Device, controller modes, seed and customer mode not recorded. |
+| Participant and consent | **haal** and **A** (anonymous IDs), both outside the course. Both agreed to take part and to be recorded. Prior familiarity is not recorded. |
+| Build and setup | `f08266f` (`gold`; game files identical to `a2d7410`), `godot-0.5.0`, export schema 22. Full seven-day week, two local human players. Device, controller modes, seed and customer mode not recorded. |
 | Task and coaching | The players played all seven days. One coaching moment: the student told them that a wrong drink can be poured out. |
 | Evidence | The student's observation notes, summarized below. No footage or export reference recorded. |
 
@@ -25,9 +25,9 @@ Record the player’s actions and the immediate result before interpreting the c
 
 | Finding | Observed behavior and consequence | Build and reproduction steps | Interpretation and owner | Change and verification |
 | --- | --- | --- | --- | --- |
-| R1 · Days 1–3 | The players were still learning the controls and only just completed three orders a day in time. They barely worked together. **Could continue; slow service.** | Build to confirm; Days 1–3 from a new week | The game does not yet give two players a reason to split work early on. Owner: Design | Pending; no change made |
-| R2 · Days 4–7 | Once the controls were familiar, the players still did not know the recipes and often opened the recipe book to check them, which took a long time. **Could continue; slow service.** | Build to confirm; any order on Days 4–7 | Recipes must be looked up rather than learned in play. Owner: Design | Pending; no change made |
-| R3 · During service | After making a wrong drink, the players did not know they could pour it out until the student told them. **Could continue only after coaching.** | Build to confirm; make a drink that does not match the order | Discarding a drink is not signposted. Owner: Design | Pending; no change made |
-| R4 · While mixing | The players could not see which ingredients they had already added to the glass, so they did not know how far along a drink was. **Could continue; brief confusion.** | Build to confirm; add ingredients to a glass and look for its contents | The glass contents were not shown to the player. Owner: Tech | **Fixed**, reported by the student; fix commit and retest to confirm |
+| R1 · Days 1–3 | The players were still learning the controls and only just completed three orders a day in time. They barely worked together. **Could continue; slow service.** | `f08266f`; Days 1–3 from a new week | The game does not yet give two players a reason to split work early on. Owner: Design | Pending; no change made |
+| R2 · Days 4–7 | Once the controls were familiar, the players still did not know the recipes and often opened the recipe book to check them, which took a long time. **Could continue; slow service.** | `f08266f`; any order on Days 4–7 | Recipes must be looked up rather than learned in play. Owner: Design | Pending; no change made |
+| R3 · During service | After making a wrong drink, the players did not know they could pour it out until the student told them. **Could continue only after coaching.** | `f08266f`; make a drink that does not match the order | Discarding a drink is not signposted. Owner: Design | Pending; no change made |
+| R4 · While mixing | The players could not see which ingredients they had already added to the glass, so they did not know how far along a drink was. **Could continue; brief confusion.** | `f08266f`; add ingredients to a glass and look for its contents | The glass contents were not shown to the player. Owner: Tech | **Reported fixed by the student.** No game code has been committed since `f08266f`, so the fix commit is not identified yet; retest to be recorded |
 
-**One fix for the recording.** R4: players could not see what they had added to a glass. The student reports it is fixed. Fix commit, retest build, verifier and method are still to be recorded.
+**One fix for the recording.** R4: players could not see what they had added to a glass. The student reports it is fixed. Because the session used `f08266f` and no later game commit exists, the fix commit, retest build, verifier and method are still to be recorded.
