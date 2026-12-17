@@ -1,6 +1,25 @@
 # SipDiary 2 — Production Tracker and Proposed Scope Lock
 
-> **Updated December 8, 2026.** Revised assignment supplied by the creator: Alpha Dec 10, Beta Dec 12, Gate 4 review Dec 14, post Dec 14 at 11:59 p.m., three replies Dec 17 at 12:00 p.m. (America/New_York). These replace the former working dates. No gate approval inferred.
+> **Updated December 17, 2026** (release update below; the December 8 text is kept as history). **December 8:** Revised assignment supplied by the creator: Alpha Dec 10, Beta Dec 12, Gate 4 review Dec 14, post Dec 14 at 11:59 p.m., three replies Dec 17 at 12:00 p.m. (America/New_York). These replace the former working dates. No gate approval inferred.
+
+## December 17 release update
+
+The Gate 4 post deadline (December 14, 11:59 p.m.) has passed. The last push to course `main` before it was `72c05a1` (December 4). Everything below was pushed on December 17 or is still local; how late work is treated is the instructor's decision and is not recorded.
+
+| Item | Status on December 17 | Evidence |
+| --- | --- | --- |
+| T20–T22, rule 6a | Implemented and committed in `39f004d` (December 16) | [Final GDD changes](../gdd/FINAL-GDD.md#changes-since-g2g3--december-1617-2026) |
+| UI update (service labels, soft-vinyl UI, held-cup v2.3–v2.4) | Committed in `a2d7410`; presentation only | Same table; v2.3 and the v2.4 fixes not independently re-reviewed |
+| Gold candidate | `f08266f`, annotated tag `gold`, pushed to both repositories; build string kept at `godot-0.5.0` / schema 22 by the student | [Release identity](../gdd/FINAL-GDD.md#release-identity-the-student-fills-this-in-when-tagging) |
+| Candidate CI | Final, Native Godot checks and Deterministic tests passed on `f08266f` | Run links in the release identity table |
+| T13/T14 Alpha and Beta | Not held on December 10/12. The student designated `f08266f` the combined Alpha/Beta check build on December 17; content locked there | Release identity table |
+| T15 Gold package | Windows release package exported from a clean clone at `gold`; headless and windowed launches exit 0. A full played week on the package is not yet verified | [Windows release](../../godot/README.md#windows-release-from-a-clean-checkout) |
+| Browser build | Live at [annniway026.github.io/Sip_Diary2](https://annniway026.github.io/Sip_Diary2/) (scripted guests). Full browser keyboard session not yet verified | [Web build](../../godot/README.md#web-build) |
+| Release playtest | December 17, two external players (haal, A) on `f08266f`, consented to play and be recorded; R1–R3 open; R4 fixed by T22 and retested | [Update Playtest Log](../../evidence/UPDATE-PLAYTEST-LOG.md) |
+| Accepted defects | AD-01 drink proportions not modeled; AD-02 restocking does not work well (student, December 17) | [Final GDD §19](../gdd/FINAL-GDD.md#19-accepted-defects) |
+| T12 gate decisions | No decision posted in the "Gate decisions" issue as of December 17 | Course issue #1 |
+
+**Remaining for the G4 post (owner: student unless noted).** Live model evaluation on `f08266f` with a forced timeout (F01); the Gold recording; student acceptance of the Final GDD and Configuration; decisions on R1–R3; pushing the local documentation commits; the G4 post, the three replies (due December 17, noon) and contacting the instructor about the late post.
 
 ## December 8 progress and release work
 

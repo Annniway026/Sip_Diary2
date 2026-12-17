@@ -216,6 +216,10 @@ godot --main-pack godot/build/SipDiary2.pck
 
 An optimized release executable requires matching Godot export templates, then `--export-release "Windows Desktop"`. The local development build can also pair the official portable Godot executable renamed `SipDiary2.exe` with the adjacent `SipDiary2.pck`; this is a runnable native development package, not a template-built optimized Gold release. Builds and engine binaries are ignored by Git.
 
+### Windows release from a clean checkout
+
+Checked December 17, 2026: a fresh clone at `gold` (`f08266f`, no local changes) exported with `--export-release "Windows Desktop"` and the official Godot 4.5.2 `windows_release_x86_64.exe` template (set as `custom_template/release`, or install the templates). Output: `SipDiary2.exe` (SHA-256 `9a31dd7d…dfb6`) with `SipDiary2.pck` (`3ddac92e…c0`). Both a headless run (600 frames) and a windowed run (300 frames, OpenGL 3.3 Compatibility on Intel graphics) exited 0 with no script or engine errors. Keep the two files in the same folder. Not checked: a full played week on the packaged build, other machines.
+
 ### Web build
 
 The browser build is live at <https://annniway026.github.io/Sip_Diary2/>, served by GitHub Pages from the `gh-pages` branch of the personal repository. It was exported from the `gold` tag (`f08266f`) on December 17, 2026.

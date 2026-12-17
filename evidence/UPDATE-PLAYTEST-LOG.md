@@ -37,4 +37,14 @@ Record the player’s actions and the immediate result before interpreting the c
 | R2 · Days 4–7 | Once the controls were familiar, the players still did not know the recipes and often opened the recipe book to check them, which took a long time. **Could continue; slow service.** | `f08266f`; any order on Days 4–7 | Recipes must be looked up rather than learned in play. Owner: Design | Pending; no change made |
 | R3 · During service | After making a wrong drink, the players did not know they could pour it out until the student told them. **Could continue only after coaching.** | `f08266f`; make a drink that does not match the order | Discarding a drink is not signposted. Owner: Design | Pending; no change made |
 
+**Proposed handling of R1–R3 (draft by the development agent, December 17; the student decides).** Content is locked at `f08266f`, and any code change now needs a corrective release with its own tag, tests and approval in the gate issue. So the draft proposes no fix before the post:
+
+| Finding | Proposed decision | Reason | Possible later change |
+| --- | --- | --- | --- |
+| R1 players barely coordinated on Days 1–3 | Defer; disclose | Players could still serve, and the same pattern is tracked as risk R04. Fixing it is a design change, not a bug fix | Give early days a task that needs both players, for example one stays at the bar while the other mixes |
+| R2 recipes looked up in the book | Accept for this release; disclose | Service continued; the book is the intended reference, and it is open while the clock runs | Show the target recipe's steps in the held-cup panel or a short recipe card at the cabinet |
+| R3 did not know a wrong drink can be poured out | Defer; disclose | Players recovered once told; no rule is broken | A short hint on the held-cup panel when the glass matches no recipe, naming the key that empties it |
+
+**Student decision:** [accept / defer / fix for each of R1–R3, with date]
+
 **One fix for the recording.** R4: in the earlier informal session, players could not see what they had added to a glass. Fix: T22 held-cup panels (`39f004d`), included in `f08266f`. Retest: the December 17 release session on `f08266f`, observed by the student: the players could clearly see the ingredients they had added in the held-cup panel.

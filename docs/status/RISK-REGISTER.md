@@ -1,6 +1,18 @@
 # SipDiary 2 — Updated Risk Register
 
-Updated December 8, 2026 (release gaps added; historical risk evidence retained), America/New_York. Owner: creator / Producer. Impact/likelihood Low/Medium/High are documentation-audit judgments, not instructor decisions. [Current evidence status](SUBMISSION-STATUS.md).
+Updated December 17, 2026 (release update added; December 8 and earlier evidence retained), America/New_York. Owner: creator / Producer. Impact/likelihood Low/Medium/High are documentation-audit judgments, not instructor decisions. [Current evidence status](SUBMISSION-STATUS.md).
+
+## December 17 release update
+
+| Risk | Current exposure | Owner / next check |
+| --- | --- | --- |
+| R14 late submission (new) | The G4 post deadline passed on December 14; the last pre-deadline push to course `main` is `72c05a1` (December 4). The Gold candidate, docs and deployment date from December 16–17. No gate decision is posted. Impact H / likelihood H. | Student / ask the instructor how the late post is graded; reply in the gate issue |
+| R05 release playtest | **Reduced.** December 17 session with two external players on `f08266f`, consent recorded, findings R1–R4, R4 fixed and retested. Open: R1–R3 have no decision; prior familiarity not recorded. | Student / decide R1–R3 (fix later, accept or defer) |
+| R04 unequal player work | **Still observed.** R1: on Days 1–3 the two players barely coordinated. | Design / post-release; disclose in the recording |
+| R07/R08 candidate identity | **Reduced.** `gold` → `f08266f` on both repositories; candidate CI passed. Open: docs after the tag are local and unpushed. | Student / push docs; keep the tag fixed |
+| R12 browser/release readiness | **Reduced.** Browser build live (scripted guests only); Windows release package exported from a clean clone and launches. Open: a full played week on either package. | Student / play one week in the browser and on the package |
+| R13 release disclosures | **Reduced.** Final GDD and Configuration updated to `f08266f`; accepted defects AD-01, AD-02. Open: student acceptance of both documents, live evaluation on the candidate, forced-fallback recording. | Student / before recording |
+| R10 asset release evidence | Unchanged. The soft-vinyl textures were generated from an outside reference whose author must be credited (Final GDD §20). | Student / keep the credit visible in the post and recording |
 
 ## December 8 release update
 

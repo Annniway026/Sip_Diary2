@@ -1,6 +1,6 @@
 # SipDiary 2 — Final Game Design Document
 
-**Status: Final draft for Gate 4, December 16, 2026 (America/New_York).** It describes the release implementation on `main` at `ff05cbc` (feature commit `39f004d`). The student, as Creative Director, still has to accept this text, and the instructor approves Gold. Each part is labeled **implemented** (in code), **verified** (by a named check or record) or **open**. The G2/G3 Update GDD is kept unchanged as the accepted baseline: [INITIAL-GDD.md](INITIAL-GDD.md).
+**Status: Final draft for Gate 4, updated December 17, 2026 (America/New_York).** It describes the proposed Gold build `f08266f` (tag `gold`): the gameplay of feature commit `39f004d` plus the December 16 UI update committed as `a2d7410`. The student, as Creative Director, still has to accept this text, and the instructor approves Gold. Each part is labeled **implemented** (in code), **verified** (by a named check or record) or **open**. The G2/G3 Update GDD is kept unchanged as the accepted baseline: [INITIAL-GDD.md](INITIAL-GDD.md).
 
 ## Release identity (the student fills this in when tagging)
 
@@ -15,7 +15,7 @@
 | Last recorded offline checks | December 17, `tools/test-godot.ps1` on the working tree committed as `a2d7410` (same game files as `f08266f`): native 879/0, UI 328/0 (synthetic input), pressure 21/0; WEEK cash 140/161/177. Physical devices, live model calls and human playtests are not covered. Earlier: at `39f004d`, native 877/0, UI 243/0, pressure 21/0 ([handoff](../../agent-team/handoffs/2026-12-16-tech-to-qa-cup-shadow.md)). |
 | Configuration | [FINAL-CONFIGURATION.md](FINAL-CONFIGURATION.md) and the course manifest [agent-config.json](../../agent-config.json) |
 
-## Changes since G2/G3 — December 16, 2026
+## Changes since G2/G3 — December 16–17, 2026
 
 The G2/G3 recording used `godot-0.3.0`, schema 21, source `d0cf4f7`, with the **recommend-and-persuade** ordering flow. Since then:
 
@@ -29,6 +29,9 @@ The G2/G3 recording used `godot-0.3.0`, schema 21, source `d0cf4f7`, with the **
 | **T21** ingredients on tables; liquor cabinet as a 6×2 grid; every ingredient available from Day 1 | Dec 15 | [INGREDIENT-LAYOUT-SPEC.md](../../design/INGREDIENT-LAYOUT-SPEC.md) v6 | implemented; QA re-reviewed |
 | **Rule 6a**: a glass one guest handed back can be served to another guest | Dec 16 | DRINK-DISCOVERY-SPEC §6a, RB-01–RB-06 | implemented; QA reviewed |
 | **T22** held-cup panels showing what is in the glass a player holds | Dec 16 | [HELD-CUP-PANEL-SPEC.md](../../design/HELD-CUP-PANEL-SPEC.md) v2 plus the v2.1 shadow fix | implemented; the student accepted the shadow fix without a QA re-review |
+| **Service labels:** fixture names only within reach, no guest numbers on screen, guests named by name on the settlement list and in the Diary, patience bar above each guest | Dec 16 | [SERVICE-LABELS-SPEC.md](../../design/SERVICE-LABELS-SPEC.md) v1, UI-01 onward | implemented in `a2d7410`; not QA reviewed |
+| **Soft-vinyl UI integration:** harbor title menu with a looping bartender animation, lounge service room, resin panels and buttons, ingredient textures, character animation and facial expressions, shake/empty sound cues, 60 FPS cap | Dec 16 | [resin UI handoff](../../agent-team/handoffs/2026-12-16-tech-to-qa-resin-ui.md) | implemented in `a2d7410`; presentation only (game, provider, agent and input sources unchanged by the integration); independent review found three issues, all fixed and confirmed |
+| **T22 v2.3–v2.4** held-cup panel in the menu style: drink named only once its full recipe and preparation are complete, rectangle vessel, bare-name footer | Dec 16 | [HELD-CUP-PANEL-SPEC.md](../../design/HELD-CUP-PANEL-SPEC.md) §7–7.8 | implemented in `a2d7410`; v2.3 not independently reviewed; QA's v2.4 blocking finding (Standard Sparkling Water named one bench step early) fixed but not re-reviewed |
 
 Removed from the Pilot default: the F/G persuasion choices and the model's accept/hesitate/decline decision. The recommendation flow is still available with `--ordering=recommend` and is not the release mode.
 
@@ -227,7 +230,9 @@ A deterministic policy (`godot/scripts/agent.gd`) can play either seat. It uses 
 - **Planning:** recipe cards, shared menu and purchase draft, cash, two confirmations.
 - **Service:** a patience pill above each waiting guest; fixture names only within a player's reach; no guest numbers on screen ([SERVICE-LABELS-SPEC.md](../../design/SERVICE-LABELS-SPEC.md), student decision, December 16, 2026); seat dialogue cards with clue chips and lines; "…" while a reply is pending; tickets; held-cup panels; cabinet selection box and name tag; recipe book; notices for reactions; Diary.
 - **Settlement and week result:** scrollable per-guest list, guests named by name only, with wanted/served/result/asks/tip reason, then costs and total profit.
-- Hand-drawn art, native fonts and audio. English only. A further full UI revision is in progress in the working tree (**open**, not described here).
+- **Title and idle:** the harbor title menu (player modes, evening count, settings, "Open the doors") on a 960×540 stage, with a five-second looping animation of the two bartenders throwing and catching a shaker (a still frame with reduced motion).
+- **Look:** soft-vinyl ("resin") panels, buttons and ingredient art; bartenders animate while walking, shaking, pouring and emptying, and guests' faces react. These are presentation only: no rule, deadline, price or model input depends on them.
+- Hand-drawn and generated art (credits in [§20](#20-references-and-attribution)), native fonts and audio. English only.
 
 ## 16. Edge cases (engine rules)
 

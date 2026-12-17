@@ -1,6 +1,6 @@
 # SipDiary 2 — Final Configuration Document
 
-**Status: Final draft for Gate 4, December 16, 2026 (America/New_York).** It records the in-game agents and the production agent team for the release implementation on `main` at `ff05cbc` (feature commit `39f004d`). The student still has to accept it, and the instructor approves Gold. The proposed Gold commit is `f08266f`, tagged `gold` on December 17; see the release identity table in [FINAL-GDD.md](FINAL-GDD.md#release-identity-the-student-fills-this-in-when-tagging). The G2/G3 Update version is kept as the baseline: [INITIAL-CONFIGURATION.md](INITIAL-CONFIGURATION.md).
+**Status: Final draft for Gate 4, updated December 17, 2026 (America/New_York).** It records the in-game agents and the production agent team for the proposed Gold build `f08266f`. The agents and model boundary are those of feature commit `39f004d`; the December 16 UI update (`a2d7410`) changes presentation only. The student still has to accept it, and the instructor approves Gold. The proposed Gold commit is `f08266f`, tagged `gold` on December 17; see the release identity table in [FINAL-GDD.md](FINAL-GDD.md#release-identity-the-student-fills-this-in-when-tagging). The G2/G3 Update version is kept as the baseline: [INITIAL-CONFIGURATION.md](INITIAL-CONFIGURATION.md).
 
 The course's common manifest is [agent-config.json](../../agent-config.json) (schema `course-1`, every field of the course template). This document explains it.
 
@@ -170,7 +170,7 @@ The same edits also update the roles' document paths to the Final docs, so the c
 4. Optional Agent guests: set the environment variables in §2.4 (see [godot/README.md](../../godot/README.md#optional-agent-guests)). Each run may cost money.
 5. Package: `godot --headless --path godot --export-pack "Windows Desktop" build/SipDiary2.pck` (an optimized executable needs export templates).
 
-A clean-checkout run by someone else, and browser deployment, are **open**.
+Browser build: deployed December 17 at <https://annniway026.github.io/Sip_Diary2/> (scripted guests). A Windows release export from a clean clone at `gold` launches without errors (development agent, December 17). A clean-checkout run by someone else is **open**.
 
 ## 7. Open configuration items
 
