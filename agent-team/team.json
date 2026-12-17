@@ -346,6 +346,30 @@
    "to": "qa"
   },
   {
+   "column": "release",
+   "file": "handoffs/2026-12-16-design-to-qa-cup-menu.md",
+   "from": "design",
+   "kind": "",
+   "routed": true,
+   "to": "qa"
+  },
+  {
+   "column": "release",
+   "file": "handoffs/2026-12-16-design-to-tech-cup-menu.md",
+   "from": "design",
+   "kind": "",
+   "routed": true,
+   "to": "tech"
+  },
+  {
+   "column": "release",
+   "file": "handoffs/2026-12-16-design-to-tech-cup-rect.md",
+   "from": "design",
+   "kind": "",
+   "routed": true,
+   "to": "tech"
+  },
+  {
    "column": "production",
    "file": "handoffs/2026-12-16-design-to-tech-cup-v21.md",
    "from": "design",
@@ -368,6 +392,14 @@
    "kind": "",
    "routed": true,
    "to": "tech"
+  },
+  {
+   "column": "release",
+   "file": "handoffs/2026-12-16-qa-cup-rect-review.md",
+   "from": "qa",
+   "kind": "",
+   "routed": false,
+   "to": "student"
   },
   {
    "column": "production",
@@ -394,11 +426,43 @@
    "to": "tech"
   },
   {
+   "column": "release",
+   "file": "handoffs/2026-12-16-tech-to-qa-cup-menu.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "release",
+   "file": "handoffs/2026-12-16-tech-to-qa-cup-rect-fixes.md",
+   "from": "tech",
+   "kind": "",
+   "routed": true,
+   "to": "qa"
+  },
+  {
+   "column": "release",
+   "file": "handoffs/2026-12-16-tech-to-qa-cup-rect.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
    "column": "production",
    "file": "handoffs/2026-12-16-tech-to-qa-cup-shadow.md",
    "from": "tech",
    "kind": "",
    "routed": true,
+   "to": "qa"
+  },
+  {
+   "column": "release",
+   "file": "handoffs/2026-12-16-tech-to-qa-cup-ui.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
    "to": "qa"
   },
   {
@@ -415,6 +479,14 @@
    "from": "tech",
    "kind": "",
    "routed": true,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-16-tech-to-qa-resin-ui.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
    "to": "qa"
   }
  ],
