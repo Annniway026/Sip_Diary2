@@ -6,11 +6,12 @@
 
 | Item | Value |
 | --- | --- |
-| Gold candidate commit | **open**: not chosen yet. The working tree holds uncommitted UI work (harbor menu, lounge, city idle, room art, service HUD and more); this GDD does not describe it. |
-| `gold` tag | **open**: not created or pushed. |
-| Build string in code | `godot-0.5.0`, export schema 22 (`godot/scripts/game.gd`, line 10). T20–T22 did not bump it. Tech recommends a new build string before tagging; the student decides. |
+| Gold candidate commit | [`f08266f`](https://github.com/columbia-university-ai-games/final-annniway026/commit/f08266f31ff233ac51183cce220e8b857be58820), chosen by the student on December 17, 2026. It is the UI update [`a2d7410`](https://github.com/columbia-university-ai-games/final-annniway026/commit/a2d7410017e617a5e21d89cbdd747dc2f254e2bd) (harbor menu, lounge, city idle, room art, service HUD, held-cup art) plus regenerated agent-team files. Pushed to course `main` and the personal mirror on December 17, after the December 14 post deadline. This GDD does not yet describe the UI update. |
+| `gold` tag | [`gold`](https://github.com/columbia-university-ai-games/final-annniway026/releases/tag/gold), annotated, pointing to `f08266f`; pushed to the course repository and the personal mirror on December 17. Nominates the candidate only; the instructor approves Gold. |
+| Build string in code | `godot-0.5.0`, export schema 22 (`godot/scripts/game.gd`, line 10). Kept unchanged by the student's decision on December 17. |
 | Engine | Godot 4.5.2 Standard, GDScript, Windows desktop |
-| Last recorded offline checks | At `39f004d`: native 877/0, UI 243/0, pressure 21/0; WEEK cash 140/161/177 ([commit message](https://github.com/columbia-university-ai-games/final-annniway026/commit/39f004de6911d2894a4360e4cffb7b1b97a6c495), [handoff](../../agent-team/handoffs/2026-12-16-tech-to-qa-cup-shadow.md)). Not re-run on the Gold candidate. |
+| Candidate CI | On `f08266f`, all passed: [Final](https://github.com/columbia-university-ai-games/final-annniway026/actions/runs/49982296489), [Native Godot checks](https://github.com/columbia-university-ai-games/final-annniway026/actions/runs/49982296460), [Deterministic tests](https://github.com/columbia-university-ai-games/final-annniway026/actions/runs/49982296521). On `a2d7410`, Final failed only its generated-files check; `f08266f` fixes it. |
+| Last recorded offline checks | December 17, `tools/test-godot.ps1` on the working tree committed as `a2d7410` (same game files as `f08266f`): native 879/0, UI 328/0 (synthetic input), pressure 21/0; WEEK cash 140/161/177. Physical devices, live model calls and human playtests are not covered. Earlier: at `39f004d`, native 877/0, UI 243/0, pressure 21/0 ([handoff](../../agent-team/handoffs/2026-12-16-tech-to-qa-cup-shadow.md)). |
 | Configuration | [FINAL-CONFIGURATION.md](FINAL-CONFIGURATION.md) and the course manifest [agent-config.json](../../agent-config.json) |
 
 ## Changes since G2/G3 — December 16, 2026

@@ -1,6 +1,6 @@
 # SipDiary 2 — Final Configuration Document
 
-**Status: Final draft for Gate 4, December 16, 2026 (America/New_York).** It records the in-game agents and the production agent team for the release implementation on `main` at `ff05cbc` (feature commit `39f004d`). The student still has to accept it, and the instructor approves Gold. The Gold commit and tag are **open**; see the release identity table in [FINAL-GDD.md](FINAL-GDD.md#release-identity-the-student-fills-this-in-when-tagging). The G2/G3 Update version is kept as the baseline: [INITIAL-CONFIGURATION.md](INITIAL-CONFIGURATION.md).
+**Status: Final draft for Gate 4, December 16, 2026 (America/New_York).** It records the in-game agents and the production agent team for the release implementation on `main` at `ff05cbc` (feature commit `39f004d`). The student still has to accept it, and the instructor approves Gold. The proposed Gold commit is `f08266f`, tagged `gold` on December 17; see the release identity table in [FINAL-GDD.md](FINAL-GDD.md#release-identity-the-student-fills-this-in-when-tagging). The G2/G3 Update version is kept as the baseline: [INITIAL-CONFIGURATION.md](INITIAL-CONFIGURATION.md).
 
 The course's common manifest is [agent-config.json](../../agent-config.json) (schema `course-1`, every field of the course template). This document explains it.
 
@@ -121,7 +121,7 @@ The extension artifact is the native **function-calling-style interface** in `go
 | Native domain, UI (synthetic input), pressure | `pwsh -File tools/test-godot.ps1` | Recorded on the working tree just before `39f004d` (Tech handoff, re-run by the coordinator): 877/0, 243/0, 21/0; WEEK cash 140/161/177, 21 payments each |
 | Guess dialogue rules with fake replies | `godot/tests/guess_dialogue.gd` (inside the suite above) | Included above; fake-provider week 39/39 accepted, delayed 2.5 s: 0 interruptions |
 | Team format | `python -m unittest discover -s tests -p "test_team_*.py"`, `python -m team validate` | Run in CI |
-| CI | [.github/workflows/final.yml](../../.github/workflows/final.yml) (team + native Godot on Ubuntu), [godot-tests.yml](../../.github/workflows/godot-tests.yml), [deterministic-tests.yml](../../.github/workflows/deterministic-tests.yml) (frozen Web reference) | Gold-candidate run **open** |
+| CI | [.github/workflows/final.yml](../../.github/workflows/final.yml) (team + native Godot on Ubuntu), [godot-tests.yml](../../.github/workflows/godot-tests.yml), [deterministic-tests.yml](../../.github/workflows/deterministic-tests.yml) (frozen Web reference) | Gold candidate `f08266f`: [Final](https://github.com/columbia-university-ai-games/final-annniway026/actions/runs/49982296489), [Native Godot checks](https://github.com/columbia-university-ai-games/final-annniway026/actions/runs/49982296460) and [Deterministic tests](https://github.com/columbia-university-ai-games/final-annniway026/actions/runs/49982296521) passed |
 | Live smoke (student only) | Dec 15, v3 prompt: 21 turns, 21 accepted, 0 fallbacks, 1,103–2,257 ms, $0.0026 estimated; no close/wrong/fallback exercised | v4.1 live smoke **open** |
 | Forced fallback | Offline tests cover timeout, caps, input cap, missing key | Live forced timeout for the recording **open** |
 | Scripted vs Agent with players | Plan in LLM-DIALOGUE-SPEC §2 | **open** |
