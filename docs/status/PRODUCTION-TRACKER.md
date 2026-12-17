@@ -14,7 +14,7 @@ The Gate 4 post deadline (December 14, 11:59 p.m.) has passed. The last push to 
 | Candidate CI | Final, Native Godot checks and Deterministic tests passed on `f08266f` | Run links in the release identity table |
 | T13/T14 Alpha and Beta | Not held on December 10/12. The student designated `f08266f` the combined Alpha/Beta check build on December 17; content locked there | Release identity table |
 | T15 Gold package | Windows release package exported from a clean clone at `gold`; headless and windowed launches exit 0. A full played week on the package is not yet verified | [Windows release](../../godot/README.md#windows-release-from-a-clean-checkout) |
-| Browser build | Live at [annniway026.github.io/Sip_Diary2](https://annniway026.github.io/Sip_Diary2/) (scripted guests). Full browser keyboard session not yet verified | [Web build](../../godot/README.md#web-build) |
+| Browser build | Live at [annniway026.github.io/Sip_Diary2](https://annniway026.github.io/Sip_Diary2/) (scripted guests; `f08266f` plus the web scaling fix `3687b1e`). Full browser keyboard session not yet verified | [Web build](../../godot/README.md#web-build) |
 | Release playtest | December 17, two external players (haal, A) on `f08266f`, consented to play and be recorded; R1–R3 open; R4 fixed by T22 and retested | [Update Playtest Log](../../evidence/UPDATE-PLAYTEST-LOG.md) |
 | Accepted defects | AD-01 drink proportions not modeled; AD-02 restocking does not work well (student, December 17) | [Final GDD §19](../gdd/FINAL-GDD.md#19-accepted-defects) |
 | T12 gate decisions | No decision posted in the "Gate decisions" issue as of December 17 | Course issue #1 |

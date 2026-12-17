@@ -98,7 +98,7 @@ The original recordings play when you add ice, complete a stir, receive payment,
 
 ## Presentation and typography
 
-The main menu, service room, recipes, and overlays share a soft-vinyl art style. The UI uses a 960 × 540 logical canvas with integer scaling, a 60 FPS cap, and vertical sync disabled. World and collision coordinates stay at 1240 × 900. Static scenery is drawn by `scripts/room_art.gd`, and `scripts/service_motion.gd` animates movement, shaking, pouring, and disposal. P1 and P2 use mint and coral markers. Dialogue, patience, cups, inventory, and receipts are drawn from the live game state.
+The main menu, service room, recipes, and overlays share a soft-vinyl art style. The UI uses a 960 × 540 logical canvas with integer scaling (fractional in the browser build), a 60 FPS cap, and vertical sync disabled. World and collision coordinates stay at 1240 × 900. Static scenery is drawn by `scripts/room_art.gd`, and `scripts/service_motion.gd` animates movement, shaking, pouring, and disposal. P1 and P2 use mint and coral markers. Dialogue, patience, cups, inventory, and receipts are drawn from the live game state.
 
 **Service labels ([SERVICE-LABELS-SPEC.md](../design/SERVICE-LABELS-SPEC.md), December 16, 2026).** Fixture names (bar seats, tables, Glasses, Ice, Sink, Water, POS, slots 1–5) appear only while a player is within reach of that fixture. Guests carry no number on the service screen. Each waiting guest's patience is a small pill above its head; it moves into the guest's own dialogue card header while that card is open, or onto the top edge of another player's card that covers the guest. Settlement rows and the Diary name guests by name only.
 
@@ -222,7 +222,7 @@ Checked December 17, 2026: a fresh clone at `gold` (`f08266f`, no local changes)
 
 ### Web build
 
-The browser build is live at <https://annniway026.github.io/Sip_Diary2/>, served by GitHub Pages from the `gh-pages` branch of the personal repository. It was exported from the `gold` tag (`f08266f`) on December 17, 2026.
+The browser build is live at <https://annniway026.github.io/Sip_Diary2/>, served by GitHub Pages from the `gh-pages` branch of the personal repository. It was first exported from the `gold` tag (`f08266f`) on December 17, 2026, and re-exported the same day from `3687b1e`, which adds only `window/stretch/scale_mode.web="fractional"` so the game fills the browser window (desktop builds keep integer scaling).
 
 - **Template.** Godot 4.5.2 official export templates, `web_nothreads_release.zip` (SHA-512 of the `.tpz` checked against the release's `SHA512-SUMS.txt`). Install them with *Editor → Manage Export Templates*, or set `custom_template/release` in the `Web` preset to the extracted zip.
 - **Single-threaded.** `variant/thread_support=false`, so the page needs no COOP/COEP headers and runs on GitHub Pages.
