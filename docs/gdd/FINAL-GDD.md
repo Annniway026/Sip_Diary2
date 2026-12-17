@@ -9,6 +9,7 @@
 | Gold candidate commit | [`f08266f`](https://github.com/columbia-university-ai-games/final-annniway026/commit/f08266f31ff233ac51183cce220e8b857be58820), chosen by the student on December 17, 2026. It is the UI update [`a2d7410`](https://github.com/columbia-university-ai-games/final-annniway026/commit/a2d7410017e617a5e21d89cbdd747dc2f254e2bd) (harbor menu, lounge, city idle, room art, service HUD, held-cup art) plus regenerated agent-team files. Pushed to course `main` and the personal mirror on December 17, after the December 14 post deadline. This GDD does not yet describe the UI update. |
 | `gold` tag | [`gold`](https://github.com/columbia-university-ai-games/final-annniway026/releases/tag/gold), annotated, pointing to `f08266f`; pushed to the course repository and the personal mirror on December 17. Nominates the candidate only; the instructor approves Gold. |
 | Build string in code | `godot-0.5.0`, export schema 22 (`godot/scripts/game.gd`, line 10). Kept unchanged by the student's decision on December 17. |
+| Alpha / Beta | Not held on December 10 and 12. On December 17 the student designated `f08266f` as the combined Alpha/Beta check build. Checks against it: candidate CI (below), local offline checks (below), a release playtest with a second external player reported by the student ([Update Playtest Log](../../evidence/UPDATE-PLAYTEST-LOG.md#release-playtest); details pending), and the accepted defects in [§19](#19-accepted-defects). Content is locked at this build. |
 | Engine | Godot 4.5.2 Standard, GDScript, Windows desktop |
 | Candidate CI | On `f08266f`, all passed: [Final](https://github.com/columbia-university-ai-games/final-annniway026/actions/runs/49982296489), [Native Godot checks](https://github.com/columbia-university-ai-games/final-annniway026/actions/runs/49982296460), [Deterministic tests](https://github.com/columbia-university-ai-games/final-annniway026/actions/runs/49982296521). On `a2d7410`, Final failed only its generated-files check; `f08266f` fixes it. |
 | Last recorded offline checks | December 17, `tools/test-godot.ps1` on the working tree committed as `a2d7410` (same game files as `f08266f`): native 879/0, UI 328/0 (synthetic input), pressure 21/0; WEEK cash 140/161/177. Physical devices, live model calls and human playtests are not covered. Earlier: at `39f004d`, native 877/0, UI 243/0, pressure 21/0 ([handoff](../../agent-team/handoffs/2026-12-16-tech-to-qa-cup-shadow.md)). |
@@ -253,7 +254,14 @@ Values live in `game.gd` and `godot/data/rules/ordering.json`: 3 asks, 10 s per 
 
 ## 19. Accepted defects
 
-**Open: the student decides.** Candidates recorded by QA and accepted "as is" so far: a P1 dialogue card may cover the cabinet selection tag; clue chips are hidden in the hint line while the player is at the cabinet; the redirect hint is hidden for about 3 s after a hand-back; a wrong redirect costs the receiving guest's tip with no warning. The release list and its rationale belong in the G4 post.
+**Accepted by the student for the Gold candidate `f08266f` on December 17, 2026.**
+
+| ID | Defect | What the player sees | Why it can ship |
+| --- | --- | --- | --- |
+| AD-01 | **Drink proportions are not modeled.** Each recipe in `godot/data/drinks/menu.json` counts ingredients in single units (for example Daiquiri: rum 1, lime 1, sugar 1; only Mojito's mint is 2), not the IBA measures recorded in each drink's `source` (60 ml rum, 20 ml lime and so on). | A drink is correct when it has the right ingredients, garnish and shaking; pouring more or less of one spirit is not a choice, and the drink's balance is never judged. | The guess-the-drink loop, exact/close/wrong outcomes, prices, tips and the ledger all work on the ingredient set, so service and accounting stay correct. Proportions would add a mixing skill, not fix a broken rule. |
+| AD-02 | **Restocking does not yet work well.** Stock can be bought only in the untimed planning screen before service opens; there is no restock during a shift (§10: no emergency purchases). | Running out of an ingredient mid-shift means that ingredient is refused (`out_of_stock`) for the rest of the day. | Shortages are refused by the engine, never invented or charged twice; cash, stock and the week result stay consistent. Under-buying is a planning consequence the GDD already names (§6). |
+
+**Also recorded by QA during review and accepted as is:** a P1 dialogue card may cover the cabinet selection tag; clue chips are hidden in the hint line while the player is at the cabinet; the redirect hint is hidden for about 3 s after a hand-back; a wrong redirect costs the receiving guest's tip with no warning.
 
 ## 20. References and attribution
 

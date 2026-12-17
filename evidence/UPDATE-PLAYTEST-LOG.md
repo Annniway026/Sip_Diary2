@@ -11,7 +11,7 @@ In PT-01 on November 30, one external player took time to act on waiting guests,
 
 ## Release playtest
 
-**Status.** PT-01 establishes one external participant. The release session below is awaiting evidence. Use a second distinct external participant across G2–G4 and record the release session after Alpha and before the Gold recording. If the same session covers the revised encounter and release playtest, link the two observations.
+**Status.** PT-01 establishes one external participant. On December 17, 2026 the student reported that the release session with a second distinct external participant has taken place, on the combined Alpha/Beta check build `f08266f` (`gold`). The fields below are not yet filled in from that session. Use a second distinct external participant across G2–G4 and record the release session after Alpha and before the Gold recording. If the same session covers the revised encounter and release playtest, link the two observations.
 
 | Session field | Record |
 | --- | --- |
