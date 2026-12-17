@@ -19,7 +19,9 @@ The Gate 4 post deadline (December 14, 11:59 p.m.) has passed. The last push to 
 | Accepted defects | AD-01 drink proportions not modeled; AD-02 restocking does not work well (student, December 17) | [Final GDD §19](../gdd/FINAL-GDD.md#19-accepted-defects) |
 | T12 gate decisions | No decision posted in the "Gate decisions" issue as of December 17 | Course issue #1 |
 
-**Remaining for the G4 post (owner: student unless noted).** Live model evaluation on `f08266f` with a forced timeout (F01); the Gold recording; student acceptance of the Final GDD and Configuration; decisions on R1–R3; pushing the local documentation commits; the G4 post, the three replies (due December 17, noon) and contacting the instructor about the late post.
+**Gold recording:** [Google Drive](https://drive.google.com/file/d/1WuKEYOU9F1RxsKf9UUcH5A5m0iXb7w5r/view), added December 17.
+
+**Remaining for the G4 post (owner: student unless noted).** Live model evaluation on `f08266f` with a forced timeout (F01); student acceptance of the Final GDD and Configuration; decisions on R1–R3; pushing the local documentation commits; the G4 post, the three replies (due December 17, noon) and contacting the instructor about the late post.
 
 ## December 8 progress and release work
 

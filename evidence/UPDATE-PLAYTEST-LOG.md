@@ -23,7 +23,7 @@ Before T22's held-cup panels were added on December 16 ([`39f004d`](https://gith
 
 | Session field | Record |
 | --- | --- |
-| Date/time and relation to Alpha/recording | December 17, 2026 (time not recorded). The combined Alpha/Beta check build `f08266f` was designated the same day; the Gold recording has not been made yet. |
+| Date/time and relation to Alpha/recording | December 17, 2026 (time not recorded). The combined Alpha/Beta check build `f08266f` was designated the same day; the [Gold recording](https://drive.google.com/file/d/1WuKEYOU9F1RxsKf9UUcH5A5m0iXb7w5r/view) was added later the same day. |
 | Participant and consent | **haal** and **A** (anonymous IDs), both outside the course. Both agreed to take part and to be recorded. Prior familiarity is not recorded. |
 | Build and setup | `f08266f` (`gold`; game files identical to `a2d7410`), `godot-0.5.0`, export schema 22. Full seven-day week, two local human players. Device, controller modes, seed and customer mode not recorded. |
 | Task and coaching | The players played all seven days. One coaching moment: the student told them that a wrong drink can be poured out. |
