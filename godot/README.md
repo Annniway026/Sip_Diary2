@@ -224,16 +224,16 @@ Checked December 17, 2026: a fresh clone at `gold` (`f08266f`, no local changes)
 
 ### Web build
 
-The browser build is live at <https://annniway026.github.io/Sip_Diary2/>, served by GitHub Pages from the `gh-pages` branch of the personal repository. It was first exported from the `gold` tag (`f08266f`) on December 17, 2026, and re-exported the same day from `3687b1e`, which adds only `window/stretch/scale_mode.web="fractional"` so the game fills the browser window (desktop builds keep integer scaling).
+The browser build is live at <https://annniway026.github.io/Sip_Diary2/>, served by GitHub Pages from the `gh-pages` branch of the personal repository. The current build was exported from a clean checkout of `356169f` on December 19, 2026 (`gh-pages` commit `0f7c361`). It is newer than `gold`: it adds the first-shift tutorial, the new cup and service art, and the December 19 UI fixes. Earlier builds stay in the branch history: `gold` (`f08266f`) and `3687b1e`, both December 17. `3687b1e` added `window/stretch/scale_mode.web="fractional"` so the game fills the browser window (desktop builds keep integer scaling).
 
 - **Template.** Godot 4.5.2 official export templates, `web_nothreads_release.zip` (SHA-512 of the `.tpz` checked against the release's `SHA512-SUMS.txt`). Install them with *Editor → Manage Export Templates*, or set `custom_template/release` in the `Web` preset to the extracted zip.
 - **Single-threaded.** `variant/thread_support=false`, so the page needs no COOP/COEP headers and runs on GitHub Pages.
-- **Guests.** The browser has no environment variables, so the customer adapter reports `missing-api-key` and every guest uses scripted replies. Session export (F5) writes to the browser's `user://` storage.
+- **Guests.** The browser has no environment variables, so the customer adapter reports `missing-api-key` and every guest uses scripted replies. The key is not built into the page because anyone could copy it from a public site; live guests in the browser would need a small server that keeps the key and limits usage. Session export (F5) writes to the browser's `user://` storage.
 
 ```text
 godot --headless --path godot --export-release "Web" build/web/index.html
 ```
 
-Publish the contents of `godot/build/web/` plus an empty `.nojekyll` file on the `gh-pages` branch. Checked online on December 17: the title screen loads with no console errors and fills a 1280×800 window. Not yet verified in the browser: a full two-player keyboard session, gamepad and audio.
+Publish the contents of `godot/build/web/` plus an empty `.nojekyll` file on the `gh-pages` branch. Checked online on December 19 in headless Microsoft Edge at 1280×800, with scripted key presses: the title screen loads, and P1 completes the tutorial and reaches Day 1, at about 60 FPS with no console errors. In some automated runs, of this build and the December 17 one, the browser failed to load Godot's audio script (`index.audio.worklet.js`), which may leave the game silent. The cause is not known; reload the page if there is no sound. Not yet verified in the browser: people playing, a full two-player session, gamepad and audible sound.
 
 Still pending: creator visual approval, actual two-human keyboard and keyboard/gamepad acceptance, physical disconnect/reconnect checks, a human seven-day playthrough, real provider acceptance, and a production-template release package. Existing Web acceptance is not relabeled as native acceptance.

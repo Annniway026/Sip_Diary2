@@ -170,7 +170,7 @@ The same edits also update the roles' document paths to the Final docs, so the c
 4. Optional Agent guests: set the environment variables in §2.4 (see [godot/README.md](../../godot/README.md#optional-agent-guests)). Each run may cost money.
 5. Package: `godot --headless --path godot --export-pack "Windows Desktop" build/SipDiary2.pck` (an optimized executable needs export templates).
 
-Browser build: deployed December 17 at <https://annniway026.github.io/Sip_Diary2/> (scripted guests). A Windows release export from a clean clone at `gold` launches without errors (development agent, December 17). A clean-checkout run by someone else is **open**.
+Browser build: deployed December 17 at <https://annniway026.github.io/Sip_Diary2/> (scripted guests); replaced December 19 by a build of `356169f`, which is newer than `gold`. A Windows release export from a clean clone at `gold` launches without errors (development agent, December 17). A clean-checkout run by someone else is **open**.
 
 ## 7. Open configuration items
 

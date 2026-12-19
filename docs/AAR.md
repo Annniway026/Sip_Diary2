@@ -158,5 +158,6 @@ The student confirmed all three and singled out the second. In the student's wor
 | Gold | Tag `gold` at `f08266f`, unchanged |
 | Gate 4 approval | No decision is posted in the [Gate decisions issue](https://github.com/columbia-university-ai-games/final-annniway026/issues/1) |
 | Corrective release | Tutorial, art and cleanup changes were committed on December 19 after a [QA review](../agent-team/handoffs/2026-12-19-qa-final-tree-review.md): not tagged, approved or tested with players |
+| Browser build | Updated December 19 from `356169f`, so it is newer than `gold` and includes the tutorial. Scripted guests only ([why](../README.md#run-the-game)) |
 | How to run the game | [README](../README.md#run-the-game) and the [native run guide](../godot/README.md) |
 | Final Playtest Log | [evidence/FINAL-PLAYTEST-LOG.md](../evidence/FINAL-PLAYTEST-LOG.md) |

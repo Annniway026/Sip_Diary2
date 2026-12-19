@@ -73,7 +73,7 @@ Two players share one screen, one stock, one ledger and one weekly result. Guest
 
 ## 4. Platform, players and controls
 
-- **Platform:** native Godot desktop (Windows tested). No online play. Browser build deployed December 17 at [annniway026.github.io/Sip_Diary2](https://annniway026.github.io/Sip_Diary2/) from `gold` (`f08266f`) plus a web-only scaling setting (`3687b1e`); guests use scripted replies there, since the browser has no API key.
+- **Platform:** native Godot desktop (Windows tested). No online play. Browser build deployed December 17 at [annniway026.github.io/Sip_Diary2](https://annniway026.github.io/Sip_Diary2/) from `gold` (`f08266f`) plus a web-only scaling setting (`3687b1e`); guests use scripted replies there, since the browser has no API key. On December 19 it was replaced by a build of `356169f`, which is newer than `gold` ([web build](../../godot/README.md#web-build)).
 - **Players:** two on one machine: two keyboard layouts, or P1 keyboard and P2 gamepad. Either seat can also be the deterministic local **Agent teammate**. Physical two-person and gamepad acceptance is **open**.
 - **Controls** (full table in [godot/README.md](../../godot/README.md#controls)):
 
