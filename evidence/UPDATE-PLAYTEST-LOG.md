@@ -19,7 +19,7 @@ Before T22's held-cup panels were added on December 16 ([`39f004d`](https://gith
 
 ## Release playtest
 
-**Status.** PT-01 establishes one external participant. The release session took place on December 17, 2026 with two external participants, **haal** and **A**, recorded by the student. They are distinct from the PT-01 participant, which brings the G2–G4 total to three external players. Use a second distinct external participant across G2–G4 and record the release session after Alpha and before the Gold recording. If the same session covers the revised encounter and release playtest, link the two observations.
+**Status.** PT-01 establishes one external participant. The release session took place on December 17, 2026 with two external participants, **haal** and **A**, recorded by the student. They are distinct from the PT-01 participant (code name Gloria), which brings the G2–G4 total to three external players. Use a second distinct external participant across G2–G4 and record the release session after Alpha and before the Gold recording. If the same session covers the revised encounter and release playtest, link the two observations.
 
 | Session field | Record |
 | --- | --- |
@@ -45,6 +45,6 @@ Record the player’s actions and the immediate result before interpreting the c
 | R2 recipes looked up in the book | Accept for this release; disclose | Service continued; the book is the intended reference, and it is open while the clock runs | Show the target recipe's steps in the held-cup panel or a short recipe card at the cabinet |
 | R3 did not know a wrong drink can be poured out | Defer; disclose | Players recovered once told; no rule is broken | A short hint on the held-cup panel when the glass matches no recipe, naming the key that empties it |
 
-**Student decision:** [accept / defer / fix for each of R1–R3, with date]
+**Student decision, December 18, 2026** (development chat, translated from Chinese): "The beginner tutorial was made because of R1–R3." Recorded as: the First shift tutorial is the response to R1–R3, for a corrective release. It is not in `gold` and has not been retested with players. The proposals above are kept as the earlier draft.
 
 **One fix for the recording.** R4: in the earlier informal session, players could not see what they had added to a glass. Fix: T22 held-cup panels (`39f004d`), included in `f08266f`. Retest: the December 17 release session on `f08266f`, observed by the student: the players could clearly see the ingredients they had added in the held-cup panel.

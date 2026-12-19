@@ -22,7 +22,7 @@ Let the participant attempt the loop before explaining a difficulty. Note any co
 
 | Field | Record |
 | --- | --- |
-| Date / anonymous participant / outside-course eligibility | November 30, 2026, 15:00–15:30 America/New_York. Participant **P-EXT-01** ("Haal"), the creator's roommate; not a student in this course |
+| Date / anonymous participant / outside-course eligibility | November 30, 2026, 15:00–15:30 America/New_York. Participant **P-EXT-01** (code name "Gloria"; changed from an earlier code name on December 18, 2026, because a different player in the December 17 session uses it), a friend of the creator; not a student in this course |
 | Teammate and prior familiarity | Local player **Agent** as P2 (Human/Agent). Creator observed and did not play. Participant had not played SipDiary 2 before this session |
 | Consent to play / record / quote, method and timestamp | Verbal consent to play, to be recorded and to be quoted, given to the creator on November 30 before the session (15:00) |
 | Build revision and configuration version/hash | Native `godot-0.3.0`, export schema 21, source commit `d0cf4f7`. **Standard** scenario, 7 days, Human (P1 keyboard) / local player Agent (P2) |
