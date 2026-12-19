@@ -488,6 +488,22 @@
    "kind": "",
    "routed": false,
    "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-17-qa-tutorial-review.md",
+   "from": "qa",
+   "kind": "",
+   "routed": true,
+   "to": "student"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-18-qa-cup-art-review.md",
+   "from": "qa",
+   "kind": "",
+   "routed": true,
+   "to": "student"
   }
  ],
  "others": [
