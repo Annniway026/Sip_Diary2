@@ -107,11 +107,6 @@ func icon(canvas,kit,key:String,area:Rect2):
 		INGREDIENT_ART.draw(canvas,key,Rect2(-9,-9,18,18))
 		canvas.draw_set_transform(Vector2.ZERO)
 
-func text_tint(colour:Color,muted:Color,warning:Color) -> Color:
-	if colour==muted: return Color("bfd8d2")
-	if colour==warning: return Color("ff9c89")
-	return colour
-
 func rounded(canvas,rect:Rect2,fill:Color,edge:Color):
 	# A compact squared lip on dialogue cards keeps the full top border clear.
 	var radius=4 if rect.size.y<160 else 22
@@ -121,3 +116,63 @@ func rounded(canvas,rect:Rect2,fill:Color,edge:Color):
 	canvas.harbor.box(canvas,rect.grow(-2),canvas.CREAM,Color("fffbed"),maxi(2,radius-2),1)
 	if rect.size.y>=160:
 		canvas.harbor.box(canvas,rect.grow(-7),Color.TRANSPARENT,edge.lightened(0.24),radius-6,1)
+
+# Small resin inlays, rasterized once per silhouette at 3x. Keys never contain game content.
+var inlays={}
+
+func inlay(canvas,origin:Vector2,key:String):
+	if not inlays.has(key):
+		var shape:String
+		if key.begins_with("frame"):
+			shape=frame_inlay(key.ends_with("2"),key.begins_with("frame-plain"))
+		elif key=="lid":
+			shape="""<defs><linearGradient id="metal"><stop stop-color="#557271"/><stop offset=".21" stop-color="#fff9e7"/><stop offset=".55" stop-color="#afc8c4"/><stop offset=".82" stop-color="#f4fffc"/><stop offset="1" stop-color="#658588"/></linearGradient></defs>
+			<path d="M10 27.6 Q10 24 15 23 V20 Q15 18.6 17 18.6 H21 Q23 18.6 23 20 V23 Q28 24 28 27.6Z" fill="url(#metal)" stroke="#577472" stroke-width=".8"/>
+			<path d="M15 22.5H23M11 26.5H27" stroke="#527878" stroke-width=".7"/>"""
+		else:
+			var parts=key.split("/")
+			shape=glass_inlay(parts[0],float(parts[1]))
+		var bitmap=Image.new()
+		var svg='<svg xmlns="http://www.w3.org/2000/svg" width="96" height="103">'+shape+'</svg>'
+		if bitmap.load_svg_from_string(svg,3.0)!=OK: return
+		inlays[key]=ImageTexture.create_from_image(bitmap)
+	var area=Rect2(origin,Vector2(96,103))
+	canvas.draw_texture_rect(inlays[key],area,false)
+	if key=="lid": canvas.cup_mark("cap",Rect2(origin+Vector2(9,18),Vector2(20,10)))
+	else: canvas.cup_mark("inlay",area)
+
+func frame_inlay(second:bool,plain:bool) -> String:
+	return """<defs>
+	<linearGradient id="base" x2="0" y2="1"><stop stop-color="#184846"/><stop offset=".15" stop-color="#184544"/><stop offset=".9" stop-color="#153a41"/><stop offset="1" stop-color="#09292c"/></linearGradient>
+	<linearGradient id="cream" x2="0" y2="1"><stop stop-color="#fffdf0"/><stop offset=".76" stop-color="#fff1ce"/><stop offset="1" stop-color="#e5b778"/></linearGradient>
+	<radialGradient id="well" cy=".66" r=".75"><stop stop-color="#fff2bd"/><stop offset=".6" stop-color="#b2d8c2"/><stop offset="1" stop-color="#558f89"/></radialGradient>
+	<linearGradient id="badge" x2="0" y2="1"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>
+	<rect x="1" y="1" width="94" height="101" rx="7" fill="url(#base)"/>
+	<rect x="3.2" y="3" width="21" height="12.8" rx="6.4" fill="url(#badge)" stroke="#ffedb6" stroke-width=".7"/>
+	<path d="M7 4.8H20" stroke="#fff" opacity=".38" stroke-linecap="round"/>
+	<rect x="3" y="17" width="90" height="71" rx="7" fill="url(#cream)" stroke="#ffe4a7" stroke-width=".7"/>
+	<rect x="5" y="19" width="52" height="67" rx="10" fill="url(#well)" stroke="#cca267" stroke-width=".8"/>
+	<path d="M7 32Q7 21 17 21H45" fill="none" stroke="#fff9d7" opacity=".55"/>
+	<ellipse cx="31" cy="82" rx="21" ry="3" fill="#2f6458" opacity=".28"/>
+	<path d="M48 21L49 23L51 24L49 25L48 27L47 25L45 24L47 23Z %s" fill="#ffda84"/>
+	<circle cx="43" cy="22" r=".8" fill="white"/>
+	<path d="M15 94H40M56 94H81" stroke="#efcb83" opacity=".66" stroke-width=".7"/>
+	<path d="M48 90L49.2 93L53 94L49.2 95L48 98L46.8 95L43 94L46.8 93Z" fill="#ffe4a0"/>""" % ((["#b0433d","#93303a"] if second else ["#0f7664","#086152"])+["M86 6L87 9L90 10L87 11L86 14L85 11L82 10L85 9Z" if plain else ""])
+
+func glass_inlay(profile:String,bottom:float) -> String:
+	var edge=vessel_edges(Vector2.ZERO,profile,29,2.1)
+	var width=edge.y-edge.x
+	var path=""
+	for point in vessel_band(Vector2.ZERO,profile,29,bottom-1,2.1 if profile=="rectangle" else 1.1):
+		path+=("M" if path=="" else "L")+"%.2f %.2f" % [point.x,point.y]
+	var svg="""<defs><linearGradient id="wall">
+	<stop stop-color="#154153" stop-opacity=".32"/><stop offset=".065" stop-color="#ffffff" stop-opacity=".77"/>
+	<stop offset=".18" stop-color="#fffef6" stop-opacity=".18"/><stop offset=".36" stop-color="white" stop-opacity="0"/>
+	<stop offset=".62" stop-color="white" stop-opacity="0"/><stop offset=".83" stop-color="#11304b" stop-opacity=".21"/>
+	<stop offset=".93" stop-color="#c9ffff" stop-opacity=".59"/><stop offset="1" stop-color="#084760" stop-opacity=".27"/>
+	</linearGradient></defs>
+	<path d="%sZ" fill="url(#wall)"/>
+	<rect x="%.2f" y="29.2" width="%.2f" height="2.6" rx="1.3" fill="#ffffff" opacity=".72"/>
+	<path d="M%.2f 33.5l1 7" stroke="white" stroke-width="1.7" stroke-linecap="round" opacity=".84"/>
+	<circle cx="%.2f" cy="44" r="1" fill="white" opacity=".76"/>""" % [path,edge.x,width,edge.x+5,edge.x+6.5]
+	return svg

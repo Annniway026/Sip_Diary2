@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ce2wh7k72qxxw"
-path="res://.godot/imported/whiskey-designed.png-580747964cb33ae69d5332457ba0019a.ctex"
+uid="uid://bvc1lndkbdc37"
+path="res://.godot/imported/service_row.png-183bbc3e9489f0f509513539d6524dfd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sipdiary/art/raster/whiskey-designed.png"
-dest_files=["res://.godot/imported/whiskey-designed.png-580747964cb33ae69d5332457ba0019a.ctex"]
+source_file="res://assets/service_row.png"
+dest_files=["res://.godot/imported/service_row.png-183bbc3e9489f0f509513539d6524dfd.ctex"]
 
 [params]
 

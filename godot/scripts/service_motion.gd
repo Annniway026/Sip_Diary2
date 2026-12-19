@@ -153,9 +153,16 @@ func draw_directional_body(app,i:int,anchor:Vector2,facing:Vector2,swing:float,l
 	var body=pose*joint(hip,hip+Vector2(0,stride_bob),lean*mirror)
 	view_part(app,cuts[0],view,body)
 
+# The register and both right-side seats share a vertical counter edge.
+func beside_right_counter(app,i:int) -> bool:
+	var pos:Rect2=app.game.map.pos.rect
+	var p:Vector2=app.game.players[i].position
+	return p.x>=pos.position.x-48 and p.x<pos.position.x and p.y>=pos.position.y-2*pos.size.y
+
 func markers(app,at:Vector2,i:int,s:Dictionary):
 	var offset=Vector2(-14,-56)
 	if (at.y>306 and at.y<380) or (at.y>419 and at.x>177 and at.x<380): offset=Vector2(-48,-19)
+	if beside_right_counter(app,i): offset=Vector2(-61,-21)
 	if app.game.players[i].cabinetOpen:
 		var other=app.game.players[1-i]
 		if other.cabinetOpen and app.game.players[i].position.x>other.position.x:
@@ -197,6 +204,9 @@ func draw_player(app,at:Vector2,i:int,s:Dictionary):
 	var holding=not s.is_empty() or vanish
 	var facing:Vector2=p.facing
 	var arm_side=p.side if pouring else (-1.0 if facing==Vector2.LEFT else 1.0)
+	# Carry the glass on the aisle side when facing along the right counter.
+	if holding and not pouring and facing.x==0 and beside_right_counter(app,i):
+		arm_side=-1.0
 	var lean=0.055*swing+0.055*pace*facing.x-0.095*beat+arm_side*0.14*tilt
 	var hips=Vector2(0,-5)
 	var center=anchor+Vector2(swing*0.8,breath-1.7*lift+tilt*1.5)

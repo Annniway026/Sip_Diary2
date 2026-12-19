@@ -21,6 +21,7 @@ var profiles: Dictionary = {}
 var relationships: Dictionary = {}
 var players: Array = []
 var phase="planning"
+var practice_shift=false
 var tutorial_page=0
 var day=1
 var total_days=7
@@ -140,6 +141,18 @@ func emit_event(type: String,detail: Dictionary={}):
 	record_emitted.emit(records.back())
 
 func active() -> bool: return phase in ["service","overtime"]
+
+func start_practice():
+	# Only called on a fresh Pilot game. The isolated shift uses the real
+	# service rules, with one guest and a stopped clock.
+	practice_shift=true
+	menu=["water"]
+	stock.soda=1
+	items.clear()
+	phase="service"
+	admit()
+	seconds=queue[0].seatedAt
+
 func cost() -> int:
 	var n=0
 	for k in draft: n+=draft[k]*PRICES[k]
@@ -409,7 +422,7 @@ func patience(o: Dictionary) -> Dictionary:
 	return {"seconds":maxf(0,o.patienceBudget-waited),"fraction":maxf(0,1-pow(waited/o.patienceBudget,2))}
 
 func advance(dt: float):
-	if not active(): return
+	if practice_shift or not active(): return
 	var target=minf(150.0,snappedf(seconds+dt,0.000000001))
 	# Visit in-frame display opportunities before later deadlines. The interval
 	# still checks closing and expiry first when they coincide with a display.
@@ -651,6 +664,7 @@ func resolve(intents: Array):
 		elif pilot and action=="interact" and map.cabinet_reach(p.position):
 			open_cabinet(p,intent.get("move",Vector2.ZERO)); continue
 		if action=="interact" and map.nearby_pos(p.position):
+			if practice_shift: miss(p,"pos_unavailable_in_practice"); continue
 			if pos_owner and pos_owner!=p.id: miss(p,"pos_busy")
 			else: pos_owner=p.id; emit_event("pos_opened",{"playerId":p.id})
 			continue
@@ -712,6 +726,7 @@ func resolve(intents: Array):
 		if c.get("kind","")=="courtesy": resolve_water(p,c,action,area_id,seat); continue
 		var waiting=waiting_glass
 		if c.is_empty() and area_id=="glass" and (action in ["pickup","add"] or action=="interact" and waiting.is_empty()):
+			if practice_shift: miss(p,"take_the_order_first"); continue
 			var cup={"id":"water-glass-%d-%d" % [day,items.size()+1],"kind":"courtesy","holder":p.id,"recipe":"","prepStep":2,"consumed":{},"invalid":false,"orderId":""}
 			items.append(cup); interaction(p,"water_glass_taken",{},cup); continue
 		if c.is_empty() and not seat.is_empty() and (action in ["interact","choose"] or guessing() and action=="add"):
@@ -1419,7 +1434,7 @@ func resolve_guess(p: Dictionary,o: Dictionary,c: Dictionary,intent: Dictionary,
 		var ingredient=intent.get("ingredient","")
 		if not PRICES.has(ingredient): miss(p,"stand_next_to_an_ingredient"); return
 		if stock[ingredient]<1: miss(p,"out_of_stock_"+ingredient); return
-		stock[ingredient]-=1
+		if not practice_shift: stock[ingredient]-=1
 		c.consumed[ingredient]=c.consumed.get(ingredient,0)+1
 		o.consumed[ingredient]=o.consumed.get(ingredient,0)+1
 		o.stepChangedAt=seconds

@@ -95,7 +95,7 @@ func check_typography():
 	check(natural_labels.size()==1,"primary setup action uses natural sentence case")
 func check_compact_setup():
 	await redraw()
-	check(app.buttons.size()==4 and labelled_buttons("OPEN THE DOORS").size()==1,"setup presents controllers, settings and one start action")
+	check(app.buttons.size()==5 and labelled_buttons("OPEN THE DOORS").size()==1 and labelled_buttons("First shift tutorial").size()==1,"setup presents controllers, settings, tutorial and one start action")
 	await tap(KEY_DOWN); await tap(KEY_DOWN); await tap(KEY_ENTER)
 	await redraw()
 	check(app.setup_settings and labelled_buttons("GUESTS").size()==1 and labelled_buttons("WEEK").size()==1,"keyboard settings reveal guest mode and week length")
@@ -107,10 +107,104 @@ func check_compact_setup():
 	check(app.days==original_days,"week length edit is reversible")
 	await tap(KEY_DOWN); await tap(KEY_DOWN); await tap(KEY_ENTER)
 	await redraw()
-	check(not app.setup_settings and app.buttons.size()==4,"closing settings restores the compact setup")
+	check(not app.setup_settings and app.buttons.size()==5,"closing settings restores the compact setup")
 	await tap(KEY_DOWN); await tap(KEY_ENTER)
 	check(app.started and app.game.phase=="tutorial","compact setup starts through its core keyboard action")
 	app.reset_game()
+
+func check_beginner_tutorial():
+	await redraw()
+	await tap(KEY_UP); await tap(KEY_ENTER)
+	await redraw()
+	check(app.game!=null and app.game.practice_shift and labelled_buttons("Skip tutorial").size()==1,"keyboard opens an optional practice shift from setup")
+	var practice=app.game
+	var order=practice.orders[0]
+	var initial_clock=practice.seconds
+	practice.advance(150.0)
+	check(practice.seconds==initial_clock and practice.queue.size()==1 and order.targetDrink=="water" and practice.items.is_empty() and app.guest_feedback().is_empty(),"practice has one scripted guest, no clock deadline and no shaker")
+	practice_action(practice,"glass","interact")
+	check(practice.held_by(1).is_empty(),"practice refuses spare glasses before accepting the order")
+	practice_action(practice,"pos","interact")
+	check(practice.pos_owner==0 and practice.records.back().type=="interaction_missed" and practice.records.back().get("reason","")=="pos_unavailable_in_practice" and not "POS" in app.context_hint(0),"practice refuses the POS terminal and does not offer it")
+	var seat=order.seatId
+	practice_action(practice,seat,"interact")
+	check(app.beginner_tutorial.lesson(practice)[0]=="Take the order","greeting advances the tutorial from actual game state")
+	practice_action(practice,seat,"interact")
+	# QA S1: the WATER tap turns the order glass into courtesy water, which cannot be served here.
+	practice_action(practice,"glass","interact")
+	practice_action(practice,"tap","interact")
+	check(practice.held_by(1).get("kind","")=="courtesy" and app.beginner_tutorial.lesson(practice)[0]=="Empty the glass" and app.beginner_tutorial.lesson(practice)[2]=="sink","tap water in the order glass sends the bartender to the sink")
+	practice.players[0].position=practice.map.by_id("tap").point
+	check(app.context_hint(0)=="Pour this out at the Sink","the status bar agrees with the tutorial about tap water")
+	practice_action(practice,"glass","interact")
+	check(practice.records.back().get("reason","")=="fill_at_water_tap" and practice.held_by(1).get("kind","")=="courtesy","Glasses refuses a bartender who still holds tap water")
+	practice_action(practice,seat,"interact")
+	check(practice.records.back().type=="interaction_missed" and practice.payments.is_empty() and not app.beginner_tutorial.complete(practice),"tap water cannot be served to finish the tutorial")
+	practice_action(practice,"sink","interact")
+	check(practice.held_by(1).is_empty() and app.beginner_tutorial.lesson(practice)[0]=="Get a glass","pouring tap water out returns to the glass step")
+	practice_action(practice,"glass","interact")
+	practice_action(practice,seat,"interact")
+	check(not app.beginner_tutorial.complete(practice) and app.beginner_tutorial.lesson(practice)[0]=="Add ice","an unfinished glass cannot complete the tutorial")
+	practice_action(practice,"ice","add")
+	practice_action(practice,"cabinet","interact")
+	check(app.beginner_tutorial.lesson(practice)[0]=="Add Soda Water","opening the cabinet reveals ingredient guidance")
+	for i in 5:
+		practice.cabinet_cursor(practice.players[0],Vector2.RIGHT)
+		practice.cabinet_cursor(practice.players[0],Vector2.ZERO)
+	practice_action(practice,"cabinet","add")
+	practice_action(practice,"cabinet","add")
+	check(app.beginner_tutorial.lesson(practice)[0]=="Close the cabinet","overfilling inside the cabinet tells the bartender how to leave")
+	practice_action(practice,"cabinet","interact")
+	check(app.beginner_tutorial.lesson(practice)[0]=="Empty the glass","overfilled glass gives a recoverable next step")
+	practice_action(practice,"sink","interact")
+	practice_action(practice,"glass","interact")
+	practice_action(practice,"ice","add")
+	practice_action(practice,"cabinet","interact")
+	practice_action(practice,"cabinet","add")
+	practice_action(practice,"cabinet","interact")
+	check(app.beginner_tutorial.lesson(practice)[0]=="Serve the drink","the actual recipe advances to serving")
+	practice_action(practice,seat,"interact")
+	await redraw()
+	check(app.beginner_tutorial.complete(practice) and practice.payments.size()==1 and labelled_buttons("Open the doors").size()==1,"successful delivery unlocks the tutorial completion screen")
+	await tap(KEY_ENTER)
+	check(app.started and not app.game.practice_shift and app.game.phase=="tutorial" and app.game.payments.is_empty() and app.game.stock.soda==0,"completion opens a clean Pilot week")
+	app.reset_game()
+
+	app.pilot=false
+	app.router.modes=["agent","agent"]
+	await redraw()
+	var click=InputEventMouseButton.new()
+	click.button_index=MOUSE_BUTTON_LEFT; click.pressed=true
+	click.position=labelled_buttons("First shift tutorial")[0].rect.get_center()
+	app._input(click)
+	await redraw()
+	check(app.game.practice_shift and app.game.pilot and app.router.modes==["keyboard","agent"],"practice from all-Agent setup gives P1 a human control")
+	labelled_buttons("Skip tutorial")[0].action.call()
+	check(not app.game.practice_shift and app.game.phase=="planning" and app.router.modes==["agent","agent"],"skipping restores the selected Standard mode and controllers")
+	app.reset_game()
+	app.pilot=true
+	app.router.modes=["keyboard","keyboard"]
+
+func contrast(a: Color,b: Color) -> float:
+	var l=[a.srgb_to_linear(),b.srgb_to_linear()].map(func(c): return 0.2126*c.r+0.7152*c.g+0.0722*c.b+0.05)
+	return maxf(l[0],l[1])/minf(l[0],l[1])
+
+func check_cup_header_contrast():
+	# QA C1: worst WCAG ratio behind the player tag and the "back" flag (panel rows 5 to 13), from the real raster.
+	for second in [false,true]:
+		var image=Image.new()
+		var loaded=image.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="103">'+app.art.frame_inlay(second,false)+'</svg>',3.0)==OK
+		var tag=99.0
+		var flag=99.0
+		if loaded:
+			for y in range(18,40):
+				tag=minf(tag,contrast(Color("fffdf1"),image.get_pixel(41,y)))
+				flag=minf(flag,contrast(app.ROSE,image.get_pixel(120,y)))
+		check(loaded and tag>=4.5 and flag>=4.5,"P%d cup tag and \"back\" flag keep 4.5:1 contrast (%.2f, %.2f)" % [2 if second else 1,tag,flag])
+
+func practice_action(game,station: String,action: String):
+	game.players[0].position=game.map.by_id(station).point
+	game.resolve([{"playerId":1,"action":action}])
 
 func check_floating_conversations():
 	app.start_game()
@@ -253,6 +347,7 @@ func check_guess_ui():
 	g.resolve([{"playerId":2,"action":"interact"}])
 	await redraw()
 	check(g.pos_owner==2 and labelled_buttons("Close POS").size()==1,"POS opens with its service controls")
+	check(app.draw_order.has("patience") and app.draw_order.find("patience")<app.draw_order.find("pos"),"the open POS is drawn over the guests' wait markers, so they cannot hide stock counts")
 	g.command({"type":"pos-close"},2)
 	await redraw()
 	var book_buttons=labelled_buttons("Recipe book")
@@ -566,6 +661,8 @@ func run():
 	check(not app.started and app.font!=null,"native setup and interface font load")
 	await check_typography()
 	await check_compact_setup()
+	await check_beginner_tutorial()
+	check_cup_header_contrast()
 	var audio=app.bar_audio
 	check(audio.music.stream.loop and audio.music.stream.get_length()>0 and audio.effects.size()==15,"original recordings and ported cues load in native setup")
 	await key(KEY_F6,true); await key(KEY_F6,false)

@@ -53,7 +53,7 @@ func context(app,i:int,here:String,hint:String):
 		if not cell.is_empty(): target=cell.ingredient
 	var mix=shaker and not item.consumed.is_empty()
 	var selected=game.map.nearby(player.position,game.map.slots)
-	var tap=game.map.nearby_pos(player.position)
+	var tap=not game.practice_shift and game.map.nearby_pos(player.position)
 	var cabinet=game.pilot and (player.cabinetOpen or game.map.cabinet_reach(player.position))
 	var show_meter=mix and not cabinet and not tap and focus!="sink" and target=="" and (game.guessing() or item.progress>0 or (not item.orderId.is_empty() and game.find_order(item.orderId).get("prepStep",0)>=4))
 	if shaker:

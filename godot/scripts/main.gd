@@ -53,6 +53,7 @@ var pos_row=0
 var setup_row=0
 var setup_settings=false
 var harbor=preload("res://scripts/harbor_menu.gd").new()
+var beginner_tutorial=preload("res://scripts/beginner_tutorial.gd").new()
 var days=7
 var pilot=true
 var customer_mode="authored"
@@ -65,7 +66,6 @@ var feedback_until=0.0
 var anim=0.0
 var agent_time=0.0
 var previous_inputs: Array=[Game.neutral(),Game.neutral()]
-var pad_aux: Dictionary={}
 var last_records=0
 var flash: Array=[]
 var undrawn_matched_replies: Dictionary={}
@@ -324,36 +324,45 @@ func _device_changed(device: int,connected: bool):
 	message("P2 controller connected" if connected else "Controller disconnected - P2 input stopped")
 
 func clear_controls(reason: String):
-	router.clear(); previous_inputs=[Game.neutral(),Game.neutral()]; pad_aux.clear()
+	router.clear(); previous_inputs=[Game.neutral(),Game.neutral()]
 	queued_choices.clear()
 	if game!=null: game.clear_input(reason)
 
-func start_game():
+func start_game(practice: bool=false):
 	if comparison_error: return
+	restore_practice_controls()
+	if practice:
+		beginner_tutorial.saved_modes=router.modes.duplicate()
+		if router.modes[0]=="agent" and (router.modes[1]=="agent" or (router.modes[1]=="gamepad" and router.pad_id<0)):
+			router.modes[0]="keyboard"
 	gestures.reset()
 	harbor.set_title_scale(get_window(),false)
 	provider.cancel_all()
 	if game!=null: game.record_emitted.disconnect(present_record)
 	var scenario_seed=int(comparison.scenarioSeed) if not comparison.is_empty() else randi()&0xffffffff
-	game=Game.new(days,pilot,scenario_seed)
-	game.ordering=ordering
+	game=Game.new(days,pilot or practice,scenario_seed)
+	game.ordering="guess" if practice else ordering
 	game.record_emitted.connect(present_record)
-	game.comparison=comparison.duplicate(true)
+	if practice: game.start_practice()
+	else: game.comparison=comparison.duplicate(true)
 	router.recipe_choices=game.MENU.keys()
 	router.recipes=[game.menu[0],game.menu[0]]
 	router.ingredients=["",""]
 	refresh_ingredient_choices()
-	game.customer_mode=customer_mode; game.provider_available=customer_mode=="agent" and provider.configured()
+	game.customer_mode="authored" if practice else customer_mode
+	game.provider_available=game.customer_mode=="agent" and provider.configured()
 	if game.provider_available: game.provider_configuration=provider.generation_settings()
 	game.customer_request.connect(provider.dispatch.bind(game.provider_configuration))
-	game.emit_event("session_start",{"engine":Engine.get_version_info().string,"controllers":router.modes.duplicate(),"arrivalSeed":game.seed_value,"customerMode":customer_mode})
+	game.emit_event("session_start",{"engine":Engine.get_version_info().string,"controllers":router.modes.duplicate(),"arrivalSeed":game.seed_value,"customerMode":game.customer_mode})
 	started=true; paused=false; diary=false; rows=[0,0]; pos_row=0; anim=0; last_records=0; flash.clear(); feedback=""
 	close_recipe_book()
 	undrawn_matched_replies.clear(); departed_reply_notices.clear(); reply_notice_time=0.0
+	buttons.clear()
 	clear_controls("session_start")
 	queue_redraw()
 
 func reset_game():
+	restore_practice_controls()
 	provider.cancel_all(); started=false; paused=false; diary=false
 	setup_settings=false
 	setup_row=0
@@ -415,9 +424,10 @@ func _physics_process(dt):
 	if not quantity_edit.is_empty(): pending_frame=true; return
 	if not reduced_motion: anim+=dt
 	if not started: pending_frame=true; return
+	if game.practice_shift and beginner_tutorial.complete(game): pending_frame=true; return
 	reply_notice_time+=dt
 	agent_time+=dt
-	if agent_time>=0.15:
+	if not game.practice_shift and agent_time>=0.15:
 		agent_time=0
 		var before=game.phase
 		agent.planning(game,router.modes)
@@ -433,7 +443,7 @@ func _physics_process(dt):
 		return
 	var inputs=[]
 	for i in range(2):
-		var input=agent.input(game,i+1,router.modes) if router.modes[i]=="agent" else router.sample(i)
+		var input=agent.input(game,i+1,router.modes) if router.modes[i]=="agent" and not game.practice_shift else router.sample(i)
 		if game.phase=="planning": handle_panel_input(i,input,"planning")
 		elif game.pos_owner==i+1: handle_panel_input(i,input,"pos")
 		elif game.phase=="settlement":
@@ -475,16 +485,6 @@ func _physics_process(dt):
 	flash=flash.filter(func(f):return f.until>anim)
 	pending_frame=true
 
-func poll_pad_aux(i: int):
-	if router.pad_id<0: return
-	for pair in [[JOY_BUTTON_Y,"recipe"],[JOY_BUTTON_START,"pause"],[JOY_BUTTON_BACK,"diary"]]:
-		var down=Input.is_joy_button_pressed(router.pad_id,pair[0])
-		if down and not pad_aux.get(pair[1],false):
-			if pair[1]=="recipe": router.cycle_recipe(i)
-			elif pair[1]=="pause": toggle_pause()
-			elif pair[1]=="diary": diary=not diary
-		pad_aux[pair[1]]=down
-
 func handle_panel_input(i: int,input: Dictionary,panel: String):
 	if router.modes[i]=="agent" or recipe_book_page>=0: return
 	var prev=previous_inputs[i]
@@ -522,6 +522,23 @@ func toggle_pause():
 	queue_redraw()
 
 func _input(event):
+	if event is InputEventKey and event.pressed and not event.echo and focused and event.physical_keycode in [KEY_F6,KEY_F7]:
+		if event.physical_keycode==KEY_F6: bar_audio.toggle_music()
+		else: bar_audio.toggle_effects()
+		queue_redraw()
+		return
+	if focused and started and not paused and game.practice_shift and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F2:
+		start_game()
+		return
+	if focused and started and not paused and game.practice_shift and beginner_tutorial.complete(game):
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.physical_keycode in [KEY_ENTER,KEY_E,KEY_SPACE]: start_game()
+			elif event.physical_keycode==KEY_ESCAPE: reset_game()
+			return
+		if event is InputEventJoypadButton and event.pressed and router.modes[1]=="gamepad" and event.device==router.pad_id:
+			if event.button_index==JOY_BUTTON_A: start_game()
+			elif event.button_index==JOY_BUTTON_B: reset_game()
+			return
 	if event is InputEventJoypadButton and event.pressed and event.device==router.pad_id and router.modes[1]=="gamepad":
 		if event.button_index==JOY_BUTTON_START: toggle_pause(); return
 		if not paused and started and game.phase!="tutorial":
@@ -533,10 +550,6 @@ func _input(event):
 		scroll_summary(-1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1); return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key=event.physical_keycode
-		if focused and key in [KEY_F6,KEY_F7]:
-			if key==KEY_F6: bar_audio.toggle_music()
-			else: bar_audio.toggle_effects()
-			queue_redraw(); return
 		if not quantity_edit.is_empty():
 			if key==KEY_ESCAPE: quantity_edit.clear(); clear_controls("quantity_cancel")
 			elif key in [KEY_ENTER,KEY_KP_ENTER]: submit_quantity()
@@ -566,6 +579,7 @@ func _input(event):
 			elif key in [KEY_RIGHT,KEY_D]: setup_change(setup_row,1)
 			elif key in [KEY_ENTER,KEY_E,KEY_SPACE]:
 				if setup_row==6: start_game()
+				elif setup_row==8: open_beginner_tutorial()
 				else: setup_change(setup_row,1)
 			queue_redraw(); return
 		if key==KEY_J and game.phase!="tutorial": diary=not diary; diary_page=0
@@ -595,7 +609,15 @@ func _input(event):
 				b.action.call(); queue_redraw(); get_viewport().set_input_as_handled(); break
 
 func setup_rows() -> Array:
-	return [0,1,2,3,4,5,7,6] if setup_settings else [0,1,7,6]
+	return [0,1,2,3,4,5,7,6] if setup_settings else [0,1,7,6,8]
+
+func open_beginner_tutorial():
+	start_game(true)
+
+func restore_practice_controls():
+	if beginner_tutorial.saved_modes.is_empty(): return
+	router.modes=beginner_tutorial.saved_modes
+	beginner_tutorial.saved_modes=[]
 
 func setup_move(delta: int):
 	var visible=setup_rows()
@@ -613,7 +635,7 @@ func setup_change(row: int,delta: int):
 	elif row==7: setup_settings=not setup_settings; setup_row=7
 
 func export_log():
-	if game==null: return
+	if game==null or game.practice_shift: return
 	game.emit_event("export")
 	var path="user://%s.json" % game.session_id
 	var file=FileAccess.open(path,FileAccess.WRITE)
@@ -756,6 +778,8 @@ func _draw():
 		else: draw_recipe_book_button()
 	# Keep the held item readable over the book and below pause.
 	if game.active() and not diary: draw_held_cups()
+	if game.practice_shift and beginner_tutorial.complete(game):
+		beginner_tutorial.draw_complete(self)
 	if not quantity_edit.is_empty():
 		buttons.clear()
 		veil()
@@ -803,7 +827,8 @@ func draw_departed_reply_notices():
 func draw_header():
 	if game.active():
 		if room==null or not room.visible or room.layout!=game.map: RoomArt.paint(self,self)
-		lounge.status(self)
+		if game.practice_shift: beginner_tutorial.draw_header(self)
+		else: lounge.status(self)
 		return
 	draw_texture_rect(harbor.SCENE,Rect2(0,0,960,540),false)
 	veil(0.27)
@@ -1055,7 +1080,9 @@ func draw_service():
 	draw_order.append("guests")
 	for i in range(2):
 		var p=game.players[i]
-		gestures.draw_player(self,world(p.position),i,game.held_by(p.id))
+		var at=world(p.position)
+		at.y-=lounge.counter_clearance(p.position,game.map.stations)
+		gestures.draw_player(self,at,i,game.held_by(p.id))
 
 	draw_order.append("players")
 	draw_reach_tags()
@@ -1077,12 +1104,15 @@ func draw_service():
 	draw_context_hints()
 	if not paused and not diary and not game.pos_owner: lounge.hud.cabinet(self)
 	draw_floating_dialogues()
+	# Wait markers belong to the room, so the open POS covers them instead of losing stock counts behind them.
+	draw_guest_feedback()
 	if game.pos_owner:
 		buttons.clear()
 		draw_pos()
-	draw_guest_feedback()
-	if customer_mode=="agent" and game.comparison.is_empty(): lounge.banner(self,Rect2(12,49,310,20),agent_connection_status(),9)
-	if not paused and not diary and not game.pos_owner and floating_dialogues().is_empty():
+	if game.customer_mode=="agent" and game.comparison.is_empty(): lounge.banner(self,Rect2(12,49,310,20),agent_connection_status(),9)
+	if game.practice_shift and not beginner_tutorial.complete(game):
+		beginner_tutorial.draw_hint(self)
+	elif not paused and not diary and not game.pos_owner and floating_dialogues().is_empty():
 		lounge.hud.guide(self)
 
 func agent_connection_status() -> String:
@@ -1107,6 +1137,7 @@ const PATIENCE_SIZE=Vector2(40,16)
 func guest_feedback() -> Array:
 	# Each waiting guest's patience sits above its own head. While a dialogue card covers that guest,
 	# the same marker moves into the card's header row so it stays visible.
+	if game.practice_shift: return []
 	var markers=[]
 	var cards=floating_dialogues()
 	for order in game.queue:
@@ -1139,7 +1170,7 @@ func reach_tags(i: int) -> Array:
 	if not slot.is_empty(): things.append(slot)
 	var seat=map.nearby_seat(p.position)
 	if not seat.is_empty(): things.append(seat)
-	if map.nearby_pos(p.position): things.append(map.pos)
+	if not game.practice_shift and map.nearby_pos(p.position): things.append(map.pos)
 	var tags=[]
 	for thing in things:
 		var tag=lounge.fixture_tag(self,thing,Rect2(world(thing.rect.position),thing.rect.size*0.5))
@@ -1155,6 +1186,7 @@ func draw_reach_tags():
 			lounge.fixture_banner(self,tag)
 
 func draw_guest_feedback():
+	if game.pos_owner: draw_order.append("patience")
 	for marker in guest_feedback():
 		lounge.patience(self,marker)
 
@@ -1170,6 +1202,10 @@ func conversation_for_player(i: int) -> Dictionary:
 func dialogue_rect(i: int,order: Dictionary) -> Rect2:
 	var anchor=world(game.map.by_id(order.seatId).customer)+Vector2(158,0)
 	var x=clampf(anchor.x-150,16,164) if i==0 else clampf(anchor.x-150,496,644)
+	# Leave the right counter column and both bartenders visible during service.
+	if order.seatId in ["seat-8","seat-9"]:
+		var right_limit=CUP_PANELS[1].position.x-300.0-16.0
+		return Rect2(minf(x,right_limit),154,300,139)
 	return Rect2(x,clampf(anchor.y+26 if anchor.y<220 else anchor.y-150,112,350),300,139)
 
 func floating_dialogues() -> Array:
@@ -1193,7 +1229,13 @@ func draw_floating_dialogues():
 		var at=rect.position
 		var color=MINT if i==0 else ROSE
 		var anchor=world(game.map.by_id(current.seatId).customer)+Vector2(158,0)
-		draw_line(anchor,Vector2(clampf(anchor.x,rect.position.x+14,rect.end.x-14),rect.position.y if anchor.y<rect.position.y else rect.end.y),color,1)
+		var pin=Vector2(clampf(anchor.x,rect.position.x+14,rect.end.x-14),rect.position.y if anchor.y<rect.position.y else rect.end.y)
+		if current.seatId in ["seat-8","seat-9"]:
+			# Route both leaders around the counter instead of across the upper seat.
+			var lane=anchor.x+(56 if current.seatId=="seat-9" else 0)
+			var tip=anchor+(Vector2(18,-24) if current.seatId=="seat-9" else Vector2(0,-38))
+			draw_polyline(PackedVector2Array([tip,Vector2(lane,tip.y-4),Vector2(lane,rect.end.y+12+i*6),Vector2(pin.x,rect.end.y+12+i*6),pin]),color,1)
+		else: draw_line(anchor,pin,color,1)
 		panel(rect,color)
 		chip(Rect2(at+Vector2(8,4),Vector2(34,18)),"P%d"%(i+1),JADE if i==0 else CORAL,10)
 		var view=compact_dialogue(current)
@@ -1239,7 +1281,9 @@ func draw_guess_choices(i: int,order: Dictionary,at: Vector2,color: Color):
 		return
 	button(Rect2(at+Vector2(10,82),Vector2(280,22)),"[%s] Got it" % keys[0],func():queued_choices[pid]={"interact":true},color)
 	if game.has_named_drink(order): return
-	button(Rect2(at+Vector2(10,109),Vector2(280,22)),("[%s] Could you tell me more? (%d left, -%ds)" % [keys[1],left,int(game.rules.askPatienceCost)]) if left>0 else "No more questions",func():queued_choices[pid]={"pickup":true},color,false,left<=0)
+	var ask_label="[%s] Could you tell me more?" % keys[1]
+	if not game.practice_shift: ask_label+=" (%d left, -%ds)" % [left,int(game.rules.askPatienceCost)]
+	button(Rect2(at+Vector2(10,109),Vector2(280,22)),ask_label if left>0 else "No more questions",func():queued_choices[pid]={"pickup":true},color,false,left<=0)
 
 func guess_hint(cup: Dictionary,order: Dictionary) -> String:
 	# Only what the players know: the clues and what is in the glass.
@@ -1293,8 +1337,8 @@ func context_hint(i: int) -> String:
 				for k in remaining:
 					if remaining[k]>0: parts.append("%s %d" % [game.ingredient_name(k),remaining[k]])
 				hint=("Add: " if step==3 else "Finish: ")+", ".join(parts) if not parts.is_empty() else "Use to continue"
-		elif cup.get("kind","")=="courtesy": hint="Water for a waiting guest"
-	if game.map.nearby_pos(game.players[i].position):
+		elif cup.get("kind","")=="courtesy": hint="Pour this out at the Sink" if game.practice_shift else "Water for a waiting guest"
+	if not game.practice_shift and game.map.nearby_pos(game.players[i].position):
 		var pos_key="A" if router.modes[i]=="gamepad" else "E" if i==0 else "Enter"
 		if game.pos_owner==0: hint="Open POS (%s)" % pos_key
 		elif game.pos_owner!=i+1: hint="POS in use by P%d" % game.pos_owner
@@ -1352,6 +1396,7 @@ func click_choice(id: int,order_id: String,rev: int,choice: int):
 var queued_choices: Dictionary={}
 
 func draw_pos():
+	draw_order.append("pos")
 	var owner=game.pos_owner
 	panel(Rect2(144,124,672,330))
 	toy(7,Vector2(213,177),80)
@@ -1928,6 +1973,8 @@ func cup_draw_legend(view: Dictionary):
 	var origin: Vector2=view.rect.position
 	for icon in cup_icon_rects(view):
 		var center_y=icon.rect.get_center().y
+		var row=Rect2(Vector2(origin.x+58.5,center_y-icon.rect.size.y/2),Vector2(33 if icon.count>=2 else 17,icon.rect.size.y))
+		cup_box(row,Color("fffdf1"),Color("edd4a3"),4)
 		var swatch=Rect2(Vector2(origin.x+59,center_y-3),Vector2(4,6))
 		cup_box(swatch,art.ingredient_colour(icon.id,MUTED),CUP_WELL_EDGE,1,"swatch")
 		draw_cup_icon(icon.id,icon.rect)
@@ -1940,10 +1987,7 @@ func cup_draw_rim(view: Dictionary):
 	var shaker: bool=view.kind=="shaker"
 	var slots=[31,41] if shaker else [8,19,30]
 	if shaker:
-		var lid=Rect2(origin+Vector2(9,18),Vector2(20,10))
-		cup_box(lid,Color("b5c8c3"),Color("526c6b"),2,"cap")
-		cup_line(lid.position+Vector2(2,3),lid.position+Vector2(18,3),Color("fffbed"))
-		cup_line(lid.position+Vector2(2,8),lid.position+Vector2(18,8),Color("658483"))
+		art.inlay(self,origin,"lid")
 	for i in range(mini(slots.size(),view.rim.size())):
 		draw_cup_icon(view.rim[i],Rect2(origin+Vector2(slots[i],19),Vector2(9,9)))
 	if view.rim.size()>slots.size():
@@ -1970,12 +2014,13 @@ func draw_held_cup(view: Dictionary):
 	draw_style_box(style,rect)
 	cup_mark("panel",stylebox_bounds(style,rect),style.bg_color)
 	cup_box(rect.grow(-2),harbor.MILK,Color("fffbed"),6)
-	cup_box(Rect2(origin+Vector2(3,3),Vector2(90,14)),harbor.TEAL,harbor.TEAL,6)
-	cup_line(origin+Vector2(9,5),origin+Vector2(87,5),Color("4d716f"))
-	cup_box(Rect2(origin+Vector2(4,18),Vector2(54,70)),CUP_WELL,CUP_WELL_EDGE,12)
-	cup_text(origin+Vector2(7,13),view.tag,view.colour,9)
+	art.inlay(self,origin,("frame-plain" if view.header=="" and view.flag=="" else "frame")+view.tag)
+	cup_text(origin+Vector2(8,13),view.tag,Color("fffdf1"),9)
 	var header=String(view.flag if view.flag!="" else view.header).strip_edges()
-	cup_text(origin+Vector2(26,13),cup_ellipsize(header,64,9),ROSE if view.flag!="" else harbor.MILK,9)
+	if header=="":
+		cup_line(origin+Vector2(30,10),origin+Vector2(78,10),Color("74978a"))
+	else:
+		cup_text(origin+Vector2(27,13),cup_ellipsize(header,64,9),ROSE if view.flag!="" else harbor.MILK,9)
 
 	var profile: String=view.profile
 	if view.layoutLimit:
@@ -1992,12 +2037,13 @@ func draw_held_cup(view: Dictionary):
 			if view.ice=="filled": cup_ice_facets(origin,profile)
 		if view.segments>0: cup_draw_layers(view)
 		cup_vessel_edge(origin,profile,bottom,CORAL if view.outline=="rejected" else CUP_GLASS_EDGE)
+		art.inlay(self,origin,profile+"/"+str(int(bottom)))
 		cup_draw_legend(view)
 	cup_draw_rim(view)
 	if view.labelShown!="":
-		cup_box(Rect2(origin+Vector2(3,89),Vector2(90,12)),harbor.MILK,Color("e6b275"),5)
+		cup_box(Rect2(origin+Vector2(3,89),Vector2(90,12)),Color("155d55"),Color("f4cf86"),5)
 		var size: int=view.labelSize
-		cup_text(origin+Vector2(48-cup_text_width(view.labelShown,size)/2,98),view.labelShown,harbor.INK,size)
+		cup_text(origin+Vector2(48-cup_text_width(view.labelShown,size)/2,98),view.labelShown,harbor.MILK,size)
 
 # --- T22 capture staging (engine inputs only, as the other capture screens) ---
 

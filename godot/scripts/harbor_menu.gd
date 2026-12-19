@@ -152,6 +152,9 @@ func compact(app):
 		plate(app,r,label,row==app.setup_row or r.has_point(pointer) or OBJECTS[row].has_point(pointer),accent)
 		app.buttons.append({"rect":r,"label":label,"action":change.bind(app,row,1)})
 	primary(app,Rect2(348,446,264,53))
+	var tutorial=Rect2(737,449,162,34)
+	plate(app,tutorial,"First shift tutorial",app.setup_row==8 or tutorial.has_point(pointer))
+	app.buttons.append({"rect":tutorial,"label":"First shift tutorial","action":app.open_beginner_tutorial})
 	var hint="W / S   Select       A / D   Change       Enter   Confirm"
 	if app.router.modes[1]=="gamepad":
 		hint="P2   /   "+(Input.get_joy_name(app.router.pad_id).left(42) if app.router.pad_id>=0 else "No gamepad connected")

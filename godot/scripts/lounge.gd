@@ -47,10 +47,98 @@ func prop(app,index:int,target:Rect2,flip:bool=false):
 	if flip: r.size.x=-r.size.x
 	app.draw_texture_rect_region(SET,r,SHAPES[index])
 
+# Pixel outlines on the approved sheet. A single scale per sprite keeps the
+# countertop corners, tap, jug and register keys in their original proportions.
+const ROW=preload("res://assets/service_row.png")
+const ROW_OUTLINES={
+	"prep":[
+		106,218, 998,218, 1020,221, 1038,230, 1050,244, 1055,262, 1057,400,
+		1053,418, 1044,430, 1043,494, 1032,514, 1027,531, 1014,539, 996,539,
+		982,531, 980,522, 128,522, 121,535, 103,540, 86,534, 78,515, 68,505,
+		64,492, 63,429, 53,415, 50,394, 53,262, 58,246, 70,232, 85,223],
+	"sink":[
+		1151,203, 1451,203, 1475,206, 1493,215, 1507,232, 1512,251, 1514,392,
+		1511,410, 1504,423, 1486,434, 1464,438, 1140,438, 1120,434,
+		1103,422, 1093,398, 1094,260, 1099,238, 1111,220, 1128,209],
+	"tap":[
+		1653,155, 1676,158, 1698,169, 1714,185, 1723,206, 1722,248, 1739,255,
+		1749,268, 1753,285, 1754,377, 1747,398, 1746,493, 1737,514, 1730,530,
+		1713,537, 1697,532, 1690,520, 1616,520, 1607,533, 1592,537, 1576,531,
+		1569,515, 1560,498, 1557,398, 1552,378, 1553,282, 1558,266, 1568,255,
+		1585,248, 1583,208, 1590,187, 1605,171, 1625,160]
+}
+
+# Ease the foot ring away from the two tall fixtures without moving the
+# interaction point or the pour target. Margins here are in world units.
+func counter_clearance(position:Vector2,stations:Array) -> float:
+	var clearance=0.0
+	for station in stations:
+		if station.id not in ["sink","tap"]: continue
+		var r:Rect2=station.rect
+		var dx=absf(position.x-r.get_center().x)-r.size.x*0.5
+		var proximity=1.0-smoothstep(0.0,80.0,dx)
+		var approach=smoothstep(-90.0,-14.0,position.y-r.position.y)
+		clearance=maxf(clearance,proximity*approach)
+	return roundf(16.0*clearance)
+
+# Bar 5, Bar 6 and the register are complete sprites on one transparent sheet.
+# All three use the same frame and scale, including the feet and screen.
+const RIGHT_COUNTERS=preload("res://assets/right_counters.png")
+const RIGHT_FRAMES={
+	"seat-8":Rect2(92,126,540,550),
+	"seat-9":Rect2(92,803,540,550),
+	"pos":Rect2(92,1480,540,550)
+}
+
+func right_counter(app,id:String,r:Rect2):
+	var frame:Rect2=RIGHT_FRAMES[id]
+	var size=frame.size*minf(r.size.x/frame.size.x,(r.size.y-2.0)/frame.size.y)
+	var at=Vector2(r.get_center().x-size.x*0.5,r.end.y-5-size.y)
+	var shade=Rect2(at+Vector2(2,size.y-10),Vector2(size.x-3,9))
+	app.harbor.box(app,shade,Color("25473360"),Color.TRANSPARENT,4,0,2)
+	app.draw_texture_rect_region(RIGHT_COUNTERS,Rect2(at,size),frame)
+
+func service_fixture(app,id:String,r:Rect2):
+	var key="prep" if id=="materials" else id
+	var pixels=PackedVector2Array()
+	var coords=ROW_OUTLINES[key]
+	for i in range(0,coords.size(),2):
+		pixels.append(Vector2(coords[i],coords[i+1]))
+	var bounds=Rect2(pixels[0],Vector2.ZERO)
+	for point in pixels: bounds=bounds.expand(point)
+	var baseline=r.end.y+4.0
+	var width=r.size.x
+	var center=r.get_center().x
+	if id=="sink":
+		# Use the original sage cabinet under the sink, including its brass pull.
+		width=r.size.x-8
+		var front=Rect2(779,260,256,86)
+		var height=front.size.y*width/front.size.x
+		var base=Rect2(center-width/2,baseline-height,width,height)
+		app.harbor.box(app,base,Color("25473365"),Color.TRANSPARENT,6,0,3)
+		app.draw_texture_rect_region(SET,base,front)
+		baseline-=height-4
+	elif id=="tap":
+		width=r.size.x-4
+	var factor=width/bounds.size.x
+	var size=bounds.size*factor
+	var at=Vector2(center-size.x*0.5,baseline-size.y)
+	var uv=PackedVector2Array()
+	for i in pixels.size():
+		uv.append(pixels[i]/ROW.get_size())
+		pixels[i]=at+(pixels[i]-bounds.position)*factor
+	if id!="sink":
+		var shadow=Rect2(at+Vector2(3,size.y*0.52),Vector2(size.x-3,size.y*0.46))
+		app.harbor.box(app,shadow,Color("25473365"),Color.TRANSPARENT,6,0,3)
+	app.draw_colored_polygon(pixels,Color.WHITE,uv,ROW)
+
+
 func furniture(app,item:Dictionary,r:Rect2):
 	# Props only. Name tags are drawn by main.gd only while a player is in reach (reach_tags).
 	var id:String=item.id
-	if id.begins_with("chair-"):
+	if RIGHT_FRAMES.has(id):
+		right_counter(app,id,r)
+	elif id.begins_with("chair-"):
 		prop(app,1,r.grow(3),item.side=="right")
 	elif id.begins_with("seat-"):
 		if item.kind=="table": prop(app,0,Rect2(r.position-Vector2(2,12),r.size+Vector2(4,13)))
@@ -59,13 +147,10 @@ func furniture(app,item:Dictionary,r:Rect2):
 		prop(app,10,Rect2(r.position-Vector2(0,5),r.size+Vector2(0,5)))
 	elif id=="return":
 		prop(app,8,Rect2(r.position-Vector2(6,11),r.size+Vector2(12,14)))
-	elif id=="prep" or id=="materials":
-		prop(app,9,Rect2(r.position-Vector2(1,4),r.size+Vector2(2,5)))
-	else:
-		var index={"glass":4,"ice":5,"sink":6,"tap":7,"pos":3}.get(id,-1)
-		if index<0: return
-		var extra={"glass":8,"ice":8,"sink":8,"tap":15,"pos":5}[id]
-		prop(app,index,Rect2(r.position-Vector2(0,extra),r.size+Vector2(0,extra)))
+	elif id in ["prep","materials","sink","tap"]:
+		service_fixture(app,id,r)
+	elif id in ["glass","ice"]:
+		prop(app,4 if id=="glass" else 5,Rect2(r.position-Vector2(0,8),r.size+Vector2(0,8)))
 
 # The name tag a fixture shows (same place the always-on tag used to sit), or {} if it has none.
 func fixture_tag(app,item:Dictionary,r:Rect2) -> Dictionary:
@@ -74,14 +159,17 @@ func fixture_tag(app,item:Dictionary,r:Rect2) -> Dictionary:
 	var label=item.label.capitalize() if item.label!="POS" else "POS"
 	var tag_at=r.get_center().x
 	var tag_y=r.end.y-9
-	if id.begins_with("seat-"): tag_y+=2 if item.kind=="table" else -4
+	if RIGHT_FRAMES.has(id):
+		var occupied=app.game.seats.any(func(seat): return seat.id==id and seat.state in ["Occupied","Eating"])
+		tag_at=r.end.x+(58 if occupied else 22)
+		tag_y=r.end.y-18
+	elif id.begins_with("seat-"): tag_y+=2 if item.kind=="table" else -4
 	elif id.begins_with("slot-"):
 		tag_at=r.position.x+9
 		tag_y-=3
 	elif id!="materials":
-		if not id in ["glass","ice","sink","tap","pos"]: return {}
+		if not id in ["glass","ice","sink","tap"]: return {}
 		tag_y-=1
-		if id=="pos": tag_y-=6
 	var w=app.harbor.bold.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,9).x+10
 	return {"id":id,"label":label,"rect":Rect2(round(tag_at-w/2),tag_y,w,13)}
 
