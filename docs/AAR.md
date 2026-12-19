@@ -153,10 +153,10 @@ The student confirmed all three and singled out the second. In the student's wor
 
 ## Release state
 
-| Item | State on December 18, 2026 |
+| Item | State on December 19, 2026 |
 | --- | --- |
 | Gold | Tag `gold` at `f08266f`, unchanged |
 | Gate 4 approval | No decision is posted in the [Gate decisions issue](https://github.com/columbia-university-ai-games/final-annniway026/issues/1) |
-| Corrective release | Tutorial and art changes are in preparation: not committed, tagged or approved |
+| Corrective release | Tutorial, art and cleanup changes were committed on December 19 after a [QA review](../agent-team/handoffs/2026-12-19-qa-final-tree-review.md): not tagged, approved or tested with players |
 | How to run the game | [README](../README.md#run-the-game) and the [native run guide](../godot/README.md) |
 | Final Playtest Log | [evidence/FINAL-PLAYTEST-LOG.md](../evidence/FINAL-PLAYTEST-LOG.md) |

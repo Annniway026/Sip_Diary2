@@ -12,7 +12,7 @@
   },
   "context": ["AGENTS.md", "assigned task/handoff", "relevant GDD/configuration rules", "godot/scripts", "godot/tests"],
   "test_command": "pwsh -File tools/test-godot.ps1",
-  "ci_workflow": ".github/workflows/godot-tests.yml",
+  "ci_workflow": ".github/workflows/final.yml",
   "logging": "Local prompts, CLI JSONL/stderr/final response, input hashes and completion metadata. No credentials; inspect before sharing.",
   "human_override": "Creator cancels, changes scope or records accept/revise/reject; agents do not merge or approve gates",
   "evaluation": "dev-agent-history/tasks/H001-pressure.md"

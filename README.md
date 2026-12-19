@@ -15,7 +15,7 @@ Open [godot/project.godot](godot/project.godot) in **Godot 4.5.2 Standard** and 
 - **Gate 4 submission.** [Gold recording](https://drive.google.com/file/d/1WuKEYOU9F1RxsKf9UUcH5A5m0iXb7w5r/view) · [Course repository](https://github.com/columbia-university-ai-games/final-annniway026) · [Release checklist and evidence](docs/status/G4-RELEASE-CHECKLIST.md#required-post-links-and-evidence) · [Final GDD](docs/gdd/FINAL-GDD.md) · [Final Configuration](docs/gdd/FINAL-CONFIGURATION.md) · [Course manifest](agent-config.json)
 - **Production.** [Tracker and scope lock](docs/status/PRODUCTION-TRACKER.md) · [Risk register](docs/status/RISK-REGISTER.md)
 - **Agent team.** [Roles and handoffs](agent-team/README.md) · [Coverage map](agent-team/coverage-map.md) · [Course tooling](team/README.md)
-- **Evidence.** [Playtests and evaluations](evidence/) · [Native CI workflow](.github/workflows/godot-tests.yml)
+- **Evidence.** [Playtests and evaluations](evidence/) · [Course and native CI workflow](.github/workflows/final.yml)
 
 ## Development history
 

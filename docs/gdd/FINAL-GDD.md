@@ -253,7 +253,9 @@ Values live in `game.gd` and `godot/data/rules/ordering.json`: 3 asks, 10 s per 
 
 **In the release:** one bar, two local players, seven days, eight Pilot drinks with daily cards, three regulars, guess ordering with optional live model voice, free-form mixing, shared stock and ledger, rule 6a, held-cup panels, settlement list, exports.
 
-**Excluded:** online play, save/resume, cross-week memory, persistent best score, voice acting, full interactive tutorial, Chinese guest lines, model narration of past visits.
+**First shift tutorial:** an optional, untimed practice service using the Pilot interactions in sections 6 and 8. One scripted guest orders Sparkling Water. Players take the order, mix the drink and serve it at the guest's seat. The shift uses separate stock and a separate ledger. Finishing or skipping starts a new week with the selected settings.
+
+**Excluded:** online play, save/resume, cross-week memory, persistent best score, voice acting, Chinese guest lines, model narration of past visits.
 
 **Deferred by the student:** T22 layout and palette (CP-04a, CP-19, CP-20, V2, V3) until the full UI revision; QA's T20 notes N1–N7; adding RB probes P1 and P3 as suite regressions.
 

@@ -504,6 +504,70 @@
    "kind": "",
    "routed": true,
    "to": "student"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-18-tech-to-qa-pos-visibility.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-18-tech-to-qa-service-row.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-18-tech-to-qa-service-scale.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-19-qa-final-tree-review.md",
+   "from": "qa",
+   "kind": "",
+   "routed": true,
+   "to": "student"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-19-qa-to-student-redundancy-cleanup.md",
+   "from": "qa",
+   "kind": "",
+   "routed": false,
+   "to": "student"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-19-tech-to-qa-final-touches.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-19-tech-to-qa-redundancy-cleanup.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-19-tech-to-qa-right-trio.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
   }
  ],
  "others": [
