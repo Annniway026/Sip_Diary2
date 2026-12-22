@@ -1,6 +1,6 @@
 # Spec: Service labels, guest names and patience bars (v1)
 
-Status: **v1, decided by the student on December 16, 2026 [C-1216-UI] and implemented in the same session.** It records presentation rules only. No engine rule, deadline, price, tip or model input changes. Not yet reviewed by QA.
+Status: **v1, decided by the creator on December 16, 2026 [C-1216-UI] and implemented in the same session.** It records presentation rules only. No engine rule, deadline, price, tip or model input changes. Not yet reviewed by QA.
 
 This spec revises these earlier rules; each one carries a note that points here:
 - [HELD-CUP-PANEL-SPEC.md](HELD-CUP-PANEL-SPEC.md): CP-06, CP-12, CP-13, and the "guest bar" in its placement section;
@@ -9,11 +9,11 @@ This spec revises these earlier rules; each one carries a note that points here:
 
 ## Sources
 
-- **[C-1216-UI]** Student decisions, December 16, 2026, given in the development chat. Student's words (translated from Chinese):
+- **[C-1216-UI]** Creator decisions, December 16, 2026, given in the development chat. Creator's words (translated from Chinese):
   1. "Remove the name display of every element, for example Bar 01, Bar 02, Glasses, Ice and so on. Show it only when a player comes within interaction distance."
   2. "Remove the customer numbers on both the game screen and the settlement screen; on the final settlement screen use only the customer's name."
   3. "Put each customer's patience bar above that customer's own head."
-  4. Asked how players tell guests apart during service once numbers are gone, the student chose **"Nothing in game"**: no number and no name on the service screen; guests are told apart by where they sit.
+  4. Asked how players tell guests apart during service once numbers are gone, the creator chose **"Nothing in game"**: no number and no name on the service screen; guests are told apart by where they sit.
   5. Later the same day: "Change Customer #01 in the Diary to the name as well."
 - **[CODE]** `godot/scripts/geometry.gd` (`nearby()`, `nearby_seat()`, `nearby_pos()`, reach 42), `godot/scripts/main.gd` (`reach_tags()`, `guest_feedback()`, `guest_point()`), `godot/scripts/lounge.gd` (`fixture_tag()`, `patience()`), `godot/scripts/game.gd` (`guess_summary_row()`, `public_diary()`).
 

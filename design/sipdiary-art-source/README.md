@@ -1,6 +1,6 @@
 # SipDiary single-player artwork
 
-The seven-day Cocos project at `Midterm/cocos-last-call-week` supplied the original Godot artwork. The December 19 cleanup retired the unused artwork from the Godot resource tree. Unique images and original manifests are preserved in [retired-godot](retired-godot/); identical copies were removed after SHA-256 comparison with the design sources below.
+The creator's earlier seven-day Cocos project (`cocos-last-call-week`) supplied the original Godot artwork. The December 19 cleanup retired the unused artwork from the Godot resource tree. Unique images and original manifests are preserved in [retired-godot](retired-godot/); identical copies were removed after SHA-256 comparison with the design sources below.
 
 | Directory | Contents |
 | --- | --- |

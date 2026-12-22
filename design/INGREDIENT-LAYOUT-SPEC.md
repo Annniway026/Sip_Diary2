@@ -1,25 +1,25 @@
 # Spec: Ingredients on tables (T21, v6)
 
-Status: **v6, accepted as implemented.** The student accepted v5 on December 15, 2026 ("Use them as is; hand it to Tech."), including all choices in section 2c and the wider Tech write scope. After the independent QA re-review of v6 (no blocking findings), the student kept the implementation as it is ("Keep things as they are."). Not committed yet.
+Status: **v6, accepted as implemented.** The creator accepted v5 on December 15, 2026 ("Use them as is; hand it to Tech."), including all choices in section 2c and the wider Tech write scope. After the independent QA re-review of v6 (no blocking findings), the creator kept the implementation as it is ("Keep things as they are."). Not committed yet.
 
 History:
 - v1: Design's draft.
-- v2: the student accepted Option A, moved the room tables down and added a chair.
+- v2: the creator accepted Option A, moved the room tables down and added a chair.
 - v3: two chairs per table, one on each side.
 - Tech implemented v3, and the uncommitted working tree holds that implementation.
 - v4: the back-bar counter becomes a 4×4 liquor cabinet with an E-open / direction-choose / R-add grid and a side-margin panel, and every ingredient is unlocked from Day 1.
 - v5: the cabinet becomes a **6×2 grid in place**. There is no panel; the selection box sits on each bottle in the cabinet itself. **Section 2c overrides any earlier rule it names.**
-- v6: the student's decisions on QA's review findings 5, 6 and 8 (section 2d: L-21, L-22, and the scope of L-11/L-12).
+- v6: the creator's decisions on QA's review findings 5, 6 and 8 (section 2d: L-21, L-22, and the scope of L-11/L-12).
 
 Sources:
-- **[C-1215]** Creator decision, December 15, 2026 ([T21 task](../agent-team/tasks/T21-ingredients-on-tables.md), [handoff](../agent-team/handoffs/2026-12-15-student-to-design-2.md)): ingredients look as if they are on the floor and should be organised onto tables.
+- **[C-1215]** Creator decision, December 15, 2026 (T21 task, handoff): ingredients look as if they are on the floor and should be organised onto tables.
 - **[T18]** Current shelf rules: `godot/README.md` (Add/R, "Ingredient shelves"), `godot/scripts/geometry.gd` (`use_shelves()`, `shelf_at()`, `nearby()`, `can_stand()`), and `godot/scripts/main.gd` (`draw_shelves()`, `draw_shelf_labels()`). Only read for this spec.
 - **[CAT]** Recipes in `godot/data/drinks/menu.json`. Spot order in L-02 follows from these recipes.
-- **[C-1215b]** Student decision, December 15, 2026, given in the development chat. Student's words (translated from Chinese): "I accept Option A. Additionally, please shift the separate table (the one at the top) slightly downward—it is currently too close to the top edge, which would obstruct the menu bar and notification bar. Also, please place a chair next to that table." Design reading: accept Option A. Also move the separate tables at the top down a little, because they sit too close to the top edge and the guests there cover the top hint/order bar. Also put chairs beside the tables.
-- **[C-1215c]** Second student revision, December 15, 2026, given in the development chat. Student's words (translated from Chinese): "Change it so that each table gets one chair on its left side and one on its right side." This replaces v2's single chair behind the table.
-- **[C-1215d]** Third student revision, December 15, 2026, given in the development chat after the student saw v3. Student's words (translated from Chinese): "Change the counter that holds the liquor into a liquor-cabinet style, and make it fully unlocked from Day 1. Make the prep table fully unlocked from Day 1 too. Turn the liquor cabinet into an n×n grid: when the player is near it, they press E to interact, then use up/down/left/right to choose the ingredient to add, and press R to add it."
-- **[C-1215e]** Fourth student revision, December 15, 2026, given in the development chat after v4. Student's words (translated from Chinese): "Please change the liquor cabinet to a 6×2 layout and keep its position unchanged. For the interaction, only change the selection box from the whole cabinet to a selection box on each small item; do not add any extra expanded/pop-out option." Design reading: E-open, direction-choose and R-add from [C-1215d] stay; the v4 side-margin panel (old L-17) and the whole-cabinet outline (old L-20) are removed.
-- **[C-1215f]** Student decisions on QA's v5 review, December 15, 2026, given in the development chat. Student's words (translated from Chinese): "1. It's fine for players to cover the bottom-row bottles, as long as the name shown with the moving selection box is never covered. 2. When standing next to the liquor cabinet before pressing E to open it, do not show 'R to add ingredients'. 3. The room-table changes apply to all modes."
+- **[C-1215b]** Creator decision, December 15, 2026, given in the development chat. Creator's words (translated from Chinese): "I accept Option A. Additionally, please shift the separate table (the one at the top) slightly downward—it is currently too close to the top edge, which would obstruct the menu bar and notification bar. Also, please place a chair next to that table." Design reading: accept Option A. Also move the separate tables at the top down a little, because they sit too close to the top edge and the guests there cover the top hint/order bar. Also put chairs beside the tables.
+- **[C-1215c]** Second creator revision, December 15, 2026, given in the development chat. Creator's words (translated from Chinese): "Change it so that each table gets one chair on its left side and one on its right side." This replaces v2's single chair behind the table.
+- **[C-1215d]** Third creator revision, December 15, 2026, given in the development chat after the creator saw v3. Creator's words (translated from Chinese): "Change the counter that holds the liquor into a liquor-cabinet style, and make it fully unlocked from Day 1. Make the prep table fully unlocked from Day 1 too. Turn the liquor cabinet into an n×n grid: when the player is near it, they press E to interact, then use up/down/left/right to choose the ingredient to add, and press R to add it."
+- **[C-1215e]** Fourth creator revision, December 15, 2026, given in the development chat after v4. Creator's words (translated from Chinese): "Please change the liquor cabinet to a 6×2 layout and keep its position unchanged. For the interaction, only change the selection box from the whole cabinet to a selection box on each small item; do not add any extra expanded/pop-out option." Design reading: E-open, direction-choose and R-add from [C-1215d] stay; the v4 side-margin panel (old L-17) and the whole-cabinet outline (old L-20) are removed.
+- **[C-1215f]** Creator decisions on QA's v5 review, December 15, 2026, given in the development chat. Creator's words (translated from Chinese): "1. It's fine for players to cover the bottom-row bottles, as long as the name shown with the moving selection box is never covered. 2. When standing next to the liquor cabinet before pressing E to open it, do not show 'R to add ingredients'. 3. The room-table changes apply to all modes."
 - **[QA-v5]** The independent QA review of v5 (December 15, 2026, reported to the parent session): no blocking findings, 5 minor and 4 notes.
 - **[POS]** Existing precedent for a panel that freezes its owner's movement: `pos_owner` in `godot/scripts/game.gd`, where a player does not move while their POS panel is open. Only read for this spec.
 - **[CAP]** `godot/test-output/t18/cap-day7-ingredients.png` and `cap-day7-zoom.png` (existing Day 7 captures). These are files I examined. They are not playtest observations.
@@ -31,7 +31,7 @@ All coordinates are in the **1240×900 rule space**. Rendering draws at half sca
 - **Back bar (12 bottles):** the hit rects `Rect2(52+30i, 544, 30, 30)` sit at the lower edge of the left counter (`return`, `Rect2(40,470,376,104)`). The counter top is the cream band at about y 470–532. Bottles are drawn over the olive front face, and their feet hang below the counter onto the floor.
 - **Front shelf (12 fruit/pantry items):** these are 12 separate colliders at `Rect2(264+28j, 804, 28, 56)`. They are drawn as dark planks on the floor band between Ice and Sink, with no table top. This is the main cause of the "on the floor" look.
 
-## 1. Options for the student
+## 1. Options for the creator
 
 | | Option | What changes | Cost / risk |
 |---|---|---|---|
@@ -39,7 +39,7 @@ All coordinates are in the **1240×900 rule space**. Rendering draws at half sca
 | B | A without regrouping | Same tables, today's left-to-right order kept. | Smallest diff. Some walks stay long: Gin & Tonic uses spots 0 and 10 of the back bar, Mojito uses rum at spot 1 and soda at spot 11. |
 | C | Move fruit/pantry to a new island next to the workbench | New table in the middle of the work area. | Large. It changes the glass → ice → workbench route, needs new Agent waypoints and risks blocking. I do not recommend it this late. |
 
-The rules below specify **Option A**. If the student picks B, keep L-02 as today's order and leave the other rules unchanged.
+The rules below specify **Option A**. If the creator picks B, keep L-02 as today's order and leave the other rules unchanged.
 
 ## 2. Rules
 
@@ -161,7 +161,7 @@ The room tables and chairs (L-11, L-12) are **not** part of this rule. They appl
 Accepted: `standard.map.by_id("materials")` exists, `standard.map.shelves` is empty and `standard.map.by_id("prep")` is empty.
 Refused: a Prep table in Standard.
 
-## 2b. Additions from the student's revision [C-1215b]
+## 2b. Additions from the creator's revision [C-1215b]
 
 What I found, from the code only: the order bar (`main.gd` markers, `Rect2(16+i*w, 80, w-8, 26)`) covers screen y 80–106, which is world y ≤ 100. A table guest stands at `customer` y 136, which is screen y 124. The guest sprite reaches 23 px above that, and the "#NN" tag and patience bar reach about 32 px above it. So guests at tables are drawn into the order bar at screen y ≈ 92–106. The table itself (art drawn from world y 156) only just clears the bar.
 
@@ -353,16 +353,16 @@ These are the same input edges a human sends. The engine checks every step. The 
 Accepted: the seven-day Agent guess week still serves 21/21.
 Refused: an Agent-added bottle that appears without a recorded `cabinet_opened` for that player.
 
-### Design choices to confirm (the student decides)
-1. ~~4×4~~. Decided by the student: 6×2 [C-1215e].
+### Design choices to confirm (the creator decides)
+1. ~~4×4~~. Decided by the creator: 6×2 [C-1215e].
 2. **"Unlocked" means visible and usable, not free stock.** Planning still buys only what tonight's menu needs (`planning_ingredients()`), so an off-menu bottle usually shows stock 0. The alternative is to let planning buy every ingredient from Day 1. That changes the economy and needs its own rule.
 3. **The prep table keeps walk-up R.** Only the cabinet uses the grid.
 4. **The cursor remembers each player's last cell for the day** rather than resetting on every open.
-5. ~~Side-margin panels~~. Decided by the student: no pop-out; the selection box sits on each bottle [C-1215e].
+5. ~~Side-margin panels~~. Decided by the creator: no pop-out; the selection box sits on each bottle [C-1215e].
 6. **E still opens and closes the cabinet, and movement is frozen while open.** This is my reading of [C-1215e], which keeps [C-1215d]'s E / directions / R. The alternative is no E at all: the cursor follows the player's column and only Up/Down choose the row. That would let players walk while choosing, but it changes [C-1215d].
 
 ### Scope note for Tech
-L-13 to L-19 need engine and Agent changes in `godot/scripts/game.gd` (cabinet state, input redirection, unlock) and `godot/scripts/agent.gd` (cabinet use). Neither file is in T21's original write scope. The student's request implies they are needed, and the student must confirm the larger scope. `input_router.gd` should not need changes, because direction input already reaches the engine as `move`.
+L-13 to L-19 need engine and Agent changes in `godot/scripts/game.gd` (cabinet state, input redirection, unlock) and `godot/scripts/agent.gd` (cabinet use). Neither file is in T21's original write scope. The creator's request implies they are needed, and the creator must confirm the larger scope. `input_router.gd` should not need changes, because direction input already reaches the engine as `move`.
 
 Design pre-check: the distances in L-13 come from the same throwaway Python model. The L-14 cells were checked to lie inside the cabinet rect. Nothing else in 2c was run.
 
@@ -421,7 +421,7 @@ These still say "front shelf". After acceptance they should say "prep table":
 5. Room-side sample points y = 452, x = 52…412 return `{}` (L-06).
 6. R on a locked spot is refused and stock is unchanged (L-07).
 7. Path from both spawns to all 24 stand points; Agent week 21/21 (L-08).
-8. Icon rects lie inside the top surfaces. Day 1 and Day 7 captures are reviewed by the student (L-09).
+8. Icon rects lie inside the top surfaces. Day 1 and Day 7 captures are reviewed by the creator (L-09).
 9. Standard is unchanged (L-10).
 9b. Table rect, stand point, guest point and route values from L-11. Guest-top screen y ≥ 112, checked in a capture with all three tables occupied.
 9c. Six chairs, two per table, all colliders; the guest sits on the left chair and is drawn over it; the right chair stays empty; nothing reachable becomes unreachable (L-12).

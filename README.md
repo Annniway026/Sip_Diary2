@@ -4,7 +4,7 @@ A local two-player cooperative bar-management game. You share a menu, stockroom 
 
 ## Run the game
 
-**Play in the browser:** [annniway026.github.io/Sip_Diary2](https://annniway026.github.io/Sip_Diary2/) (desktop browser with a keyboard; built from `356169f` on December 19, 2026: newer than `gold`, with the first-shift tutorial and updated art). Click the game once so it receives keyboard input.
+**Play in the browser:** [annniway026.github.io/Sip_Diary2](https://annniway026.github.io/Sip_Diary2/) (desktop browser with a keyboard; built from `356169f` on December 19, 2026). Click the game once so it receives keyboard input.
 
 **Why there are no live model guests in the browser.** The game reads its API key from environment variables, which a web page does not have. Putting the key in a public page would let anyone copy it and use it at the owner's cost. A safe version would need a small server that keeps the key and limits usage; this project does not include one. The browser build therefore uses scripted guests, who follow the same ordering rules. To hear model-voiced guests, run the native build with your own key ([setup](godot/README.md#optional-agent-guests)).
 
@@ -12,17 +12,14 @@ Open [godot/project.godot](godot/project.godot) in **Godot 4.5.2 Standard** and 
 
 ## Where things live
 
-- **Game and design.** [Native Godot project](godot/) · [Design specs and art sources](design/)
-- **Gate 5 (draft).** [After Action Review](docs/AAR.md) · [Final Playtest Log](evidence/FINAL-PLAYTEST-LOG.md)
-- **Gate 4 submission.** [Gold recording](https://drive.google.com/file/d/1WuKEYOU9F1RxsKf9UUcH5A5m0iXb7w5r/view) · [Course repository](https://github.com/columbia-university-ai-games/final-annniway026) · [Release checklist and evidence](docs/status/G4-RELEASE-CHECKLIST.md#required-post-links-and-evidence) · [Final GDD](docs/gdd/FINAL-GDD.md) · [Final Configuration](docs/gdd/FINAL-CONFIGURATION.md) · [Course manifest](agent-config.json)
-- **Production.** [Tracker and scope lock](docs/status/PRODUCTION-TRACKER.md) · [Risk register](docs/status/RISK-REGISTER.md)
-- **Agent team.** [Roles and handoffs](agent-team/README.md) · [Coverage map](agent-team/coverage-map.md) · [Course tooling](team/README.md)
-- **Evidence.** [Playtests and evaluations](evidence/) · [Course and native CI workflow](.github/workflows/final.yml)
-
-## Development history
-
-The [project history index](docs/history/README.md) holds the G1 pitch, G2/G3 submission and recording, and dated build history. The frozen Web implementation (`npm start`, `src/`, `test/`) serves as a rules reference for parity fixtures and [Web CI](.github/workflows/deterministic-tests.yml).
+- [godot/](godot/): the game, its data, assets and tests
+- [design/](design/): rule and interface specs, and art sources
+- [tools/](tools/): run, test and setup scripts
+- `src/`, `test/`, `index.html`: the frozen Web version (`npm start`, `npm test`), kept as a rules reference for the native parity fixtures
 
 ## References and attribution
 
-See the [Final GDD references](docs/gdd/FINAL-GDD.md#20-references-and-attribution) for design influences and the [audio credits](godot/assets/audio/CREDITS.md) for source and licensing details.
+- [Good Pizza, Great Pizza](https://www.goodpizzagreatpizza.com/) and [Overcooked! 2](https://www.team17.com/games/overcooked-2) are design references only; no code or media from them is used.
+- Drink recipes follow IBA cocktail specifications, with sources recorded in [menu.json](godot/data/drinks/menu.json).
+- The title screen follows the composition of a start screen by 竹子 (Zhuzi), seen in [this post](https://xhslink.com/o/9HNc0zBI9x). See the [art credits](godot/assets/ART-CREDITS.md).
+- Music and sound effects: [audio credits](godot/assets/audio/CREDITS.md). Font licenses are in [godot/assets/sipdiary/fonts](godot/assets/sipdiary/fonts).

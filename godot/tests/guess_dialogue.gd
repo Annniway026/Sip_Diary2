@@ -15,7 +15,7 @@ const GUEST_KEYS=["displayName","description","tone","verbosity","style","traits
 const PAST_KEYS=["visits","familiarity","trust","recent"]
 const RECENT_KEYS=["daysAgo","outcome","match","wait"]
 const OPTION_KEYS=["clueId","type","keyword"]
-## v3 guess prompt hash, as recorded in the student's December 15 smoke export (LD-16 test 16).
+## v3 guess prompt hash, as recorded in the creator's December 15 smoke export (LD-16 test 16).
 const V3_PROMPT_HASH="251626da6a21fefa48b87016c7843e3e7ea089e38dc3212783ea12ea4d38623a"
 
 func run(checker: Callable):
@@ -671,7 +671,7 @@ func test_summary_rows():
 	var r=row_for(eg,eo)
 	var pct=roundi(eo.tipPatienceFraction*100)
 	check.call(r.wanted=="Margarita" and r.servedText=="Margarita" and r.result=="exact" and r.resultText=="Exact" and r.asks==0 and r.tip==eo.tip and eo.tip>0 and r.tipText=="$%d (patience %d%%)" % [eo.tip,pct] and r.tipReason=="","T20 LD-14 exact row: wanted, served, result, asks and tip with patience")
-	# Revised December 16, 2026 (student): settlement names every guest by name only, never "#NN".
+	# Revised December 16, 2026 (creator): settlement names every guest by name only, never "#NN".
 	check.call(r.guest==eg.profiles[eo.customerId].displayName and not r.guest.contains("#"),"LD-14 rev. a first-visit guest is shown by name only")
 	eg.relationships[eo.customerId].familiarity=3
 	var familiar=eg.guess_summary_row(eo)

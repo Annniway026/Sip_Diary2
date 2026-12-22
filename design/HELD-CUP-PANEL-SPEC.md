@@ -4,22 +4,22 @@ Status: **The creator approved v2.4 on December 16, 2026, with choices R1-B, R2-
 
 History:
 - v1: Design's draft. Two panels side by side in a strip under the header, an icon row, Pilot only. Choices H1–H5.
-- v2: the student's revisions [C-1216-CUPb]:
+- v2: the creator's revisions [C-1216-CUPb]:
   - P1 at the top left and P2 at the top right, each drawn only while that player holds a cup;
   - H2 decided as recommended;
   - a layered glass picture replaces the icon row;
   - Standard and Pilot both show it.
 
   Section 0b records what v2 replaced.
-- v2 was accepted by the student on December 16, 2026 ("As recommended; hand it to Tech.", translated from Chinese). The decisions were H1-A, H2 show, H3 layered glass, H4 Standard and Pilot, H5-A, H6-A and H7-C. It was handed to Tech as T22, and Tech implemented it.
+- v2 was accepted by the creator on December 16, 2026 ("As recommended; hand it to Tech.", translated from Chinese). The decisions were H1-A, H2 show, H3 layered glass, H4 Standard and Pilot, H5-A, H6-A and H7-C. It was handed to Tech as T22, and Tech implemented it.
 - v2.2: **Revised December 16, 2026 by [SERVICE-LABELS-SPEC.md](SERVICE-LABELS-SPEC.md) [C-1216-UI]:** the header no longer shows "#NN" and the handed-back flag reads " back" or " back ×N" (UI-03). The top guest bar is gone (UI-04), so the placement limits below that cite it are historical; the panels keep their rects.
 - v2.1 covers:
-  - the shadow fix and legibility, after the independent QA review [QA-CUP] and the student's decision [C-1216-CUPc];
+  - the shadow fix and legibility, after the independent QA review [QA-CUP] and the creator's decision [C-1216-CUPc];
   - the QA coverage gaps;
   - the wording for Deviation A.
 
   See section 7.
-- v2.3: the Menu-style revision, approved in [C-MENU-DECISION] and implemented by Tech (see [the Tech note](../agent-team/handoffs/2026-12-16-tech-to-qa-cup-menu.md); no independent QA review yet).
+- v2.3: the Menu-style revision, approved in [C-MENU-DECISION] and implemented by Tech (see the Tech note; no independent QA review yet).
 - **v2.4:** the creator's decisions [C-1216-CUPd], approved with R1-B, R2-A and R3-A [C-1216-CUPe], December 16, 2026:
   - one plain rectangle (same width top to bottom, no taper, no stem) replaces the neutral tumbler for every order glass until the engine's exact fact names a recipe; then the v2.3 confirmed shapes apply (CP-04b);
   - the courtesy water glass is also the rectangle, and the shaker is unchanged;
@@ -32,28 +32,28 @@ Approved [section 7](#7-menu-style-revision-v23) and the [960×540 mock](held-cu
 
 ## Sources
 
-- **[C-1216-CUP]** Student request, December 16, 2026, given in the development chat. Student's words (translated from Chinese):
+- **[C-1216-CUP]** Creator request, December 16, 2026, given in the development chat. Creator's words (translated from Chinese):
   > "I want the top-right corner of the game screen to show what is already in the cup the current player is holding: for example, ice has been added, a certain drink ingredient has been added, and so on. Design agent, please refine this rule."
-- **[C-1216-CUPb]** Student revision of v1, December 16, 2026, given in the development chat. Student's words (translated from Chinese):
+- **[C-1216-CUPb]** Creator revision of v1, December 16, 2026, given in the development chat. Creator's words (translated from Chinese):
   > "1. H1: player 1 goes at the top left, player 2 at the top right. Show it only when the player is holding a cup. When either player's hands are empty, that side shows nothing. 2. H2: as you recommended. 3. H3: show materials as a picture: the glass is split into several layers, with ice shown at the bottom. For example a Gin & Tonic needs only two ingredients in total, so the glass is split into 2 parts; adding one ingredient fills one part. For built drinks, the order of adding does not affect the finished drink. 4. H4: in both Standard and Pilot."
 
   Design reading:
-  - Item 1: the student wants P1's panel at the top-left of the screen. The space directly under the header is taken (section 0), so the exact rectangle is choice H1.
+  - Item 1: the creator wants P1's panel at the top-left of the screen. The space directly under the header is taken (section 0), so the exact rectangle is choice H1.
   - Items 2–4 are taken as written.
-- **[QA-CUP]** [Independent QA review of T22](../agent-team/handoffs/2026-12-16-qa-cup-review.md), December 16, 2026.
+- **[QA-CUP]** Independent QA review of T22, December 16, 2026.
   - No blocking findings.
   - Finding 1: the drop shadow from `art.rounded()` (`bar_art.gd` 28–30, `shadow_size=2`, `shadow_offset=(0,2)`) draws outside the panel rect. It tints the top border of the Table 1 P1 card (decoded pixels in `cap-cup-table1-card.png`).
   - Coverage gaps: no test that every primitive stays inside the rect; the Standard rim leaf and ">3 rim → +N" are untested; tutorial and overtime are untested; the CP-12 scan misses `get("drink"` and `["drink"]`.
   - Deviation A: overflow and extra-rim marks are drawn right of the rim band.
   - Deviation C note: a garnish on the shaker draws over the cap, and the tint and dividers span the full width beyond the tapered outline.
-  - The reviewer noted that legibility breaks no rule and "stays a student judgement".
+  - The reviewer noted that legibility breaks no rule and "stays a creator judgement".
 - **[CAP-T22]** Captures in `godot/test-output/t22/` that I examined: `cap-cup-guess-formed.png` and `cap-cup-shaker.png`.
   - In the formed Gin & Tonic, the glass is about 34 px wide, and the gin, tonic and ice bands are all pale white or blue.
   - The icons are 9×9.
   - The coordinator reported the same for `cap-cup-both.png`, `cap-cup-standard.png` and `cap-cup-handed-back.png`.
 
   These are captures, **not playtest observations**.
-- **[C-1216-CUPc]** Student decision after reading the QA review, December 16, 2026, given in the development chat. Student's words (translated from Chinese): "Fix the shadow and the legibility together."
+- **[C-1216-CUPc]** Creator decision after reading the QA review, December 16, 2026, given in the development chat. Creator's words (translated from Chinese): "Fix the shadow and the legibility together."
 - **[DDS-5]** [DRINK-DISCOVERY-SPEC.md](DRINK-DISCOVERY-SPEC.md) section 5: free-form mixing; hints show the glass contents and the drink name once the contents form a menu recipe.
 - **[DDS-6a]** Same file, section 6a (RB-01 to RB-06): handed-back glasses.
 - **[LD-13]** [LLM-DIALOGUE-SPEC.md](LLM-DIALOGUE-SPEC.md) LD-13: no target drink name anywhere during service, except a name clue the guest said.
@@ -465,7 +465,7 @@ Each test needs a distinguishing regression and the refused case of its rule. Se
 13. **Agent (CP-16):** the Agent's panel is shown; the Agent week is 21/21.
 14. **Read-only (CP-17):** 100 redraws leave the state unchanged; the `buttons` count is unchanged; identical with Reduced motion on and off.
 15. **Hints unchanged (CP-15).**
-16. **Captures for the student** (not acceptance by themselves):
+16. **Captures for the creator** (not acceptance by themselves):
     - `cap-cup-recommend-half.png`: P1 with a half-filled Gin & Tonic and ice, P2 empty-handed (the mock);
     - `cap-cup-standard.png`;
     - `cap-cup-guess-grow.png`;
@@ -482,14 +482,14 @@ This is the historical T22 acceptance list. Section 7.6 defines the checks for t
 - Every rule CP-01 to CP-17 (v2) and CP-04a, CP-18 to CP-20 (v2.1) has its accepted and refused cases tested (sections 4 and 7.6).
 - `game.gd`, `agent.gd` and `godot/data/` are unchanged.
 - The Agent week is 21/21, and the WEEK lines are unchanged.
-- The captures are regenerated at the v2.1 layout and delivered. The student judges whether the picture reads well.
+- The captures are regenerated at the v2.1 layout and delivered. The creator judges whether the picture reads well.
 - An independent QA review (fresh context) reports no blocking findings.
 - `godot/README.md` describes the panel, for Standard and Pilot. Under v2.1 it also mentions the panel palette.
 
 ## 6. Not decided here
 
 - Final art for the glass and shaker outlines, the ice cubes and the Standard garnish leaf. Tech chooses, within CP-04a and CP-18 to CP-20.
-- Showing a glass's exact add sequence (for example gin, tonic, gin interleaved). The item does not store it, and the student said order does not matter.
+- Showing a glass's exact add sequence (for example gin, tonic, gin interleaved). The item does not store it, and the creator said order does not matter.
 - Shortening the bottom hint once the panel exists. Decide after a playtest.
 - A garnish-error marker on a formed recipe. The engine does not store garnish errors on the item.
 - Panels for items on the workbench or at seats. Out of scope ("holding").

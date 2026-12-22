@@ -14,7 +14,7 @@ Each guest has a **hidden target drink** from tonight's menu. The guest gives ke
 - Weights from `game.affinity()`: preferred 3, compatible 1, disliked 0, restricted 0. If every weight is 0, use the first allowed drink.
 - **Stock is not considered.** If the target's ingredients are short, that is a planning consequence and part of the game.
 - The UI, order ticket, Diary and player-Agent use only revealed information. The guest can reveal their target through a name clue, on delivery or on departure.
-- **Superseded December 15, 2026 by [LLM-DIALOGUE-SPEC.md](LLM-DIALOGUE-SPEC.md) LD-13 (student decision):** delivery and departure no longer reveal the target. Targets are shown only on the settlement summary list (LD-14). A name clue spoken by the guest is unchanged.
+- **Superseded December 15, 2026 by [LLM-DIALOGUE-SPEC.md](LLM-DIALOGUE-SPEC.md) LD-13 (creator decision):** delivery and departure no longer reveal the target. Targets are shown only on the settlement summary list (LD-14). A name clue spoken by the guest is unchanged.
 
 ## 2. Clues
 
@@ -84,9 +84,9 @@ Ledger: sale and tip are posted once each with unique order references (existing
 
 ### 6a. Change, December 16, 2026: a handed-back glass can go to another guest
 
-**Status:** accepted by the student on December 16, 2026, with R1 and R2 as recommended ("As recommended; hand it to Tech.", translated from Chinese). Handed to Tech. **Accepted as implemented on December 16, 2026** after an independent QA review with no blocking findings ([review](../agent-team/handoffs/2026-12-16-qa-rb-review.md)). One addition is accepted: every guest who has handed the glass back refuses it again, not only the first (`already_handed_back_here`).
+**Status:** accepted by the creator on December 16, 2026, with R1 and R2 as recommended ("As recommended; hand it to Tech.", translated from Chinese). Handed to Tech. **Accepted as implemented on December 16, 2026** after an independent QA review with no blocking findings (review). One addition is accepted: every guest who has handed the glass back refuses it again, not only the first (`already_handed_back_here`).
 
-**Source [C-1216-RB].** Student report in the development chat, December 16, 2026. Student's words (translated from Chinese):
+**Source [C-1216-RB].** Creator report in the development chat, December 16, 2026. Creator's words (translated from Chinese):
 > "Found a bug: a drink rejected by an earlier guest can only be poured out. Change this rule so it can also be given to other guests; if another guest happens to have ordered exactly this drink, it can be accepted too."
 
 This change replaces the line above, "it cannot be delivered again … the player must pour it out at the sink". Pouring out stays available.
@@ -123,7 +123,7 @@ This change replaces the line above, "it cannot be delivered again … the playe
 - A sale posted twice for the same glass.
 - The ingredients counted as waste after a paid redirect.
 
-**Choices for the student**
+**Choices for the creator**
 
 | # | Choice | Recommended | Alternative and its cost |
 |---|---|---|---|

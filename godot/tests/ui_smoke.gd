@@ -541,7 +541,7 @@ func check_table_layout():
 	check(app.game==g and tables.all(func(t):return t.state=="Occupied"),"occupied-tables screen draws without changing seats")
 
 func check_reach_tags():
-	# Student decision, December 16, 2026: fixture names (Bar 1, Glasses, Ice, slot numbers...) show only in reach.
+	# Creator decision, December 16, 2026: fixture names (Bar 1, Glasses, Ice, slot numbers...) show only in reach.
 	app.reset_game(); app.pilot=true; app.start_game(); tick()
 	finish_tutorial()
 	var g=app.game

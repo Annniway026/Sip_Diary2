@@ -558,7 +558,7 @@ func public_diary() -> Array:
 		var encounters=[]
 		# T20 LD-13: a guess encounter shows only what was served, never the hidden target.
 		for e in r.encounters: encounters.append({"id":e.id,"day":e.day,"drink":e.get("servedDrink","") if e.has("targetDrink") else e.drink,"outcome":e.outcome,"feedback":e.get("feedback","")})
-		# The diary names every guest by name (student decision, December 16, 2026); "portrait" keeps the first-visit look.
+		# The diary names every guest by name (creator decision, December 16, 2026); "portrait" keeps the first-visit look.
 		rows.append({"name":profiles[id].displayName,"portrait":int(r.firstNumber) if r.familiarity<2 else 0,"familiarity":r.familiarity,"clue":profiles[id].interaction.publicClue,"encounters":encounters})
 	return rows
 
@@ -1894,7 +1894,7 @@ func guess_summary_row(o: Dictionary) -> Dictionary:
 		elif result=="close": reason="close, not exact"
 		elif float(o.get("tipGarnishFactor",1.0))<=0.0: reason="garnish mistakes"
 		else: reason="waited too long"
-	# Settlement names every guest by name only (student decision, December 16, 2026; revises LD-14 "#NN").
+	# Settlement names every guest by name only (creator decision, December 16, 2026; revises LD-14 "#NN").
 	var guest=String(profiles[o.customerId].displayName)
 	var served_name=MENU[served].name if served!="" else "—"
 	var rejections=int(o.rejections)

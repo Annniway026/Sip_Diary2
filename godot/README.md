@@ -139,9 +139,7 @@ Each day, arrival slot, reply type and turn selects a sample deterministically. 
 
 Export with F5 or Save. Schema 21 adds comparison metadata, a build fingerprint, the gameplay configuration hash, the system prompt template hash and request-level prompt hashes. Source runs hash the native project files with the Godot engine revision. Packaged runs hash the compiled project files exposed by the pack. The hash and basis are null if the build cannot be identified. Agent sessions also record the configured model, pricing and reasoning effort when available. Request IDs link schedules, display/fallback events and any late provider results. The export records actual display and patience-exempt times separately from observed provider latency and includes known provider response IDs, models and reported token use. Cost is estimated from reported tokens and configured rates. Unknown usage is an empty object and unknown latency is null. If a fallback has a later result with usage, count the usage once by request ID. An export taken during a buffered reply includes its current status in `pendingReplies`.
 
-## Tests and evidence
-
-[Current submission status](../docs/status/SUBMISSION-STATUS.md) records the imported-game local 377/0 + 85/0 + 21/0 run, historical independent P08 review, personal CI links and locally repaired/unpublished course root workflow. These are distinct evidence claims.
+## Tests
 
 ```powershell
 .\tools\test-godot.ps1
@@ -158,7 +156,7 @@ godot --headless --path godot --script res://tests/ui_smoke.gd -- --comparison=r
 godot --headless --path godot --script res://tests/pressure_review.gd
 ```
 
-The native suite includes 29 frozen Web reference snapshots, ownership/contention/expiry cases, planning, collisions, courtesy water, dirty-seat persistence, conversation ownership/memory, mock provider lifecycle, keyboard plus simulated pad input, and two seven-day Standard/Pilot runs using actual agent movement and actions. UI tests inject Godot key events into the real main scene; they are not physical-device evidence. [Recorded implementation checks](../evidence/GODOT-NATIVE-2026-11-28.md).
+The native suite includes 29 frozen Web reference snapshots, ownership/contention/expiry cases, planning, collisions, courtesy water, dirty-seat persistence, conversation ownership/memory, mock provider lifecycle, keyboard plus simulated pad input, and two seven-day Standard/Pilot runs using actual agent movement and actions. UI tests inject Godot key events into the real main scene; they are not physical-device evidence.
 
 `tools/generate-godot-fixtures.mjs` uses Node **only to regenerate development comparison fixtures** from the Web reference. The checked-in JSON fixture is read directly by GDScript. The ordinary native tests and game do not require Node.
 
@@ -184,11 +182,11 @@ An optional `SIPDIARY_CHAT_COMPLETIONS_URL` selects a compatible complete HTTPS 
 
 Limits remain explicit: 3-second deadline, 84 attempts per process, at most 3 conversation calls / 2 standard calls per visit (5 per visit for guess dialogue, below), 2,400 input / 160 output tokens, $0.25 reserved spend, no retries. The process-level reservation is not reset by Back to Setup. Reservations are not refunded on error. Native validation checks exact identity/state, legal decisions, event references and bounded current reactions. Responses are buffered until an active simulation update and discarded when stale; only the pending guest receives patience compensation. Credentials and raw provider bodies are never written to session exports.
 
-Without configuration, with invalid accounting/output, on refusal, timeout or network failure, authored continuation remains playable and emits `customer_agent_fallback`. Ordinary automated tests use synthetic envelopes and never request a paid reply. On November 28, ten genuine model replies passed two opt-in native probes, including acceptance, hesitation, rejection and a decision differing from the authored baseline; [live evidence and limitations](../evidence/LIVE-EVALUATION.md). Use `tools/test-godot-agent.ps1 -Direct` for the direct-suggestion probe (up to six paid requests), which writes `.tools/agent-live-direct-report.json`. Human readability and the formal comparison suite remain unverified.
+Without configuration, with invalid accounting/output, on refusal, timeout or network failure, authored continuation remains playable and emits `customer_agent_fallback`. Ordinary automated tests use synthetic envelopes and never request a paid reply. On November 28, ten genuine model replies passed two opt-in native probes, including acceptance, hesitation, rejection and a decision differing from the authored baseline. Use `tools/test-godot-agent.ps1 -Direct` for the direct-suggestion probe (up to six paid requests), which writes `.tools/agent-live-direct-report.json`. Human readability and the formal comparison suite remain unverified.
 
 ### Live guess dialogue (T20)
 
-Rules: [LLM-DIALOGUE-SPEC.md](../design/LLM-DIALOGUE-SPEC.md) v2 to v4.1 (LD-01 to LD-21 and Appendix A), accepted by the student on December 15, 2026. It applies to Personality Pilot guess ordering with **Agent** guests only. Scripted guests never call a model.
+Rules: [LLM-DIALOGUE-SPEC.md](../design/LLM-DIALOGUE-SPEC.md) v2 to v4.1 (LD-01 to LD-21 and Appendix A), accepted by the creator on December 15, 2026. It applies to Personality Pilot guess ordering with **Agent** guests only. Scripted guests never call a model.
 
 - **Turns.** The greeting (E), each "Could you tell me more?" (R) and each delivery reaction (exact, close or wrong) can be voiced. A name clue ("Actually, I'll just have a …") never calls the model: directness-3 openings, an exhausted category and the last-ask fallback all use the template.
 - **Options.** For a clue turn the engine computes the tie set `next_clue()` draws from (`clue_choice()` in `scripts/game.gd`). It sends at most the first 3 in `clue_pool` order. The seeded pick is always drawn from the full tie set first, so the random stream is identical with or without a model, and the pick is the fallback.
@@ -203,7 +201,7 @@ Rules: [LLM-DIALOGUE-SPEC.md](../design/LLM-DIALOGUE-SPEC.md) v2 to v4.1 (LD-01 
 - **Target reveal (LD-13).** `targetRevealed` stays false during service. `settle()` sets it for every guess order of the day, backfills `targetDrink` in that day's relationship records, emits `guess_targets_revealed`, and stores the summary rows on the receipt as `guests` (`guess_summary_row()`). The Diary shows only the served drink for guess encounters.
 - **Records (LD-09).** Each turn emits `guess_dialogue` with the existing reply-trace fields plus `turnKind`, `options` (in the shown order), `optionIndex` (the shown position of the chosen clue), `clueId`, `seededClueId`, `source`, `reason`, `validation`, `interrupted`, `templateEcho` (the line equals the chosen option's template, ignoring case and punctuation), `repeatLine` (the line equals one of this guest's earlier accepted lines this run), `latencyMs`, `usage` and `promptHash`; reactions also record `moment`. The two flags are measured only, never used to reject, and are null on template turns. Non-model turns record `scripted` or `name-clue` as the reason. Exports add `guessPromptHash` (the LD-10 system instruction); schema stays 22.
 
-Offline checks: `tests/guess_dialogue.gd`, run by `tests/run_tests.gd`, uses fake or recorded replies only. A live smoke is run by the student, not by the automated tests.
+Offline checks: `tests/guess_dialogue.gd`, run by `tests/run_tests.gd`, uses fake or recorded replies only. A live smoke is run by the creator, not by the automated tests.
 
 ## Export and packaging
 

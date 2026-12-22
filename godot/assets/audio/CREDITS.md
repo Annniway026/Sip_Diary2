@@ -1,6 +1,6 @@
 # SipDiary audio credits
 
-Source project: `Midterm/course-submission/midterms/annniway026`. Recordings are copied unchanged from its `assets/resources/music` and `assets/resources/soundeffects` directories. Credits follow that project's `CREDITS.md`.
+Source project: the creator's earlier single-player SipDiary (Cocos). Recordings are copied unchanged from its `assets/resources/music` and `assets/resources/soundeffects` directories. Credits follow that project's `CREDITS.md`.
 
 | File | Source | Cue |
 | --- | --- | --- |
@@ -13,4 +13,4 @@ Source project: `Midterm/course-submission/midterms/annniway026`. Recordings are
 
 `scripts/sip_audio_cues.gd` adapts tones and filtered noise from the original `assets/scripts/InteractionAudio.ts` for the native game. Pouring and stirring are discrete Godot actions, so their cues play once per accepted action.
 
-The Suno generation date, plan and permitted-use evidence, and the individual Pixabay item URLs, authors and download evidence remain unverified. See [INITIAL-GDD.md](../../../docs/gdd/INITIAL-GDD.md) for the external distribution criteria.
+The Suno generation date, plan and permitted-use evidence, and the individual Pixabay item URLs, authors and download evidence remain unverified. Before wider distribution, record the exact item URLs, authors where available, download evidence and applicable terms, or replace the files.
