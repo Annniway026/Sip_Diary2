@@ -12,7 +12,7 @@ const RECORDINGS = {
 }
 const INTERACTION_CUES = {
 	"received": "dialogue", "glass": "glass", "water_glass_taken": "glass",
-	"iced": "ice", "stirred": "stir", "placed": "placed",
+	"iced": "ice", "stirred": "stir", "lifted": "stir", "placed": "placed",
 	"shaker_emptied": "discarded", "shaking": "measure", "shaken": "garnish",
 	"discarded": "discarded", "water_discarded": "discarded",
 	"poured": "pour", "water_filled": "pour", "delivered": "payment"

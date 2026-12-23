@@ -992,13 +992,14 @@ func finished_step() -> int:
 
 func method_matches(c: Dictionary,drink: String) -> bool:
 	# Mode hook: a shaken drink must come from the shaker, and only a shaken drink.
-	return (MENU[drink].get("mixing","")=="shake")==bool(c.get("shaken",false))
+	# LM-07: a built mix has no name until it is lifted.
+	return (MENU[drink].get("mixing","")=="shake")==bool(c.get("shaken",false)) and not needs_lift(c)
 
 func identify(c: Dictionary) -> Dictionary:
 	# A glass is drink X when its base portions and method match X exactly; extra or
 	# missing garnish only counts as garnish errors (they reduce the tip).
 	var best={"drink":"","garnishErrors":0}
-	if int(c.get("prepStep",0))<3: return best
+	if int(c.get("prepStep",0))<3 or needs_lift(c): return best
 	for x in unlocked_drinks():
 		if (MENU[x].get("mixing","")=="shake")!=c.get("shaken",false): continue
 		var base=stage_ingredients(x,3)
@@ -1036,6 +1037,29 @@ func glass_recipe(c: Dictionary) -> String:
 	if c.consumed.keys()==["plain_water"]: return "tap-water"
 	return identify(c).drink
 
+# --- Lift to mix (design/LIFT-MIX-SPEC.md) ----------------------------------------------
+func main_kinds(consumed: Dictionary) -> int:
+	# LM-01: different ingredients in the glass; garnish and tap water do not count.
+	return consumed.keys().filter(func(k): return int(consumed[k])>0 and k!="plain_water" and not k in garnish_ingredients).size()
+
+func needs_lift(c: Dictionary) -> bool:
+	# LM-01, LM-02, LM-04: two or more kinds, not shaken, and a new kind since the last lift.
+	var kinds=main_kinds(c.get("consumed",{}))
+	return c.get("kind","")=="" and not c.get("dirty",false) and not c.get("shaken",false) and kinds>=2 and kinds>int(c.get("liftedKinds",0))
+
+func lifted_recipe(drink: String) -> bool:
+	# LM-10: catalog fact for the recipe card and the recipe book.
+	return MENU[drink].get("mixing","")!="shake" and main_kinds(MENU[drink].recipe)>=2
+
+func lift_glass(p: Dictionary,c: Dictionary):
+	# LM-03: one press of the Shake key mixes the held glass, anywhere.
+	if c.is_empty() or c.get("dirty",false): miss(p,"shaking_needs_the_shaker"); return
+	if c.rejected: miss(p,"pour_it_out_at_the_sink"); return
+	if needs_lift(c):
+		c.liftedKinds=main_kinds(c.consumed); c.recipe=glass_recipe(c)
+		interaction(p,"lifted",{},c); return
+	miss(p,"already_mixed" if c.shaken or int(c.get("liftedKinds",0))>0 else "shaking_needs_the_shaker")
+
 func resolve_guess(p: Dictionary,c: Dictionary,intent: Dictionary,snapshot: Array,changed: Dictionary):
 	var action=intent.action
 	var here=map.nearby(p.position,map.stations).get("id","")
@@ -1053,7 +1077,7 @@ func resolve_guess(p: Dictionary,c: Dictionary,intent: Dictionary,snapshot: Arra
 			if changed.has(guest.id): miss(p,"dialogue_already_advanced"); return
 			changed[guest.id]=true; guess_talk(p,guest,intent,seat); return
 	if c.get("kind","")=="shaker": resolve_free_shaker(p,c,intent,here,snapshot,changed); return
-	if action=="shake": miss(p,"shaking_needs_the_shaker"); return
+	if action=="shake": lift_glass(p,c); return
 	if action=="choose": miss(p,"no_dialogue_choices"); return
 	if c.get("dirty",false):
 		if action=="interact" and here=="work" and seat.is_empty(): use_bench(p,c,snapshot,changed)
@@ -1141,6 +1165,7 @@ func serve_guess(p: Dictionary,c: Dictionary,seat: Dictionary,changed: Dictionar
 		return
 	if o.id in c.get("handedBackBy",[]): miss(p,"already_handed_back_here"); return
 	if int(c.prepStep)<3: miss(p,"add_ice_first"); return
+	if needs_lift(c): miss(p,"lift_first"); return
 	changed[o.id]=true
 	deliver_guess(p,o,c)
 

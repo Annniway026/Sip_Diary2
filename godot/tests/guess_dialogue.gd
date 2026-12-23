@@ -105,6 +105,7 @@ func mix(g,o,drink: String):
 			for n in range(base[k]): add(g,k)
 	for k in garnish:
 		for n in range(garnish[k]): add(g,k)
+	if g.MENU[drink].mixing!="shake" and drink!="water": use(g,1,"ice","shake")
 
 func add(g,k: String):
 	if k in g.map.BACK_BAR:

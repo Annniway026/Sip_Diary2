@@ -837,11 +837,12 @@ func draw_recipe_tutorial():
 
 	# T18: only shaken drinks use the shaker; stirred drinks are built in the glass for now.
 	var shaken=entry.mixing=="shake"
+	var lifts=not old_mode() and game.lifted_recipe(drink)
 	var garnish=game.stage_ingredients(drink,6)
 	var steps=[
 		["Glass + ice",["Take a glass (E) at Glasses","Add ice (R) at Ice"]+(["Glass on the workbench (E)","Pick up the shaker (E)"] if shaken else [])],
 		["Fill the shaker" if shaken else "Ingredients",recipe_portions(game.stage_ingredients(drink,3))],
-		["Shake + pour" if shaken else "Build",["Press Q %d times to shake" % game.SHAKES_REQUIRED,"E on the glass to pour","Put the shaker back (E)"] if shaken else ["No shaker: everything goes","straight into the glass"]],
+		["Shake + pour" if shaken else "Build + lift" if lifts else "Build",["Press Q %d times to shake" % game.SHAKES_REQUIRED,"E on the glass to pour","Put the shaker back (E)"] if shaken else ["No shaker: straight into the glass","Press Q once to lift and mix"] if lifts else ["No shaker: everything goes","straight into the glass"]],
 		["Finish + serve",(recipe_portions(garnish) if not garnish.is_empty() else ["No garnish"]) + ["Pick up (E) and serve (E)"]]
 	]
 	chip(Rect2(714,119,184,22),"Shaken" if shaken else "Built in the glass",INK,11)
@@ -865,7 +866,7 @@ func draw_recipe_tutorial():
 		for line in steps[i][1]:
 			y+=draw_wrapped(Vector2(x+14,y),line,175,MUTED,11,2)+1
 	cap(Rect2(58,383,850,21),"Liquor cabinet    E to open or close     •     Directions to select     •     R to add     /     Fruit and pantry    R at the prep table",11,MUTED)
-	cap(Rect2(58,405,850,21),"Take, place or serve    E     •     Add    R     •     Shake    Q      /      P2    Enter, Right Shift, Slash      /      Gamepad    A, X, B",11,MUTED)
+	cap(Rect2(58,405,850,21),"Take, place or serve    E     •     Add    R     •     "+("Shake" if old_mode() else "Shake / lift")+"    Q      /      P2    Enter, Right Shift, Slash      /      Gamepad    A, X, B",11,MUTED)
 	var last=game.tutorial_page+1==drinks.size()
 	if game.tutorial_page>0: button(Rect2(56,444,128,33),"Back",func():do_command({"type":"tutorial-back"}))
 	button(Rect2(357,438,246,40),"Plan Shift" if last else "Next recipe",func():do_command({"type":"tutorial-next"}),MINT)
@@ -1289,6 +1290,7 @@ func guess_hint(i: int,cup: Dictionary,fallback: String) -> String:
 	var parts=[]
 	for k in cup.consumed: parts.append("%s %d" % [game.ingredient_name(k),cup.consumed[k]])
 	var ending=" = "+game.MENU[cup.recipe].name+" (serve with E)" if cup.recipe!="" else "" if iced else " / add ice before serving"
+	if game.needs_lift(cup): ending=" / lift (Q) before serving" if iced else " / add ice and lift (Q) before serving"
 	return fit_hint([", ".join(parts)+ending,ending.trim_prefix(" = ").trim_prefix(" / ") if ending!="" else "Mixing"],clues)
 
 func free_shaker_hint(s: Dictionary) -> String:
@@ -1419,6 +1421,7 @@ func recipe_book_steps(drink: String) -> Array:
 		steps.append("Put the shaker down and pick up the glass.")
 	else:
 		steps.append("Add the mix ingredients directly to the iced glass at their shelves.")
+		if not old_mode() and game.lifted_recipe(drink): steps.append("Hold the glass and lift once (Shake key) to mix.")
 	if not garnish.is_empty(): steps.append("Hold the glass and add the finishing ingredients.")
 	steps.append("Serve the finished drink to the guest.")
 	return steps
@@ -1459,7 +1462,7 @@ func draw_recipe_book():
 		chip(Rect2(507,y-13,20,20),str(i+1),JADE,11)
 		y+=draw_wrapped(Vector2(535,y),steps[i],288,INK,12,3)+9
 	cap(Rect2(509,380,316,19),"Take / place / pour / serve    E · Enter · A",11,MUTED)
-	cap(Rect2(509,398,316,19),"Add   R · Right Shift · X      Shake   Q · / · B",11,MUTED)
+	cap(Rect2(509,398,316,19),"Add   R · Right Shift · X      "+("Shake" if old_mode() else "Shake / lift")+"   Q · / · B",11,MUTED)
 	if recipe_book_turn<1.0: draw_recipe_book_turn()
 	chip(Rect2(442,425,76,24),"%d / %d" % [recipe_book_page+1,drinks.size()],JADE,12)
 
@@ -1683,6 +1686,7 @@ func held_cup_view(i: int) -> Dictionary:
 	elif kind=="":
 		view.kind="glass"
 		if int(item.get("prepStep",0))>=3 and item.get("shaken",false) and not item.get("rejected",false): view.header+=" shaken"
+		elif int(item.get("liftedKinds",0))>0 and not item.get("shaken",false) and not item.get("rejected",false) and not game.needs_lift(item): view.header+=" lifted"
 		view.ice="filled" if int(item.get("prepStep",0))>=3 else "empty"
 		if item.get("rejected",false):
 			view.outline="rejected"
@@ -2023,11 +2027,11 @@ func stage_cup_capture(screen: String,o: Dictionary):
 	capture_step(1,"glass","interact"); capture_step(1,"ice","pickup")
 	match screen:
 		"cup-guess-half": capture_add(1,"gin"); capture_add(1,"soda")
-		"cup-guess-formed": capture_add(1,"gin"); capture_add(1,"tonic")
+		"cup-guess-formed": capture_add(1,"gin"); capture_add(1,"tonic"); game.resolve([{"playerId":1,"action":"shake"}])
 		"cup-handed-back","cup-handed-back-partial":
 			# Complete Gin & Tonic, or (v2.4 CP-21) gin only: an incomplete glass handed back.
 			capture_add(1,"gin")
-			if screen=="cup-handed-back": capture_add(1,"tonic")
+			if screen=="cup-handed-back": capture_add(1,"tonic"); game.resolve([{"playerId":1,"action":"shake"}])
 			capture_step(1,o.seatId,"interact")
 			game.players[0].position=game.map.by_id("ice").point
 		"cup-both":

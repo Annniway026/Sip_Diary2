@@ -2,6 +2,8 @@
 
 Status: **Rules decided by the creator on December 22, 2026 (section 2) and implemented in the working tree.** Points marked [DESIGN] fill gaps that the creator's words leave open; the creator may still change them.
 
+**Amended December 22, 2026 by [LIFT-MIX-SPEC.md](LIFT-MIX-SPEC.md) (creator decisions):** a built mix of two or more main ingredients needs one lift before it is named or served (UG-02, UG-07, UG-08, UG-16).
+
 ## 0. The rule in short
 
 In Pilot guess ordering there is one kind of glass. A player can take one at any time and add ice, tap water or any ingredient in stock, in any order. It is a finished drink only once it has ice. At a seat, E takes the order first; only a guest who has ordered can be given water or a drink. Any glass can go to any guest who has ordered, and a wrong one costs that guest's tip. The bar cannot close until the players have emptied every leftover glass.
@@ -123,7 +125,7 @@ Exact result of E, by guest state and held item:
 | Partner's conversation | `conversation_owned_by_partner` |
 | Ordered, drinking, dirty or empty seat | Holding a glass: `stand_next_to_an_ingredient`. Nothing held, shaker or dirty cup: as today |
 
-- Q is unchanged: it shakes a held shaker anywhere and has no use with a glass.
+- Q shakes a held shaker anywhere. With a glass it does the one lift that a built mix needs ([LIFT-MIX-SPEC.md](LIFT-MIX-SPEC.md), December 22, 2026).
 - Accepted: holding a water glass in your own conversation, R asks for a clue and costs 10 s; the water stays.
 - Refused: R at a guest never gives water and never serves.
 

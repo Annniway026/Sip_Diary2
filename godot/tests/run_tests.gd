@@ -28,6 +28,8 @@ func _initialize():
 	test_universal_seats()
 	test_universal_closing()
 	test_universal_agent()
+	test_lift()
+	test_lift_agent()
 	test_week()
 	# T20 live guess dialogue: offline fake/recorded replies only.
 	GuessDialogue.new().run(check)
@@ -703,6 +705,7 @@ func mix(g,o,id: int,drink: String,shaken=null,skip: String=""):
 	for k in garnish:
 		if k==skip: continue
 		for n in range(garnish[k]): use(g,id,"ing-"+k,"add")
+	if not shake and drink!="water": use(g,id,"ice","shake")
 	return g.held_by(id)
 
 func test_guess():
@@ -788,6 +791,7 @@ func test_guess():
 	var soda=fg.stock.soda
 	use(fg,1,"ing-soda","add"); use(fg,1,"ing-gin","add")
 	check(fg.stock.soda==soda-1 and fg.held_by(1).consumed=={"soda":1,"gin":1} and fg.held_by(1).recipe=="","any ingredient is accepted; the mix matches no recipe")
+	use(fg,1,"ice","shake")
 	use(fg,1,fo.seatId)
 	check(fg.payments.is_empty() and fg.held_by(1).rejected and fo.rejections==1,"an unknown mix is handed back")
 	# Exact: price plus a tip proportional to remaining patience (20% cap).
@@ -978,7 +982,7 @@ func test_universal_glass():
 	use(g,2,"glass")
 	check(last_miss(g)=="hands_full" and state(g)==before,"UG-01 refused: a second glass with full hands")
 	# Ice last: the drink is named, and can be served, only once it is iced.
-	use(g,2,"ing-gin","add"); use(g,2,"ing-tonic","add")
+	use(g,2,"ing-gin","add"); use(g,2,"ing-tonic","add"); use(g,2,"ice","shake")
 	check(g.held_by(2).recipe=="" and g.held_cup_exact_recipe(g.held_by(2))=="","UG-02 gin and tonic without ice is not a finished drink")
 	before=state(g)
 	use(g,2,o.seatId)
@@ -1007,6 +1011,7 @@ func test_universal_glass():
 				use(rg,1,"slot-1"); use(rg,1,rg.SHAKER_HOME); use(rg,1,"slot-1")
 			else: fill(rg,1,rg.stage_ingredients(drink,3))
 			fill(rg,1,rg.stage_ingredients(drink,6))
+			if not shake and drink!="water": use(rg,1,"ice","shake")
 			if not first:
 				check(rg.held_by(1).recipe=="","UG-02 not finished without ice / "+drink)
 				use(rg,1,"ice","add")
@@ -1021,7 +1026,7 @@ func test_universal_glass():
 	for k in w.MENU["old-fashioned"].recipe:
 		if k!="plain_water": fill(w,1,{k:w.MENU["old-fashioned"].recipe[k]})
 	check(w.held_by(1).recipe!="old-fashioned","UG-03 distinguishing: an Old Fashioned still needs its water")
-	use(w,1,"tap")
+	use(w,1,"tap"); use(w,1,"tap","shake")
 	check(w.held_by(1).recipe=="old-fashioned" and w.stock.plain_water==0,"UG-03 tap water completes an Old Fashioned with none bought")
 	use(w,2,"glass"); use(w,2,"ing-plain_water","add")
 	check(w.held_by(2).recipe=="tap-water" and w.stock.plain_water==0,"UG-03 the prep-table jug is the same free water")
@@ -1120,7 +1125,7 @@ func test_universal_seats():
 	for pair in [[a,"gin"],[b,"water"]]: pair[0].targetDrink=pair[1]; pair[0].drink=pair[1]; t.update_recipe(pair[0])
 	# Both drinks are made before either order is taken.
 	use(t,1,"glass"); fill(t,1,{"soda":1}); use(t,1,"ice","add")
-	use(t,2,"glass"); fill(t,2,{"gin":1,"tonic":1}); use(t,2,"ice","add")
+	use(t,2,"glass"); fill(t,2,{"gin":1,"tonic":1}); use(t,2,"ice","add"); use(t,2,"ice","shake")
 	take(t,a); take(t,b)
 	t.players[0].position=t.map.by_id(b.seatId).point; t.players[1].position=t.map.by_id(a.seatId).point
 	t.resolve([{"playerId":1,"action":"interact"},{"playerId":2,"action":"interact"}])
@@ -1128,7 +1133,7 @@ func test_universal_seats():
 	# One guest, two glasses, one frame: only the first delivery counts.
 	var d=guess_order(1,"gin"); var dg=d[0]; var dor=d[1]
 	take(dg,dor)
-	for id in [1,2]: use(dg,id,"glass"); fill(dg,id,{"gin":1,"tonic":1}); use(dg,id,"ice","add")
+	for id in [1,2]: use(dg,id,"glass"); fill(dg,id,{"gin":1,"tonic":1}); use(dg,id,"ice","add"); use(dg,id,"ice","shake")
 	for player in dg.players: player.position=dg.map.by_id(dor.seatId).point
 	dg.resolve([{"playerId":1,"action":"interact"},{"playerId":2,"action":"interact"}])
 	check(dg.payments.size()==1 and dg.held_by(1).is_empty() and dg.held_by(2).recipe=="gin" and last_miss(dg)=="customer_unavailable","UG-05 refused: a second delivery to the same guest in one frame")
@@ -1136,7 +1141,7 @@ func test_universal_seats():
 	var f=guess_order(1,"gin"); var fg=f[0]; var fo=f[1]
 	take(fg,fo)
 	use(fg,1,"glass"); use(fg,1,"tap")
-	use(fg,2,"glass"); fill(fg,2,{"gin":1,"tonic":1}); use(fg,2,"ice","add")
+	use(fg,2,"glass"); fill(fg,2,{"gin":1,"tonic":1}); use(fg,2,"ice","add"); use(fg,2,"ice","shake")
 	for player in fg.players: player.position=fg.map.by_id(fo.seatId).point
 	fg.resolve([{"playerId":1,"action":"interact"},{"playerId":2,"action":"interact"}])
 	check(fo.status=="paid" and fo.waterPatienceBonus==0 and fg.held_by(1).recipe=="tap-water","UG-09 refused water leaves the guest free for the partner's drink")
@@ -1145,7 +1150,7 @@ func test_universal_seats():
 	var xa=x.queue[0]; var xb=x.queue[1]
 	for pair in [[xa,"gin"],[xb,"water"]]: pair[0].targetDrink=pair[1]; pair[0].drink=pair[1]; x.update_recipe(pair[0])
 	take(x,xa,["base:gin"]); take(x,xb,["restriction:alcohol-free"])
-	use(x,1,"glass"); fill(x,1,{"gin":1,"tonic":1}); use(x,1,"ice","add"); use(x,1,xb.seatId)
+	use(x,1,"glass"); fill(x,1,{"gin":1,"tonic":1}); use(x,1,"ice","add"); use(x,1,"ice","shake"); use(x,1,xb.seatId)
 	check(xb.rejections==1 and x.payments.is_empty() and x.held_by(1).rejected,"UG-05 the wrong guest hands the drink back")
 	use(x,1,xa.seatId)
 	check(xa.matchQuality=="exact" and xa.tip>0,"UG-10 the right guest still pays and tips")
@@ -1275,6 +1280,136 @@ func test_universal_agent():
 		while dg.phase=="overtime" and ticks<2000:
 			dg.step([Game.neutral(),policy.input(dg,2,modes)],0.05); ticks+=1
 		check(dg.phase=="settlement","UG-18 the Agent washes the last dirty cup / %s" % where)
+
+# --- design/LIFT-MIX-SPEC.md: a built mix of two or more main ingredients needs one lift ------------
+
+func lifts(g,id: int) -> int:
+	return g.records.filter(func(e): return e.type=="interaction" and e.action=="lifted" and e.playerId==id).size()
+
+func refused_lift(g,id: int,at: String,reason: String,label: String):
+	var before=state(g)
+	use(g,id,at,"shake")
+	check(last_miss(g)==reason and state(g)==before,"LM-03 refused: "+label)
+
+func test_lift():
+	# LM-01: only different main ingredients count.
+	var catalog=Game.new(7,1)
+	var kinds={"water":1,"gin":2,"daiquiri":3,"margarita":3,"negroni":3,"espresso-martini":4,"old-fashioned":3,"mojito":5}
+	check(kinds.keys().all(func(k): return catalog.main_kinds(catalog.MENU[k].recipe)==kinds[k]),"LM-01 main ingredients of all eight drinks: 1,2,3,3,3,4,3,5")
+	check(catalog.MENU.keys().filter(func(k): return catalog.lifted_recipe(k))==catalog.MENU.keys().filter(func(k): return k in ["gin","negroni","old-fashioned","mojito"]),"LM-10 four drinks need a lift; Sparkling Water and the shaken drinks do not")
+	for row in [[{"gin":1,"tonic":1},true],[{"rum":1,"lime":1},true],[{"gin":2},false],[{"soda":1,"orange":1,"cherry":1,"plain_water":2},false],[{"plain_water":1},false],[{},false]]:
+		check(catalog.needs_lift({"consumed":row[0]})==row[1],"LM-01 %s lift: %s" % ["needs a" if row[1] else "needs no",str(row[0])])
+	# LM-03/LM-06: serving first is refused at no cost; one press at the seat fixes it, for either player.
+	for id in [1,2]:
+		var s=guess_order(1,"gin"); var g=s[0]; var o=s[1]
+		take(g,o)
+		use(g,id,"glass"); use(g,id,"ice","add"); fill(g,id,{"gin":1,"tonic":1})
+		var cup=g.held_by(id)
+		check(cup.recipe=="" and g.held_cup_exact_recipe(cup)=="","LM-07 no name before the lift / P%d" % id)
+		var before=state(g)
+		use(g,id,o.seatId)
+		check(last_miss(g)=="lift_first" and state(g)==before,"LM-06 refused: an unlifted exact drink, at no cost / P%d" % id)
+		var stock=g.stock.duplicate()
+		use(g,id,o.seatId,"shake")
+		check(lifts(g,id)==1 and cup.recipe=="gin" and g.held_cup_exact_recipe(cup)=="gin" and g.stock==stock and o.rejections==0 and g.payments.is_empty(),"LM-03 one press at the seat lifts and names the drink, and serves nothing / P%d" % id)
+		refused_lift(g,id,o.seatId,"already_mixed","a second lift / P%d" % id)
+		use(g,id,o.seatId)
+		check(o.matchQuality=="exact" and o.tip>0,"LM-06 the lifted drink earns the full result / P%d" % id)
+	# A wrong mix gets the same refusal, so the message says nothing about the guess.
+	var w=guess_order(1,"water"); var wg=w[0]; var wo=w[1]
+	take(wg,wo,["restriction:alcohol-free"])
+	use(wg,1,"glass"); fill(wg,1,{"gin":1,"tonic":1})
+	use(wg,1,wo.seatId)
+	check(last_miss(wg)=="add_ice_first","LM-06 ice is asked for before the lift")
+	use(wg,1,"ice","add"); use(wg,1,wo.seatId)
+	check(last_miss(wg)=="lift_first" and wo.rejections==0 and not wg.held_by(1).rejected,"LM-06 refused: an unlifted wrong mix is not judged")
+	use(wg,1,"sink","shake"); use(wg,1,wo.seatId)
+	check(wo.rejections==1 and wg.held_by(1).rejected,"LM-06 once lifted, a wrong mix is handed back as usual")
+	refused_lift(wg,1,"ice","pour_it_out_at_the_sink","a handed-back glass")
+	# LM-03 refusals where there is nothing to lift.
+	var n=stocked(7)
+	refused_lift(n,1,"ice","shaking_needs_the_shaker","empty hands")
+	use(n,1,"glass"); refused_lift(n,1,"ice","shaking_needs_the_shaker","an empty glass")
+	use(n,1,"ice","add"); refused_lift(n,1,"ice","shaking_needs_the_shaker","a glass with only ice")
+	use(n,1,"tap"); refused_lift(n,1,"ice","shaking_needs_the_shaker","tap water")
+	use(n,1,"ing-lime","add"); refused_lift(n,1,"ice","shaking_needs_the_shaker","one main ingredient")
+	use(n,1,"ing-mint","add"); n.held_by(1).dirty=true
+	refused_lift(n,1,"ice","shaking_needs_the_shaker","a dirty cup"); n.held_by(1).dirty=false
+	# An open cabinet keeps the key refused; holding the key lifts once.
+	n.players[0].position=n.map.by_id("cabinet").point
+	press(n,1,{"interact":true}); press(n,1)
+	check(n.players[0].cabinetOpen,"LM-03 fixture: the cabinet is open")
+	press(n,1,{"pass":true}); press(n,1)
+	check(last_miss(n)=="cabinet_open" and lifts(n,1)==0,"LM-03 refused: a lift with the cabinet open")
+	press(n,1,{"interact":true}); press(n,1)
+	var misses=n.records.filter(func(e): return e.type=="interaction_missed").size()
+	for i in range(5): press(n,1,{"pass":true})
+	check(lifts(n,1)==1 and n.records.filter(func(e): return e.type=="interaction_missed").size()==misses,"LM-03 holding the key gives one lift")
+	# At Ice in one frame R wins, as before; the next press lifts.
+	var both=stocked(1)
+	use(both,1,"glass"); fill(both,1,{"gin":1,"tonic":1})
+	both.players[0].position=both.map.by_id("ice").point
+	press(both,1); press(both,1,{"pickup":true,"pass":true}); press(both,1)
+	check(both.held_by(1).prepStep==3 and lifts(both,1)==0,"LM-03 R and the lift key in one frame: ice goes in, no lift")
+	press(both,1,{"pass":true}); press(both,1)
+	check(lifts(both,1)==1,"LM-03 the next press lifts")
+	fill(both,1,{"lime":1})
+	both.players[0].position=both.map.pos.point
+	press(both,1,{"interact":true}); press(both,1)
+	var held=state(both)
+	press(both,1,{"pass":true}); press(both,1)
+	check(both.pos_owner==1 and last_miss(both)=="pos_panel_open" and state(both)==held,"LM-03 refused: a lift with the player's own POS panel open")
+	# Q at a guest who has not ordered neither greets nor asks.
+	press(n,1); use(n,1,n.queue[0].seatId,"shake")
+	check(not n.queue[0].has("talk"),"LM-03 refused: the lift key does not greet a guest")
+	# LM-04: a new main ingredient undoes the lift; ice, water, garnish and repeats do not.
+	var m=guess_order(7,"mojito"); var mg=m[0]; var mo=m[1]
+	take(mg,mo)
+	use(mg,1,"glass"); fill(mg,1,{"rum":1,"lime":1,"mint":1}); use(mg,1,"ice","shake")
+	var mix_cup=mg.held_by(1)
+	check(not mg.needs_lift(mix_cup),"LM-04 the lift works before ice")
+	fill(mg,1,{"sugar":1}); use(mg,1,"ice","add")
+	check(mg.needs_lift(mix_cup),"LM-04 a new main ingredient needs another lift")
+	use(mg,1,mo.seatId)
+	check(last_miss(mg)=="lift_first" and mo.rejections==0,"LM-04 refused: serving after adding a new main ingredient")
+	fill(mg,1,{"soda":1}); use(mg,1,"ice","shake"); fill(mg,1,{"mint":1,"lime_slice":1})
+	check(lifts(mg,1)==2 and not mg.needs_lift(mix_cup) and mix_cup.recipe=="mojito","LM-04 the finishing mint and lime slice keep the lift")
+	use(mg,1,"tap")
+	check(not mg.needs_lift(mix_cup) and mix_cup.recipe=="","LM-04 tap water keeps the lift, though the drink is no longer a Mojito")
+	# LM-05: the lift stays with the glass when the partner takes it; a benched glass is not lifted.
+	var h=guess_order(4,"negroni"); var hg=h[0]; var ho=h[1]
+	take(hg,ho)
+	use(hg,1,"glass"); use(hg,1,"ice","add"); fill(hg,1,{"gin":1,"campari":1,"vermouth":1,"orange":1}); use(hg,1,"slot-1")
+	refused_lift(hg,1,"slot-1","shaking_needs_the_shaker","a glass on the workbench")
+	use(hg,1,"slot-1"); use(hg,1,"slot-1","shake"); use(hg,1,"slot-1"); use(hg,2,"slot-1"); use(hg,2,ho.seatId)
+	check(ho.matchQuality=="exact" and lifts(hg,2)==0,"LM-05 the partner serves a glass that player 1 lifted")
+	# LM-02: a shaken pour needs no lift, whatever is added after it.
+	var sh=guess_order(2,"daiquiri"); var sg=sh[0]; var so=sh[1]
+	take(sg,so); mix(sg,so,1,"daiquiri")
+	refused_lift(sg,1,"ice","already_mixed","a shaken drink")
+	fill(sg,1,{"gin":1})
+	check(not sg.needs_lift(sg.held_by(1)),"LM-02 a shaken glass with another ingredient still needs no lift")
+
+func test_lift_agent():
+	# LM-09: the teammate lifts once, after the last portion, and only its own built drinks.
+	for row in [["gin",1,["base:gin"],1],["water",1,["restriction:alcohol-free"],0],["negroni",4,["base:gin","flavor:bitter"],1],["daiquiri",2,["base:rum"],0]]:
+		var s=guess_order(row[1],row[0]); var g=s[0]; var o=s[1]
+		take(g,o,row[2]); o.talk={"owner":2}
+		g.queue=[o]; g.next_arrival=99; g.players[0].position=g.map.SPAWNS[0]
+		var policy=Agent.new(); var early=false
+		for i in range(1600):
+			if o.status=="paid": break
+			g.step([Game.neutral(),policy.input(g,2,["keyboard","agent"])],0.05)
+			early=early or last_miss(g)=="lift_first"
+		check(o.servedDrink==row[0] and lifts(g,2)==row[3] and not early,"LM-09 the Agent serves %s with %d lift(s)" % [row[0],row[3]])
+	# Its decision reads no hidden target.
+	var q=guess_order(1,"gin"); var qg=q[0]; var qo=q[1]
+	take(qg,qo,["base:gin"])
+	use(qg,2,"glass"); use(qg,2,"ice","add"); fill(qg,2,{"gin":1,"tonic":1})
+	var planner=Agent.new(); planner.remembered_session=qg.session_id; planner.glass_for[qg.held_by(2).id]=qo.id
+	var answer=planner.input(qg,2,["keyboard","agent"])
+	qo.targetDrink="water"
+	check(answer["pass"] and JSON.stringify(planner.input(qg,2,["keyboard","agent"]))==JSON.stringify(answer),"LM-09 the Agent presses the lift key whatever the target is")
 
 func test_week():
 	var g=Game.new(7,1)

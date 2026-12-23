@@ -63,6 +63,8 @@ Guess-the-drink ordering (T19, Pilot default since `godot-0.5.0`): at a seat, **
 
 **One kind of glass** ([UNIVERSAL-GLASS-SPEC.md](../design/UNIVERSAL-GLASS-SPEC.md), December 22, 2026; guess ordering only). Take a glass at Glasses at any time, before or after an order, and add ice, tap water and any ingredient in stock, in any order. It is a finished drink only with ice. A glass belongs to nobody until a guest accepts it: any glass can go to any guest who has ordered, and a wrong one costs that guest's tip. E at a guest who has not ordered always greets and takes the order, whatever you hold. Tap water (Water, or the jug on the prep table) is free and is never bought. A glass of only tap water adds 20 s, once per visit, to a guest who has ordered and has 50% patience or less.
 
+**Lift to mix** ([LIFT-MIX-SPEC.md](../design/LIFT-MIX-SPEC.md), December 22, 2026; guess ordering only). A glass with two or more different main ingredients needs one lift: hold it and press the Shake key once, anywhere, before or after ice. Garnish, tap water and repeated portions do not count, and a shaken pour needs none, so Gin & Tonic, Negroni, Old Fashioned and Mojito are lifted. Until then the mix has no name, and serving it is refused at no cost (`lift_first`). Adding a new main ingredient afterwards needs another lift.
+
 **Closing.** After the last guest leaves, the day settles only when no glass is held or on the workbench, the shaker is empty and every dirty cup is washed, wherever it is. Pour leftovers out at the Sink; their bought contents count as waste. End Shift is refused (`clear_glasses_first`) until then, and also while a guest is drinking or has a glass of water (`guests_still_have_glasses`). Standard and `--ordering=recommend` keep their earlier glass and closing rules.
 
 What each guest actually wanted is shown only at settlement (T20 LD-13): delivering a drink or a guest leaving never names it, unless the guest named their own drink as a clue. The settlement screen and the week result show a scrollable summary list, one row per guest: guest, wanted, served (with "Handed back ×N" first), result (Exact, Close, Left, Lost), asks and tip with its detail ("$X (patience NN%)", plus garnish penalties) or one reason for no tip (no sale, drink handed back, close not exact, garnish mistakes, waited too long, in that order). Scroll with the mouse wheel, P1 W/S, P2 Up/Down or the gamepad D-pad/left stick; the totals and the E / Enter button stay fixed below the list. The week result groups guests under "Day N". Standard and `--ordering=recommend` keep the original receipt.
@@ -84,7 +86,7 @@ Pilot controls (T18 + T19 + T21). Three action keys:
 | Move / select planning row; while your liquor cabinet is open, choose a bottle (one cell per press, you do not walk) | WASD | Arrows | Left stick / D-pad |
 | **Take / place / pour / serve / talk** — greet and confirm, take a glass, open or close the liquor cabinet, pick up or put down a glass or the shaker on the workbench, pour the shaker into a glass, deliver, add tap water at Water, wash | E | Enter | South / A |
 | **Add** — add the bottle selected in your open liquor cabinet, or the prep-table item you stand at (into the glass, or into the shaker for shaken drinks); also ice at Ice, garnish (carry the glass to it), tap water at Water | R | **Right** Shift | West / X |
-| **Shake** — press repeatedly while holding the filled shaker (8 presses); refused while your cabinet is open | Q | Slash | East / B |
+| **Shake** — press repeatedly while holding the filled shaker (8 presses); refused while your cabinet is open. In guess ordering, press once with a built mix in hand to **lift** it | Q | Slash | East / B |
 | Dialogue option 1 / 2 | F / G | Numpad 1 / 2 **or K / L** | LB / RB |
 | Cycle recipes (Standard) | C | Numpad 0 **or O** | North / Y |
 | Read next dialogue/memory page | T | P | Right stick click |
@@ -106,7 +108,7 @@ Gamepad assignment is exclusive to P2; the assigned device name is shown on Setu
 
 Use **F6** to toggle music and **F7** to toggle sound effects. Both controls are in Setup Settings and Pause. The original *Rooftop Evening* track loops, and the settings apply across days and returns to Setup until the game closes. Pause and window focus loss suspend the track and stop active effects.
 
-The original recordings play when you add ice, complete a stir, receive payment, reach a successful week, or go bankrupt. Tap-based Godot actions use short versions of the original procedural cues for glass handling, ingredients, dialogue, and receipts. [Audio credits](assets/audio/CREDITS.md)
+The original recordings play when you add ice, lift or stir a drink, receive payment, reach a successful week, or go bankrupt. Tap-based Godot actions use short versions of the original procedural cues for glass handling, ingredients, dialogue, and receipts. [Audio credits](assets/audio/CREDITS.md)
 
 ## Presentation and typography
 

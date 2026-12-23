@@ -268,6 +268,59 @@ func check_guess_ui():
 	check(app.recipe_book_page==-1 and not app.paused,"Esc closes the recipe book before pausing")
 	check(app.recipe_book_steps("daiquiri").any(func(step):return "Shake %d times" % g.SHAKES_REQUIRED in step) and app.recipe_book_steps("gin").any(func(step):return "directly to the iced glass" in step),"recipes distinguish shaking and pouring from building in the glass")
 
+func check_lift_ui():
+	# design/LIFT-MIX-SPEC.md LM-03, LM-07, LM-08 and LM-10 in the real scene.
+	app.reset_game(); app.start_game(); tick()
+	finish_tutorial()
+	var g=app.game
+	for k in g.stock: g.stock[k]=5
+	g.command({"type":"ready"},1); g.command({"type":"ready"},2)
+	g.advance(0); g.advance(4)
+	var hud=app.lounge.hud
+	check(app.bar_audio.INTERACTION_CUES.get("lifted","")=="stir","LM-08 the lift plays the stir recording")
+	for i in 2:
+		var id=i+1
+		var shake_key=["Q","/"][i]
+		g.players[i].position=g.map.by_id("glass").point; g.resolve([{"playerId":id,"action":"interact"}])
+		app.capture_add(id,"gin"); app.capture_add(id,"tonic")
+		g.players[i].position=Vector2(560,420); await redraw()
+		check(hud.shown[i].title==shake_key+"   Lift to mix" and hud.shown[i].hint.ends_with("add ice and lift (%s) before serving" % shake_key),"LM-08 P%d sees the lift title with the right key, and ice first" % id)
+		g.players[i].position=g.map.by_id("ice").point; g.resolve([{"playerId":id,"action":"pickup"}])
+		g.players[i].position=Vector2(560,420); await redraw()
+		var asked=hud.shown[i].duplicate()
+		check(asked.hint.ends_with("/ lift (%s) before serving" % shake_key) and not asked.hint.contains("Gin & Tonic"),"LM-07 P%d's hint asks for the lift and names no drink" % id)
+		if i==1:
+			app.router.modes[1]="gamepad"; await redraw()
+			check(hud.shown[1].title=="B   Lift to mix" and hud.shown[1].hint.ends_with("lift (B) before serving") and app.router.pad_frame(Vector2.ZERO,Vector2.ZERO,[JOY_BUTTON_B])["pass"],"LM-08 a gamepad player sees and uses B")
+			app.router.modes[1]="keyboard"; await redraw()
+		var target=g.queue[0].targetDrink
+		g.queue[0].targetDrink="water" if target=="gin" else "gin"
+		await redraw()
+		check(hud.shown[i]==asked,"LM-07 P%d's prompt does not depend on the hidden target" % id); g.queue[0].targetDrink=target
+		app.reduced_motion=i==1
+		app.gestures.players[i].action=""
+		var code=KEY_Q if i==0 else KEY_SLASH
+		tick(); await key(code,true); tick(); tick()
+		check(g.held_by(id).recipe=="gin" and g.records.filter(func(e): return e.type=="interaction" and e.action=="lifted" and e.playerId==id).size()==1,"LM-03 P%d's real shake key lifts the glass once" % id)
+		check((app.gestures.players[i].action=="lifted")==(i==0),"LM-08 the spoon plays only without reduced motion / P%d" % id)
+		await redraw()
+		check(app.held_cup_view(i).header==" lifted" and hud.shown[i].title=="Gin & Tonic" and hud.shown[i].hint.contains("= Gin & Tonic"),"LM-08 after the lift the name and 'lifted' replace the lift title / P%d" % id)
+		await key(code,false); tick()
+	# Long clue lists shorten the hint, never the title.
+	g.players[0].position=g.map.by_id("sink").point; g.resolve([{"playerId":1,"action":"interact"}])
+	g.players[0].position=g.map.by_id("glass").point; g.resolve([{"playerId":1,"action":"interact"}])
+	app.capture_add(1,"gin"); app.capture_add(1,"lime"); g.players[0].position=Vector2(560,420)
+	g.advance(36); g.advance(4)
+	for o in g.queue:
+		o.prepStep=1; o.clues=[]
+		for clue in g.clue_pool("espresso-martini").slice(0,3): g.reveal_clue(o,clue)
+	await redraw()
+	check(g.queue.size()>=2 and hud.shown[0].title=="Q   Lift to mix" and app.wrap_lines(hud.shown[0].hint,360,9).size()<=2,"LM-08 the lift title stays beside long clue lists")
+	app.reduced_motion=false
+	for drink in g.MENU:
+		var needs=drink in ["gin","negroni","old-fashioned","mojito"]
+		check(app.recipe_book_steps(drink).any(func(step): return "lift once" in step)==needs,"LM-10 the recipe book %s a lift for %s" % ["asks for" if needs else "does not ask for",drink])
+
 func check_glass_hints_ui():
 	# design/UNIVERSAL-GLASS-SPEC.md UG-14 to UG-16 in the real scene.
 	app.reset_game(); app.start_game(); tick()
@@ -753,6 +806,7 @@ func run():
 	await check_two_guest_cards()
 	check_comparison_start()
 	await check_guess_ui()
+	await check_lift_ui()
 	await check_glass_hints_ui()
 	await check_guess_pending_ui()
 	await check_guess_settlement_ui()

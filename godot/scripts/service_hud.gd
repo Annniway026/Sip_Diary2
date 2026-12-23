@@ -6,6 +6,7 @@ const GOLD=Color("ffd977")
 const TEAM=[Color("117066"),Color("ad423c")]
 const TINT=[Color("99f5d8"),Color("ffbba6")]
 var expanded=true
+var shown=[{},{}] # what each player's bar last drew, for the UI tests
 
 func toggle():
 	expanded=not expanded
@@ -21,7 +22,7 @@ func guide(app):
 	app.buttons.append({"rect":bar,"label":"Controls","action":toggle})
 	if not expanded: return
 	var pad=app.router.modes[1]=="gamepad"
-	var names=app.legacy.CONTROL_NAMES if app.standard() else ["Add","Shake"]
+	var names=app.legacy.CONTROL_NAMES if app.standard() else ["Add","Shake" if app.old_mode() else "Mix"]
 	var rows=[["Move","WASD","Stick" if pad else "Arrows"],["Use","E","A" if pad else "Enter"],[names[0],"R","X" if pad else "R Shift"],[names[1],"Q","B" if pad else "/"]]
 	for i in 2:
 		var auto=app.router.modes[i]=="agent"
@@ -72,6 +73,7 @@ func context(app,i:int,here:String,hint:String):
 		title="Dirty glass" if item.get("dirty",false) else "Water" if item.get("recipe","")=="tap-water" else "Iced glass" if item.get("prepStep",0)>=3 else "Glass"
 		if item.get("recipe","") in game.MENU: title=game.MENU[item.recipe].name
 		elif not item.get("consumed",{}).is_empty() and item.get("recipe","")!="tap-water": title="Mixing glass"
+		if not app.old_mode() and game.needs_lift(item): title=shake_key+"   Lift to mix"
 	elif not app.standard() and not cabinet and not tap and target=="":
 		title="Ready"
 		var order=app.conversation_for_player(i)
@@ -101,6 +103,8 @@ func context(app,i:int,here:String,hint:String):
 	if title.is_empty(): title="Ready"
 	if i==1 and not app.standard() and not player.cabinetOpen and not show_meter:
 		hint=hint.replace("(E)","("+keys[0]+")").replace("(R)","("+keys[1]+")").replace(" Q "," "+shake_key+" ").replace(" E "," "+keys[0]+" ")
+	if i==1 and not app.old_mode(): hint=hint.replace("(Q)","("+shake_key+")")
+	shown[i]={"title":title,"hint":hint}
 	var feedback=""
 	for f in app.flash:
 		if f.player==i+1: feedback=f.text

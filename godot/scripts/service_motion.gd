@@ -91,7 +91,7 @@ func react(app,event:Dictionary):
 	var i=int(event.playerId)-1
 	var p=players[i]
 	var a:String=event.action
-	if a not in TIPS and a not in ["glass","shaker_picked_up","picked_up","water_glass_taken","iced","measured","water_filled","garnished","built"] and not a.begins_with("added_"):
+	if a not in TIPS and a not in ["glass","shaker_picked_up","picked_up","water_glass_taken","iced","measured","water_filled","garnished","built","lifted"] and not a.begins_with("added_"):
 		p.action=""
 		return
 	if a not in ["shaking","shaken"] or p.action not in ["shaking","shaken"] or app.anim-p.age>0.30:
@@ -267,6 +267,13 @@ func draw_player(app,at:Vector2,i:int,s:Dictionary):
 		if action=="shaken" and elapsed<0.48:
 			for j in 3:
 				app.harbor.glint(app,pos+Vector2.from_angle(-1.64+j*0.88)*(16+15*elapsed),4*sin(PI*elapsed/0.48),Room.GOLD)
+		if action=="lifted" and elapsed<0.32:
+			# LM-08: a bar spoon rises through the drink once.
+			var rise=pos+Vector2(2,-5-13*smoothstep(0.0,0.24,elapsed))
+			var fade=1.0-smoothstep(0.24,0.32,elapsed)
+			app.draw_line(rise,rise+Vector2(3,-15),Color(Room.DARK,fade),2.6,true)
+			app.draw_line(rise,rise+Vector2(3,-15),Color(Room.CREAM,fade),1.3,true)
+			app.draw_circle(rise,2.3,Color(Room.CREAM,fade),true,-1,true)
 		if action.begins_with("added_") and elapsed<0.32:
 			var f=elapsed/0.32
 			app.kit.ingredient(app,action.trim_prefix("added_"),pos+Vector2(0,-9-19*(1-f*f)),13*(1-smoothstep(0.65,1,f)))

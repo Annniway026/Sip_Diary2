@@ -66,7 +66,7 @@ The current flow checks every ingredient against the ordered drink and its hints
 - **Glass:** take a glass at Glasses (E) — it is tied to the order as now — and add ice at Ice (R). Every drink is served on ice (unchanged simplification).
 - **Ingredients:** R at any unlocked shelf spot adds one portion of that ingredient (stock −1) to the iced glass in hand, or to the shaker in hand. **No ingredient is refused for being "wrong".** Out of stock is still refused.
 - **Shaker:** as in T18 — fill it with R, shake with Q (8 presses), E on an iced glass on the workbench pours it (contents move to the glass; the glass is marked shaken). One shaker; it is no longer tied to an order until poured.
-- **What drink is it?** A glass **is** drink X when its contents equal X's full recipe (base and garnish portions together) and it is shaken exactly when X is a shaken drink (stirred and built drinks must not be shaken). Otherwise it is an unfinished or unknown mix.
+- **What drink is it?** A glass **is** drink X when its contents equal X's full recipe (base and garnish portions together) and it is shaken exactly when X is a shaken drink (stirred and built drinks must not be shaken). A built glass with two or more main ingredients must also be lifted once ([LIFT-MIX-SPEC.md](LIFT-MIX-SPEC.md)). Otherwise it is an unfinished or unknown mix.
 - **Hints show only what the player did:** the glass contents, and the drink name once the contents form a menu recipe ("This is a Daiquiri"). The recipe book at the top right provides portions and preparation steps for each unlocked drink during service.
 - Sink, workbench place/pick-up and "any held item can go on the workbench" stay as in T18.
 

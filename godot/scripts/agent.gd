@@ -255,6 +255,10 @@ func guess_glass(game,p: Dictionary,cup: Dictionary,o: Dictionary) -> Dictionary
 	if shaken_drink_plan(game,o) and not cup.shaken: return place(game,p)
 	var gap=missing(cup.consumed,game.MENU[plan_for(game,o)].recipe)
 	if not gap.is_empty(): return fetch(game,p,gap)
+	if game.needs_lift(cup):
+		# LM-09: one lift once every portion is in.
+		var press=Game.neutral(); press["pass"]=not p.passHeld
+		return press
 	return act(game,p,game.map.by_id(o.seatId))
 
 func shaken_drink_plan(game,o: Dictionary) -> bool:

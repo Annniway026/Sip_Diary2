@@ -189,7 +189,7 @@ func check_segment_counts():
 	check(view(0).mode=="grow" and view(0).segments==6 and view(0).filled==0,"CP-08 H7-C guess: an iced glass grows into 6 slots")
 	app.capture_add(1,"gin")
 	check(view(0).mode=="grow" and view(0).filled==1,"CP-08 H7-C guess: gin only stays in grow mode")
-	app.capture_add(1,"tonic")
+	app.capture_add(1,"tonic"); app.game.resolve([{"playerId":1,"action":"pass"}])
 	check(gs[0].held_by(1).recipe=="gin" and view(0).mode=="fit" and view(0).segments==2 and view(0).filled==2 and view(0).label=="Gin & Tonic","CP-08 H7-C guess: once gin and tonic form Gin & Tonic the glass fits 2 segments")
 	# Shaker grows in both orderings.
 	stage("cup-shaker")
@@ -244,6 +244,7 @@ func check_order_independence():
 			if mode=="guess": g=iced_guess_glass()[0]
 			else: g=recommend_glass("gin")[0]
 			app.capture_add(1,first); app.capture_add(1,"tonic" if first=="gin" else "gin")
+			if mode=="guess": app.game.resolve([{"playerId":1,"action":"pass"}])
 			results[mode+first]=[view(0),String(g.held_by(1).recipe)]
 	for mode in ["guess","recommend"]:
 		var a=results[mode+"gin"]; var b=results[mode+"tonic"]
@@ -349,6 +350,7 @@ func check_footer_widths():
 			var entry=g.MENU[drink]
 			glass.consumed=entry.recipe.duplicate()
 			glass.prepStep=7
+			if pilot: glass.liftedKinds=g.main_kinds(glass.consumed)
 			glass.shaken=entry.get("mixing","")=="shake"
 			await smoke.redraw()
 			var v=view(0)
@@ -534,7 +536,7 @@ func check_rectangle_geometry():
 	check(view(0).profile=="balloon" and balloon.any(func(t): return t.begins_with("edges")) and balloon.any(func(t): return t.contains("paints at y")),"v2.4 item 7 rejected: the checker refuses a tapered stemmed vessel (exact balloon) for its taper and its y 86-88 foot %s" % str(balloon.slice(0,3)))
 	var negroni=iced_guess_glass()[0]
 	var cup=negroni.held_by(1)
-	cup.consumed=negroni.MENU.negroni.recipe.duplicate()
+	cup.consumed=negroni.MENU.negroni.recipe.duplicate(); cup.liftedKinds=3
 	await smoke.redraw()
 	var rocks=rectangle_issues(0,85.0,false)
 	var rocks85: Vector2=app.art.vessel_edges(Vector2.ZERO,"rocks",85.0)
@@ -557,6 +559,7 @@ func check_bare_names():
 			var entry=g.MENU[drink]
 			glass.consumed=entry.recipe.duplicate()
 			glass.prepStep=7
+			if pilot: glass.liftedKinds=g.main_kinds(glass.consumed)
 			glass.shaken=entry.get("mixing","")=="shake"
 			await smoke.redraw()
 			var v=view(0)
@@ -586,7 +589,7 @@ func check_bare_names():
 	check(long.px==9 and String(long.text).ends_with("…") and app.cup_text_width(long.text,9)<=86.0 and fits.text=="Whiskey Highball" and fits.px==9,"v2.4 item 8 the ellipsis appears only for a name too wide at 9 px, never for one that fits at 9")
 	var ng=iced_guess_glass()[0]
 	var base=ng.held_by(1)
-	base.recipe="negroni"; base.consumed={"gin":1,"campari":1,"vermouth":1}
+	base.recipe="negroni"; base.consumed={"gin":1,"campari":1,"vermouth":1}; base.liftedKinds=3
 	await smoke.redraw()
 	check(view(0).label=="" and view(0).labelShown=="" and footer_primitives(0).is_empty(),"v2.4 item 8 rejected: the same Negroni contents without the orange paint no footer")
 	stage("cup-handed-back")
@@ -602,7 +605,7 @@ func check_vessel_by_state():
 	await smoke.redraw()
 	var half=view(0)
 	check(half.profile=="rectangle" and half.recipe=="" and half.label=="" and half.mode=="grow" and half.filled==1 and footer_primitives(0).is_empty(),"v2.4 item 9 CP-21 guess gin only: rectangle, 1 of C filled, no footer")
-	app.capture_add(1,"tonic")
+	app.capture_add(1,"tonic"); app.game.resolve([{"playerId":1,"action":"pass"}])
 	await smoke.redraw()
 	var formed=view(0)
 	check(formed.profile=="balloon" and formed.label=="Gin & Tonic" and footer_primitives(0).size()==2,"v2.4 item 9 CP-21 adding tonic: the balloon and the 'Gin & Tonic' footer appear together")
@@ -653,6 +656,7 @@ func check_vessel_by_state():
 	for contents in [["gin"],["gin","tonic"],["soda","soda"]]:
 		var gs=iced_guess_glass(); var go=gs[1]
 		for k in contents: app.capture_add(1,k)
+		if "tonic" in contents: app.game.resolve([{"playerId":1,"action":"pass"}])
 		go.targetDrink="mojito"; go.drink="mojito"; gs[0].update_recipe(go)
 		var a=comparable(view(0))
 		go.targetDrink="negroni"; go.drink="negroni"; gs[0].update_recipe(go)
@@ -661,7 +665,7 @@ func check_vessel_by_state():
 	# Guess Negroni base without the orange (legacy item.recipe): rectangle with 3 fitted segments.
 	var nb=iced_guess_glass()[0]
 	var ncup=nb.held_by(1)
-	ncup.recipe="negroni"; ncup.consumed={"gin":1,"campari":1,"vermouth":1}
+	ncup.recipe="negroni"; ncup.consumed={"gin":1,"campari":1,"vermouth":1}; ncup.liftedKinds=3
 	var no_orange=view(0)
 	ncup.consumed.orange=1
 	var exact_negroni=view(0)
