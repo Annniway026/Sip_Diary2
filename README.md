@@ -1,6 +1,23 @@
 # SipDiary 2
 
-A local two-player cooperative bar-management game. You share a menu, stockroom and ledger as you talk to guests, mix and pass drinks, and run the bar for one week.
+**An AI-assisted cooperative game built with Godot and GDScript**
+
+SipDiary 2 is a local two-player bar-management game. Players share a menu, stockroom, and ledger, communicate with guests, discover their preferences, prepare drinks, and manage the bar over a seven-day shift cycle.
+
+[Play the browser demo](https://annniway026.github.io/Sip_Diary2/) · [Native setup](godot/README.md) · [Design specifications](design/)
+
+## LLM integration and evaluation
+
+The optional native AI guest mode uses an HTTP model provider to generate customer dialogue within a rule-based game environment.
+
+- Game-engine state determines legal dialogue options and outcomes; model responses are validated against allowed choices.
+- Requests are bounded by a timeout, with authored dialogue available as a fallback.
+- Paired scripted and model-driven sessions can use matched scenario and delay schedules for controlled comparisons.
+- Session exports capture request IDs, prompt hashes, validation and fallback events, response latency, reported token usage, and estimated cost.
+
+See [optional Agent guests](godot/README.md#optional-agent-guests), [live guess dialogue](godot/README.md#live-guess-dialogue-t20), and [matched response-delay sessions](godot/README.md#matched-response-delay-sessions) for implementation and evaluation details.
+
+The browser demo uses scripted guests. The native build supports optional model-driven dialogue with a locally configured API key.
 
 ## Run the game
 
