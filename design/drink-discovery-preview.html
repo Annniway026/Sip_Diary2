@@ -106,11 +106,19 @@ function affinity(person, id) {
 }
 
 function pickTarget(person, menu, random) {
-  const weights = menu.map(id => ({preferred:3, compatible:1}[affinity(person, id)] || 0));
-  const total = weights.reduce((sum, weight) => sum + weight, 0);
-  if (!total) return menu.find(id => allowed(person, id)) ?? menu[0];
-  let roll = random() * total;
-  return menu.find((_, index) => (roll -= weights[index]) < 0);
+  // Same rule as pick_target() in godot/scripts/game.gd (GUEST-ORDER-MIX-SPEC GO-01 to GO-04).
+  const options = menu.filter(id => allowed(person, id) && affinity(person, id) !== 'restricted');
+  const soft = options.filter(id => drinks[id].alcoholFree);
+  const strong = options.filter(id => !drinks[id].alcoholFree);
+  if (!options.length) return menu[0];
+  const chance = !strong.length ? 1 : !soft.length ? 0 : 0.05;
+  const roll = random();
+  const group = roll < chance ? soft : strong;
+  const share = roll < chance ? roll / chance : (roll - chance) / (1 - chance);
+  let weights = group.map(id => ({preferred:3, compatible:1}[affinity(person, id)] || 0));
+  if (!weights.some(Boolean)) weights = group.map(() => 1);
+  let left = share * weights.reduce((sum, weight) => sum + weight, 0);
+  return group.find((_, index) => (left -= weights[index]) < 0) ?? group.at(-1);
 }
 
 function clue(type, value) {

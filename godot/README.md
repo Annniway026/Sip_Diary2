@@ -54,7 +54,7 @@ Each day starts with all unlocked drinks on the menu. From Day 2 onward, plannin
 
 ## Controls
 
-Guess-the-drink ordering (T19, Pilot default since `godot-0.5.0`): at a seat, **E** greets and **E = "Got it"** takes the order. **R = "Could you tell me more?"** reveals one more clue, up to 3 times at 10 s of patience per ask. Cocktail clues progress through flavour, strength and base spirit. Alcohol-free guests say they want an alcohol-free drink first, then describe the flavour if asked. The ask button disappears when a guest names the drink. The hint line lists what every guest who has ordered said, by seat. Mix whatever you think they want and serve it with E.
+Guess-the-drink ordering (T19, Pilot default since `godot-0.5.0`): at a seat, **E** greets and **E = "Got it"** takes the order. **R = "Could you tell me more?"** reveals one more clue, up to 3 times at 10 s of patience per ask. Each guest has a 5% chance of wanting an alcohol-free drink (`alcoholFreeOrderChance` in `data/rules/ordering.json`); otherwise taste chooses among the alcoholic drinks on the menu. Cocktail clues progress through flavour, strength and base spirit. Alcohol-free guests say they want an alcohol-free drink first, then describe the flavour if asked. The ask button disappears when a guest names the drink. The hint line lists what every guest who has ordered said, by seat. Mix whatever you think they want and serve it with E.
 
 - **Exact** (the guest's hidden drink): price plus a tip of up to 20% of the price, proportional to the guest's remaining patience; each garnish mistake lowers the tip.
 - **Close** (another menu drink that fits every clue they gave): price, no tip; the guest says it is not quite what they had in mind.

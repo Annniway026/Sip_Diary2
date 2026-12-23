@@ -23,6 +23,7 @@ func _initialize():
 	test_table_layout()
 	test_cabinet()
 	test_guess()
+	test_order_mix()
 	test_rejected_redirect()
 	test_universal_glass()
 	test_universal_seats()
@@ -855,6 +856,92 @@ func test_guess():
 	for i in range(3): use(tg,1,to.seatId,"add")
 	tg.advance(to.admittedAt+80.0-tg.seconds+0.05)
 	check(to.status=="departed" and not to.targetRevealed,"three asks shorten patience by 30 s; leaving no longer reveals the target (T20 LD-13)")
+
+# --- GUEST-ORDER-MIX-SPEC: alcohol-free orders are rare (GO-01 to GO-08) ---
+
+func order_shares(g,id: String,menu: Array,draws: int=4000) -> Dictionary:
+	g.menu=menu.duplicate()
+	var counts={}
+	for i in range(draws):
+		var d=g.pick_target(id)
+		counts[d]=counts.get(d,0)+1
+	for d in counts: counts[d]=float(counts[d])/draws
+	return counts
+
+func test_order_mix():
+	var g=Game.new(7,20261223)
+	var catalog=JSON.parse_string(FileAccess.get_file_as_string("res://data/rules/ordering.json"))
+	check(is_equal_approx(float(catalog.alcoholFreeOrderChance),0.05) and g.rules.alcoholFreeOrderChance==catalog.alcoholFreeOrderChance,"GO-01 the 5% chance loads from data/rules/ordering.json")
+	# GO-01: the same 5% for every guest, day and menu, including the narrowed ones.
+	var rare=true
+	for today in range(1,8):
+		g.day=today
+		for menu in [g.unlocked_drinks(),["water","gin"],["water",g.unlocked_drinks().back()]]:
+			if menu==["water","water"]: continue
+			for id in ["nico","theo","ava"]:
+				var share=order_shares(g,id,menu,1500).get("water",0.0)
+				if absf(share-0.05)>0.02: rare=false; printerr("GO-01 day ",today," ",id," ",menu," water ",share)
+	check(rare,"GO-01 every guest orders water about 5% of the time on full and narrowed menus")
+	# GO-02: taste still chooses among the alcoholic drinks.
+	var ava=order_shares(g,"ava",["water","gin","daiquiri"])
+	check(absf(ava.daiquiri-0.7125)<0.03 and absf(ava.gin-0.2375)<0.03,"GO-02 Ava keeps her 3 to 1 taste for Daiquiri over Gin & Tonic")
+	check(not order_shares(g,"theo",["water","gin","daiquiri"]).has("gin"),"GO-02 Theo never orders a disliked drink while another alcoholic drink is on the menu")
+	# GO-03: only disliked alcoholic drinks on the menu.
+	for only in [["water","gin"],["water","negroni"]]:
+		check(order_shares(g,"theo",only).get(only[1],0.0)>0.9,"GO-03 Theo orders %s when it is the only alcoholic drink" % only[1])
+	var even=order_shares(g,"theo",["water","gin","negroni"])
+	check(absf(even.gin-0.475)<0.03 and absf(even.negroni-0.475)<0.03,"GO-03 several disliked drinks share the chance evenly")
+	# The value is live: 0 and 1 are the limits.
+	g.rules.alcoholFreeOrderChance=0.0
+	check(["nico","theo","ava"].all(func(id): return not order_shares(g,id,["water","gin"],500).has("water")),"GO-01 at chance 0 no unrestricted guest orders water")
+	# GO-04: the hard restriction wins, also at chance 0.
+	g.day=7
+	var restricted=g.profiles.keys().filter(func(id): return g.profiles[id].preferences.hardRestrictions.alcoholFree)
+	check(not restricted.is_empty() and restricted.all(func(id): return order_shares(g,id,g.unlocked_drinks(),200)=={"water":1.0} and order_shares(g,id,["water","gin"],200)=={"water":1.0}),"GO-04 alcohol-free guests only ever order alcohol-free drinks")
+	check(order_shares(g,"nico",["water"],50)=={"water":1.0},"GO-04 a menu with no alcoholic drink gives water, as in the practice shift")
+	g.rules.alcoholFreeOrderChance=1.0
+	check(order_shares(g,"theo",["water","gin"],200)=={"water":1.0},"GO-01 at chance 1 everyone orders water")
+	# GO-07: one draw per choice, and the same seed gives the same orders.
+	var one=Game.new(7,77); var two=Game.new(7,77)
+	var single=true
+	var same=true
+	for menu in [["water"],["water","gin"],["water","gin","daiquiri","margarita","negroni"]]:
+		for id in ["nico","theo","ava","cleo"]:
+			one.menu=menu.duplicate(); two.menu=menu.duplicate()
+			var reference=Game.new(1,1); reference.random_state=one.random_state; reference.random_value()
+			same=same and one.pick_target(id)==two.pick_target(id)
+			single=single and one.random_state==reference.random_state
+	var weeks=[]
+	for run in range(2):
+		var week=Game.new(7,77)
+		for today in range(1,8):
+			week.day=today; week.menu=week.unlocked_drinks(); week.next_arrival=0
+			for arrival in range(3): week.admit()
+		weeks.append(week.orders.map(func(o): return o.targetDrink))
+	check(weeks[0].size()==21 and weeks[0]==weeks[1],"GO-07 the same seed gives the same 21 hidden targets")
+	var practice=true
+	for seed_number in range(1,21):
+		var shift=Game.new(1,seed_number); shift.start_practice()
+		practice=practice and shift.queue[0].targetDrink=="water"
+	check(practice,"GO-04 the practice shift always asks for water")
+	check(single and same,"GO-07 each choice uses exactly one seeded draw and replays identically")
+	# GO-05: exact is never disliked; a close delivery of a disliked drink still is.
+	for case in [["gin","exact","neutral",1],["daiquiri","close","disliked",0]]:
+		var setup=guess_order(2,case[0]); var tg=setup[0]; var o=setup[1]
+		o.customerId="theo"; o.regularId="theo"
+		take(tg,o,["strength:light"])
+		mix(tg,o,1,"gin")
+		use(tg,1,o.seatId)
+		check(o.status=="paid" and o.matchQuality==case[1] and o.feedback==case[2] and tg.relationships.theo.trust==case[3],"GO-05 a %s Gin & Tonic for Theo is %s with trust %d" % [case[1],case[2],case[3]])
+	# GO-06: water is rare, not disliked.
+	var wet=guess_order(1,"water"); var wg=wet[0]; var wo=wet[1]
+	take(wg,wo); mix(wg,wo,1,"water"); use(wg,1,wo.seatId)
+	check(wo.matchQuality=="exact" and wo.feedback=="liked" and wg.relationships[wo.customerId].trust==2,"GO-06 a guest who gets the water they ordered still likes it")
+	# Rejected action: water cannot be removed from the menu to force the other orders.
+	var plan=Game.new(7,1); plan.day=2; plan.start_day(); finish_tutorial(plan)
+	var kept=[plan.menu.duplicate(),plan.revision,plan.random_state]
+	var refused=plan.command({"type":"menu","menu":["gin","daiquiri"]})
+	check(not refused.ok and refused.reason=="invalid_menu" and kept==[plan.menu,plan.revision,plan.random_state],"a menu without water is refused and changes nothing")
 
 # --- DRINK-DISCOVERY-SPEC 6a: a handed-back glass can go to another guest (RB-01 to RB-06) ---
 

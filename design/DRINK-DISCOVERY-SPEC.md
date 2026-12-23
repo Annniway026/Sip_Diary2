@@ -13,7 +13,7 @@ Each guest has a **hidden target drink** from tonight's menu. The guest gives ke
 ## 1. Target drink
 
 - When a guest is seated, the engine draws `o.targetDrink` from **tonight's menu** (the planned menu, all unlocked) with the seeded RNG, so runs are replayable.
-- Weights from `game.affinity()`: preferred 3, compatible 1, disliked 0, restricted 0. If every weight is 0, use the first allowed drink.
+- **Amended December 23, 2026 by [GUEST-ORDER-MIX-SPEC.md](GUEST-ORDER-MIX-SPEC.md) (GO-01 to GO-04):** a 5% chance of an alcohol-free drink; otherwise the alcoholic drinks are weighted by `game.affinity()` (preferred 3, compatible 1, disliked 0). If every one is disliked, they share the chance evenly (GO-03, provisional: the creator has not ruled on it). Guests with the `alcoholFree` restriction always get an alcohol-free drink.
 - **Stock is not considered.** If the target's ingredients are short, that is a planning consequence and part of the game.
 - The UI, order ticket, Diary and player-Agent use only revealed information. The guest can reveal their target through a name clue, on delivery or on departure.
 - **Superseded December 15, 2026 by [LLM-DIALOGUE-SPEC.md](LLM-DIALOGUE-SPEC.md) LD-13 (creator decision):** delivery and departure no longer reveal the target. Targets are shown only on the settlement summary list (LD-14). A name clue spoken by the guest is unchanged.
@@ -76,7 +76,7 @@ Judged against **what the guest has said**: a drink that fits every revealed clu
 
 | Result | Condition | Payment | Tip | Reaction / reveal | Relationship |
 |---|---|---|---|---|---|
-| **Exact** | the glass is the target drink | price | **tip = max(1, 3 − asks)** | "That's exactly it!" | familiarity +1; trust by taste (existing) |
+| **Exact** | the glass is the target drink | price | **tip = max(1, 3 − asks)** | "That's exactly it!" | familiarity +1; trust by taste (existing), but never below neutral (GO-05, provisional) |
 | **Close** | the glass is another menu drink that fits every revealed clue | that drink's price | none | "Not bad — I was actually after a {target}." (reveal on leaving) | familiarity +1; trust unchanged |
 | **Wrong** | the glass is a drink that contradicts a revealed clue, or an unknown / unfinished mix | none (handed back) | — | "I said tequila…" (repeats the most specific clue) | — |
 

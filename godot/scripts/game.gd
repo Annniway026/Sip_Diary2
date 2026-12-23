@@ -69,7 +69,7 @@ var attempts=0
 var request_sequence=0
 var now_ms: Callable = func(): return Time.get_ticks_msec()
 ## T19 guess-the-drink ordering.
-var rules: Dictionary={"maxAsks":3,"askPatienceCost":10,"basePatience":110,"tipMaxRate":0.2,"garnishErrorTipPenalty":0.25}
+var rules: Dictionary={"maxAsks":3,"askPatienceCost":10,"basePatience":110,"tipMaxRate":0.2,"garnishErrorTipPenalty":0.25,"alcoholFreeOrderChance":0.05}
 var clue_state=1
 ## T20 live guess dialogue (design/LLM-DIALOGUE-SPEC.md v2): per-visit calls and pending reactions.
 const GUESS_CALLS_PER_VISIT=5
@@ -538,7 +538,7 @@ func record_encounter(o: Dictionary):
 	var familiarity=r.familiarity
 	if r.firstNumber==0: r.firstNumber=o.customerNumber
 	if outcome=="served": r.familiarity+=1
-	var delta={"preferred":1,"compatible":0,"disliked":-1}[affinity(o.customerId,o.drink)] if outcome=="served" else -1 if outcome=="lost" else 0
+	var delta={"preferred":1,"compatible":0,"disliked":-1}[order_taste(o)] if outcome=="served" else -1 if outcome=="lost" else 0
 	r.trust=clampi(r.trust+delta,0,3)
 	var event={"id":o.id+"-outcome","orderId":o.id,"customerId":o.customerId,"day":o.day,"drink":o.drink,"outcome":outcome,"confirmed":o.has("confirmedAt"),"waitSeconds":o.resolvedAt-o.admittedAt,"reason":o.get("departureReason","delivered"),"offers":o.offers.duplicate(true),"trustBefore":trust,"trustAfter":r.trust,"familiarityBefore":familiarity,"familiarityAfter":r.familiarity,"nameRevealed":familiarity<2 and r.familiarity>=2}
 	event.merge(encounter_fields(o),true)
@@ -839,20 +839,38 @@ func clue_random() -> float:
 	return float(clue_state)/4294967296.0
 
 func pick_target(id: String) -> String:
-	var weights=[]
-	var total=0
+	# GO-01 to GO-04 (design/GUEST-ORDER-MIX-SPEC.md): a small fixed chance of an alcohol-free
+	# order, otherwise taste chooses among tonight's alcoholic drinks. Always one seeded draw.
+	var soft=[]
+	var strong=[]
 	for d in menu:
-		var w={"preferred":3,"compatible":1}.get(affinity(id,d),0)
-		weights.append(w); total+=w
-	if total==0:
-		for d in menu:
-			if allowed(id,d): return d
-		return menu[0]
-	var roll=random_value()*total
-	for i in range(menu.size()):
+		if not allowed(id,d) or affinity(id,d)=="restricted": continue
+		if MENU[d].get("alcoholFree",d=="water"): soft.append(d)
+		else: strong.append(d)
+	var roll=random_value()
+	if soft.is_empty() and strong.is_empty(): return menu[0]
+	var chance=clampf(float(rules.alcoholFreeOrderChance),0.0,1.0)
+	if strong.is_empty(): chance=1.0
+	elif soft.is_empty(): chance=0.0
+	if roll<chance: return pick_by_taste(id,soft,roll/chance)
+	return pick_by_taste(id,strong,(roll-chance)/(1.0-chance))
+
+func pick_by_taste(id: String,drinks: Array,share: float) -> String:
+	# `share` is 0 to 1. A guest who dislikes every drink here still picks one, evenly (GO-03).
+	var weights=drinks.map(func(d): return {"preferred":3,"compatible":1}.get(affinity(id,d),0))
+	var total=0
+	for w in weights: total+=w
+	if total==0: weights.fill(1); total=weights.size()
+	var roll=share*total
+	for i in range(drinks.size()):
 		roll-=weights[i]
-		if roll<0: return menu[i]
-	return menu.back()
+		if roll<0: return drinks[i]
+	return drinks.back()
+
+func order_taste(o: Dictionary) -> String:
+	# GO-05: a guest who gets exactly what they asked for never counts it as disliked.
+	var taste=affinity(o.customerId,o.drink)
+	return "compatible" if taste=="disliked" and o.get("matchQuality","")=="exact" else taste
 
 func clue_pool(drink: String) -> Array:
 	var entry=MENU[drink]
@@ -1203,7 +1221,7 @@ func deliver_guess(p: Dictionary,o: Dictionary,c: Dictionary):
 	if o.tip>0: post("tip",o.tip,"tip-"+o.id)
 	payments.append({"orderId":o.id,"customerId":o.customerId,"seatId":o.seatId,"itemId":c.id,"recipe":served,"amount":price,"tip":o.tip,"playerId":p.id}.merged({} if first.is_empty() else {"redirectedFrom":first.id}))
 	# T20 LD-13: the target stays hidden until settle().
-	var taste=affinity(o.customerId,served)
+	var taste=order_taste(o)
 	o.feedback="liked" if taste=="preferred" else "disliked" if taste=="disliked" else "neutral"
 	o.dialogue={"stage":"confirmed","speaker":"customer","playerId":p.id,"text":"That's exactly it!" if quality=="exact" else "Not bad, though it's not quite what I had in mind.","eventIds":[],"responseId":quality}
 	emit_event("guess_delivery",{"orderId":o.id,"customerId":o.customerId,"playerId":p.id,"result":quality,"served":served,"target":o.targetDrink,"tip":o.tip,"garnishErrors":detail.garnishErrors,"asks":o.asks,"rejections":o.rejections})

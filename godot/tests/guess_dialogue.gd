@@ -559,7 +559,7 @@ func test_scripted_and_no_key_weeks():
 	var scripted=agent_week(false,"authored",false)
 	var nokey=agent_week(false,"agent",false)
 	check.call(scripted.requests.is_empty() and nokey.requests.is_empty() and nokey.game.attempts==0,"T20 LD-01 neither Scripted nor keyless Agent guests send a request")
-	check.call(scripted.cash==181 and scripted.payments==21,"T20 Scripted guess week numbers (cash 181, 21 payments; 177 before UG-03 free tap water and UG-18)")
+	check.call(scripted.cash==253 and scripted.payments==21,"T20 Scripted guess week numbers (cash 253, 21 payments; 181 before GO-01 made water orders rare)")
 	check.call(nokey.clues==scripted.clues and nokey.outcomes==scripted.outcomes and nokey.cash==scripted.cash and nokey.ticks==scripted.ticks and nokey.payments==scripted.payments,"T20 LD-05 a keyless Agent week equals Scripted: same clue ids, outcomes and cash")
 	check.call(traces(nokey.game).filter(func(e): return e.turnKind!="reaction").all(func(e): return e.reason in ["missing-config","name-clue"]) and traces(scripted.game).all(func(e): return e.reason in ["scripted","name-clue"]),"T20 LD-09 keyless turns record missing-config; Scripted turns record scripted")
 	print("WEEK guess scripted ticks=",scripted.ticks," payments=",scripted.payments," cash=",scripted.cash," / agent no-key cash=",nokey.cash," equal=",nokey.clues==scripted.clues and nokey.outcomes==scripted.outcomes)
