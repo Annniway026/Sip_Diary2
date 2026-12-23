@@ -16,7 +16,7 @@ try {
         if (-not $Live) { throw 'NetworkRerun requires explicit Live.' }
         $taskArgs = @('--', '--network-rerun')
     }
-    $taskOutput = & $taskEngine --headless --path (Join-Path $taskRoot 'godot') --log-file (Join-Path $taskRoot '.tools/history-pair.log') --script res://tests/history_pair.gd @taskArgs 2>&1
+    $taskOutput = & $taskEngine --headless --path (Join-Path $taskRoot 'godot') --log-file (Join-Path $taskRoot '.tools/history-pair.log') --script res://tests/legacy/history_pair.gd @taskArgs 2>&1
     $taskOutput
     if ($LASTEXITCODE -ne 0 -or ($taskOutput -match 'SCRIPT ERROR:|^ERROR:|FAIL:')) { throw 'History pair failed; preserve .tools/history-pair-*.json and log. Do not automatically rerun live.' }
 } finally { $env:APPDATA = $taskPreviousAppData }

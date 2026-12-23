@@ -142,7 +142,7 @@ func compact(app):
 	var status="Scripted guests" if app.customer_mode=="authored" else "Agent + fallback"
 	var info=Rect2(713,18,228,30)
 	box(app,info,MILK,Color("ecc283"),16,1,4)
-	caption(app,info,("Pilot" if app.pilot else "Standard")+"   /   "+status,13,INK)
+	caption(app,info,status,13,INK)
 	var days="%d evening%s" % [app.days,"s" if app.days!=1 else ""]
 	plate(app,WEEK,days,BOOK.has_point(pointer) or WEEK.has_point(pointer))
 	for row in [0,1,7]:
@@ -171,18 +171,18 @@ func settings(app,dim:bool=true):
 	var done=Rect2(814,35,86,32)
 	plate(app,done,"Done",app.setup_row==7 or done.has_point(pointer))
 	app.buttons.append({"rect":done,"label":"Close settings","action":change.bind(app,7,1)})
-	var names=["P1","P2","Guests","Dialogue","Week","Reduced motion"]
-	var values=[app.router.modes[0].capitalize(),app.router.modes[1].capitalize(),
-		"Scripted" if app.customer_mode=="authored" else "Agent + fallback",
-		"Personality pilot" if app.pilot else "Standard",
-		"%d day%s" % [app.days,"s" if app.days>1 else ""],"On" if app.reduced_motion else "Off"]
-	for row in 6:
-		var r=Rect2(498,78+row*41,405,36)
+	var names={0:"P1",1:"P2",2:"Guests",4:"Week",5:"Reduced motion"}
+	var values={0:app.router.modes[0].capitalize(),1:app.router.modes[1].capitalize(),
+		2:"Scripted" if app.customer_mode=="authored" else "Agent + fallback",
+		4:"%d day%s" % [app.days,"s" if app.days>1 else ""],5:"On" if app.reduced_motion else "Off"}
+	for n in names.size():
+		var row=names.keys()[n]
+		var r=Rect2(498,78+n*49,405,40)
 		var active=app.setup_row==row or r.has_point(pointer)
 		var c=MILK if active else INK
 		box(app,r,JADE if active else Color("f5e5c1"),TEAL if active else Color("e5c693"),12)
-		caption(app,Rect2(r.position+Vector2(39,0),Vector2(148,36)),names[row],14,c,HORIZONTAL_ALIGNMENT_LEFT)
-		caption(app,Rect2(r.position+Vector2(181,0),Vector2(185,36)),values[row],14,c,HORIZONTAL_ALIGNMENT_RIGHT)
+		caption(app,Rect2(r.position+Vector2(39,0),Vector2(148,40)),names[row],14,c,HORIZONTAL_ALIGNMENT_LEFT)
+		caption(app,Rect2(r.position+Vector2(181,0),Vector2(185,40)),values[row],14,c,HORIZONTAL_ALIGNMENT_RIGHT)
 		for side in [-1,1]:
 			var p=r.get_center()+Vector2(183*side,0)
 			app.draw_polyline(PackedVector2Array([p+Vector2(-2*side,-5),p+Vector2(3*side,0),p+Vector2(-2*side,5)]),c,2,true)

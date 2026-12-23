@@ -72,9 +72,8 @@ func run():
 	await settle()
 	expect(root.content_scale_mode==Window.CONTENT_SCALE_MODE_CANVAS_ITEMS and not app.setup_settings,"return to setup")
 	await click(808,410)
-	await click(754,213)
 	await click(699,464)
-	expect(app.started and not app.game.pilot and app.game.phase=="planning","settings starts standard")
+	expect(app.started and app.game.phase=="tutorial","settings starts the guess game")
 	app.bar_audio.music.stop()
 	app.bar_audio.stop_effects()
 	await create_timer(0.15).timeout

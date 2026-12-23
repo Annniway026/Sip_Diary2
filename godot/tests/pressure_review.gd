@@ -2,8 +2,8 @@ extends "res://tests/run_tests.gd"
 
 func _initialize():
 	for offset in [-0.001,0.0,0.001]:
-		var g=stocked(); var o=confirm(g)
-		prepare(g,o,1,o.drink)
+		var made=guess_order(1,"gin"); var g=made[0]; var o=made[1]
+		take(g,o); mix(g,o,1,"gin")
 		var stock_before=g.stock.duplicate(true)
 		g.players[0].position=g.map.by_id(o.seatId).point
 		g.seconds=o.admittedAt+o.patienceBudget-0.05+offset

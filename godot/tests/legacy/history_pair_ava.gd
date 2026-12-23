@@ -1,4 +1,4 @@
-extends "res://tests/history_pair.gd"
+extends "res://tests/legacy/history_pair.gd"
 ## HPAIR-02: domain pair, unchanged runtime, no human evidence.
 var gate_samples=[]
 
@@ -26,7 +26,6 @@ func ava(g) -> Dictionary:
 
 func condition(mode: String):
 	var g=Game.new(2,true,8)
-	g.ordering="recommend" # HPAIR measures the recommendation flow
 	plan(g,true)
 	var first=ava(g)
 	check(not first.is_empty() and first.drink=="water","Day1 Ava naturally orders water with frozen seed")

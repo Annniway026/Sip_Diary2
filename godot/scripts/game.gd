@@ -1,18 +1,19 @@
 extends RefCounted
 ## Authoritative native domain. Input and presentation may only send commands.
+## This file is the whole guess-the-drink game and needs nothing from scripts/legacy/. The two earlier
+## modes extend it there (legacy_game.gd) by overriding the functions marked "mode hook".
 signal customer_request(request: Dictionary)
 signal record_emitted(record: Dictionary)
 const Geometry = preload("res://scripts/geometry.gd")
-const Conversation = preload("res://scripts/conversation.gd")
 const Comparison = preload("res://scripts/comparison.gd")
 const Provider = preload("res://scripts/customer_provider.gd")
 const BuildIdentity = preload("res://scripts/build_identity.gd")
 const BUILD = "godot-0.5.0"
-## Pilot shaker (T18): presses needed to finish shaking, and the shaker's starting slot.
+## Shaker (T18): presses needed to finish shaking, and the shaker's starting slot.
 const SHAKES_REQUIRED = 8
 const SHAKER_HOME = "slot-5"
 var build_identity=BuildIdentity.get_identity()
-var PRICES={"gin":2,"whiskey":2,"tonic":1,"soda":1,"garnish":1}
+var PRICES: Dictionary={}
 var ingredient_names: Dictionary={}
 var garnish_ingredients: Array=[]
 var MENU: Dictionary={}
@@ -25,7 +26,6 @@ var practice_shift=false
 var tutorial_page=0
 var day=1
 var total_days=7
-var pilot=true
 var customer_mode="authored"
 var provider_available=false
 var provider_configuration: Dictionary={}
@@ -35,7 +35,7 @@ var frame=0
 var cash=100
 var stock: Dictionary = {}
 var draft: Dictionary = {}
-var menu: Array = ["gin","whiskey","water"]
+var menu: Array = []
 var ready: Array = []
 var revision=0
 var human_edited=false
@@ -62,16 +62,13 @@ var random_state=1
 var session_id=""
 var started_at=""
 var comparison: Dictionary={}
-var comparison_turns: Dictionary={}
 var pending: Dictionary={}
 var closed_requests: Dictionary={}
 var call_counts: Dictionary={}
 var attempts=0
 var request_sequence=0
 var now_ms: Callable = func(): return Time.get_ticks_msec()
-## T19 guess-the-drink ordering. "guess" is the Pilot default; "recommend" keeps the
-## earlier recommendation flow for reproducing P08/HPAIR evidence (tracker fallback F11).
-var ordering="guess"
+## T19 guess-the-drink ordering.
 var rules: Dictionary={"maxAsks":3,"askPatienceCost":10,"basePatience":110,"tipMaxRate":0.2,"garnishErrorTipPenalty":0.25}
 var clue_state=1
 ## T20 live guess dialogue (design/LLM-DIALOGUE-SPEC.md v2): per-visit calls and pending reactions.
@@ -88,34 +85,30 @@ var shuffle_states: Dictionary={}
 var accepted_lines: Dictionary={}
 var profile_issues: Array=[]
 
-func _init(days: int=7,dialogue_pilot: bool=true,seed_number: int=1):
-	total_days=clampi(days,1,7); pilot=dialogue_pilot; seed_value=seed_number; random_state=seed_number
+func _init(days: int=7,seed_number: int=1):
+	total_days=clampi(days,1,7); seed_value=seed_number; random_state=seed_number
 	session_id="godot-%d-%d" % [Time.get_unix_time_from_system(),Time.get_ticks_usec()]
 	started_at=Time.get_datetime_string_from_system(true)
 	var catalog=JSON.parse_string(FileAccess.get_file_as_string("res://data/drinks/menu.json"))
-	MENU=catalog.drinks if pilot else catalog.standardDrinks
+	MENU=catalog.drinks
 	for entry in MENU.values():
-		if not pilot: entry.price=int(entry.price)
 		for ingredient in entry.recipe: entry.recipe[ingredient]=int(entry.recipe[ingredient])
-	if pilot:
-		PRICES=catalog.ingredientPrices
-		ingredient_names=catalog.ingredientNames
-		garnish_ingredients=catalog.garnishIngredients
-		menu=unlocked_drinks()
-		phase="tutorial"
-	else: menu=["gin","water"]
+	PRICES=catalog.ingredientPrices
+	ingredient_names=catalog.ingredientNames
+	garnish_ingredients=catalog.garnishIngredients
+	menu=unlocked_drinks()
+	phase="tutorial"
 	for key in PRICES: stock[key]=0; draft[key]=0
 	# T21 L-15: each player's liquor-cabinet state is engine-owned (open flag, cursor [row, col], held direction).
 	for i in range(2): players.append({"id":i+1,"position":map.SPAWNS[i],"held":false,"passHeld":false,"pickupHeld":false,"choiceHeld":false,"count":0,"cabinetOpen":false,"cabinetCell":[0,0],"cabinetDir":Vector2.ZERO})
 	for t in map.seats: seats.append({"id":t.id,"kind":t.kind,"state":"Empty","customerId":"","orderId":"","cupId":"","dirtyCupIds":[]})
-	if pilot:
-		items.append(new_shaker())
-		map.use_shelves()
-		if FileAccess.file_exists("res://data/rules/ordering.json"):
-			var loaded=JSON.parse_string(FileAccess.get_file_as_string("res://data/rules/ordering.json"))
-			if loaded is Dictionary:
-				for key in rules: rules[key]=loaded.get(key,rules[key])
-		clue_state=(seed_number*2654435761+12345)&0xffffffff
+	items.append(new_shaker())
+	map.use_shelves()
+	if FileAccess.file_exists("res://data/rules/ordering.json"):
+		var loaded=JSON.parse_string(FileAccess.get_file_as_string("res://data/rules/ordering.json"))
+		if loaded is Dictionary:
+			for key in rules: rules[key]=loaded.get(key,rules[key])
+	clue_state=(seed_number*2654435761+12345)&0xffffffff
 	var dir=DirAccess.open("res://data/customers")
 	if dir:
 		for name in dir.get_files():
@@ -143,7 +136,7 @@ func emit_event(type: String,detail: Dictionary={}):
 func active() -> bool: return phase in ["service","overtime"]
 
 func start_practice():
-	# Only called on a fresh Pilot game. The isolated shift uses the real
+	# Only called on a fresh game. The isolated shift uses the real
 	# service rules, with one guest and a stopped clock.
 	practice_shift=true
 	menu=["water"]
@@ -186,6 +179,7 @@ func command(action: Dictionary,player_id: int=1,source: String="human") -> Dict
 		var key=action.get("ingredient","")
 		var q=action.get("quantity",-1)
 		if phase!="planning": why="planning_only"
+		elif free_ingredient(key): why="tap_water_is_free"
 		elif not PRICES.has(key) or not (q is int or q is float) or q!=floor(q) or q<0 or q>999: why="invalid_quantity"
 		elif cost()+(q-draft[key])*PRICES[key]>cash: why="unaffordable"
 		elif draft[key]!=int(q): draft[key]=int(q); edit_plan(); human_edited=human_edited or source=="human"
@@ -198,7 +192,7 @@ func command(action: Dictionary,player_id: int=1,source: String="human") -> Dict
 			var seen={}
 			for key in m:
 				if not MENU.has(key) or seen.has(key): why="invalid_menu"; break
-				if pilot and int(MENU[key].unlockDay)>day: why="locked_drink"; break
+				if not key in unlocked_drinks(): why="locked_drink"; break
 				seen[key]=true
 			if why=="" and m!=menu:
 				menu=m.duplicate()
@@ -228,11 +222,7 @@ func command(action: Dictionary,player_id: int=1,source: String="human") -> Dict
 		else:
 			day+=1; phase="planning"; seconds=0; next_arrival=0; pos_owner=0; ended_early=false; human_edited=false; edit_plan()
 			for k in draft: draft[k]=0
-			if pilot:
-				menu=unlocked_drinks()
-				tutorial_page=0
-				phase="tutorial"
-				reset_shaker()
+			start_day()
 			# L-15: the cabinet cursor is remembered for one day only.
 			for p in players: p.cabinetCell=[0,0]; p.cabinetDir=Vector2.ZERO
 	elif type=="pos-close":
@@ -240,31 +230,33 @@ func command(action: Dictionary,player_id: int=1,source: String="human") -> Dict
 		else: pos_owner=0; emit_event("pos_closed",{"playerId":player_id})
 	elif type=="end-shift":
 		if pos_owner!=player_id or not active() or not map.nearby_pos(players[player_id-1].position): why="terminal_required"
+		# UG-14: the bar cannot close over unserved glasses, unwashed cups or a filled shaker.
+		elif not leftovers().is_empty(): why="clear_glasses_first"
+		elif guests_have_glasses(): why="guests_still_have_glasses"
 		else:
 			for o in queue.duplicate(): depart(o,"early_close",seconds)
 			advance_seats(true); ended_early=true; flush_replies(); settle()
-	elif type=="recommend":
-		var o=find_order(action.get("orderId",""))
-		var d=action.get("drink","")
-		if pilot: why="use_dialogue_choices"
-		elif o.is_empty() or not o in queue or o.prepStep!=0 or o.get("dialogue",{}).get("stage","")!="request": why="cannot_recommend"
-		elif o.get("customerReplyPending",false): why="customer_reply_pending"
-		elif not d in menu: why="unavailable_drink"
-		elif o.offers.size()>=profiles[o.customerId].ordering.recommendationLimit: why="recommendation_limit"
-		else:
-			var decision=legal(o.customerId,d)
-			var line=profiles[o.customerId].interaction.responseTemplates[decision].replace("{drink}",MENU[d].name)
-			request_reply(o,"recommendation",{"text":line,"responseId":decision,"eventIds":[]},{"drink":d})
 	elif type=="decline":
 		var o=find_order(action.get("orderId",""))
 		if phase!="service" or o.is_empty() or not o in queue or o.status!="open" or o.prepStep!=0: why="cannot_decline"
 		else:
 			if o.seatId!="": dirty_seat(seat_state(o.seatId),o,false)
 			o.status="declined"; o.resolvedAt=seconds; queue.erase(o); discard_reply(o.id,"stale-state"); record_encounter(o)
-	else: why="invalid_action"
+	else: why=other_command(type,action)
 	if why!="": emit_event("command_rejected",{"playerId":player_id,"action":type,"reason":why}); return {"ok":false,"reason":why}
 	emit_event("week_action",{"playerId":player_id,"source":source,"action":action.duplicate(true)})
 	return {"ok":true}
+
+func start_day():
+	# Mode hook: a new day opens on its recipe cards with every unlocked drink on the menu.
+	menu=unlocked_drinks()
+	tutorial_page=0
+	phase="tutorial"
+	reset_shaker()
+
+func other_command(_type: String,_action: Dictionary) -> String:
+	# Mode hook: a command only another mode knows. Returns the refusal reason, or "" when done.
+	return "invalid_action"
 
 func allowed(id: String,drink: String) -> bool:
 	return not profiles[id].preferences.hardRestrictions.alcoholFree or MENU[drink].get("alcoholFree",drink=="water")
@@ -285,33 +277,47 @@ func affinity(id: String,drink: String) -> String:
 	return "compatible"
 
 func new_drinks(for_day: int=0) -> Array:
-	if not pilot: return []
 	var unlock_day=day if for_day==0 else for_day
 	return MENU.keys().filter(func(key):return int(MENU[key].unlockDay)==unlock_day)
 
 func unlocked_drinks() -> Array:
-	if not pilot: return MENU.keys()
 	var drinks=[]
 	for unlock_day in range(1,day+1):
 		drinks.append_array(new_drinks(unlock_day))
 	return drinks
 
 func menu_options() -> Array:
-	if not pilot: return [["gin","water"],["whiskey","water"],["gin","whiskey","water"]]
 	var unlocked=unlocked_drinks()
 	if unlocked.size()==2: return [unlocked]
 	return [unlocked.slice(0,2),["water",unlocked.back()],unlocked]
 
 func unlocked_ingredients() -> Array:
-	# T21 L-19: in Pilot every ingredient is unlocked from Day 1; drinks still unlock by day.
-	if pilot: return PRICES.keys()
-	var unlocked=unlocked_drinks()
-	return PRICES.keys().filter(func(k):return unlocked.any(func(d):return MENU[d].recipe.has(k)))
+	# T21 L-19: every ingredient is unlocked from Day 1; drinks still unlock by day.
+	return PRICES.keys()
 
 func planning_ingredients() -> Array:
-	return PRICES.keys().filter(func(k):return menu.any(func(d):return MENU[d].recipe.has(k)))
+	return PRICES.keys().filter(func(k):return not free_ingredient(k) and menu.any(func(d):return MENU[d].recipe.has(k)))
+
+func free_ingredient(key: String) -> bool:
+	# UG-03: plain water is tap water: free, unlimited and never bought.
+	return key=="plain_water"
+
+func bought_portions(consumed: Dictionary) -> Dictionary:
+	var bought=consumed.duplicate()
+	for k in consumed:
+		if free_ingredient(k): bought.erase(k)
+	return bought
+
+func take_portion(p: Dictionary,key: String) -> bool:
+	# One portion of an ingredient for a guess glass or the free shaker.
+	if not PRICES.has(key): miss(p,"stand_next_to_an_ingredient"); return false
+	if free_ingredient(key): return true
+	if stock[key]<1: miss(p,"out_of_stock_"+key); return false
+	if not practice_shift: stock[key]-=1
+	return true
 
 func ingredient_name(key: String) -> String:
+	if free_ingredient(key): return "Tap water"
 	return ingredient_names.get(key,key.replace("_"," "))
 
 func stage_ingredients(drink: String,index: int) -> Dictionary:
@@ -322,20 +328,6 @@ func stage_ingredients(drink: String,index: int) -> Dictionary:
 		var amount=finish if index==6 else int(entry.recipe[k])-finish
 		if amount>0: required[k]=amount
 	return required
-
-func remaining_ingredients(c: Dictionary,o: Dictionary,index: int) -> Dictionary:
-	var required=stage_ingredients(o.drink,index)
-	var base=stage_ingredients(o.drink,3) if index==6 else {}
-	var remaining={}
-	for k in required:
-		var amount=int(required[k])+int(base.get(k,0))-int(c.consumed.get(k,0))
-		if amount>0: remaining[k]=amount
-	return remaining
-
-func legal(id: String,drink: String) -> String:
-	if not drink in menu: return "unavailable"
-	if not allowed(id,drink): return "restricted"
-	return "accept" if relationships[id].trust>={"preferred":0,"compatible":2,"disliked":3}[affinity(id,drink)] else "decline"
 
 func find_order(id: String) -> Dictionary:
 	for o in orders:
@@ -363,26 +355,25 @@ func dirty_cup_at_seat(seat: Dictionary) -> Dictionary:
 
 func admit():
 	var sampled=menu[mini(menu.size()-1,int(random_value()*menu.size()))]
-	var id=""
-	if pilot: id=["nico","theo","ava"][next_arrival%3]
-	else:
-		var pool=[]
-		# Fixed order matches the Web profile import order, not filesystem enumeration.
-		for key in ["nico","ava","theo","iris","leo","sora","milo","eden","kai","noor","remy","lena","oscar","yuna","felix","cleo","hugo","rowan","mina","jules"]:
-			if profiles[key].ordering.arrivalSlot==next_arrival+1: pool.append(key)
-		id=pool[int((day-1)/2)%pool.size()]
-	var drink=sampled
-	if profiles[id].ordering.requestPolicy!="random_menu_choice":
-		var choices=menu.filter(func(d): return legal(id,d)=="accept")
-		var preferred=choices.filter(func(d): return affinity(id,d)=="preferred")
-		if not sampled in preferred:
-			drink=preferred[0] if not preferred.is_empty() else sampled if sampled in choices else choices[0]
-	if guessing(): drink=pick_target(id)
+	var id=next_guest()
+	var drink=order_drink(id,sampled)
 	serial+=1; next_arrival+=1
 	var o={"id":"order-%d" % serial,"customerId":id,"regularId":id,"customerNumber":serial,"arrivalSlot":next_arrival,"day":day,"drink":drink,"status":"open","prepStep":0,"consumed":{},"discarded":{},"attempts":0,"stepChangedAt":seconds,"owner":0,"itemId":"","admittedAt":seconds,"patienceBudget":110,"waterPatienceBonus":0.0,"customerWaitBonus":0.0,"offers":[],"seatId":"","requestObserved":false}
-	if guessing(): o.merge({"targetDrink":drink,"targetRevealed":false,"clues":[],"asks":0,"rejections":0,"patienceBudget":float(rules.basePatience)},true)
+	o.merge(order_fields(drink),true)
 	update_recipe(o); orders.append(o); queue.append(o); assign_seat(o)
 	emit_event("customer_arrived",{"day":day,"orderId":o.id,"customerId":id,"customerNumber":serial,"drink":drink})
+
+func next_guest() -> String:
+	# Mode hook.
+	return ["nico","theo","ava"][next_arrival%3]
+
+func order_drink(id: String,_sampled: String) -> String:
+	# Mode hook: the guest's hidden target.
+	return pick_target(id)
+
+func order_fields(drink: String) -> Dictionary:
+	# Mode hook: what a new order carries besides the shared fields.
+	return {"targetDrink":drink,"targetRevealed":false,"clues":[],"asks":0,"rejections":0,"patienceBudget":float(rules.basePatience)}
 
 func update_recipe(o: Dictionary):
 	o.recipe=MENU[o.drink].name; o.ingredients=MENU[o.drink].recipe.duplicate(); o.price=MENU[o.drink].price
@@ -471,9 +462,22 @@ func depart(o: Dictionary,reason: String,at: float):
 	emit_event("customer_departed",{"orderId":o.id,"customerId":o.customerId,"reason":reason})
 
 func finish_tick():
-	if phase=="overtime" and queue.is_empty():
-		var busy=seats.any(func(t):return not t.state in ["Empty","Clean"])
-		if not busy or seconds>=150: settle()
+	if service_over() and leftovers().is_empty(): settle()
+
+func service_over() -> bool:
+	return phase=="overtime" and queue.is_empty() and (seconds>=150 or seats.all(func(t):return t.state in ["Empty","Clean"]))
+
+func leftovers() -> Array:
+	# UG-14: what the players must empty or wash before the bar can close, dirty cups included
+	# wherever they are: on a seat, in a hand or on the workbench.
+	return items.filter(func(c): return not c.consumed.is_empty() if c.get("kind","")=="shaker" else loose_glass(c) or c.get("dirty",false))
+
+func guests_have_glasses() -> bool:
+	# UG-14: a glass a guest still uses becomes a dirty cup, so End Shift waits for it.
+	return (seats.any(func(t): return t.state=="Eating") or queue.any(func(o): return not o.get("courtesyCupIds",[]).is_empty()))
+
+func closing_blocked() -> bool:
+	return service_over() and not leftovers().is_empty()
 
 func settle():
 	if phase in ["settlement","result"]: return
@@ -488,26 +492,29 @@ func settle():
 		var consumed=o.consumed if o.status=="lost" else o.discarded
 		for k in consumed: waste[k]=waste.get(k,0)+consumed[k]
 	for d in discards:
-		# Shaker contents poured away before reaching a glass belong to no order.
+		# A guess glass or shaker poured away belongs to no order (UG-13).
 		if d.day==day and d.orderId=="":
 			for k in d.waste: waste[k]=waste.get(k,0)+d.waste[k]
 	var receipt={"day":day,"endShiftRequested":ended_early,"endedEarly":ended_early and seconds<120,"closedAtSeconds":seconds,"cash":cash,"stock":stock.duplicate(),"waste":waste,"lost":today.filter(func(o):return o.status=="lost").size(),"unserved":today.filter(func(o):return o.status=="departed").size(),"unadmitted":3-next_arrival,"dirtySeats":seats.filter(func(t):return t.state=="Dirty").size(),"overtimeSeconds":maxf(0,seconds-120)}
-	if guessing():
-		# T20 LD-13: targets are revealed only now, for every guess order of the day,
-		# and the day's relationship records get their targetDrink.
-		var rows=[]
-		for o in today:
-			if not o.has("targetDrink"): continue
-			o.targetRevealed=true
-			for e in relationships.get(o.customerId,{}).get("encounters",[]):
-				if e.get("orderId","")==o.id: e.targetDrink=o.targetDrink
-			rows.append(guess_summary_row(o))
-		receipt.guests=rows
-		emit_event("guess_targets_revealed",{"day":day,"orderIds":rows.map(func(r): return r.orderId)})
+	complete_receipt(receipt,today)
 	receipt.merge(totals(day)); receipts.append(receipt)
 	phase="result" if cash<0 or day==total_days else "settlement"
 	if phase=="result": result="Bankrupt" if cash<0 else "Test completed (%d days)" % total_days if total_days<7 else "Successful week" if totals().profit>=30 else "Week completed below target"
 	emit_event("shift_settled",receipt)
+
+func complete_receipt(receipt: Dictionary,today: Array):
+	# Mode hook.
+	# T20 LD-13: targets are revealed only now, for every guess order of the day,
+	# and the day's relationship records get their targetDrink.
+	var rows=[]
+	for o in today:
+		if not o.has("targetDrink"): continue
+		o.targetRevealed=true
+		for e in relationships.get(o.customerId,{}).get("encounters",[]):
+			if e.get("orderId","")==o.id: e.targetDrink=o.targetDrink
+		rows.append(guess_summary_row(o))
+	receipt.guests=rows
+	emit_event("guess_targets_revealed",{"day":day,"orderIds":rows.map(func(r): return r.orderId)})
 
 func observe(o: Dictionary):
 	if o.requestObserved: return
@@ -516,14 +523,6 @@ func observe(o: Dictionary):
 	r.discovered=true
 	if r.firstNumber==0: r.firstNumber=o.customerNumber
 	emit_event("customer_clue",{"orderId":o.id,"customerId":o.customerId,"clue":profiles[o.customerId].interaction.publicClue})
-
-func offer(o: Dictionary,drink: String,response: String):
-	var event={"id":"%s-offer-%d" % [o.id,o.offers.size()+1],"drink":drink,"responseId":response,"at":seconds}
-	o.offers.append(event)
-	emit_event("customer_offer",event.merged({"orderId":o.id,"customerId":o.customerId}))
-
-func label(o: Dictionary) -> String:
-	return "CUSTOMER #%02d%s" % [o.customerNumber," / "+profiles[o.customerId].displayName.to_upper() if relationships[o.customerId].familiarity>=2 else ""]
 
 func record_encounter(o: Dictionary):
 	if o.get("relationshipRecorded",false): return
@@ -542,13 +541,15 @@ func record_encounter(o: Dictionary):
 	var delta={"preferred":1,"compatible":0,"disliked":-1}[affinity(o.customerId,o.drink)] if outcome=="served" else -1 if outcome=="lost" else 0
 	r.trust=clampi(r.trust+delta,0,3)
 	var event={"id":o.id+"-outcome","orderId":o.id,"customerId":o.customerId,"day":o.day,"drink":o.drink,"outcome":outcome,"confirmed":o.has("confirmedAt"),"waitSeconds":o.resolvedAt-o.admittedAt,"reason":o.get("departureReason","delivered"),"offers":o.offers.duplicate(true),"trustBefore":trust,"trustAfter":r.trust,"familiarityBefore":familiarity,"familiarityAfter":r.familiarity,"nameRevealed":familiarity<2 and r.familiarity>=2}
-	if o.has("conversation"): event.feedback=o.get("feedback",""); event.conversation=o.conversation.transcript.duplicate(true)
-	if o.has("targetDrink"):
-		event.merge({"feedback":o.get("feedback",""),"targetDrink":o.targetDrink if o.targetRevealed else "","servedDrink":o.get("servedDrink",""),"matchQuality":o.get("matchQuality",""),"asks":o.asks,"rejections":o.rejections,"tip":o.get("tip",0),"clues":o.clues.map(func(k): return k.id)},true)
+	event.merge(encounter_fields(o),true)
 	r.encounters.append(event)
 	while r.encounters.size()>profiles[o.customerId].interaction.memory.maxEncounters: r.encounters.pop_front()
 	r.summary.visits+=1; r.summary[outcome]+=1; o.relationshipRecorded=true
 	emit_event("relationship_outcome",event)
+
+func encounter_fields(o: Dictionary) -> Dictionary:
+	# Mode hook: what this visit adds to the relationship record.
+	return {"feedback":o.get("feedback",""),"targetDrink":o.targetDrink if o.targetRevealed else "","servedDrink":o.get("servedDrink",""),"matchQuality":o.get("matchQuality",""),"asks":o.asks,"rejections":o.rejections,"tip":o.get("tip",0),"clues":o.clues.map(func(k): return k.id)}
 
 func public_diary() -> Array:
 	var rows=[]
@@ -585,7 +586,8 @@ func step(inputs: Array,dt: float):
 		moving.append(before!=p.position)
 		var choice=input.get("choice",0)
 		var action=""
-		if choice and not p.choiceHeld: action="choose"
+		if input.get("pickup",false) and not p.pickupHeld and add_comes_first(p,input): action="pickup"
+		elif choice and not p.choiceHeld: action="choose"
 		elif input.get("interact",false) and not p.held: action="interact"
 		elif input.get("pass",false) and not p.passHeld: action="pass"
 		elif input.get("pickup",false) and not p.pickupHeld: action="pickup"
@@ -603,6 +605,19 @@ func step(inputs: Array,dt: float):
 	dual_moving=dual
 	if frame%30==0: emit_event("move_sample",{"players":players.duplicate(true)})
 	finish_tick()
+
+func add_comes_first(p: Dictionary,input: Dictionary) -> bool:
+	# L-05, prep walk-up R: at Ice or a prep spot, a key with no use there must not swallow an R
+	# pressed in the same frame.
+	if p.cabinetOpen: return false
+	var c=held_by(p.id)
+	if c.is_empty(): return false
+	var station=map.nearby(p.position,map.stations).get("id","")
+	if station!="ice" and map.shelf_at(p.position).is_empty(): return false
+	# E keeps its use at a station that shares the reach, such as the Sink beside the last prep spot.
+	if input.get("interact",false) and not p.held and not station in ["","ice"]: return false
+	# Q shakes a held shaker anywhere.
+	return not (c.get("kind","")=="shaker" and input.get("pass",false) and not p.passHeld)
 
 func cabinet_direction(move: Vector2) -> Vector2:
 	# A direction counts as pressed past 0.5; a diagonal uses its larger axis.
@@ -640,28 +655,26 @@ func clear_input(reason: String):
 func resolve(intents: Array):
 	if not active(): return
 	var snapshot=items.duplicate(true)
-	var waiting_glass=queue.filter(func(o): return o.prepStep==1 and (find_item(o.itemId).is_empty() or find_item(o.itemId).holder in ["discarded","washed","customer"]))
+	begin_resolve()
 	var acted={}
 	var changed_orders={}
 	var ordered=intents.duplicate()
 	ordered.sort_custom(func(a,b):return a.playerId<b.playerId)
-	for intent in ordered:
-		if not intent.get("playerId",0) in [1,2] or not intent.get("action","") in ["interact","pass","pickup","choose","add","shake"]: continue
-		var p=players[intent.playerId-1]
+	for raw in ordered:
+		if not raw.get("playerId",0) in [1,2] or not raw.get("action","") in ["interact","pass","pickup","choose","add","shake"]: continue
+		var p=players[raw.playerId-1]
+		var intent=mode_intent(raw)
+		if intent.is_empty(): continue
 		var action=intent.action
-		# Pilot keys (T18): E interact/take/place/pour/serve, R add (pickup input), Q shake (pass input).
-		if pilot and action in ["pickup","pass"]:
-			action="add" if action=="pickup" else "shake"; intent=intent.merged({"action":action},true)
-		elif not pilot and action in ["add","shake"]: continue
 		if acted.has(p.id): miss(p,"one_action_per_frame"); continue
 		acted[p.id]=true
 		if pos_owner==p.id: miss(p,"pos_panel_open"); continue
 		# T21 L-13/L-15: E opens the liquor cabinet; while open, E closes it, R adds the selected bottle
 		# through the normal add path below, and any other action is refused.
-		if pilot and p.cabinetOpen:
+		if p.cabinetOpen:
 			if action=="interact": close_cabinet(p,"player"); continue
 			if action!="add": miss(p,"cabinet_open"); continue
-		elif pilot and action=="interact" and map.cabinet_reach(p.position):
+		elif action=="interact" and map.cabinet_reach(p.position):
 			open_cabinet(p,intent.get("move",Vector2.ZERO)); continue
 		if action=="interact" and map.nearby_pos(p.position):
 			if practice_shift: miss(p,"pos_unavailable_in_practice"); continue
@@ -672,93 +685,23 @@ func resolve(intents: Array):
 		for old in snapshot:
 			if is_same(old.holder,p.id): c=find_item(old.id); break
 		if c.is_empty() and not held_by(p.id).is_empty(): miss(p,"cup_transferred_this_frame"); continue
-		var shelf={}
-		if pilot:
-			var here=map.nearby(p.position,map.stations).get("id","")
-			if action=="add":
-				# R adds the ingredient you stand next to; there is no selection key in Pilot.
-				shelf=map.cabinet_cell(p.cabinetCell) if p.cabinetOpen else map.shelf_at(p.position)
-				intent=intent.merged({"ingredient":shelf.get("ingredient","")},true)
-				if not shelf.is_empty():
-					if not shelf.ingredient in unlocked_ingredients(): miss(p,"ingredient_not_unlocked_yet"); continue
-					here="materials"
-			if c.get("kind","")=="shaker":
-				if guessing(): resolve_free_shaker(p,c,intent,here,snapshot,changed_orders)
-				else: resolve_shaker(p,c,intent,here,snapshot,changed_orders)
-				continue
-			if action=="shake": miss(p,"shaking_needs_the_shaker"); continue
-			# A seat in reach keeps priority for E (greet, serve, collect); the bench is used from its own side.
-			if action=="interact" and here=="work" and map.nearby_seat(p.position).is_empty():
-				# Any held item can be put on and taken from the workbench with E.
-				var bench=map.nearby(p.position,map.slots)
-				if not c.is_empty() and (c.get("dirty",false) or c.get("kind","")=="courtesy"):
-					if bench.is_empty(): miss(p,"out_of_range"); continue
-					if items.any(func(item):return is_same(item.holder,bench.id)): miss(p,"slot_occupied"); continue
-					c.holder=bench.id; interaction(p,"placed",{},c); continue
-				if c.is_empty():
-					var on_bench={}
-					for old in snapshot:
-						if is_same(old.holder,bench.get("id","")): on_bench=find_item(old.id); break
-					var loose=on_bench.get("dirty",false) or on_bench.get("kind","") in ["shaker","courtesy"]
-					if loose:
-						if not is_same(on_bench.holder,bench.id): miss(p,"cup_transferred_this_frame"); continue
-						on_bench.holder=p.id
-						interaction(p,"shaker_picked_up" if on_bench.get("kind","")=="shaker" else "picked_up",find_order(on_bench.get("orderId","")),on_bench); continue
-				# On the workbench E takes or places; R adds and Q shakes.
-				action="pickup"; intent=intent.merged({"action":"pickup"},true)
-		var area=map.nearby(p.position,map.stations)
-		if not shelf.is_empty(): area={"id":"materials","shelf":shelf.id}
-		var area_id=area.get("id","")
-		var seat=map.nearby_seat(p.position)
-		if c.get("dirty",false):
-			if action!="interact" or area_id!="sink": miss(p,"wash_at_sink"); continue
-			c.holder="washed"; c.dirty=false
-			for t in seats:
-				if c.id in t.dirtyCupIds:
-					if t.dirtyCupIds.all(func(id): return is_same(find_item(id).holder,"washed")): clean_seat(t)
-			interaction(p,"washed",{},c); continue
-		if action=="interact" and area_id=="tap" and not c.is_empty():
-			if c.recipe!="" or c.prepStep!=2: miss(p,"empty_glass_required"); continue
-			var original=find_order(c.get("orderId",""))
-			if not original.is_empty(): original.itemId=""; original.prepStep=1; original.owner=0; original.stepChangedAt=seconds
-			c.kind="courtesy"; c.orderId=""; c.customerId=""; c.recipe="tap-water"
-			interaction(p,"water_filled",{},c); continue
-		if c.get("kind","")=="courtesy": resolve_water(p,c,action,area_id,seat); continue
-		var waiting=waiting_glass
-		if c.is_empty() and area_id=="glass" and (action in ["pickup","add"] or action=="interact" and waiting.is_empty()):
-			if practice_shift: miss(p,"take_the_order_first"); continue
-			var cup={"id":"water-glass-%d-%d" % [day,items.size()+1],"kind":"courtesy","holder":p.id,"recipe":"","prepStep":2,"consumed":{},"invalid":false,"orderId":""}
-			items.append(cup); interaction(p,"water_glass_taken",{},cup); continue
-		if c.is_empty() and not seat.is_empty() and (action in ["interact","choose"] or guessing() and action=="add"):
-			var t=seat_state(seat.id)
-			var o=find_order(t.orderId)
-			if t.state=="Occupied" and not o.is_empty() and o.prepStep==0:
-				if changed_orders.has(o.id): miss(p,"dialogue_already_advanced"); continue
-				changed_orders[o.id]=true; resolve_order(p,o,{},intent,seat,snapshot); continue
-			if action=="choose": miss(p,"no_dialogue_choices"); continue
-			var dirty=dirty_cup_at_seat(t)
-			if dirty.is_empty(): miss(p,"no_dirty_cup"); continue
-			dirty.holder=p.id; interaction(p,"dirty_cup_collected",o,dirty); continue
-		var o={}
-		if not c.is_empty(): o=find_order(c.orderId)
-		elif area_id=="work":
-			var slot=map.nearby(p.position,map.slots)
-			for old in snapshot:
-				if is_same(old.holder,slot.get("id","")): c=find_item(old.id); o=find_order(c.orderId); break
-		elif area_id=="glass" and not waiting.is_empty(): o=waiting[0]
-		if o.is_empty(): miss(p,"no_order_here"); continue
-		if changed_orders.has(o.id): miss(p,"step_already_completed"); continue
-		changed_orders[o.id]=true
-		if guessing(): resolve_guess(p,o,c,intent,area,seat,snapshot)
-		else: resolve_order(p,o,c,intent,seat if not seat.is_empty() and o.prepStep==7 else area,snapshot)
+		resolve_player(p,c,intent,snapshot,changed_orders)
 
-func resolve_water(p: Dictionary,c: Dictionary,action: String,area: String,seat: Dictionary):
-	if action=="pass": pass_cup(p,c,{}); return
-	if action=="interact" and area=="sink": c.holder="discarded"; interaction(p,"water_discarded",{},c); return
-	if action!="interact" or seat.is_empty() or c.recipe!="tap-water": miss(p,"fill_at_water_tap"); return
-	var t=seat_state(seat.id)
-	var o=find_order(t.orderId)
-	if t.state!="Occupied" or o.is_empty() or seconds<o.seatedAt or not o in queue: miss(p,"customer_unavailable"); return
+func begin_resolve():
+	# Mode hook: runs once before a frame's intents.
+	pass
+
+func mode_intent(intent: Dictionary) -> Dictionary:
+	# Mode hook. T18 keys: E interact/take/place/pour/serve, R add (pickup input), Q shake (pass input).
+	# An empty answer ignores the key.
+	if not intent.action in ["pickup","pass"]: return intent
+	return intent.merged({"action":"add" if intent.action=="pickup" else "shake"},true)
+
+func resolve_player(p: Dictionary,c: Dictionary,intent: Dictionary,snapshot: Array,changed: Dictionary):
+	# Mode hook: what one player's action does with the held item c.
+	resolve_guess(p,c,intent,snapshot,changed)
+
+func give_water(p: Dictionary,c: Dictionary,o: Dictionary,seat: Dictionary):
 	if patience(o).seconds<=0: miss(p,"customer_expired"); return
 	if o.get("watersServed",0)>=1: miss(p,"water_already_served"); return
 	if patience(o).fraction>0.5: miss(p,"patience_not_low"); return
@@ -768,186 +711,8 @@ func resolve_water(p: Dictionary,c: Dictionary,action: String,area: String,seat:
 	c.holder="guest-water"; c.seatId=seat.id; c.deliveredTo=o.customerId
 	interaction(p,"water_served",o,c)
 
-func pass_cup(p: Dictionary,c: Dictionary,o: Dictionary):
-	var other=players[2-p.id]
-	if not is_same(c.holder,p.id): miss(p,"not_holder"); return
-	if p.position.distance_to(other.position)>96: miss(p,"partner_out_of_range"); return
-	if not held_by(other.id).is_empty(): miss(p,"partner_hands_full"); return
-	c.holder=other.id
-	if not o.is_empty(): o.owner=other.id
-	handoffs+=1; interaction(p,"passed",o,c)
-
-func resolve_order(p: Dictionary,o: Dictionary,c: Dictionary,intent: Dictionary,area: Dictionary,snapshot: Array):
-	if guessing() and int(o.prepStep)==0: guess_talk(p,o,intent,area); return
-	if not o.status in ["open","preparing","prepared"]: miss(p,"order_unavailable"); return
-	var action=intent.action
-	var index=int(o.prepStep)
-	var holding=not c.is_empty() and is_same(c.holder,p.id)
-	if action=="pass":
-		if not holding: miss(p,"not_holder")
-		else: pass_cup(p,c,o)
-		return
-	var area_id=area.get("id","")
-	if action=="pickup":
-		if area_id!="work": miss(p,"workbench_only"); return
-		var slot=map.nearby(p.position,map.slots)
-		if slot.is_empty(): miss(p,"out_of_range"); return
-		if holding:
-			if items.any(func(item):return is_same(item.holder,slot.id)): miss(p,"slot_occupied"); return
-			c.holder=slot.id; o.owner=0; interaction(p,"placed",o,c)
-		elif not c.is_empty() and is_same(c.holder,slot.id):
-			var old=snapshot.filter(func(item):return item.id==c.id)
-			if old.is_empty() or not is_same(old[0].holder,slot.id): miss(p,"cup_transferred_this_frame"); return
-			c.holder=p.id; o.owner=p.id
-			if c.preparedBy!=p.id: handoffs+=1
-			interaction(p,"picked_up",o,c)
-		else: miss(p,"slot_empty")
-		return
-	if area_id=="sink" and holding and (not pilot or action=="interact"):
-		for k in c.consumed: o.discarded[k]=o.discarded.get(k,0)+c.consumed[k]
-		discards.append({"day":day,"orderId":o.id,"itemId":c.id,"waste":c.consumed.duplicate()})
-		c.holder="discarded"; o.owner=0; o.prepStep=1; o.status="preparing"; o.stepChangedAt=seconds
-		interaction(p,"discarded",o,c); return
-	if pilot:
-		if index in [4,5]: miss(p,"shake_the_shaker_with_Q" if index==4 else "pour_from_the_shaker_with_E"); return
-		if index in [2,3,6] and action!="add": miss(p,"press_R_to_add"); return
-		if index in [1,7] and action!="interact": miss(p,"press_E_here"); return
-		if index==0 and action=="add": miss(p,"press_E_to_talk"); return
-		if index==3 and MENU[o.drink].get("mixing","")=="shake": miss(p,"shaken_drink_goes_in_the_shaker"); return
-		if index==6 and not holding: miss(p,"carry_the_glass_to_the_garnish"); return
-	if index==0:
-		if area_id!=o.seatId: miss(p,"wrong_station"); return
-		if seconds<o.seatedAt: miss(p,"customer_walking"); return
-		if o.get("customerReplyPending",false): miss(p,"customer_reply_pending"); return
-		if pilot and profiles[o.customerId].has("conversation"):
-			if not o.has("conversation"):
-				if action=="choose": miss(p,"greet_first"); return
-				for other in queue:
-					if other.get("conversation",{}).get("owner",0)==p.id and other.conversation.phase!="ready": miss(p,"finish_current_conversation"); return
-				Conversation.start(self,o,p.id); o.stepChangedAt=seconds; p.count+=1; return
-			if o.conversation.owner!=p.id: miss(p,"conversation_owned_by_partner"); return
-			if o.conversation.phase!="ready":
-				if action!="choose": miss(p,"choose_dialogue_option"); return
-				if intent.get("choiceOrderId","")!=o.id or intent.get("choiceRevision",-1)!=o.conversation.revision: miss(p,"stale_dialogue_choice"); return
-				var options=Conversation.choices(self,o)
-				var choice=int(intent.get("choice",0))-1
-				if choice<0 or choice>=options.size(): miss(p,"invalid_dialogue_choice"); return
-				var turn=Conversation.turn(self,o,options[choice])
-				request_reply(o,"conversation",{"text":turn.expressions[turn.fallback],"responseId":turn.fallback,"eventIds":[turn.memory.id] if not turn.memory.is_empty() else []},turn)
-				p.count+=1; return
-		elif not o.has("dialogue") or o.dialogue.stage=="greeting":
-			if not o.has("dialogue"):
-				o.dialogue={"stage":"greeting","text":"Good evening, what can I get for you tonight?","speaker":"bartender"}
-			else:
-				var pfile=profiles[o.customerId]
-				var mem=Conversation.memory(self,o)
-				var line=pfile.interaction.requestTemplate.replace("{memory}",mem.get("text","")+" " if not mem.is_empty() else "").replace("{clue}",pfile.interaction.publicClue).replace("{drink}",o.recipe)
-				request_reply(o,"arrival",{"text":line,"responseId":"first_request" if mem.is_empty() else "return_request","eventIds":[] if mem.is_empty() else [mem.id]},{})
-			p.count+=1; o.stepChangedAt=seconds; return
-		if action=="choose": miss(p,"dialogue_complete"); return
-		o.dialogue.stage="confirmed"; o.confirmedAt=seconds; o.prepStep=1; o.stepChangedAt=seconds
-		interaction(p,"received",o); return
-	if action=="choose": miss(p,"no_dialogue_choices"); return
-	var target=o.seatId if index==7 else "materials" if pilot and index==6 else map.STEPS[index]
-	if area_id!=target: miss(p,"wrong_station"); return
-	if index>=4 and index<=6 and not (pilot and index==6 and holding):
-		var slot=map.nearby(p.position,map.slots)
-		if c.is_empty() or not is_same(c.holder,slot.get("id","")): miss(p,"place_on_workbench"); return
-	elif index>=2 and not holding: miss(p,"not_holder"); return
-	if index==7:
-		var t=seat_state(o.seatId)
-		if c.orderId!=o.id or c.id!=o.itemId or c.customerId!=o.customerId or t.orderId!=o.id or t.customerId!=o.customerId or t.state!="Occupied": miss(p,"wrong_customer"); return
-		if seconds<o.seatedAt: miss(p,"customer_walking"); return
-		if c.get("invalid",false) or c.recipe!=o.drink: miss(p,"wrong_drink"); return
-	if pilot and index in [3,6]:
-		var remaining=remaining_ingredients(c,o,index)
-		if not remaining.is_empty():
-			var ingredient=intent.get("ingredient","")
-			if not PRICES.has(ingredient): miss(p,"select_ingredient"); return
-			if not remaining.has(ingredient): miss(p,"wrong_or_already_added_ingredient"); return
-			if stock[ingredient]<1: miss(p,"out_of_stock_"+ingredient); return
-			stock[ingredient]-=1
-			c.consumed[ingredient]=c.consumed.get(ingredient,0)+1
-			o.consumed[ingredient]=o.consumed.get(ingredient,0)+1
-			emit_event("ingredient_added",{"playerId":p.id,"orderId":o.id,"itemId":c.id,"ingredient":ingredient,"stage":index})
-			if not remaining_ingredients(c,o,index).is_empty():
-				interaction(p,"added_"+ingredient,o,c); return
-		c.recipe=o.drink; o.stepChangedAt=seconds
-		# Built (and, for now, stirred) drinks skip the shaker steps; empty finishing stages are skipped.
-		set_step(o,c,6 if index==3 else 7)
-		interaction(p,"built" if index==3 else "garnished",o,c); return
-	var recipe=intent.get("recipe",o.drink) if index==3 else c.get("recipe",o.drink)
-	if index==3 and not MENU.has(recipe): miss(p,"invalid_recipe"); return
-	var required={}
-	if index==3:
-		for k in MENU[recipe].recipe:
-			if k!="garnish": required[k]=MENU[recipe].recipe[k]
-	if index==6 and MENU[c.recipe].recipe.get("garnish",0)>0: required.garnish=MENU[c.recipe].recipe.garnish
-	for k in required:
-		if stock[k]<required[k]: miss(p,"insufficient_stock"); return
-	if index==1:
-		if not held_by(p.id).is_empty(): miss(p,"hands_full"); return
-		o.attempts+=1
-		c={"id":"drink-%s%s" % [o.id.trim_prefix("order-"),"-r%d" % o.attempts if o.attempts>1 else ""],"orderId":o.id,"customerId":o.customerId,"holder":p.id,"preparedBy":p.id,"recipe":"","prepStep":2,"consumed":{},"invalid":false}
-		items.append(c); o.itemId=c.id; o.owner=p.id; o.status="preparing"
-	for k in required:
-		stock[k]-=required[k]; c.consumed[k]=c.consumed.get(k,0)+required[k]; o.consumed[k]=o.consumed.get(k,0)+required[k]
-	if index==3: c.recipe=recipe
-	o.prepStep=index+1; c.prepStep=index+1; o.stepChangedAt=seconds
-	if pilot and index==2: sync_shaker(o)
-	if index==6: o.status="prepared"
-	if index==7:
-		o.status="paid"; o.owner=0; o.resolvedAt=seconds; c.holder="customer"; c.deliveredTo=o.customerId; c.deliveredBy=p.id
-		queue.erase(o); seat_state(o.seatId).state="Eating"; seat_state(o.seatId).cupId=c.id; o.finishedDrinkingAt=seconds+10
-		post("sale",o.price,o.id)
-		payments.append({"orderId":o.id,"customerId":o.customerId,"seatId":o.seatId,"itemId":c.id,"recipe":c.recipe,"amount":o.price,"playerId":p.id})
-		if o.has("conversation"):
-			var affinity=affinity(o.customerId,o.drink)
-			o.feedback="liked" if affinity=="preferred" else "disliked" if affinity=="disliked" else "neutral"
-			emit_event("customer_feedback",{"orderId":o.id,"customerId":o.customerId,"feedback":o.feedback})
-		record_encounter(o)
-	var completed=["received","glass","iced","measured","shaken","poured","garnished","delivered"][index]
-	if pilot and index==4:
-		completed={"build":"built","shake":"shaken","stir":"stirred"}[MENU[o.drink].mixing]
-	interaction(p,completed,o,c)
-
 func fingerprint(o: Dictionary) -> String:
-	return JSON.stringify([day,phase,menu,o.status,o.prepStep,o.drink,o.get("dialogue",{}),o.offers,o.get("conversation",{})])
-
-func request_reply(o: Dictionary,kind: String,fallback: Dictionary,context: Dictionary):
-	if pending.has(o.id): return
-	var reason=""
-	if customer_mode=="agent":
-		if not provider_available: reason="provider-not-configured"
-		elif attempts>=84 or call_counts.get(o.id,0)>=(3 if kind=="conversation" else 2): reason="call-cap"
-	var sends_request=customer_mode=="agent" and reason==""
-	var matched=not comparison.is_empty()
-	if not matched and not sends_request:
-		if reason!="": emit_event("customer_agent_fallback",{"orderId":o.id,"reason":reason,"day":day,"phase":phase,"replyKind":kind,"requestId":null,"latencyMs":null,"validation":"not-requested","replySource":"authored-fallback","matchedDelayMiss":false})
-		commit_reply(o,kind,context,fallback)
-		return
-
-	var task={"orderId":o.id,"day":day,"phase":phase,"customerId":o.customerId,"fingerprint":fingerprint(o),"fallback":fallback.duplicate(true),"kind":kind,"context":context.duplicate(true),"started":now_ms.call(),"startedAt":seconds,"exemptSeconds":0.0,"delayMs":null,"skipReason":reason}
-	if matched:
-		# Use the encounter slot and its turn, independent of request order and provider behavior.
-		var slot_key="%s/%s" % [o.id,kind]
-		var turn=comparison_turns.get(slot_key,0)+1
-		comparison_turns[slot_key]=turn
-		task.delayMs=Comparison.delay_ms(comparison,day,o.arrivalSlot,kind,turn)
-		task.displayAt=snappedf(seconds+task.delayMs/1000.0,0.000000001)
-		task.scheduleKey=[day,o.arrivalSlot,kind,turn]
-	if sends_request:
-		attempts+=1; request_sequence+=1; call_counts[o.id]=call_counts.get(o.id,0)+1
-		var request={"request_id":"%s-%d" % [session_id,request_sequence],"customer_id":o.customerId,"encounter_id":o.id,"state_version":request_sequence,"eventIds":fallback.eventIds.duplicate(),"decisions":context.get("decisions",[fallback.responseId]),"expressions":context.get("expressions",{fallback.responseId:fallback.text}),"context":{"tone":profiles[o.customerId].interaction.tone,"restrictions":profiles[o.customerId].preferences.hardRestrictions.duplicate(),"kind":kind}}
-		if kind=="conversation": request.context.conversation=Conversation.agent_context(self,o,context)
-		task.request=request
-		task.promptHash=JSON.stringify(Provider.messages(request)).sha256_text()
-	pending[o.id]=task
-	o.customerReplyPending=true
-	if matched: emit_event("customer_reply_scheduled",reply_details(task))
-	if sends_request:
-		emit_event("customer_agent_request",reply_details(task))
-		customer_request.emit(task.request.duplicate(true))
+	return JSON.stringify([day,phase,menu,o.status,o.prepStep,o.drink,o.get("dialogue",{}),o.offers])
 
 func receive_reply(order_id: String,response: Dictionary,request_id: String=""):
 	if reaction_tasks.has(request_id):
@@ -995,21 +760,6 @@ func discard_reply(id: String,reason: String):
 	detail.matchedDelayMiss=false
 	emit_event("customer_agent_discarded",detail)
 
-func validate_reply(reply: Dictionary,request: Dictionary) -> bool:
-	var fields=["request_id","customer_id","encounter_id","state_version","response_id","referenced_event_ids","dialogue"]
-	if reply.size()!=fields.size(): return false
-	for field in fields:
-		if not reply.has(field): return false
-	for field in fields.slice(0,4):
-		if reply[field]!=request[field]: return false
-	if not reply.response_id in request.decisions or reply.referenced_event_ids!=request.eventIds or not reply.dialogue is String: return false
-	if request.context.kind!="conversation":
-		if reply.dialogue.length()>220: return false
-		var line=request.expressions[reply.response_id]
-		return reply.dialogue==line or (line.length()<=212 and reply.dialogue==line+" Thanks.")
-	if reply.dialogue.strip_edges()=="" or reply.dialogue.length()>180: return false
-	return not guard_rejects(reply.dialogue)
-
 ## The existing dialogue guard: digits, $, braces, brackets, newlines, and memory/promise/price words.
 static func guard_rejects(line: String) -> bool:
 	var guard=RegEx.new()
@@ -1027,55 +777,24 @@ func flush_replies():
 		if not current_reply(o,task):
 			discard_reply(id,"stale-state")
 			continue
-		if task.kind=="clue":
-			flush_guess_clue(id,task,o)
-			continue
-		# Presentation uses active shift time; the provider cap uses wall time.
-		var matched=task.delayMs!=null
-		var has_result=task.has("result")
-		var wall_timeout=task.get("completed",now_ms.call())-task.started>=Comparison.MAX_DELAY_MS
-		if matched and seconds<task.displayAt: continue
-		if not matched and not has_result and not wall_timeout: continue
+		flush_reply(id,task,o)
 
-		var requested=task.has("request")
-		var reply=task.fallback
-		var reason=task.skipReason
-		var validation="not-requested"
-		var matched_miss=false
-		if requested:
-			var provider_reason=task.get("result",{}).get("reason","")
-			matched_miss=matched and (not has_result or wall_timeout or provider_reason=="deadline")
-			reason="matched-delay-miss" if matched_miss else "deadline" if wall_timeout else provider_reason
-			validation="rejected" if reason in ["invalid-usage-or-output",""] else "unavailable"
-			if reason=="":
-				var candidate=task.result.get("reply",{})
-				if validate_reply(candidate,task.request):
-					validation="accepted"
-					reply={"text":candidate.dialogue,"responseId":candidate.response_id,"eventIds":candidate.referenced_event_ids}
-				else: reason="unsupported-dialogue"
-		close_reply(id,task,reason)
-		var detail=reply_details(task)
-		detail.merge({"reason":reason,"validation":validation,"matchedDelayMiss":matched_miss,"responseId":reply.responseId,"decision":reply.responseId,"authoredDecision":task.fallback.responseId,"decisionChanged":reply.responseId!=task.fallback.responseId,"replySource":"agent" if validation=="accepted" else "authored-fallback" if reason!="" else "scripted","displayedAtShiftMs":roundi(seconds*1000)})
-		var event="customer_scripted_reply" if detail.replySource=="scripted" else "customer_agent_fallback" if reason!="" else "customer_agent_reply"
-		emit_event(event,detail)
-		commit_reply(o,task.kind,task.context,reply)
-
-func commit_reply(o: Dictionary,kind: String,context: Dictionary,reply: Dictionary):
-	if kind=="conversation": Conversation.apply(self,o,context,reply)
-	elif kind=="arrival":
-		o.dialogue=reply.merged({"stage":"request","speaker":"customer"}); observe(o); offer(o,o.drink,"accept")
-	elif kind=="recommendation":
-		o.dialogue=reply.merged({"stage":"request","speaker":"customer"}); offer(o,context.drink,reply.responseId)
-		if reply.responseId=="accept": o.drink=context.drink; update_recipe(o)
-	o.stepChangedAt=seconds
+func flush_reply(id: String,task: Dictionary,o: Dictionary):
+	# Mode hook: a pending reply for a guest who is still waiting for it.
+	flush_guess_clue(id,task,o)
 
 func export_session(controllers: Array) -> Dictionary:
-	var configuration={"engine":"Godot","native":true,"days":total_days,"dialoguePilot":pilot,"customerMode":customer_mode,"map":"compact-colliders-v1","dailyCustomers":3,"ordering":ordering if pilot else "standard","orderingRules":rules if guessing() else {}}
+	var configuration={"engine":"Godot","native":true,"days":total_days,"dialoguePilot":true,"customerMode":customer_mode,"map":"compact-colliders-v1","dailyCustomers":3}
+	configuration.merge(mode_configuration(),true)
 	var comparison_metadata={"condition":"agent" if customer_mode=="agent" else "scripted","scenarioSeed":seed_value,"pairId":comparison.get("pairId"),"conditionOrder":comparison.get("conditionOrder"),"responseDelayMode":"natural" if comparison.is_empty() else "matched","delayScheduleSeed":comparison.get("delayScheduleSeed"),"delaySamplesMs":comparison.get("delaySamplesMs",[]),"delayScheduleAlgorithm":null if comparison.is_empty() else "sha256-slot-v1"}
 	if not provider_configuration.is_empty(): configuration.customerProvider=provider_configuration
 	var configuration_hash=JSON.stringify([BUILD,configuration,controllers,comparison_metadata,profiles,MENU,PRICES]).sha256_text()
 	var outstanding=pending.values().map(func(task): return reply_details(task))+reaction_tasks.values().map(func(task): return reply_details(task))
 	return serializable({"schemaVersion":22,"build":BUILD,"buildHash":build_identity.hash,"buildHashBasis":build_identity.basis,"configurationHash":configuration_hash,"promptHash":Provider.prompt_template_hash(),"guessPromptHash":Provider.guess_prompt_hash(),"comparison":comparison_metadata,"pendingReplies":outstanding,"evidenceKind":"godot-session","sessionId":session_id,"startedAt":started_at,"arrivalSeed":seed_value,"controllers":controllers.duplicate(),"runConfiguration":configuration,"summary":{"dualMoveSeconds":dual_seconds,"dualInteractions":dual_interactions,"service":{"day":day,"phase":phase,"cash":cash,"stock":stock,"orders":orders,"items":items,"seats":seats,"ledger":ledger,"payments":payments,"receipts":receipts,"relationships":relationships,"result":result}},"records":records})
+
+func mode_configuration() -> Dictionary:
+	# Mode hook.
+	return {"ordering":"guess","orderingRules":rules}
 
 func serializable(value):
 	if value is Vector2: return {"x":value.x,"y":value.y}
@@ -1089,10 +808,9 @@ func serializable(value):
 		return d
 	return value
 
-# --- Pilot cocktail shaker (T18) ---------------------------------------------
-# One shared shaker. Shaken drinks: glass + ice first, then R adds each selected
-# ingredient into the shaker at Ingredients, Q shakes (SHAKES_REQUIRED presses
-# while holding), and E pours onto the order's glass on the workbench.
+# --- Cocktail shaker (T18) ---------------------------------------------
+# One shared shaker: R adds an ingredient, Q shakes (SHAKES_REQUIRED presses while holding), and E pours
+# into any clean glass on the workbench (resolve_free_shaker).
 func new_shaker() -> Dictionary:
 	return {"id":"shaker","kind":"shaker","holder":SHAKER_HOME,"orderId":"","consumed":{},"progress":0,"shaken":false,"recipe":"","prepStep":0,"invalid":false}
 
@@ -1104,107 +822,6 @@ func reset_shaker():
 	if s.is_empty(): return
 	s.orderId=""; s.consumed={}; s.progress=0; s.shaken=false
 
-func shaker_remaining(o: Dictionary,s: Dictionary) -> Dictionary:
-	var remaining={}
-	var required=stage_ingredients(o.drink,3)
-	for k in required:
-		var amount=int(required[k])-int(s.consumed.get(k,0))
-		if amount>0: remaining[k]=amount
-	return remaining
-
-func shaker_candidate() -> Dictionary:
-	for o in queue:
-		if o.status!="preparing" or int(o.prepStep)!=3 or MENU[o.drink].get("mixing","")!="shake": continue
-		var glass=find_item(o.itemId)
-		if not glass.is_empty() and int(glass.prepStep)==3 and glass.get("recipe","")=="" and not glass.holder in ["discarded","washed","customer"]: return o
-	return {}
-
-func shaker_stale(s: Dictionary) -> bool:
-	if s.orderId=="": return false
-	var o=find_order(s.orderId)
-	return o.is_empty() or not o in queue
-
-func sync_shaker(o: Dictionary):
-	# A replacement glass resumes from the shaker's state instead of refilling it.
-	var s=shaker_item()
-	if s.is_empty() or s.orderId!=o.id: return
-	if s.shaken: o.prepStep=5
-	elif not s.consumed.is_empty() and shaker_remaining(o,s).is_empty(): o.prepStep=4
-
-func set_step(o: Dictionary,c: Dictionary,step: int):
-	if step==6 and stage_ingredients(o.drink,6).is_empty(): step=7
-	c.prepStep=step; o.prepStep=step
-	if step==7: o.status="prepared"
-
-func resolve_shaker(p: Dictionary,s: Dictionary,intent: Dictionary,here: String,snapshot: Array,changed_orders: Dictionary):
-	var action=intent.action
-	var stale=shaker_stale(s)
-	var o=find_order(s.orderId) if s.orderId!="" else {}
-	if action=="choose": miss(p,"hands_full"); return
-	if action=="shake":
-		if stale: miss(p,"empty_the_old_shaker_at_the_sink"); return
-		if o.is_empty() or int(o.prepStep)<4: miss(p,"fill_the_shaker_first"); return
-		if s.shaken: miss(p,"already_shaken_pour_with_E"); return
-		if changed_orders.has(o.id): miss(p,"step_already_completed"); return
-		changed_orders[o.id]=true
-		s.progress+=1; o.stepChangedAt=seconds
-		if s.progress>=SHAKES_REQUIRED:
-			s.shaken=true; o.prepStep=5; interaction(p,"shaken",o,s)
-		else: interaction(p,"shaking",o,s)
-		return
-	if action=="add":
-		if here!="materials": miss(p,"stand_next_to_an_ingredient"); return
-		if stale: miss(p,"empty_the_old_shaker_at_the_sink"); return
-		if o.is_empty():
-			o=shaker_candidate()
-			if o.is_empty(): miss(p,"no_shaken_drink_with_an_iced_glass"); return
-		if int(o.prepStep)!=3: miss(p,"shaker_already_full"); return
-		if changed_orders.has(o.id): miss(p,"step_already_completed"); return
-		var remaining=shaker_remaining(o,s)
-		var ingredient=intent.get("ingredient","")
-		if not PRICES.has(ingredient): miss(p,"select_ingredient"); return
-		if not remaining.has(ingredient): miss(p,"wrong_or_already_added_ingredient"); return
-		if stock[ingredient]<1: miss(p,"out_of_stock_"+ingredient); return
-		changed_orders[o.id]=true
-		s.orderId=o.id
-		stock[ingredient]-=1
-		s.consumed[ingredient]=s.consumed.get(ingredient,0)+1
-		o.consumed[ingredient]=o.consumed.get(ingredient,0)+1
-		o.stepChangedAt=seconds
-		emit_event("ingredient_added",{"playerId":p.id,"orderId":o.id,"itemId":s.id,"ingredient":ingredient,"stage":3})
-		if not shaker_remaining(o,s).is_empty(): interaction(p,"added_"+ingredient,o,s); return
-		o.prepStep=4; interaction(p,"measured",o,s); return
-	# interact (E)
-	if here=="sink":
-		if s.consumed.is_empty() and s.orderId=="": miss(p,"shaker_already_empty"); return
-		if not o.is_empty():
-			if not stale:
-				for k in s.consumed: o.discarded[k]=o.discarded.get(k,0)+s.consumed[k]
-				if int(o.prepStep) in [4,5]: o.prepStep=3
-				o.stepChangedAt=seconds
-			discards.append({"day":day,"orderId":o.id,"itemId":s.id,"waste":s.consumed.duplicate()})
-		reset_shaker(); interaction(p,"shaker_emptied",o,s); return
-	if here!="work": miss(p,"put_the_shaker_on_the_workbench"); return
-	var bench=map.nearby(p.position,map.slots)
-	if bench.is_empty(): miss(p,"out_of_range"); return
-	var glass={}
-	for old in snapshot:
-		if is_same(old.holder,bench.id): glass=find_item(old.id); break
-	if glass.is_empty():
-		if items.any(func(item):return is_same(item.holder,bench.id)): miss(p,"slot_occupied"); return
-		s.holder=bench.id; interaction(p,"shaker_placed",o,s); return
-	if o.is_empty() or stale or glass.get("orderId","")!=o.id or not is_same(glass.holder,bench.id): miss(p,"wrong_glass_for_this_shaker"); return
-	if not s.shaken: miss(p,"shake_first_with_Q"); return
-	if changed_orders.has(o.id): miss(p,"step_already_completed"); return
-	changed_orders[o.id]=true
-	for k in s.consumed: glass.consumed[k]=glass.consumed.get(k,0)+s.consumed[k]
-	glass.recipe=o.drink
-	# CP-11 v2.3 display evidence. Recommendation delivery keeps using its existing prep state.
-	glass.heldCupShakePoured=true
-	reset_shaker()
-	set_step(o,glass,6); o.stepChangedAt=seconds
-	interaction(p,"poured",o,glass)
-
 # --- Guess-the-drink ordering (T19) -------------------------------------------
 # The guest has a hidden target from tonight's menu and gives true keyword clues
 # in the order defined by design/DRINK-DISCOVERY-SPEC.md. E takes the order,
@@ -1215,9 +832,6 @@ const CLUE_LINES={
 	"flavor":{"citrus":"Something citrusy, please.","sour":"I'm in the mood for something sour.","bitter":"I like it a little bitter.","mint":"Something minty would be nice.","coffee":"Anything with coffee in it?","botanical":"I like herbal, botanical flavours.","oak":"Something with a bit of oak.","sweet":"Something on the sweet side.","agave":"I fancy something with agave.","refreshing":"Something refreshing.","sparkling":"Something with bubbles.","aromatic":"Something aromatic.","rich":"Something rich and smooth."},
 	"strength":{"light":"Nothing too strong.","medium":"Something with a little kick, please.","strong":"Make it a strong one."},
 }
-
-func guessing() -> bool:
-	return pilot and ordering=="guess"
 
 func clue_random() -> float:
 	# Separate seeded stream so clue choice never shifts arrivals.
@@ -1355,18 +969,14 @@ func guess_talk(p: Dictionary,o: Dictionary,intent: Dictionary,area: Dictionary)
 func held_cup_exact_recipe(c: Dictionary) -> String:
 	# CP-11 v2.3. Read the prepared glass and full mode catalog, including finish portions.
 	# Delivery's identify() permits some garnish errors, so its result is not a display fact.
-	# Spec 7.5a / CP-11b: the mode's preparation must be complete. Standard and Pilot recommend
-	# finish at prepStep 7 (Standard steps 4-6 are bench presses; recommend's set_step skips an
-	# empty finishing stage to 7), so a Standard glass at step 6 is not named (QA T22 Finding 1).
+	# Spec 7.5a / CP-11b: the preparation must be complete.
 	if c.is_empty() or c.get("kind","")!="" or c.get("dirty",false): return ""
-	var min_step=3 if guessing() else 7
-	if int(c.get("prepStep",0))<min_step: return ""
+	if int(c.get("prepStep",0))<finished_step(): return ""
 	var consumed: Dictionary=c.get("consumed",{})
 	if consumed.is_empty(): return ""
-	var shake_poured=bool(c.get("shaken",false)) if guessing() else bool(c.get("heldCupShakePoured",false))
 	for id in MENU:
 		var recipe: Dictionary=MENU[id].recipe
-		if pilot and (MENU[id].get("mixing","")=="shake")!=shake_poured: continue
+		if not method_matches(c,id): continue
 		if consumed.size()!=recipe.size(): continue
 		var exact=true
 		for ingredient in recipe:
@@ -1375,6 +985,14 @@ func held_cup_exact_recipe(c: Dictionary) -> String:
 				break
 		if exact: return id
 	return ""
+
+func finished_step() -> int:
+	# Mode hook: a guess glass is ready to serve once it has ice (UG-08).
+	return 3
+
+func method_matches(c: Dictionary,drink: String) -> bool:
+	# Mode hook: a shaken drink must come from the shaker, and only a shaken drink.
+	return (MENU[drink].get("mixing","")=="shake")==bool(c.get("shaken",false))
 
 func identify(c: Dictionary) -> Dictionary:
 	# A glass is drink X when its base portions and method match X exactly; extra or
@@ -1406,86 +1024,138 @@ func tip_for(o: Dictionary,price: int,garnish_errors: int) -> int:
 	if o.get("matchQuality","")!="exact" or o.rejections>0: return 0
 	return roundi(price*float(rules.tipMaxRate)*fraction*garnish)
 
-func resolve_guess(p: Dictionary,o: Dictionary,c: Dictionary,intent: Dictionary,area: Dictionary,seat: Dictionary,snapshot: Array):
+# --- One kind of glass (design/UNIVERSAL-GLASS-SPEC.md) ---------------------------------
+# A guess glass has no order until a guest accepts it. prepStep is 2 without ice, 3 with ice, 8 served.
+
+func loose_glass(c: Dictionary) -> bool:
+	# A clean glass in a hand or on the workbench.
+	return c.get("kind","")=="" and not c.get("dirty",false) and (c.holder is int or String(c.holder).begins_with("slot-"))
+
+func glass_recipe(c: Dictionary) -> String:
+	# "tap-water" marks a water glass (UG-04); otherwise the recognised drink, which needs ice.
+	if c.consumed.keys()==["plain_water"]: return "tap-water"
+	return identify(c).drink
+
+func resolve_guess(p: Dictionary,c: Dictionary,intent: Dictionary,snapshot: Array,changed: Dictionary):
 	var action=intent.action
-	if not o.status in ["open","preparing","prepared"]: miss(p,"order_unavailable"); return
-	var holding=not c.is_empty() and is_same(c.holder,p.id)
-	var area_id=area.get("id","")
-	if action=="pickup" or (area_id=="sink" and holding and action=="interact"):
-		resolve_order(p,o,c,intent,area,snapshot); return
-	if int(o.prepStep)==1 and not holding:
-		if action!="interact" or area_id!="glass": miss(p,"take_a_glass_at_glasses"); return
-		if not held_by(p.id).is_empty(): miss(p,"hands_full"); return
-		o.attempts+=1
-		c={"id":"drink-%s%s" % [o.id.trim_prefix("order-"),"-r%d" % o.attempts if o.attempts>1 else ""],"orderId":o.id,"customerId":o.customerId,"holder":p.id,"preparedBy":p.id,"recipe":"","prepStep":2,"consumed":{},"invalid":false,"shaken":false,"rejected":false}
-		items.append(c); o.itemId=c.id; o.owner=p.id; o.status="preparing"; o.prepStep=2; o.stepChangedAt=seconds
-		interaction(p,"glass",o,c); return
-	if not holding: miss(p,"hold_the_glass_first"); return
-	# DRINK-DISCOVERY-SPEC 6a RB-01: a handed-back glass may be served (E) at another guest's seat.
-	if c.get("rejected",false) and action=="interact" and not seat.is_empty(): redirect_rejected(p,o,c,seat); return
-	if c.get("rejected",false): miss(p,"pour_it_out_at_the_sink"); return
+	var here=map.nearby(p.position,map.stations).get("id","")
 	if action=="add":
-		if area_id=="ice":
-			if int(c.prepStep)>=3: miss(p,"already_iced"); return
-			c.prepStep=3; o.prepStep=3; o.stepChangedAt=seconds
-			interaction(p,"iced",o,c); return
-		if area_id!="materials": miss(p,"stand_next_to_an_ingredient"); return
-		if int(c.prepStep)<3: miss(p,"add_ice_first"); return
-		var ingredient=intent.get("ingredient","")
-		if not PRICES.has(ingredient): miss(p,"stand_next_to_an_ingredient"); return
-		if stock[ingredient]<1: miss(p,"out_of_stock_"+ingredient); return
-		if not practice_shift: stock[ingredient]-=1
-		c.consumed[ingredient]=c.consumed.get(ingredient,0)+1
-		o.consumed[ingredient]=o.consumed.get(ingredient,0)+1
-		o.stepChangedAt=seconds
-		emit_event("ingredient_added",{"playerId":p.id,"orderId":o.id,"itemId":c.id,"ingredient":ingredient,"stage":3})
-		c.recipe=identify(c).drink
-		interaction(p,"added_"+ingredient,o,c); return
-	if action!="interact": miss(p,"nothing_to_do_here"); return
-	if seat.is_empty(): miss(p,"serve_at_the_guests_seat"); return
-	if seat.id!=o.seatId: miss(p,"wrong_customer"); return
+		# R adds the selected cabinet bottle or the prep spot in reach.
+		var shelf=map.cabinet_cell(p.cabinetCell) if p.cabinetOpen else map.shelf_at(p.position)
+		if not shelf.is_empty(): here="materials"
+		intent=intent.merged({"ingredient":shelf.get("ingredient","")},true)
+	var seat={} if p.cabinetOpen else map.nearby_seat(p.position)
+	if not seat.is_empty() and action!="shake":
+		# UG-06/UG-07: a guest who has not ordered is greeted or answered, whatever is held.
+		var t=seat_state(seat.id)
+		var guest=find_order(t.orderId) if t.state=="Occupied" else {}
+		if not guest.is_empty() and int(guest.prepStep)==0:
+			if changed.has(guest.id): miss(p,"dialogue_already_advanced"); return
+			changed[guest.id]=true; guess_talk(p,guest,intent,seat); return
+	if c.get("kind","")=="shaker": resolve_free_shaker(p,c,intent,here,snapshot,changed); return
+	if action=="shake": miss(p,"shaking_needs_the_shaker"); return
+	if action=="choose": miss(p,"no_dialogue_choices"); return
+	if c.get("dirty",false):
+		if action=="interact" and here=="work" and seat.is_empty(): use_bench(p,c,snapshot,changed)
+		elif action=="interact" and here=="sink": wash_cup(p,c)
+		else: miss(p,"wash_at_sink")
+		return
+	if not seat.is_empty():
+		if c.is_empty(): collect_dirty_cup(p,seat)
+		elif action=="interact": serve_guess(p,c,seat,changed)
+		else: miss(p,"stand_next_to_an_ingredient")
+		return
+	if action=="interact" and here=="work": use_bench(p,c,snapshot,changed); return
+	if here=="glass":
+		if not c.is_empty(): miss(p,"hands_full"); return
+		if practice_shift and queue.any(func(o): return int(o.prepStep)==0): miss(p,"take_the_order_first"); return
+		c={"id":"glass-%d-%d" % [day,items.size()+1],"orderId":"","customerId":"","holder":p.id,"preparedBy":p.id,"recipe":"","prepStep":2,"consumed":{},"invalid":false,"shaken":false,"rejected":false}
+		items.append(c); interaction(p,"glass",{},c); return
+	if c.is_empty(): miss(p,"take_a_glass_at_glasses"); return
+	if action=="interact" and here=="sink":
+		if not c.consumed.is_empty(): discards.append({"day":day,"orderId":"","itemId":c.id,"waste":bought_portions(c.consumed)})
+		c.holder="discarded"; interaction(p,"water_discarded" if c.recipe=="tap-water" else "discarded",{},c); return
+	# INGREDIENT-LAYOUT-SPEC design choice 3: E at a prep spot points to R.
+	if action=="interact" and not here in ["ice","tap"] and not map.shelf_at(p.position).is_empty(): here="materials"
+	if not here in ["ice","tap","materials"]: miss(p,"stand_next_to_an_ingredient" if action=="add" else "nothing_to_do_here"); return
+	if c.rejected: miss(p,"pour_it_out_at_the_sink"); return
+	if here=="tap": add_to_glass(p,c,"plain_water","water_filled"); return
+	if action!="add": miss(p,"press_R_to_add"); return
+	if here=="ice":
+		if int(c.prepStep)>=3: miss(p,"already_iced"); return
+		# UG-02: ice may go in last, so the finished drink is recognised here too.
+		c.prepStep=3; c.recipe=glass_recipe(c)
+		interaction(p,"iced",{},c); return
+	add_to_glass(p,c,intent.ingredient,"added_"+intent.ingredient)
+
+func add_to_glass(p: Dictionary,c: Dictionary,ingredient: String,action: String):
+	if not take_portion(p,ingredient): return
+	c.consumed[ingredient]=c.consumed.get(ingredient,0)+1
+	c.recipe=glass_recipe(c)
+	emit_event("ingredient_added",{"playerId":p.id,"orderId":"","itemId":c.id,"ingredient":ingredient,"stage":3})
+	interaction(p,action,{},c)
+
+func wash_cup(p: Dictionary,c: Dictionary):
+	c.holder="washed"; c.dirty=false
+	for t in seats:
+		if c.id in t.dirtyCupIds:
+			if t.dirtyCupIds.all(func(id): return is_same(find_item(id).holder,"washed")): clean_seat(t)
+	interaction(p,"washed",{},c)
+
+func collect_dirty_cup(p: Dictionary,seat: Dictionary):
+	var t=seat_state(seat.id)
+	var dirty=dirty_cup_at_seat(t)
+	if dirty.is_empty(): miss(p,"no_dirty_cup"); return
+	dirty.holder=p.id; interaction(p,"dirty_cup_collected",find_order(t.orderId),dirty)
+
+func use_bench(p: Dictionary,c: Dictionary,snapshot: Array,changed: Dictionary):
+	# UG-12: E puts any held item on the nearest free slot, or takes what stood there when the frame began.
+	var slot=map.nearby(p.position,map.slots)
+	if slot.is_empty(): miss(p,"out_of_range"); return
+	if not c.is_empty():
+		if items.any(func(item): return is_same(item.holder,slot.id)): miss(p,"slot_occupied"); return
+		c.holder=slot.id; interaction(p,"placed",{},c); return
+	var on_bench={}
+	for old in snapshot:
+		if is_same(old.holder,slot.id): on_bench=find_item(old.id); break
+	if on_bench.is_empty(): miss(p,"slot_empty"); return
+	if not is_same(on_bench.holder,slot.id): miss(p,"cup_transferred_this_frame"); return
+	if changed.has(on_bench.id): miss(p,"step_already_completed"); return
+	on_bench.holder=p.id
+	if loose_glass(on_bench) and on_bench.preparedBy!=p.id: handoffs+=1
+	interaction(p,"shaker_picked_up" if on_bench.get("kind","")=="shaker" else "picked_up",{},on_bench)
+
+func serve_guess(p: Dictionary,c: Dictionary,seat: Dictionary,changed: Dictionary):
+	# UG-06/UG-08/UG-09: E with a glass at a seat whose guest, if any, has ordered.
+	var t=seat_state(seat.id)
+	if t.state=="Dirty": miss(p,"hands_full"); return
+	if t.state in ["Empty","Clean"]: miss(p,"serve_at_the_guests_seat"); return
+	var o=find_order(t.orderId)
+	if t.state!="Occupied" or not o in queue: miss(p,"customer_unavailable"); return
+	if changed.has(o.id): miss(p,"step_already_completed"); return
+	if c.consumed.is_empty(): miss(p,"nothing_in_the_glass"); return
+	if c.recipe=="tap-water":
+		give_water(p,c,o,seat)
+		# A refused glass of water leaves the guest free for the partner in this frame.
+		if is_same(c.holder,"guest-water"): changed[o.id]=true
+		return
+	if o.id in c.get("handedBackBy",[]): miss(p,"already_handed_back_here"); return
+	if int(c.prepStep)<3: miss(p,"add_ice_first"); return
+	changed[o.id]=true
 	deliver_guess(p,o,c)
 
-func glassless(o: Dictionary) -> bool:
-	# RB-04: the order is taken and needs a glass (the same test as the glasses station queue).
-	var item=find_item(o.get("itemId",""))
-	return int(o.prepStep)==1 and (item.is_empty() or item.holder in ["discarded","washed","customer"])
-
-func redirect_rejected(p: Dictionary,first: Dictionary,c: Dictionary,seat: Dictionary):
-	# RB-01/RB-04: only a different guest with a taken, unpaid order and no glass yet.
-	var t=seat_state(seat.id)
-	var o=find_order(t.orderId) if t.state=="Occupied" else {}
-	if seat.id==first.seatId or (not o.is_empty() and o.id in c.get("handedBackBy",[])): miss(p,"already_handed_back_here"); return
-	if o.is_empty() or o.id==first.id or not o in queue or int(o.prepStep)<1 or not o.status in ["open","preparing","prepared"]: miss(p,"wrong_customer"); return
-	if not glassless(o): miss(p,"guest_has_a_glass"); return
-	deliver_guess(p,o,c,first)
-
-func move_rejected_glass(p: Dictionary,first: Dictionary,o: Dictionary,c: Dictionary):
-	# RB-03: on a paid redirect the glass and its ingredients change order; neither order records waste.
-	for k in c.consumed:
-		var left=int(first.consumed.get(k,0))-int(c.consumed[k])
-		if left>0: first.consumed[k]=left
-		else: first.consumed.erase(k)
-		o.consumed[k]=int(o.consumed.get(k,0))+int(c.consumed[k])
-	first.itemId=""; first.prepStep=1; first.status="preparing"; first.owner=0; first.stepChangedAt=seconds
-	c.redirectedFrom=first.id; c.orderId=o.id; c.customerId=o.customerId; c.rejected=false
-	o.itemId=c.id
-	emit_event("rejected_glass_redirected",{"itemId":c.id,"fromOrderId":first.id,"toOrderId":o.id,"playerId":p.id,"consumed":c.consumed.duplicate()})
-
-func deliver_guess(p: Dictionary,o: Dictionary,c: Dictionary,first: Dictionary={}):
-	# `first` is set when a handed-back glass from that order is served here (6a).
+func deliver_guess(p: Dictionary,o: Dictionary,c: Dictionary):
+	# UG-05: any iced glass may be judged by any guest who has ordered. `first` is the order that
+	# handed this glass back before, if any (6a).
 	var t=seat_state(o.seatId)
-	if t.state!="Occupied" or t.orderId!=o.id or not o in queue: miss(p,"wrong_customer"); return
-	if seconds<o.seatedAt: miss(p,"customer_walking"); return
-	if int(c.prepStep)<3: miss(p,"add_ice_first"); return
+	var first=find_order(c.handedBackBy[0]) if c.has("handedBackBy") else {}
 	var detail=identify(c)
 	var served=detail.drink
 	var quality="wrong"
 	if served==o.targetDrink: quality="exact"
 	elif served!="" and o.clues.all(func(k): return clue_fits(served,k)): quality="close"
 	if quality=="wrong":
-		# Handed back: pour it out at the sink, or serve it to another guest (6a). A redirected
-		# glass handed back again stays with its first order and counts on this one (RB-02).
+		# UG-10: handed back. Pour it out at the sink, or serve it to another guest.
 		c.rejected=true; o.rejections+=1; o.stepChangedAt=seconds
 		var refusers: Array=c.get("handedBackBy",[]); refusers.append(o.id); c.handedBackBy=refusers
 		var reminder=o.clues.back().text if not o.clues.is_empty() else ""
@@ -1493,7 +1163,11 @@ func deliver_guess(p: Dictionary,o: Dictionary,c: Dictionary,first: Dictionary={
 		emit_event("guess_delivery",{"orderId":o.id,"customerId":o.customerId,"playerId":p.id,"result":"wrong","served":served,"rejections":o.rejections}.merged({} if first.is_empty() else {"redirectedFrom":first.id}))
 		speak_reaction(o,"wrong")
 		interaction(p,"rejected",o,c); return
-	if not first.is_empty(): move_rejected_glass(p,first,o,c)
+	# Only now does the glass belong to an order; its bought portions count there once (UG-13).
+	c.orderId=o.id; c.customerId=o.customerId; c.rejected=false; o.itemId=c.id; o.consumed=bought_portions(c.consumed)
+	if not first.is_empty():
+		c.redirectedFrom=first.id
+		emit_event("rejected_glass_redirected",{"itemId":c.id,"fromOrderId":first.id,"toOrderId":o.id,"playerId":p.id,"consumed":c.consumed.duplicate()})
 	var price=int(MENU[served].price)
 	o.matchQuality=quality; o.servedDrink=served; o.garnishErrors=detail.garnishErrors
 	o.drink=served; o.recipe=MENU[served].name; o.price=price; c.recipe=served
@@ -1514,7 +1188,7 @@ func deliver_guess(p: Dictionary,o: Dictionary,c: Dictionary,first: Dictionary={
 	speak_reaction(o,quality)
 	interaction(p,"delivered",o,c)
 
-func resolve_free_shaker(p: Dictionary,s: Dictionary,intent: Dictionary,here: String,snapshot: Array,changed_orders: Dictionary):
+func resolve_free_shaker(p: Dictionary,s: Dictionary,intent: Dictionary,here: String,snapshot: Array,changed: Dictionary):
 	# Free-form shaker: not tied to an order until it is poured into a glass.
 	var action=intent.action
 	if action=="choose": miss(p,"hands_full"); return
@@ -1529,17 +1203,16 @@ func resolve_free_shaker(p: Dictionary,s: Dictionary,intent: Dictionary,here: St
 		if here!="materials": miss(p,"stand_next_to_an_ingredient"); return
 		if s.shaken: miss(p,"pour_before_adding_more"); return
 		var ingredient=intent.get("ingredient","")
-		if not PRICES.has(ingredient): miss(p,"stand_next_to_an_ingredient"); return
-		if stock[ingredient]<1: miss(p,"out_of_stock_"+ingredient); return
-		stock[ingredient]-=1
+		if not take_portion(p,ingredient): return
 		s.consumed[ingredient]=s.consumed.get(ingredient,0)+1
 		emit_event("ingredient_added",{"playerId":p.id,"orderId":"","itemId":s.id,"ingredient":ingredient,"stage":3})
 		interaction(p,"added_"+ingredient,{},s); return
 	if here=="sink":
 		if s.consumed.is_empty(): miss(p,"shaker_already_empty"); return
-		discards.append({"day":day,"orderId":"","itemId":s.id,"waste":s.consumed.duplicate()})
+		discards.append({"day":day,"orderId":"","itemId":s.id,"waste":bought_portions(s.consumed)})
 		reset_shaker(); interaction(p,"shaker_emptied",{},s); return
-	if here!="work": miss(p,"put_the_shaker_on_the_workbench"); return
+	if here!="work":
+		miss(p,"press_R_to_add" if not s.shaken and not map.shelf_at(p.position).is_empty() else "put_the_shaker_on_the_workbench"); return
 	var bench=map.nearby(p.position,map.slots)
 	if bench.is_empty(): miss(p,"out_of_range"); return
 	var glass={}
@@ -1548,18 +1221,16 @@ func resolve_free_shaker(p: Dictionary,s: Dictionary,intent: Dictionary,here: St
 	if glass.is_empty():
 		if items.any(func(item):return is_same(item.holder,bench.id)): miss(p,"slot_occupied"); return
 		s.holder=bench.id; interaction(p,"shaker_placed",{},s); return
-	var o=find_order(glass.get("orderId",""))
-	if s.consumed.is_empty() or o.is_empty() or not o in queue or glass.get("rejected",false) or int(glass.get("prepStep",0))<3 or not is_same(glass.holder,bench.id): miss(p,"slot_occupied"); return
+	# UG-11: any clean glass on the bench, with or without ice.
+	if s.consumed.is_empty() or not loose_glass(glass) or glass.rejected or not is_same(glass.holder,bench.id): miss(p,"slot_occupied"); return
 	if not s.shaken: miss(p,"shake_first_with_Q"); return
-	if changed_orders.has(o.id): miss(p,"step_already_completed"); return
-	changed_orders[o.id]=true
-	for k in s.consumed:
-		glass.consumed[k]=glass.consumed.get(k,0)+s.consumed[k]
-		o.consumed[k]=o.consumed.get(k,0)+s.consumed[k]
+	if changed.has(glass.id): miss(p,"step_already_completed"); return
+	changed[glass.id]=true
+	for k in s.consumed: glass.consumed[k]=glass.consumed.get(k,0)+s.consumed[k]
 	glass.shaken=true
-	glass.recipe=identify(glass).drink
-	reset_shaker(); o.stepChangedAt=seconds
-	interaction(p,"poured",o,glass)
+	glass.recipe=glass_recipe(glass)
+	reset_shaker()
+	interaction(p,"poured",{},glass)
 
 # --- T20 live customer dialogue for guess-the-drink ------------------------------
 # design/LLM-DIALOGUE-SPEC.md v2. The engine picks the target, the legal options and every

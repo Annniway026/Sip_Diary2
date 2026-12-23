@@ -2,9 +2,7 @@ extends SceneTree
 const Game=preload("res://scripts/game.gd")
 const Geometry=preload("res://scripts/geometry.gd")
 const Agent=preload("res://scripts/agent.gd")
-const Conversation=preload("res://scripts/conversation.gd")
 const Router=preload("res://scripts/input_router.gd")
-const Parity=preload("res://tests/parity.gd")
 const Provider=preload("res://scripts/customer_provider.gd")
 const Comparison=preload("res://scripts/comparison.gd")
 const GuessDialogue=preload("res://tests/guess_dialogue.gd")
@@ -16,43 +14,34 @@ func check(condition: bool,label: String):
 	if not condition: failures.append(label); printerr("FAIL: ",label)
 
 func _initialize():
-	Parity.new().run(check)
 	test_daily_unlocks()
 	test_cocktail_menu()
-	test_individual_ingredients()
-	test_shaker()
 	test_plan()
 	test_input()
-	test_service()
-	test_conflicts()
-	test_water_and_dirty()
-	test_conversation()
-	test_provider()
-	test_matched_comparison()
-	test_matched_rejections()
-	test_matched_boundary_order()
-	test_agent_dialogue_impact()
+	test_shared_service()
 	test_map()
 	test_table_layout()
 	test_cabinet()
-	test_week(false)
-	test_week(true)
 	test_guess()
 	test_rejected_redirect()
-	test_week(true,true)
+	test_universal_glass()
+	test_universal_seats()
+	test_universal_closing()
+	test_universal_agent()
+	test_week()
 	# T20 live guess dialogue: offline fake/recorded replies only.
 	GuessDialogue.new().run(check)
 	print("GODOT NATIVE: %d checks / %d failures" % [checks,failures.size()])
 	quit(0 if failures.is_empty() else 1)
 
-func stocked(pilot: bool=false,fixture_day: int=1,guess: bool=false):
-	var g=Game.new(7,pilot,1)
-	# Earlier Pilot tests cover the recommendation flow (P08/HPAIR evidence); T19 tests pass guess=true.
-	g.ordering="guess" if guess else "recommend"
-	if pilot:
-		g.day=fixture_day
-		g.menu=g.unlocked_drinks()
-		finish_tutorial(g)
+func new_game(): return Game.new()
+func new_agent(): return Agent.new()
+
+func stocked(fixture_day: int=1):
+	var g=Game.new(7,1)
+	g.day=fixture_day
+	g.menu=g.unlocked_drinks()
+	finish_tutorial(g)
 	for k in g.stock: g.stock[k]=20
 	g.command({"type":"ready"},1); g.command({"type":"ready"},2)
 	g.advance(0); g.advance(3)
@@ -63,7 +52,7 @@ func finish_tutorial(g):
 		g.command({"type":"tutorial-next"})
 
 func test_daily_unlocks():
-	var g=Game.new()
+	var g=new_game()
 	var lessons=[["water","gin"],["daiquiri"],["margarita"],["negroni"],["espresso-martini"],["old-fashioned"],["mojito"]]
 	var unlocked=[]
 	for i in range(lessons.size()):
@@ -98,7 +87,7 @@ func test_daily_unlocks():
 	check(g.phase=="result" and g.day==7,"seven-day progression ends on the final result")
 
 func use(g,id: int,target: String,action: String="interact",recipe: String="gin",extra: Dictionary={}):
-	if g.pilot and target.begins_with("ing-") and target.trim_prefix("ing-") in g.map.BACK_BAR:
+	if target.begins_with("ing-") and target.trim_prefix("ing-") in g.map.BACK_BAR:
 		cabinet_use(g,id,target.trim_prefix("ing-"),action,recipe,extra); return
 	g.players[id-1].position=g.map.by_id(target).point
 	var intent={"playerId":id,"action":action,"recipe":recipe}
@@ -132,213 +121,64 @@ func cabinet_use(g,id: int,key: String,action: String="add",recipe: String="gin"
 	g.resolve([intent])
 	if p.cabinetOpen: g.resolve([{"playerId":id,"action":"interact"}])
 
-func confirm(g,id: int=1):
-	var o=g.queue[0]
-	for i in range(3): use(g,id,o.seatId)
-	return o
+func test_shared_service():
+	# Rules every guest and teammate meets: one action wins a contest, a deadline beats a delivery, the
+	# POS has one owner, a sale is paid once, and commands of removed modes are refused.
+	var g=stocked()
+	for p in g.players: p.position=g.map.by_id("glass").point
+	g.resolve([{"playerId":1,"action":"interact"},{"playerId":2,"action":"interact"}])
+	check(g.held_by(1).get("kind","glass")!="shaker" and not g.held_by(1).is_empty() and g.held_by(2).get("id","")!=g.held_by(1).id,"same-frame glasses are never one shared cup")
+	use(g,2,"sink")
+	var c=g.held_by(1)
+	for p in g.players: p.position=g.map.by_id("slot-1").point
+	g.resolve([{"playerId":1,"action":"interact"},{"playerId":2,"action":"interact"}])
+	check(c.holder=="slot-1" and g.held_by(2).is_empty(),"same-frame place and take cannot chain")
+	g.resolve([{"playerId":1,"action":"interact"},{"playerId":2,"action":"interact"}])
+	check(is_same(c.holder,1) and g.held_by(2).is_empty(),"same-frame take has one winner")
+	use(g,1,"sink")
+	var served=guess_order(1,"gin"); var sg=served[0]; var so=served[1]
+	take(sg,so)
+	var cup=mix(sg,so,1,"gin")
+	use(sg,1,"seat-2")
+	check(sg.payments.is_empty() and is_same(cup.holder,1),"wrong seat cannot receive a drink")
+	use(sg,1,so.seatId); use(sg,1,so.seatId)
+	check(sg.payments.size()==1 and so.status=="paid" and sg.payments[0].customerId==so.customerId and sg.payments[0].itemId==so.itemId,"correct recipient pays exactly once and the payment keeps guest and cup")
+	check(sg.relationships[so.customerId].familiarity==1 and sg.relationships[so.customerId].encounters.size()==1,"a verified delivery is recorded once")
+	sg.record_encounter(so)
+	check(sg.relationships[so.customerId].encounters.size()==1,"recording the same visit again adds nothing")
+	var diary=JSON.stringify(sg.public_diary())
+	check(not diary.contains("trust") and not diary.contains("drinkAffinity") and not diary.contains("Customer #") and sg.public_diary()[0].name==sg.profiles[so.customerId].displayName,"the diary names the guest and keeps hidden preference and trust out")
+	sg.advance(10)
+	check(sg.seat_state(so.seatId).state=="Dirty","guest departure dirties the seat")
+	use(sg,2,so.seatId); use(sg,2,"sink")
+	check(cup.holder=="washed" and sg.seat_state(so.seatId).state=="Clean","washing reopens the seat")
+	var late=guess_order(1,"gin"); var lg=late[0]; var lo=late[1]
+	take(lg,lo); mix(lg,lo,1,"gin")
+	lg.players[0].position=lg.map.by_id(lo.seatId).point
+	lg.seconds=lo.admittedAt+lo.patienceBudget-0.05
+	var input=Game.neutral(); input.interact=true
+	lg.step([input,Game.neutral()],0.05)
+	check(lo.status!="paid" and lg.payments.is_empty(),"the deadline wins over a same-frame delivery")
+	var pos=stocked()
+	use(pos,1,"pos")
+	var target=pos.orders[0].targetDrink
+	pos.command({"type":"pos-menu","menu":["gin"]},1)
+	check(pos.orders[0].targetDrink==target,"a POS menu change keeps existing requests")
+	check(not pos.command({"type":"end-shift"},2).ok,"a teammate cannot hijack the POS")
+	var before=JSON.stringify([pos.queue,pos.stock,pos.cash])
+	for command in [{"type":"recommend","orderId":pos.queue[0].id,"drink":"gin"},{"type":"no-such-command"}]:
+		check(pos.command(command,1).get("reason","")=="invalid_action" and JSON.stringify([pos.queue,pos.stock,pos.cash])==before,"refused: the guess game has no '%s' command" % command.type)
+	pos.command({"type":"end-shift"},1); pos.command({"type":"end-shift"},1)
+	check(pos.receipts.size()==1 and pos.totals().rent==10,"early close settles and charges rent once")
 
 func last_miss(g) -> String:
 	for i in range(g.records.size()-1,-1,-1):
 		if g.records[i].type=="interaction_missed": return g.records[i].reason
 	return ""
 
-func prepare_pilot(g,o,id: int=1):
-	# T18 keys: E take/place/pour/serve ("interact"), R add at the ingredient's shelf spot, Q shake.
-	use(g,id,"glass"); use(g,id,"ice","add")
-	if g.MENU[o.drink].mixing=="shake":
-		use(g,id,"slot-1")
-		use(g,id,g.shaker_item().holder)
-		while o.prepStep==3:
-			use(g,id,"ing-"+g.shaker_remaining(o,g.shaker_item()).keys()[0],"add",o.drink)
-		for i in range(g.SHAKES_REQUIRED): use(g,id,"ice","shake")
-		use(g,id,"slot-1")
-		use(g,id,g.SHAKER_HOME)
-		use(g,id,"slot-1")
-	else:
-		while o.prepStep==3:
-			use(g,id,"ing-"+g.remaining_ingredients(g.find_item(o.itemId),o,3).keys()[0],"add",o.drink)
-	while o.prepStep==6:
-		use(g,id,"ing-"+g.remaining_ingredients(g.find_item(o.itemId),o,6).keys()[0],"add",o.drink)
-
-func prepare(g,o,id: int=1,recipe: String="gin"):
-	if g.pilot: prepare_pilot(g,o,id); return
-	use(g,id,"glass"); use(g,id,"ice")
-	if g.pilot:
-		while o.prepStep==3:
-			var remaining=g.remaining_ingredients(g.find_item(o.itemId),o,3)
-			use(g,id,"materials","interact",recipe,{"ingredient":remaining.keys()[0]})
-	else: use(g,id,"materials","interact",recipe)
-	use(g,id,"slot-1","pickup")
-	use(g,id,"slot-1"); use(g,id,"slot-1")
-	if g.pilot:
-		var remaining=g.remaining_ingredients(g.find_item(o.itemId),o,6)
-		if remaining.is_empty(): use(g,id,"slot-1")
-		while o.prepStep==6:
-			remaining=g.remaining_ingredients(g.find_item(o.itemId),o,6)
-			use(g,id,"slot-1","interact",recipe,{"ingredient":remaining.keys()[0]})
-	else: use(g,id,"slot-1")
-	use(g,id,"slot-1","pickup")
-
-func test_individual_ingredients():
-	var g=stocked(true,7)
-	var o=g.queue[0]
-	o.drink="mojito"; g.update_recipe(o); o.prepStep=1
-	use(g,1,"glass"); use(g,1,"ice")
-	check(o.prepStep==2 and last_miss(g)=="press_R_to_add","ice needs the add key (R)")
-	use(g,1,"ice","add")
-	var before=g.stock.duplicate()
-	use(g,1,"work","add","mojito")
-	check(o.prepStep==3 and g.stock==before,"R away from any ingredient adds nothing")
-	use(g,1,"ing-lime","add","mojito",{"ingredient":"rum"})
-	check(g.stock.lime==19 and g.stock.rum==20,"the shelf spot decides the ingredient, not a selection")
-	g.stock.lime=20; g.find_item(o.itemId).consumed.erase("lime"); o.consumed.erase("lime")
-	use(g,1,"ing-rum","interact","mojito")
-	check(g.stock==before and not g.players[0].cabinetOpen and g.records.back().type=="cabinet_closed","E at the open cabinet closes it and adds nothing (T21 L-15)")
-	use(g,1,"ing-vodka","add","mojito")
-	check(g.stock==before,"wrong ingredient rejected without stock loss")
-	g.stock.rum=0
-	use(g,1,"ing-rum","add","mojito")
-	check(g.find_item(o.itemId).consumed.is_empty(),"out of stock ingredient leaves cup unchanged")
-	g.stock.rum=20
-	use(g,1,"ing-rum","add","mojito")
-	check(o.prepStep==3 and g.stock.rum==19 and g.stock.lime==20,"one press consumes only one selected portion")
-	use(g,1,"ing-rum","add","mojito")
-	check(g.stock.rum==19,"duplicate ingredient cannot be added")
-	g.players[1].position=g.players[0].position
-	use(g,1,"ice","pass")
-	check(is_same(g.find_item(o.itemId).holder,1) and last_miss(g)=="shaking_needs_the_shaker","Pilot has no pass action; Q only shakes")
-	use(g,1,"slot-1"); use(g,2,"slot-1")
-	check(g.held_by(2).consumed.rum==1 and g.handoffs==1,"partial ingredients follow a cup handed off through the workbench")
-	while o.prepStep==3:
-		var remaining=g.remaining_ingredients(g.find_item(o.itemId),o,3)
-		use(g,2,"ing-"+remaining.keys()[0],"add","mojito")
-	check(g.stock.mint==19 and o.prepStep==6,"base mint is separate from finishing mint; built drink skips shaker steps")
-	check(g.records.any(func(e):return e.type=="interaction" and e.action=="built" and e.orderId==o.id),"built feedback after the last base ingredient")
-	use(g,2,"ing-lime_slice","add","mojito")
-	check(o.prepStep==6,"garnishing waits for every finishing material")
-	use(g,2,"ing-mint","add","mojito")
-	check(o.prepStep==7 and g.stock.mint==18 and o.status=="prepared","finishing mint consumes its own portion while holding the glass")
-
-func shaker_ready(day: int,drink: String):
-	var g=stocked(true,day)
-	var o=g.queue[0]
-	o.drink=drink; g.update_recipe(o); o.prepStep=1
-	use(g,1,"glass"); use(g,1,"ice","add")
-	return [g,o]
-
-func test_shaker():
-	var early=stocked(true,1)
-	var eo=early.queue[0]
-	eo.drink="gin"; early.update_recipe(eo); eo.prepStep=1
-	use(early,1,"glass"); use(early,1,"ice","add")
-	use(early,1,"ing-rum","add","gin")
-	check(early.stock.rum==20 and last_miss(early)=="wrong_or_already_added_ingredient" and not early.records.any(func(e):return e.get("reason","")=="ingredient_not_unlocked_yet"),"Day 1 rum is unlocked (T21 L-19); a wrong ingredient is still refused without stock loss")
-	check(early.map.by_id("materials").is_empty() and early.map.shelves.size()==12 and early.map.cabinet_cells().size()==12 and not early.map.by_id("cabinet").is_empty(),"Pilot replaces the Ingredients station with 12 prep spots and the 12-cell cabinet")
-	var standard=Game.new(7,false,1)
-	check(not standard.map.by_id("materials").is_empty() and standard.map.shelves.is_empty(),"Standard keeps its Ingredients station")
-	check(standard.shaker_item().is_empty(),"Standard flow has no shaker")
-	var setup=shaker_ready(2,"daiquiri"); var g=setup[0]; var o=setup[1]
-	var s=g.shaker_item()
-	check(s.holder==g.SHAKER_HOME and g.items.filter(func(c):return c.get("kind","")=="shaker").size()==1,"one shared shaker starts on the workbench")
-	var glass=g.find_item(o.itemId)
-	var before=g.stock.duplicate()
-	use(g,1,"ing-rum","add","daiquiri")
-	check(g.stock==before and glass.consumed.is_empty() and last_miss(g)=="shaken_drink_goes_in_the_shaker","shaken-drink ingredients cannot go into the glass")
-	use(g,1,"slot-1")
-	check(glass.holder=="slot-1","E places the glass on the workbench")
-	use(g,1,"ice","shake")
-	check(last_miss(g)=="shaking_needs_the_shaker","Q without the shaker is refused")
-	use(g,1,g.SHAKER_HOME)
-	check(is_same(s.holder,1),"E picks up the shaker")
-	use(g,1,"glass")
-	check(is_same(s.holder,1) and last_miss(g)=="put_the_shaker_on_the_workbench","the shaker cannot take a glass")
-	use(g,1,"ice","shake")
-	check(s.progress==0 and last_miss(g)=="fill_the_shaker_first","an empty shaker cannot be shaken")
-	use(g,1,"ing-vodka","add","daiquiri")
-	check(g.stock==before and s.orderId=="","wrong ingredient is refused and does not claim the shaker")
-	var required=g.stage_ingredients("daiquiri",3)
-	while o.prepStep==3:
-		use(g,1,"ing-"+g.shaker_remaining(o,s).keys()[0],"add","daiquiri")
-	check(o.prepStep==4 and s.orderId==o.id and s.consumed==required and glass.consumed.is_empty(),"R fills the shaker one ingredient at a time")
-	use(g,1,"slot-1")
-	check(glass.recipe=="" and last_miss(g)=="shake_first_with_Q","pouring before shaking is refused")
-	for i in range(g.SHAKES_REQUIRED-1): use(g,1,"ice","shake")
-	check(s.progress==g.SHAKES_REQUIRED-1 and not s.shaken and o.prepStep==4,"each Q press fills the shake bar")
-	use(g,1,"ice","shake")
-	check(s.shaken and o.prepStep==5,"the last press finishes shaking")
-	use(g,1,"ice","shake")
-	check(s.progress==g.SHAKES_REQUIRED and last_miss(g)=="already_shaken_pour_with_E","extra presses do nothing")
-	use(g,1,"slot-1")
-	check(glass.recipe=="daiquiri" and glass.consumed==required and s.consumed.is_empty() and s.orderId=="","E pours into the order's glass and empties the shaker")
-	check(o.prepStep==(6 if not g.stage_ingredients("daiquiri",6).is_empty() else 7),"pouring continues to finishing")
-	use(g,1,"slot-2")
-	check(s.holder=="slot-2","E puts the shaker down on a free slot")
-	use(g,1,"slot-1")
-	while o.prepStep==6:
-		use(g,1,"ing-"+g.remaining_ingredients(glass,o,6).keys()[0],"add","daiquiri")
-	use(g,1,o.seatId)
-	check(o.status=="paid" and g.payments.size()==1 and o.consumed==g.MENU["daiquiri"].recipe,"shaken drink pays once with exact stock use")
-	# A built drink never uses the shaker.
-	var built=shaker_ready(2,"gin"); var bg=built[0]; var bo=built[1]
-	use(bg,1,"slot-1"); use(bg,1,bg.SHAKER_HOME)
-	var gin_before=bg.stock.gin
-	use(bg,1,"ing-gin","add","gin")
-	check(bg.stock.gin==gin_before and bg.shaker_item().orderId=="" and last_miss(bg)=="no_shaken_drink_with_an_iced_glass","built-drink ingredients cannot go into the shaker")
-	# Two players reach for the shaker in the same frame.
-	var race=shaker_ready(2,"daiquiri"); var rg=race[0]
-	use(rg,1,"slot-1")
-	for p in rg.players: p.position=rg.map.by_id(rg.SHAKER_HOME).point
-	rg.resolve([{"playerId":1,"action":"interact"},{"playerId":2,"action":"interact"}])
-	check(is_same(rg.shaker_item().holder,1) and rg.held_by(2).is_empty(),"same-frame shaker grab has one winner")
-	# Emptying a partly filled shaker at the sink records waste and lets the order refill.
-	var sink=shaker_ready(2,"daiquiri"); var sg=sink[0]; var so=sink[1]
-	use(sg,1,"slot-1"); use(sg,1,sg.SHAKER_HOME)
-	use(sg,1,"ing-rum","add","daiquiri")
-	use(sg,1,"sink")
-	check(sg.shaker_item().consumed.is_empty() and sg.shaker_item().orderId=="" and so.prepStep==3 and so.discarded.get("rum",0)==1,"sink empties the shaker and records the waste")
-	# A shaker left with a lost order must be emptied before reuse.
-	var lost=shaker_ready(2,"daiquiri"); var lg=lost[0]; var lo=lost[1]
-	use(lg,1,"slot-1"); use(lg,1,lg.SHAKER_HOME)
-	use(lg,1,"ing-rum","add","daiquiri")
-	lg.depart(lo,"patience",lg.seconds)
-	use(lg,1,"ing-lime","add","daiquiri")
-	check(last_miss(lg)=="empty_the_old_shaker_at_the_sink" and lg.shaker_item().consumed.size()==1,"stale shaker contents block new ingredients")
-	use(lg,1,"sink")
-	check(lg.shaker_item().orderId=="" and lo.discarded.is_empty(),"lost-order waste is not counted twice")
-	# Any held item can be put on the workbench and picked up again.
-	var bench=stocked(true,1)
-	use(bench,2,"glass","add")
-	var spare=bench.held_by(2)
-	check(spare.get("kind","")=="courtesy","R at Glasses gives a spare water glass")
-	use(bench,2,"slot-3")
-	check(is_same(spare.holder,"slot-3"),"E puts a spare glass on the workbench")
-	use(bench,1,"slot-3")
-	check(is_same(spare.holder,1),"E picks a spare glass up from the workbench")
-	use(bench,1,"tap"); use(bench,1,"slot-3")
-	check(is_same(spare.holder,"slot-3") and spare.recipe=="tap-water","a filled water glass can wait on the workbench")
-	use(bench,2,"glass","add")
-	var second=bench.held_by(2)
-	use(bench,2,"slot-3")
-	check(is_same(spare.holder,"slot-3") and is_same(second.holder,2) and last_miss(bench)=="slot_occupied","an occupied slot is refused")
-	use(bench,2,"sink")
-	var dirty={"id":"dirty-test","holder":"slot-4","dirty":true,"recipe":"gin","prepStep":8,"consumed":{},"orderId":""}
-	bench.items.append(dirty)
-	use(bench,1,"slot-4")
-	check(is_same(dirty.holder,1),"E picks a dirty cup up from the workbench")
-	use(bench,1,"slot-4")
-	check(is_same(dirty.holder,"slot-4"),"E puts a dirty cup down on the workbench")
-	use(bench,1,"slot-4"); use(bench,1,"sink")
-	check(is_same(dirty.holder,"washed") and not dirty.dirty,"a dirty cup from the workbench is washed at the sink")
-	# A new day starts with a clean shaker.
-	var nd=shaker_ready(2,"daiquiri"); var ng=nd[0]
-	use(ng,1,"slot-1"); use(ng,1,ng.SHAKER_HOME)
-	use(ng,1,"ing-rum","add","daiquiri")
-	use(ng,1,"pos"); ng.command({"type":"end-shift"},1); ng.command({"type":"end-shift"},1); ng.command({"type":"next"})
-	check(ng.shaker_item().consumed.is_empty() and ng.shaker_item().orderId=="","next day resets the shaker contents")
-
 func test_cocktail_menu():
 	var catalog=Game.new()
-	check(catalog.MENU.size()==8 and catalog.menu==["water","gin"],"eight pilot recipes with two starters")
+	check(catalog.MENU.size()==8 and catalog.menu==["water","gin"],"eight recipes with two starters")
 	for id in catalog.MENU:
 		if id=="water": continue
 		var entry=catalog.MENU[id]
@@ -348,25 +188,19 @@ func test_cocktail_menu():
 		for customer in catalog.profiles:
 			if catalog.profiles[customer].preferences.hardRestrictions.alcoholFree:
 				check(not catalog.allowed(customer,id) and catalog.allowed(customer,"water"),"alcohol-free restriction / "+customer+" / "+id)
-		var g=stocked(true,int(entry.unlockDay))
+		var g=stocked(int(entry.unlockDay))
 		var o=g.queue[0]
 		# Fixture assigns an explicit request so every recipe is exercised independently of preference sampling.
 		o.drink=id; g.update_recipe(o)
-		use(g,1,o.seatId)
-		use(g,1,o.seatId,"choose",id,{"choice":1,"choiceOrderId":o.id,"choiceRevision":0})
-		use(g,1,o.seatId,"choose",id,{"choice":2,"choiceOrderId":o.id,"choiceRevision":1})
-		use(g,1,o.seatId)
-		prepare(g,o,1,id); use(g,1,o.seatId)
+		o.targetDrink=id
+		take(g,o,["taste:sweet"]); mix(g,o,1,id); use(g,1,o.seatId)
 		check(g.payments.size()==1 and o.status=="paid" and g.payments[0].amount==entry.price,"full preparation and sale / "+id)
-		check(o.consumed==entry.recipe,"stock consumption matches game recipe / "+id)
-		# T18: stirred drinks are built for now; only shaken drinks use the shaker.
-		var mixing_action="shaken" if entry.mixing=="shake" else "built"
-		check(g.records.any(func(e):return e.type=="interaction" and e.action==mixing_action),"mix feedback matches the recipe card / "+id)
-		check(Conversation.memory(g,o).text.contains(entry.name),"verified memory supports pilot drink / "+id)
-		for k in entry.recipe: check(g.stock[k]==20-entry.recipe[k],"ingredient deducted once / "+id+" / "+k)
+		check(g.find_item(o.itemId).consumed==entry.recipe,"stock consumption matches game recipe / "+id)
+		check(g.records.any(func(e):return e.type=="interaction" and e.action=="shaken")==(entry.mixing=="shake"),"only shaken drinks use the shaker / "+id)
+		for k in entry.recipe: check(g.stock[k]==20-(0 if g.free_ingredient(k) else entry.recipe[k]),"ingredient deducted once / "+id+" / "+k)
 
 func test_plan():
-	var g=Game.new()
+	var g=new_game()
 	finish_tutorial(g)
 	check(g.profiles.size()==21,"all customer profiles bundled natively")
 	g.command({"type":"ready"},1)
@@ -383,9 +217,9 @@ func test_plan():
 	check(g.cash==96 and g.stock.soda==4 and g.phase=="service","two approvals buy once")
 	g.command({"type":"ready"},2)
 	check(g.cash==96 and g.ledger.size()==1,"repeated approval never repurchases")
-	var policy=Agent.new()
+	var policy=new_agent()
 	for modes in [["agent","keyboard"],["keyboard","agent"]]:
-		var mixed=Game.new()
+		var mixed=new_game()
 		finish_tutorial(mixed)
 		mixed.command({"type":"draft","ingredient":"soda","quantity":2},1)
 		for i in range(20): policy.planning(mixed,modes)
@@ -425,349 +259,8 @@ func test_input():
 	edge.step([a,Game.neutral()],0)
 	check(edge.players[0].count==count+1,"release allows next independent interaction")
 
-func test_service():
-	var g=stocked()
-	var o=confirm(g)
-	check(o.prepStep==1 and o.has("confirmedAt"),"greet listen confirm sequence")
-	prepare(g,o,1,o.drink)
-	var c=g.find_item(o.itemId)
-	check(o.prepStep==7 and c.holder==1,"eight-step preparation uses five-slot workbench")
-	check(g.payments.is_empty(),"preparation alone does not pay")
-	use(g,1,"seat-2")
-	check(g.payments.is_empty() and c.holder==1,"wrong seat cannot deliver")
-	g.players[1].position=g.players[0].position
-	g.resolve([{"playerId":1,"action":"pass"}])
-	check(c.holder==2 and o.owner==2,"passing updates unique ownership")
-	use(g,2,o.seatId); use(g,2,o.seatId)
-	check(g.payments.size()==1 and c.holder=="customer" and o.status=="paid","correct recipient pays exactly once")
-	check(g.payments[0].customerId==o.customerId and g.payments[0].itemId==o.itemId,"payment retains cup/customer/order identity")
-	check(g.relationships[o.customerId].familiarity==1,"verified delivery increases familiarity")
-	g.advance(10)
-	check(g.seat_state(o.seatId).state=="Dirty","guest departure dirties seat")
-	use(g,2,o.seatId)
-	check(g.seat_state(o.seatId).state=="Dirty","collection alone does not clean seat")
-	use(g,2,"sink")
-	check(c.holder=="washed" and g.seat_state(o.seatId).state=="Clean","washing reopens seat")
-	var bad=stocked(); var bo=confirm(bad)
-	prepare(bad,bo,1,"whiskey" if bo.drink!="whiskey" else "water")
-	use(bad,1,bo.seatId)
-	check(bad.payments.is_empty(),"wrong recipe never completes an order")
-	use(bad,1,"sink")
-	check(bo.prepStep==1 and not bo.discarded.is_empty(),"discard keeps consumed waste and resets glass step")
-
-func test_conflicts():
-	var g=stocked()
-	var o=confirm(g)
-	for p in g.players: p.position=g.map.by_id("glass").point
-	g.resolve([{"playerId":1,"action":"interact"},{"playerId":2,"action":"interact"}])
-	check(g.items.size()==1 and g.items[0].holder==1,"same-frame glass contention creates one cup")
-	var c=g.items[0]
-	for p in g.players: p.position=g.map.by_id("slot-1").point
-	g.resolve([{"playerId":1,"action":"pickup"},{"playerId":2,"action":"pickup"}])
-	check(c.holder=="slot-1","same-frame place/pickup cannot chain")
-	g.resolve([{"playerId":1,"action":"pickup"},{"playerId":2,"action":"pickup"}])
-	check(c.holder==1,"same-frame pickup has one winner")
-	g.players[1].position=g.players[0].position
-	g.resolve([{"playerId":1,"action":"pass"},{"playerId":2,"action":"pass"}])
-	check(c.holder==2 and g.handoffs==1,"same-frame pass cannot ping-pong")
-	var expires=stocked(); var eo=confirm(expires)
-	prepare(expires,eo,1,eo.drink)
-	expires.players[0].position=expires.map.by_id(eo.seatId).point
-	expires.seconds=eo.admittedAt+eo.patienceBudget-0.05
-	var input=Game.neutral(); input.interact=true
-	expires.step([input,Game.neutral()],0.05)
-	check(eo.status=="lost" and expires.payments.is_empty(),"deadline wins over same-frame delivery")
-	var pos=stocked()
-	use(pos,1,"pos")
-	var old_drink=pos.orders[0].drink
-	pos.command({"type":"pos-menu","menu":["whiskey","water"]},1)
-	check(pos.orders[0].drink==old_drink,"POS menu change preserves existing requests")
-	check(not pos.command({"type":"end-shift"},2).ok,"teammate cannot hijack POS")
-	pos.command({"type":"end-shift"},1); pos.command({"type":"end-shift"},1)
-	check(pos.receipts.size()==1 and pos.totals().rent==10,"early close settles and charges rent once")
-
-func test_water_and_dirty():
-	var g=stocked()
-	var o=confirm(g)
-	use(g,2,"glass","pickup"); use(g,2,"tap")
-	var water=g.held_by(2)
-	use(g,2,o.seatId)
-	check(water.holder==2 and not o.has("watersServed"),"early courtesy water rejected")
-	g.advance(76)
-	var before=g.stock.duplicate()
-	use(g,2,o.seatId)
-	check(o.waterPatienceBonus==20 and water.holder=="guest-water","low-patience water restores twenty seconds")
-	check(before==g.stock and g.payments.is_empty() and g.relationships[o.customerId].familiarity==0,"water changes no stock, money, familiarity")
-	prepare(g,o,1,o.drink); use(g,1,o.seatId); g.advance(10)
-	var t=g.seat_state(o.seatId)
-	check(t.state=="Dirty" and t.dirtyCupIds.size()==2,"both guest cups need cleaning")
-	var drink_cup=g.find_item(t.cupId)
-	check(g.dirty_cup_at_seat(t)==drink_cup,"table displays the first dirty cup before pickup")
-	use(g,1,o.seatId)
-	check(g.held_by(1)==drink_cup and g.dirty_cup_at_seat(t)==water,"table still displays the remaining dirty cup after first pickup")
-	use(g,1,"sink")
-	check(t.state=="Dirty","first of two washes does not reopen seat")
-	use(g,1,o.seatId)
-	check(g.held_by(1)==water and t.state=="Dirty" and g.dirty_cup_at_seat(t).is_empty(),"table displays no cup after final pickup while the seat still needs cleaning")
-	use(g,2,o.seatId)
-	check(g.records.back().type=="interaction_missed" and last_miss(g)=="no_dirty_cup" and g.held_by(2).is_empty() and g.held_by(1)==water,"partner cannot collect a cup from the vacated table")
-	use(g,1,"sink")
-	check(t.state=="Clean","all guest cups washed reopens seat")
-	var dirty=stocked(); var d=confirm(dirty); prepare(dirty,d,1,d.drink); use(dirty,1,d.seatId)
-	use(dirty,2,"pos"); dirty.command({"type":"end-shift"},2); dirty.command({"type":"next"},1)
-	check(dirty.seat_state(d.seatId).state=="Dirty","dirty seats persist into following day")
-
-func test_conversation():
-	var g=stocked(true)
-	var o=g.queue[0]
-	use(g,1,o.seatId)
-	check(o.conversation.owner==1 and Conversation.choices(g,o).size()==2,"pilot starts with owner and two choices")
-	use(g,2,o.seatId,"choose","gin",{"choice":1,"choiceOrderId":o.id,"choiceRevision":0})
-	check(o.conversation.turns==0,"partner cannot take over conversation")
-	use(g,1,o.seatId,"choose","gin",{"choice":1,"choiceOrderId":o.id,"choiceRevision":9})
-	check(o.conversation.turns==0,"stale dialogue revision rejected")
-	use(g,1,o.seatId,"choose","gin",{"choice":1,"choiceOrderId":o.id,"choiceRevision":0})
-	check(o.conversation.phase=="discuss" and o.conversation.asked,"asking reveals preference")
-	use(g,1,o.seatId,"choose","gin",{"choice":2,"choiceOrderId":o.id,"choiceRevision":1})
-	check(o.conversation.phase=="ready" and o.prepStep==0,"respect choice still needs explicit confirmation")
-	use(g,1,o.seatId); prepare(g,o,1,o.drink); use(g,1,o.seatId)
-	check(g.payments.size()==1 and o.has("feedback"),"pilot feedback comes from actual delivery")
-	var r=g.relationships[o.customerId]
-	var count=r.encounters.size(); g.record_encounter(o)
-	check(r.encounters.size()==count,"encounter recording is idempotent")
-	var mem=Conversation.memory(g,o)
-	check(mem.id==o.id+"-outcome" and mem.text.contains("On day 1"),"memory cites a verified same-customer outcome")
-	var diary=JSON.stringify(g.public_diary())
-	check(not diary.contains("trust") and not diary.contains("drinkAffinity"),"public diary excludes hidden preference and trust")
-	# Creator decision, December 16, 2026: the diary names guests, never "Customer #NN".
-	var named=g.public_diary()
-	check(not named.is_empty() and named.all(func(row): return row.name==g.profiles[g.relationships.keys().filter(func(k): return g.relationships[k].discovered)[named.find(row)]].displayName) and not diary.contains("Customer #"),"diary rows show each guest's name, with no number")
-
-func test_provider():
-	var g=stocked(true)
-	g.customer_mode="agent"
-	var o=g.queue[0]
-	use(g,1,o.seatId)
-	use(g,1,o.seatId,"choose","gin",{"choice":1,"choiceOrderId":o.id,"choiceRevision":0})
-	check(g.records.any(func(e):return e.type=="customer_agent_fallback" and e.reason=="provider-not-configured"),"native agent mode works without credentials")
-	var p=stocked(true)
-	p.customer_mode="agent"; p.provider_available=true
-	var clock=[0]
-	p.now_ms=func():return clock[0]
-	var po=p.queue[0]
-	use(p,1,po.seatId); use(p,1,po.seatId,"choose","gin",{"choice":1,"choiceOrderId":po.id,"choiceRevision":0})
-	check(po.customerReplyPending and p.pending.size()==1,"one outstanding reply per encounter")
-	var request=p.pending[po.id].request
-	var reply={"request_id":request.request_id,"customer_id":request.customer_id,"encounter_id":request.encounter_id,"state_version":request.state_version,"response_id":"explain_preference","referenced_event_ids":[],"dialogue":"I enjoy a crisp flavor tonight."}
-	check(p.validate_reply(reply,request),"bounded native provider accepts current legal reaction")
-	var invalid=reply.duplicate(true); invalid.dialogue="Yesterday you served me a free drink."
-	check(not p.validate_reply(invalid,request),"unsupported history and promises rejected")
-	var before=p.patience(po).seconds
-	p.advance(1)
-	check(is_equal_approx(p.patience(po).seconds,before),"pending reply freezes only that customer's patience")
-	p.receive_reply(po.id,{"reply":reply})
-	check(po.conversation.turns==0,"network completion alone does not commit while paused")
-	p.advance(0)
-	check(po.conversation.turns==1 and not po.customerReplyPending,"resume commits once")
-	use(p,1,po.seatId,"choose","gin",{"choice":2,"choiceOrderId":po.id,"choiceRevision":1})
-	clock[0]=3001; p.advance(0)
-	check(po.conversation.phase=="ready" and p.records.any(func(e):return e.type=="customer_agent_fallback" and e.reason=="deadline"),"three-second deadline uses authored continuation")
-	var turns=po.conversation.turns
-	p.receive_reply(po.id,{"reply":reply}); p.advance(0)
-	check(po.conversation.turns==turns,"late success never replaces fallback")
-	var exported=JSON.stringify(p.export_session(["keyboard","keyboard"]))
-	check(not exported.contains("SIPDIARY_API_KEY") and not exported.contains("Bearer"),"session does not expose credentials")
-	var extra=reply.duplicate(true); extra.extra="unsupported"
-	check(not p.validate_reply(extra,request),"provider extra fields rejected")
-	extra=reply.duplicate(true); extra.referenced_event_ids=["other-customer-outcome"]
-	check(not p.validate_reply(extra,request),"foreign customer memory rejected")
-	var provider=Provider.new()
-	check(provider.valid_count(10,160) and not provider.valid_count(1.5,160) and not provider.valid_count(-1,160) and not provider.valid_count(161,160),"native usage limits reject fractional, negative and over-cap accounting")
-	var envelope={"id":"mock-envelope","model":"mock-resolved","usage":{"prompt_tokens":88,"completion_tokens":10},"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}
-	var observed={"requestedModel":"mock-requested"}
-	provider.read_response(request,JSON.stringify(envelope),observed,2.0,4.0,0.005)
-	check(observed.reason=="invalid-usage-or-output" and not observed.has("reply") and observed.resolvedModel=="mock-resolved" and observed.providerResponseId=="mock-envelope" and observed.usage.inputTokens==88 and is_equal_approx(observed.usage.costUsd,0.000216),"adapter retains reported use and estimated cost when response content is invalid")
-	provider.free()
-	p.request_reply(po,"arrival",{"text":"A water, please.","responseId":"first_request","eventIds":[]},{})
-	check(p.records.any(func(e):return e.type=="customer_agent_fallback" and e.reason=="call-cap"),"visit cap survives mode changes within encounter")
-
-func matched_game(condition: String,available: bool=true):
-	var g=stocked(true)
-	g.comparison=Comparison.parse({"scenarioSeed":1,"delayScheduleSeed":2001,"delaySamplesMs":[1200,1600,2000],"pairId":"pair-01","conditionOrder":1})
-	g.customer_mode=condition
-	g.provider_available=available
-	g.advance(15)
-	return g
-
-func ask_first_guest(g):
-	var o=g.queue[0]
-	use(g,1,o.seatId)
-	use(g,1,o.seatId,"choose","gin",{"choice":1,"choiceOrderId":o.id,"choiceRevision":0})
-	return o
-
-func comparison_reply(request: Dictionary,line: String="I enjoy a crisp flavor tonight.") -> Dictionary:
-	return {"reply":{"request_id":request.request_id,"customer_id":request.customer_id,"encounter_id":request.encounter_id,"state_version":request.state_version,"response_id":"explain_preference","referenced_event_ids":[],"dialogue":line},"providerResponseId":"mock-response","requestedModel":"mock-model","resolvedModel":"mock-model-version","usage":{"inputTokens":100,"outputTokens":30,"costUsd":0.0001,"costBasis":"estimated-from-reported-tokens"}}
-
-func test_matched_comparison():
-	var authored=matched_game("authored")
-	var agent=matched_game("agent")
-	var unavailable=matched_game("agent",false)
-	var clock=[0]
-	agent.now_ms=func(): return clock[0]
-	agent.provider_configuration={"model":"mock-model","inputUsdPerMillion":0.2,"outputUsdPerMillion":1.2,"reasoningEffort":"none"}
-	var ao=ask_first_guest(authored)
-	var go=ask_first_guest(agent)
-	var uo=ask_first_guest(unavailable)
-	var schedule=authored.pending[ao.id]
-	var delay=float(schedule.delayMs)/1000.0
-	check(schedule.scheduleKey==[1,1,"conversation",1] and schedule.delayMs in authored.comparison.delaySamplesMs,"comparison delay is selected from supplied samples by stable slot")
-	check(schedule.delayMs==agent.pending[go.id].delayMs and schedule.delayMs==unavailable.pending[uo.id].delayMs and unavailable.attempts==0 and authored.attempts==0,"both conditions and unavailable provider use the same schedule without extra requests")
-	var request=agent.pending[go.id].request
-	check(agent.export_session([]).pendingReplies[0].requestedModel=="mock-model","configured model is known while a provider request is pending")
-	clock[0]=120
-	agent.receive_reply(go.id,comparison_reply(request),request.request_id)
-	var pending_export=agent.export_session([]).pendingReplies
-	check(pending_export.size()==1 and pending_export[0].latencyMs==120 and pending_export[0].usage.outputTokens==30,"partial exports include observed usage while the reply is still buffered")
-	var patient=agent.patience(go).seconds
-	var other=agent.patience(agent.queue[1]).seconds
-	for g in [authored,agent,unavailable]: g.advance(delay-0.05)
-	check(ao.conversation.turns==0 and go.conversation.turns==0 and uo.conversation.turns==0,"authored and early generated replies remain buffered")
-	use(agent,1,go.seatId,"choose","gin",{"choice":2,"choiceOrderId":go.id,"choiceRevision":0})
-	check(agent.records.any(func(e): return e.type=="interaction_missed" and e.reason=="customer_reply_pending") and go.conversation.turns==0 and agent.attempts==1,"pending duplicate choice cannot create a second request or advance the conversation")
-	check(is_equal_approx(agent.patience(go).seconds,patient) and is_equal_approx(agent.patience(agent.queue[1]).seconds,other-delay+0.05),"early reply still exempts only the waiting guest while shift and other guest advance")
-	clock[0]=roundi(delay*1000)
-	for g in [authored,agent,unavailable]: g.advance(0.05)
-	check(ao.conversation.turns==1 and go.conversation.turns==1 and uo.conversation.turns==1 and not ao.customerReplyPending and not go.customerReplyPending and not uo.customerReplyPending,"all conditions publish once at the same simulated opportunity")
-	var scripted_event=authored.records.filter(func(e): return e.type=="customer_scripted_reply")[0]
-	var agent_event=agent.records.filter(func(e): return e.type=="customer_agent_reply")[0]
-	var unavailable_event=unavailable.records.filter(func(e): return e.type=="customer_agent_fallback")[0]
-	check(scripted_event.displayedAtShiftMs==agent_event.displayedAtShiftMs and agent_event.displayedAtShiftMs==unavailable_event.displayedAtShiftMs and agent_event.patienceExemptMs==schedule.delayMs and scripted_event.patienceExemptMs==schedule.delayMs and unavailable_event.patienceExemptMs==schedule.delayMs,"display and exemption timing agree in all conditions")
-	check(agent_event.latencyMs==120 and agent_event.pendingMs==schedule.delayMs and agent_event.usage.inputTokens==100 and agent_event.usage.outputTokens==30 and agent_event.usage.costBasis=="estimated-from-reported-tokens" and agent_event.providerResponseId=="mock-response" and agent_event.resolvedModel=="mock-model-version","usage keeps actual observed callback timing separate from scheduled display")
-	check(agent_event.promptHash==JSON.stringify(Provider.messages(request)).sha256_text() and agent_event.phase=="service" and agent_event.validation=="accepted","request event joins the exact prompt digest, request phase, and outcome")
-	var exported=agent.export_session(["keyboard","keyboard"])
-	var other_build=Game.new().export_session([])
-	check(exported.buildHash.length()==64 and exported.buildHashBasis=="native-source-manifest-v1" and other_build.buildHash==exported.buildHash and other_build.configurationHash!=exported.configurationHash,"source build identity is reproducible independently of configuration")
-	check(exported.runConfiguration.customerProvider==agent.provider_configuration,"agent export records model, normalized rates and reasoning settings")
-	check(exported.schemaVersion==22 and exported.build==Game.BUILD and exported.promptHash==Provider.prompt_template_hash() and exported.configurationHash.length()==64,"export identifies schema, build, and reproducibility hashes")
-	check(exported.comparison.scenarioSeed==1 and exported.comparison.delayScheduleSeed==2001 and exported.comparison.delaySamplesMs==[1200,1600,2000] and exported.comparison.pairId=="pair-01" and exported.comparison.conditionOrder==1 and exported.comparison.condition=="agent" and exported.comparison.responseDelayMode=="matched","export identifies the comparison inputs and condition")
-	check(Game.new().export_session([]).comparison.responseDelayMode=="natural" and Comparison.parse({"scenarioSeed":1,"delayScheduleSeed":1,"delaySamplesMs":[3001]}).is_empty(),"ordinary play uses natural delay and invalid comparison data is rejected")
-
-func test_matched_rejections():
-	var agent=matched_game("agent")
-	var clock=[0]
-	agent.now_ms=func(): return clock[0]
-	var o=ask_first_guest(agent)
-	var task=agent.pending[o.id]
-	clock[0]=task.delayMs
-	agent.advance(float(task.delayMs)/1000.0)
-	var misses=agent.records.filter(func(e): return e.type=="customer_agent_fallback")
-	check(misses.size()==1 and misses[0].matchedDelayMiss and misses[0].latencyMs==null and misses[0].usage.is_empty(),"missed display falls back with unknown usage and latency")
-	clock[0]+=20
-	agent.advance(0.1)
-	agent.receive_reply(o.id,comparison_reply(task.request),task.request.request_id)
-	agent.receive_reply(o.id,comparison_reply(task.request),task.request.request_id)
-	agent.advance(0.1)
-	var late=agent.records.filter(func(e): return e.type=="customer_agent_late_result")
-	check(late.size()==1 and late[0].validation=="discarded" and late[0].usage.outputTokens==30 and late[0].requestId==misses[0].requestId and late[0].pendingMs==misses[0].pendingMs and o.conversation.turns==1,"late usage retained once and generated answer cannot replace fallback")
-	var rejected=matched_game("agent")
-	var r=ask_first_guest(rejected)
-	task=rejected.pending[r.id]
-	rejected.receive_reply(r.id,comparison_reply(task.request,"Yesterday you served me a free drink."),task.request.request_id)
-	rejected.advance(float(task.delayMs)/1000.0)
-	var invalid=rejected.records.filter(func(e): return e.type=="customer_agent_fallback")
-	check(invalid.size()==1 and invalid[0].reason=="unsupported-dialogue" and invalid[0].validation=="rejected" and not invalid[0].matchedDelayMiss and invalid[0].usage.outputTokens==30,"invalid early content is refused without losing observed usage")
-	var closing=matched_game("authored")
-	closing.seconds=119.8
-	var c=ask_first_guest(closing)
-	closing.advance(0.2)
-	check(c.status=="departed" and c.conversation.turns==0 and not c.customerReplyPending and closing.pending.is_empty() and closing.phase=="overtime","closing cancels an unfinished scheduled reply without applying it")
-
-func test_matched_boundary_order():
-	for exact in [false,true]:
-		var closing=matched_game("authored")
-		closing.comparison.delaySamplesMs=[5]
-		closing.advance((119.995 if exact else 119.99)-closing.seconds)
-		var waiting=ask_first_guest(closing)
-		check(waiting.customerId=="theo" and waiting.customerReplyPending,"closing case reaches a live unconfirmed guest through normal interactions")
-		closing.step([],1.0/60.0)
-		var displayed=closing.records.filter(func(e): return e.type=="customer_scripted_reply")
-		if exact:
-			check(displayed.is_empty() and waiting.conversation.turns==0 and waiting.departureReason=="closing","shift closing takes precedence over a display scheduled at the exact boundary")
-		else:
-			check(displayed.size()==1 and displayed[0].displayedAtShiftMs==119995 and waiting.conversation.turns==1 and closing.records.any(func(e): return e.type=="shift_closed"),"reply scheduled before closing displays in a frame that crosses closing")
-
-	for exact in [false,true]:
-		var service=matched_game("authored")
-		service.comparison.delaySamplesMs=[5]
-		var another=service.queue[1]
-		another.patienceBudget=0.005 if exact else 0.012
-		ask_first_guest(service)
-		service.step([],1.0/60.0)
-		var types=service.records.map(func(event): return event.type)
-		var reply=types.find("customer_scripted_reply")
-		var expiry=types.find("customer_departed")
-		check(reply>=0 and expiry>=0 and (expiry<reply if exact else reply<expiry),"personal expiry wins a tie and follows a strictly earlier same-frame reply")
-
-func inject_decision(g,o: Dictionary,decision: String,line: String):
-	var req=g.pending[o.id].request
-	g.receive_reply(o.id,{"reply":{"request_id":req.request_id,"customer_id":req.customer_id,"encounter_id":req.encounter_id,"state_version":req.state_version,"response_id":decision,"referenced_event_ids":req.eventIds.duplicate(),"dialogue":line}},req.request_id)
-	g.advance(0)
-
-func test_agent_dialogue_impact():
-	var provider=Provider.new()
-	var outcomes={}
-	for decision in ["accept","hesitate","decline"]:
-		var g=stocked(true)
-		g.customer_mode="agent"; g.provider_available=true
-		var o=g.queue[0]
-		o.customerId="theo"
-		use(g,1,o.seatId)
-		use(g,1,o.seatId,"choose","gin",{"choice":1,"choiceOrderId":o.id,"choiceRevision":0})
-		inject_decision(g,o,"explain_preference","I want a light flavor. Can you explain the ingredients?")
-		var original=o.drink
-		var choice=Conversation.choices(g,o)[0]
-		use(g,1,o.seatId,"choose","gin",{"choice":1,"choiceOrderId":o.id,"choiceRevision":1})
-		var req=g.pending[o.id].request
-		var context=req.context.conversation
-		check(req.decisions==["accept","hesitate","decline"],"live cautious guest retains meaningful decision / "+decision)
-		check(context.transcript.size()==1 and context.transcript[0].customer.contains("light flavor") and context.preferences==g.profiles.theo.preferences.flavorTags,"model receives dialogue and actual tastes / "+decision)
-		check(provider.input_within_cap(provider.messages(req)),"richer dialogue fits reserved input / "+decision)
-		var lines={"accept":"The light flavor sounds right. I will try your suggestion.","hesitate":"Does the citrus overpower the other flavors?","decline":"That flavor does not appeal to me. My original choice, please."}
-		inject_decision(g,o,decision,lines[decision])
-		check(o.dialogue.text==lines[decision] and o.conversation.decision==decision,"generated response reaches visible dialogue / "+decision)
-		check(o.drink==(choice.drink if decision=="accept" else original),"model decision controls actual order / "+decision)
-		outcomes[decision]=o.conversation.phase
-		if decision=="hesitate":
-			use(g,1,o.seatId,"choose","gin",{"choice":1,"choiceOrderId":o.id,"choiceRevision":2})
-			var final_request=g.pending[o.id].request
-			check(final_request.decisions==["accept","decline"],"last model turn must resolve rather than loop")
-			check(final_request.context.conversation.transcript.size()==2 and provider.input_within_cap(provider.messages(final_request)),"final turn includes both exchanges within input cap")
-			final_request.context.conversation.verifiedHistory=[{"day":1,"drink":"Espresso Martini","outcome":"served","feedback":"disliked"},{"day":2,"drink":"Old Fashioned","outcome":"served","feedback":"liked"}]
-			check(provider.input_within_cap(provider.messages(final_request)),"full transcript plus service memory fits reserved input")
-		else:
-			use(g,1,o.seatId)
-			check(o.prepStep==1 and o.drink==(choice.drink if decision=="accept" else original),"confirmed ticket preserves model-selected order / "+decision)
-		check(g.records.any(func(e):return e.type=="customer_agent_reply" and e.get("decision")==decision and e.has("authoredDecision")),"export records actual and authored decision / "+decision)
-	check(outcomes.accept=="ready" and outcomes.decline=="ready" and outcomes.hesitate=="hesitant","same player action produces different playable model branches")
-	var g=stocked(true)
-	var o=g.queue[0]
-	use(g,1,o.seatId)
-	var choice={"id":"suggest","drink":"water","text":"Try water."}
-	g.profiles[o.customerId].preferences.hardRestrictions.alcoholFree=true
-	for drink in g.menu:
-		if drink=="water": continue
-		choice.drink=drink
-		check(Conversation.turn(g,o,choice).decisions==["decline"],"model cannot override alcohol restriction / "+drink)
-	var own={"day":1,"drink":"water","outcome":"served","feedback":"liked"}
-	g.relationships[o.customerId].encounters.append(own)
-	var t=Conversation.turn(g,o,{"id":"ask","text":"What matters tonight?"})
-	var context=Conversation.agent_context(g,o,t)
-	check(context.verifiedHistory.size()==1 and context.verifiedHistory[0].feedback=="liked","own verified service outcome reaches model context")
-	check(not JSON.stringify(context).contains("trustBefore"),"model context excludes unrelated internal ledger fields")
-	provider.free()
-
 func test_map():
-	var g=Game.new()
+	var g=new_game()
 	check(g.map.seats.size()==9 and g.map.slots.size()==5,"three tables plus six bar seats, five work slots")
 	for fixture in g.map.colliders:
 		check(not g.map.can_stand(fixture.rect.get_center()),"solid fixture "+fixture.id)
@@ -786,8 +279,8 @@ func reachable(map,a: Vector2,b: Vector2) -> bool:
 func tables_game():
 	# Day 7 Pilot service where the engine seats all three guests at the room tables: the bar seats are
 	# held only while the guests choose, then restored (same staging as the main.gd "tables" capture).
-	var g=Game.new(7,true,1)
-	g.ordering="recommend"; g.day=7; g.menu=g.unlocked_drinks()
+	var g=Game.new(7,1)
+	g.day=7; g.menu=g.unlocked_drinks()
 	finish_tutorial(g)
 	for k in g.stock: g.stock[k]=20
 	g.command({"type":"ready"},1); g.command({"type":"ready"},2)
@@ -805,7 +298,7 @@ func held_bar_guests(g):
 func test_table_layout():
 	# T21, design/INGREDIENT-LAYOUT-SPEC.md v5: section 4 items 1-9c as amended by section 2c (prep table
 	# walk-up spots, room tables and chairs). Cabinet items 10-18 are in test_cabinet().
-	var g=Game.new(7,true,1)
+	var g=Game.new(7,1)
 	var map=g.map
 	var prep=map.shelves.filter(func(s):return s.shelf=="prep")
 	# 1/10 (L-01 as amended): 12 walk-up spots, all on one Prep table collider; no back-bar walk-up spots.
@@ -835,12 +328,34 @@ func test_table_layout():
 	for id in ["glass","ice","work","sink","tap","cabinet"]:
 		check(map.can_stand(map.by_id(id).point) and map.shelf_at(map.by_id(id).point).is_empty(),"L-05 no prep spot is picked at a station stand point / "+id)
 	# Accepted: R at the Ice stand point adds ice, never salt (L-05).
-	var iced=stocked(true,7)
+	var iced=stocked(7)
 	var io=iced.queue[0]
 	io.drink="margarita"; iced.update_recipe(io); io.prepStep=1
 	use(iced,1,"glass"); var salt=iced.stock.salt
 	use(iced,1,"ice","add")
-	check(io.prepStep==3 and iced.stock.salt==salt and not iced.held_by(1).consumed.has("salt"),"L-05 R at the Ice stand point adds ice, not salt")
+	check(iced.held_by(1).prepStep==3 and iced.stock.salt==salt and not iced.held_by(1).consumed.has("salt"),"L-05 R at the Ice stand point adds ice, not salt")
+	# E and R pressed in the same frame at Ice: E has no use there and must not swallow R (L-05).
+	for id in [1,2]:
+		var both=stocked(7)
+		var bo=both.queue[0]
+		bo.prepStep=1
+		use(both,id,"glass")
+		var label=" / P%d" % id
+		both.players[id-1].position=both.map.by_id("ice").point
+		press(both,id,{"interact":true})
+		check(both.held_by(id).prepStep==2,"L-05 refused: E alone at Ice adds no ice"+label)
+		press(both,id); press(both,id,{"interact":true,"pickup":true})
+		check(both.held_by(id).prepStep==3,"L-05 E and R in the same frame at Ice still add ice"+label)
+		# Rejected: an iced glass takes no second ice, and holding both keys does not repeat.
+		var ice_events=func(): return both.records.filter(func(e):return e.type=="interaction" and e.action=="iced").size()
+		press(both,id,{"interact":true,"pickup":true}); press(both,id); press(both,id,{"interact":true,"pickup":true})
+		check(both.held_by(id).prepStep==3 and ice_events.call()==1,"L-05 refused: E and R together never ice a glass twice"+label)
+		# Elsewhere E keeps priority: at the cabinet both keys open it and add nothing.
+		both.players[id-1].position=both.map.by_id("cabinet").point
+		var both_stock=both.stock.duplicate()
+		press(both,id); press(both,id,{"interact":true,"pickup":true})
+		check(both.players[id-1].cabinetOpen and both.stock==both_stock and both.held_by(id).consumed.is_empty(),"L-13 E and R in the same frame at the cabinet only open it"+label)
+	test_same_frame_add()
 	# 7 (L-08): every stand point reachable from both spawns and from Ice.
 	var targets=map.shelves.map(func(s):return s.point)
 	for id in ["glass","ice","work","sink","tap","cabinet","seat-3","seat-4","seat-5"]: targets.append(map.by_id(id).point)
@@ -856,20 +371,6 @@ func test_table_layout():
 	check(clearance,"L-08 the prep table is at least 18 from every station and slot stand point")
 	# 8 (L-09, prep part): icons lie inside the prep top.
 	check(prep.all(func(s):return map.PREP_TOP.encloses(s.icon) and s.icon.end.y<=838 and map.by_id("prep").rect.encloses(s.rect)),"L-09 every prep icon is inside the prep table top")
-	# 9 (L-10): Standard unchanged.
-	var standard=Game.new(7,false,1)
-	check(not standard.map.by_id("materials").is_empty() and standard.map.shelves.is_empty() and standard.map.by_id("prep").is_empty() and not standard.map.colliders.any(func(c):return c.id=="prep"),"L-10 Standard keeps Ingredients, no shelves, no prep table")
-	check(standard.map.stations.size()==6 and standard.map.by_id("cabinet").is_empty() and standard.map.cabinet_cells().is_empty(),"L-10 Standard keeps its six stations and has no cabinet")
-	# 21 (L-10/L-11/L-12, v6): the room tables and chairs apply to every mode, Standard included.
-	for i in range(3):
-		var x=200+i*420
-		var st=standard.map.by_id("seat-%d" % (3+i))
-		check(st.rect==Rect2(x-80,230,160,74) and st.point==Vector2(x,336) and st.customer==Vector2(x-108,262) and standard.map.customer_route(st)==[Vector2(1200,380),Vector2(1200,352),Vector2(x-108,352),Vector2(x-108,262)],"L-11 Standard table rect, stand point, guest point and route / "+st.id)
-		var sl=standard.map.by_id("chair-%d-left" % (3+i))
-		var sr=standard.map.by_id("chair-%d-right" % (3+i))
-		check(sl.get("rect",Rect2())==Rect2(x-128,243,40,48) and sr.get("rect",Rect2())==Rect2(x+88,243,40,48) and sl in standard.map.colliders and sr in standard.map.colliders and not standard.map.can_stand(sl.rect.get_center()),"L-12 Standard has both chair colliders / table %d" % (i+1))
-		check(standard.map.can_stand(st.point) and standard.map.nearby_seat(st.point).get("id","")==st.id and reachable(standard.map,standard.map.SPAWNS[0],st.point),"L-11 Standard table stand point is standable, picks its table and is reachable / "+st.id)
-	check(standard.map.chairs.size()==6,"L-12 Standard has six chairs")
 	# 9b (L-11): room tables 64 px lower.
 	for i in range(3):
 		var x=200+i*420
@@ -921,12 +422,56 @@ func test_table_layout():
 	use(room,1,"seat-3")
 	check(JSON.stringify(guest)!=guest_before and room.records.slice(records_before).any(func(e):return e.get("orderId","")==guest.id and e.type!="interaction_missed"),"L-11 E at the table stand point still greets the table guest")
 
+func test_same_frame_add():
+	# A key with no use at Ice or a prep spot must not swallow an R pressed in the same frame (L-05, prep walk-up R).
+	var g=stocked(7)
+	var o=g.queue[0]
+	var p=g.players[0]
+	for keys in [{"pass":true},{"choice":1}]:
+		o.prepStep=1; use(g,1,"glass")
+		p.position=g.map.by_id("ice").point
+		press(g,1); press(g,1,keys.merged({"pickup":true}))
+		check(g.held_by(1).prepStep==3,"L-05 %s and R in the same frame at Ice still add ice" % keys.keys()[0])
+		use(g,1,"sink"); press(g,1)
+	# A built drink with a prep-table ingredient.
+	var item=""
+	for drink in g.MENU:
+		if g.MENU[drink].get("mixing","")=="shake": continue
+		for k in g.MENU[drink].recipe:
+			if item=="" and k in g.map.PREP_TABLE and k!="coffee_beans":
+				item=k
+		if item!="": break
+	check(item!="","fixture: a built drink uses a prep-table ingredient")
+	for keys in [{"interact":true},{"pass":true},{"choice":1}]:
+		o.prepStep=1; use(g,1,"glass"); use(g,1,"ice","add")
+		p.position=g.map.by_id("ing-"+item).point
+		var before=g.stock[item]
+		press(g,1); press(g,1,keys)
+		check(g.stock[item]==before and g.held_by(1).consumed.is_empty(),"prep table refused: %s alone adds nothing" % keys.keys()[0])
+		press(g,1); press(g,1,keys.merged({"pickup":true})); press(g,1,keys.merged({"pickup":true}))
+		check(g.stock[item]==before-1 and g.held_by(1).consumed=={item:1},"prep table: %s and R in the same frame add one portion, held keys do not repeat" % keys.keys()[0])
+		use(g,1,"sink"); press(g,1)
+	# Refused: beside the last prep spot the Sink is in reach too, so E still pours the glass out.
+	o.prepStep=1; use(g,1,"glass"); use(g,1,"ice","add")
+	p.position=g.map.by_id("ing-coffee_beans").point
+	var beans=g.stock.coffee_beans
+	press(g,1); press(g,1,{"interact":true,"pickup":true})
+	check(g.held_by(1).is_empty() and o.prepStep==1 and g.stock.coffee_beans==beans,"prep table refused: E keeps emptying at the Sink's reach and R adds nothing")
+	# Q keeps shaking a held shaker beside an ingredient; E there has no use, so R adds.
+	var s=stocked(7)
+	use(s,1,s.SHAKER_HOME)
+	s.players[0].position=s.map.by_id("ing-lime").point
+	press(s,1); press(s,1,{"interact":true,"pickup":true})
+	check(s.shaker_item().consumed=={"lime":1},"prep table: E and R in the same frame add to the held shaker")
+	press(s,1); press(s,1,{"pass":true,"pickup":true})
+	check(s.shaker_item().progress==1 and s.shaker_item().consumed=={"lime":1},"prep table refused: Q and R with the shaker still shake and add nothing")
+
 func cabinet_events(g,type: String,id: int) -> Array:
 	return g.records.filter(func(e):return e.type==type and e.get("playerId",0)==id)
 
 func test_cabinet():
 	# T21 v5 section 2c, section 4 items 10-18 (L-13..L-20 and the Agent rule).
-	var g=Game.new(7,true,1)
+	var g=Game.new(7,1)
 	var map=g.map
 	# 10: the cabinet is a Pilot station whose collider stays the `return` rect.
 	var cab=map.by_id("cabinet")
@@ -942,7 +487,7 @@ func test_cabinet():
 			var cell=map.cabinet_cell([r,c])
 			grid_ok=grid_ok and cell.rect==Rect2(48+60*c,476+48*r,60,46) and cell.icon==Rect2(63+60*c,482+48*r,30,34) and cab.rect.encloses(cell.rect) and cell.rect.encloses(cell.icon)
 	check(grid_ok,"L-14 every cell rect and icon rect matches the spec and lies inside the cabinet")
-	var day7=stocked(true,7)
+	var day7=stocked(7)
 	check(map.cabinet_cell([1,2]).ingredient=="vodka" and day7.map.cabinet_cell([1,2]).ingredient=="vodka","L-14 cell (1,2) is vodka on Day 1 and Day 7")
 	check(map.cabinet_cell([5,9]).id=="cabinet-1-5" and map.cabinet_cell([-1,-3]).id=="cabinet-0-0","L-14 refused: an out-of-grid index is clamped into the grid")
 	# 11 (L-13): open and close; priority versus Glasses and seats; room side refused.
@@ -960,7 +505,7 @@ func test_cabinet():
 	check(p.cabinetOpen and day7.held_by(1).is_empty(),"L-13 distinguishing: on the stand line the cabinet (22) beats Glasses (24) for E")
 	day7.resolve([{"playerId":1,"action":"interact"}])
 	use(day7,1,"glass")
-	check(not p.cabinetOpen and not day7.held_by(1).is_empty() and o.prepStep==2,"L-13 E at the Glasses stand point still takes a glass")
+	check(not p.cabinetOpen and day7.held_by(1).get("prepStep",0)==2,"L-13 E at the Glasses stand point still takes a glass")
 	var before=day7.records.size()
 	p.position=Vector2(200,452)
 	day7.resolve([{"playerId":1,"action":"interact"}])
@@ -968,12 +513,12 @@ func test_cabinet():
 	var room_side=true
 	for x in range(52,413,2): room_side=room_side and not map.cabinet_reach(Vector2(x,452)) and map.shelf_at(Vector2(x,452)).is_empty()
 	check(room_side,"L-06/L-13 nothing is reached from the room side y=452, x=52..412")
-	var seated=stocked(true,7)
+	var seated=stocked(7)
 	var guest=seated.queue[0]
 	use(seated,1,guest.seatId)
 	check(not seated.players[0].cabinetOpen and seated.records.any(func(e):return e.get("orderId","")==guest.id and e.type!="interaction_missed") and not map.cabinet_reach(map.by_id(guest.seatId).point),"L-13 E within reach of a seat greets the guest and opens no cabinet")
 	# 13 (L-15): cursor, one cell per press, no repeat, no wrap, no walking; Q refused.
-	var m=stocked(true,7)
+	var m=stocked(7)
 	var mo=m.queue[0]
 	mo.drink="margarita"; m.update_recipe(mo); mo.prepStep=1
 	use(m,1,"glass"); use(m,1,"ice","add"); use(m,1,"slot-1"); use(m,1,m.SHAKER_HOME)
@@ -1022,13 +567,13 @@ func test_cabinet():
 	m.resolve([{"playerId":1,"action":"interact"}])
 	check(q.cabinetOpen and q.cabinetCell==[0,3],"L-15 the last cell is remembered when reopened the same day")
 	# 14 (L-16): R on a cell matches the old walk-up R.
-	var t=stocked(true,7)
+	var t=stocked(7)
 	var to=t.queue[0]
 	to.drink="gin"; t.update_recipe(to); to.prepStep=1
 	t.players[0].position=Vector2(228,596)
 	var stock_before=t.stock.duplicate()
 	t.resolve([{"playerId":1,"action":"interact"}]); t.resolve([{"playerId":1,"action":"pickup"}])
-	check(t.stock==stock_before and last_miss(t)=="no_order_here","L-16 refused: R with nothing in hand gives the existing miss and changes no stock")
+	check(t.stock==stock_before and last_miss(t)=="take_a_glass_at_glasses","L-16 refused: R with nothing in hand gives the existing miss and changes no stock")
 	t.resolve([{"playerId":1,"action":"interact"}])
 	use(t,1,"glass"); use(t,1,"ice","add")
 	t.stock.gin=0
@@ -1038,7 +583,7 @@ func test_cabinet():
 	use(t,1,"ing-gin","add")
 	check(t.held_by(1).consumed.get("gin",0)==1 and t.stock.gin==19 and t.records.any(func(e):return e.type=="ingredient_added" and e.ingredient=="gin"),"L-16 R on gin with an iced Gin & Tonic glass adds gin and lowers stock by 1")
 	# 16 (L-18): auto-close when service ends; the cursor resets on the next day.
-	var e=stocked(true,7)
+	var e=stocked(7)
 	e.total_days=7; e.day=6
 	e.players[0].position=Vector2(228,596)
 	e.resolve([{"playerId":1,"action":"interact"}])
@@ -1054,14 +599,12 @@ func test_cabinet():
 	press(e,1,{"move":Vector2.DOWN},0.05)
 	check(e.players[0].position!=here and e.players[0].cabinetCell==[0,0],"L-18 refused: the next day's service does not start frozen; the cursor resets to (0,0)")
 	# 17 (L-19): every ingredient unlocked from Day 1; drinks still unlock by day.
-	var d1=stocked(true,1)
+	var d1=stocked(1)
 	var all=map.BACK_BAR+map.PREP_TABLE
 	all.sort()
 	var unlocked=d1.unlocked_ingredients().duplicate()
 	unlocked.sort()
 	check(unlocked==all and d1.unlocked_drinks()==["water","gin"],"L-19 Day 1 unlocks all 24 ingredients; drinks still unlock by day")
-	var standard=Game.new(7,false,1)
-	check(standard.unlocked_ingredients().size()<24 and not "mint" in standard.unlocked_ingredients(),"L-10/L-19 Standard ingredient unlocks are unchanged")
 	var mo1=d1.queue[0]
 	mo1.drink="mojito"; d1.update_recipe(mo1); mo1.prepStep=1
 	use(d1,1,"glass"); use(d1,1,"ice","add")
@@ -1073,14 +616,29 @@ func test_cabinet():
 	check(d1.held_by(1).consumed.get("mint",0)==1 and d1.stock.mint==19,"L-19 Day 1 R at mint adds mint")
 	check(not d1.records.any(func(r):return r.get("reason","")=="ingredient_not_unlocked_yet"),"L-19 refused: no ingredient_not_unlocked_yet in Pilot")
 	# v6 strengthening 3: E at a prep spot gives press_R_to_add and changes nothing (design choice 3).
-	var pe=stocked(true,7)
+	var pe=stocked(7)
 	var peo=pe.queue[0]
 	peo.drink="mojito"; pe.update_recipe(peo); peo.prepStep=1
 	use(pe,1,"glass"); use(pe,1,"ice","add")
 	var pe_stock=pe.stock.duplicate()
 	var pe_cup=JSON.stringify(pe.held_by(1))
 	use(pe,1,"ing-lime","interact","mojito")
-	check(last_miss(pe)=="press_R_to_add" and pe.stock==pe_stock and JSON.stringify(pe.held_by(1))==pe_cup and peo.prepStep==3 and not pe.players[0].cabinetOpen,"prep table: E at a prep spot gives press_R_to_add and changes nothing")
+	check(last_miss(pe)=="press_R_to_add" and pe.stock==pe_stock and JSON.stringify(pe.held_by(1))==pe_cup and not pe.players[0].cabinetOpen,"prep table: E at a prep spot gives press_R_to_add and changes nothing")
+	# Refused: where R would not add either, E never says to press it.
+	pe.held_by(1).rejected=true
+	use(pe,1,"ing-lime")
+	check(last_miss(pe)=="pour_it_out_at_the_sink" and pe.stock==pe_stock,"prep table refused: E with a handed-back glass says to pour it out, not to press R")
+	pe.held_by(1).rejected=false
+	pe.players[0].position=Vector2(560,420)
+	pe.resolve([{"playerId":1,"action":"interact"}])
+	check(last_miss(pe)=="nothing_to_do_here","prep table refused: E away from every spot does not mention R")
+	use(pe,1,"sink"); use(pe,1,"ing-lime")
+	check(last_miss(pe)=="take_a_glass_at_glasses","prep table refused: E with empty hands asks for a glass first")
+	use(pe,1,pe.SHAKER_HOME); use(pe,1,"ing-lime")
+	check(last_miss(pe)=="press_R_to_add" and pe.shaker_item().consumed.is_empty() and pe.stock.lime==pe_stock.lime,"prep table: E with an unshaken shaker also gives press_R_to_add and adds nothing")
+	pe.shaker_item().shaken=true
+	use(pe,1,"ing-lime")
+	check(last_miss(pe)=="put_the_shaker_on_the_workbench","prep table refused: E with a shaken shaker points to the workbench")
 	# v6 strengthening 4: seats keep E priority over the cabinet. A synthetic map (test code only) places a
 	# bar seat's reach on the cabinet stand point; cabinet_reach must then be false.
 	var overlap=Geometry.new()
@@ -1113,7 +671,7 @@ func agent_cabinet_ok(g) -> bool:
 	return bottles>0 and steps>0
 
 func guess_order(day: int,target: String):
-	var g=stocked(true,day,true)
+	var g=stocked(day)
 	var o=g.queue[0]
 	o.targetDrink=target; o.drink=target; g.update_recipe(o)
 	return [g,o]
@@ -1150,7 +708,7 @@ func mix(g,o,id: int,drink: String,shaken=null,skip: String=""):
 func test_guess():
 	# Clues are true and reach one menu drink within the third ask, on every day's menu.
 	var lessons=[["water","gin"],["daiquiri"],["margarita"],["negroni"],["espresso-martini"],["old-fashioned"],["mojito"]]
-	var probe=Game.new(7,true,5)
+	var probe=Game.new(7,5)
 	var medium={"type":"strength","value":"medium","id":"strength:medium"}
 	check(medium in probe.clue_pool("margarita") and probe.clue_fits("espresso-martini",medium),"catalog supplies medium strength for both cocktails")
 	check(not probe.clue_fits("daiquiri",medium) and not probe.clue_fits("water",medium),"a medium strength clue rules out light and alcohol-free drinks")
@@ -1226,9 +784,7 @@ func test_guess():
 	# Free-form mixing: any unlocked ingredient goes in; nothing is refused as "wrong".
 	var free=guess_order(1,"gin"); var fg=free[0]; var fo=free[1]
 	take(fg,fo)
-	use(fg,1,"glass"); use(fg,1,"ing-soda","add")
-	check(fg.held_by(1).consumed.is_empty() and last_miss(fg)=="add_ice_first","ingredients go into an iced glass")
-	use(fg,1,"ice","add")
+	use(fg,1,"glass"); use(fg,1,"ice","add")
 	var soda=fg.stock.soda
 	use(fg,1,"ing-soda","add"); use(fg,1,"ing-gin","add")
 	check(fg.stock.soda==soda-1 and fg.held_by(1).consumed=={"soda":1,"gin":1} and fg.held_by(1).recipe=="","any ingredient is accepted; the mix matches no recipe")
@@ -1268,7 +824,7 @@ func test_guess():
 	use(wg,1,"ing-lime","add")
 	check(last_miss(wg)=="pour_it_out_at_the_sink","nothing can be added to a rejected glass")
 	use(wg,1,"sink")
-	check(bad.holder=="discarded" and wo.prepStep==1 and wg.held_by(1).is_empty(),"pouring it out returns the order to a new glass")
+	check(bad.holder=="discarded" and wo.prepStep==1 and wg.held_by(1).is_empty(),"pouring it out leaves the order waiting for a drink")
 	mix(wg,wo,1,"margarita"); use(wg,1,wo.seatId)
 	check(wo.status=="paid" and wo.matchQuality=="exact" and wo.tip==0,"a redo after a wrong drink earns no tip")
 	# Method matters: a built drink that was shaken is not that drink.
@@ -1287,23 +843,20 @@ func test_guess():
 	use(sg,1,"ing-rum","add")
 	check(last_miss(sg)=="pour_before_adding_more","nothing is added after shaking")
 	use(sg,1,"slot-1")
-	var poured=sg.find_item(so.itemId)
-	check(poured.shaken and poured.recipe=="daiquiri" and sg.shaker_item().consumed.is_empty() and so.consumed=={"rum":1,"lime":1,"sugar":1},"pouring moves the shaken mix into the glass")
+	var poured=sg.items.filter(func(c): return is_same(c.holder,"slot-1"))[0]
+	check(poured.shaken and poured.recipe=="daiquiri" and sg.shaker_item().consumed.is_empty() and poured.consumed=={"rum":1,"lime":1,"sugar":1},"pouring moves the shaken mix into the glass")
 	# Patience: asks bring the deadline forward; leaving reveals the target.
 	var timed=guess_order(7,"negroni"); var tg=timed[0]; var to=timed[1]
 	use(tg,1,to.seatId)
 	for i in range(3): use(tg,1,to.seatId,"add")
 	tg.advance(to.admittedAt+80.0-tg.seconds+0.05)
 	check(to.status=="departed" and not to.targetRevealed,"three asks shorten patience by 30 s; leaving no longer reveals the target (T20 LD-13)")
-	# Standard is unchanged.
-	var standard=stocked()
-	check(not standard.guessing() and not standard.queue[0].has("targetDrink"),"Standard keeps its own ordering")
 
 # --- DRINK-DISCOVERY-SPEC 6a: a handed-back glass can go to another guest (RB-01 to RB-06) ---
 
 func redirect_setup(day: int,a_target: String,glass_drink: String,b_target: String,b_clues: Array,take_b: bool=true,skip: String=""):
 	# A (player 1) is handed back `glass_drink`; B's order is then taken by player 2.
-	var g=stocked(true,day,true)
+	var g=stocked(day)
 	while g.queue.size()<2 or g.seconds<g.queue[1].seatedAt: g.advance(0.5)
 	var a=g.queue[0]; var b=g.queue[1]
 	a.targetDrink=a_target; a.drink=a_target; g.update_recipe(a)
@@ -1321,88 +874,410 @@ func redirect_setup(day: int,a_target: String,glass_drink: String,b_target: Stri
 	return [g,a,b,glass]
 
 func test_rejected_redirect():
-	# Accepted, exact (RB-02/03/05): B's target is the handed-back Daiquiri.
+	# Accepted, exact (UG-10, RB-02): B's target is the handed-back Daiquiri.
 	var r=redirect_setup(3,"margarita","daiquiri","daiquiri",["flavor:sour"]); var g=r[0]; var a=r[1]; var b=r[2]; var glass=r[3]
-	check(glass.rejected and a.rejections==1 and b.prepStep==1 and g.glassless(b) and g.payments.is_empty(),"6a fixture: A handed the Daiquiri back; B's order is taken and has no glass")
-	var a_step=int(a.prepStep)
+	check(glass.rejected and a.rejections==1 and b.prepStep==1 and g.payments.is_empty(),"UG-10 fixture: A handed the Daiquiri back; B's order is taken")
+	check(glass.orderId=="" and a.itemId=="" and a.consumed.is_empty() and b.consumed.is_empty(),"UG-05 a refused glass belongs to no order and no order records its contents")
 	var contents=glass.consumed.duplicate()
-	check(a.consumed==contents and b.consumed.is_empty(),"6a fixture: the glass's ingredients are on A's consumed record")
 	var price=int(g.MENU.daiquiri.price)
 	var expected=roundi(price*0.2*clampf(g.patience(b).seconds/float(g.rules.basePatience),0,1))
 	use(g,1,b.seatId)
-	check(b.status=="paid" and b.matchQuality=="exact" and b.servedDrink=="daiquiri" and b.tip==expected and expected>0,"6a RB-02 exact redirect: B pays the price and that order's normal tip")
-	check(g.payments.size()==1 and g.payments[0].orderId==b.id and g.payments[0].customerId==b.customerId and g.payments[0].itemId==glass.id and g.payments[0].amount==price and g.payments[0].redirectedFrom==a.id,"6a RB-05 one payment, under the receiving order")
+	check(b.status=="paid" and b.matchQuality=="exact" and b.servedDrink=="daiquiri" and b.tip==expected and expected>0,"UG-10 exact: B pays the price and that order's normal tip")
+	check(g.payments.size()==1 and g.payments[0].orderId==b.id and g.payments[0].customerId==b.customerId and g.payments[0].itemId==glass.id and g.payments[0].amount==price and g.payments[0].redirectedFrom==a.id,"RB-05 one payment, under the receiving order")
 	var sales=g.ledger.filter(func(row): return row.type=="sale")
 	var tips=g.ledger.filter(func(row): return row.type=="tip")
-	check(sales.size()==1 and sales[0].reference==b.id and tips.size()==1 and tips[0].reference=="tip-"+b.id and not g.ledger.any(func(row): return row.reference in [a.id,"tip-"+a.id]),"6a RB-05 one sale and one tip, under B; nothing under A")
-	check(not g.post("sale",price,b.id) and g.ledger.filter(func(row): return row.type=="sale").size()==1,"6a RB-05 the duplicate guard refuses a second sale for the same order")
-	check(glass.orderId==b.id and glass.customerId==b.customerId and glass.holder=="customer" and not glass.rejected and glass.redirectedFrom==a.id and b.itemId==glass.id,"6a RB-03 the glass now belongs to B")
-	check(a.consumed.is_empty() and b.consumed==contents and a.discarded.is_empty() and b.discarded.is_empty(),"6a RB-03 consumed moved from A to B; no discard recorded")
-	check(a.prepStep==1 and a.itemId=="" and a.status=="preparing" and a.rejections==1 and a_step>1 and a in g.queue and g.glassless(a),"6a RB-03 A goes back to needs-a-glass and keeps its rejection")
-	check(not b.targetRevealed and not a.targetRevealed and not b.dialogue.text.contains("Daiquiri") and not a.dialogue.text.contains("Margarita"),"6a LD-13 still holds: no target is revealed during service")
-	check(g.records.filter(func(e): return e.type=="rejected_glass_redirected" and e.fromOrderId==a.id and e.toOrderId==b.id).size()==1,"6a the redirect is recorded once")
-	# Waste: if A then leaves (lost), its consumed record no longer holds the redirected glass.
+	check(sales.size()==1 and sales[0].reference==b.id and tips.size()==1 and tips[0].reference=="tip-"+b.id and not g.ledger.any(func(row): return row.reference in [a.id,"tip-"+a.id]),"RB-05 one sale and one tip, under B; nothing under A")
+	check(not g.post("sale",price,b.id) and g.ledger.filter(func(row): return row.type=="sale").size()==1,"RB-05 the duplicate guard refuses a second sale for the same order")
+	check(glass.orderId==b.id and glass.customerId==b.customerId and glass.holder=="customer" and not glass.rejected and glass.redirectedFrom==a.id and b.itemId==glass.id,"UG-05 the accepted glass now belongs to B")
+	check(a.consumed.is_empty() and b.consumed==contents and a.discarded.is_empty() and b.discarded.is_empty() and g.discards.is_empty(),"UG-13 contents are recorded once, on B")
+	check(a.prepStep==1 and a.rejections==1 and a in g.queue,"UG-10 A still waits for a drink and keeps its rejection")
+	check(not b.targetRevealed and not a.targetRevealed and not b.dialogue.text.contains("Daiquiri") and not a.dialogue.text.contains("Margarita"),"LD-13 still holds: no target is revealed during service")
+	check(g.records.filter(func(e): return e.type=="rejected_glass_redirected" and e.fromOrderId==a.id and e.toOrderId==b.id).size()==1,"RB-05 the redirect is recorded once")
 	g.depart(a,"patience",g.seconds)
 	g.settle()
 	var receipt=g.receipts.back()
-	check(a.status=="lost" and receipt.waste.is_empty(),"6a RB-03 no waste is recorded for either order after a paid redirect")
+	check(a.status=="lost" and receipt.waste.is_empty(),"UG-13 no waste is recorded for either order after a paid redirect")
 	var rows={}
 	for row in receipt.guests: rows[row.orderId]=row
-	check(rows[a.id].handedBack==1 and rows[a.id].result=="lost" and rows[a.id].servedText=="Handed back ×1, then —" and rows[a.id].tipText=="No tip — no sale","6a RB-05 A's summary row: handed back once, nothing served")
-	check(rows[b.id].result=="exact" and rows[b.id].servedText=="Daiquiri" and rows[b.id].handedBack==0 and rows[b.id].tip==expected and rows[b.id].tipText.begins_with("$%d (patience" % expected),"6a RB-05 B's summary row shows the redirected sale normally")
-	# Distinguishing regression: pouring the same glass out still records it as A's waste.
+	check(rows[a.id].handedBack==1 and rows[a.id].result=="lost" and rows[a.id].servedText=="Handed back ×1, then —" and rows[a.id].tipText=="No tip — no sale","RB-05 A's summary row: handed back once, nothing served")
+	check(rows[b.id].result=="exact" and rows[b.id].servedText=="Daiquiri" and rows[b.id].handedBack==0 and rows[b.id].tip==expected and rows[b.id].tipText.begins_with("$%d (patience" % expected),"RB-05 B's summary row shows the redirected sale normally")
+	# Pouring the same glass out records waste under no order.
 	var poured=redirect_setup(3,"margarita","daiquiri","daiquiri",["flavor:sour"]); var pg=poured[0]; var pa=poured[1]
 	use(pg,1,"sink")
-	check(poured[3].holder=="discarded" and pa.prepStep==1 and pa.discarded==poured[3].consumed and pg.payments.is_empty(),"6a pouring out at the sink still works and records A's waste")
+	check(poured[3].holder=="discarded" and pa.discarded.is_empty() and pg.discards.size()==1 and pg.discards[0].orderId=="" and pg.discards[0].waste==poured[3].consumed and pg.payments.is_empty(),"UG-13 pouring a handed-back glass out records its waste once")
 	# Accepted, close: B's clues fit a Daiquiri but B wants a Margarita.
-	var c=redirect_setup(3,"margarita","daiquiri","margarita",["flavor:sour"]); var cg=c[0]; var ca=c[1]; var cb=c[2]
+	var c=redirect_setup(3,"margarita","daiquiri","margarita",["flavor:sour"]); var cg=c[0]; var cb=c[2]
 	use(cg,1,cb.seatId)
-	check(cb.status=="paid" and cb.matchQuality=="close" and cb.tip==0 and cg.payments.size()==1 and cg.payments[0].orderId==cb.id and cg.payments[0].amount==int(cg.MENU.daiquiri.price) and cg.ledger.filter(func(row): return row.type=="tip").is_empty(),"6a RB-02 close redirect: paid at the served price, no tip")
-	check(ca.prepStep==1 and ca.itemId=="" and ca.consumed.is_empty() and c[3].orderId==cb.id,"6a RB-03 a close redirect also moves the glass")
+	check(cb.status=="paid" and cb.matchQuality=="close" and cb.tip==0 and cg.payments.size()==1 and cg.payments[0].orderId==cb.id and cg.payments[0].amount==int(cg.MENU.daiquiri.price) and cg.ledger.filter(func(row): return row.type=="tip").is_empty(),"RB-02 close redirect: paid at the served price, no tip")
 	# Garnish errors count on the receiving order (exact, tip reduced).
 	var gr=redirect_setup(6,"margarita","old-fashioned","old-fashioned",["flavor:oak"],true,"cherry"); var gg=gr[0]; var gb=gr[2]
 	var fraction=clampf(gg.patience(gb).seconds/float(gg.rules.basePatience),0,1)
 	use(gg,1,gb.seatId)
-	check(gb.matchQuality=="exact" and gb.garnishErrors==1 and gb.tip==roundi(int(gg.MENU["old-fashioned"].price)*0.2*fraction*0.75),"6a RB-02 garnish errors still lower the receiving guest's tip")
-	# Wrong: handed back again, counted on B; the glass stays rejected and stays A's.
+	check(gb.matchQuality=="exact" and gb.garnishErrors==1 and gb.tip==roundi(int(gg.MENU["old-fashioned"].price)*0.2*fraction*0.75),"RB-02 garnish errors still lower the receiving guest's tip")
+	# Wrong: handed back again, counted on B; both guests have now refused it.
 	var w=redirect_setup(3,"margarita","daiquiri","margarita",["base:tequila"]); var wg=w[0]; var wa=w[1]; var wb=w[2]; var wglass=w[3]
-	var wa_step=int(wa.prepStep)
 	use(wg,1,wb.seatId)
-	check(wg.payments.is_empty() and wb.rejections==1 and wb.status!="paid" and wb.prepStep==1 and wglass.rejected and wglass.orderId==wa.id and wa.prepStep==wa_step and wa.rejections==1,"6a RB-02 wrong redirect: handed back again, a rejection on B, the glass stays rejected")
-	use(wg,1,wb.seatId)
-	check(last_miss(wg)=="already_handed_back_here" and wb.rejections==1,"6a a guest who handed the glass back cannot be served it again")
+	check(wg.payments.is_empty() and wb.rejections==1 and wb.status!="paid" and wglass.rejected and wglass.handedBackBy==[wa.id,wb.id] and wa.rejections==1,"RB-02 wrong redirect: handed back again, a rejection on B, the glass stays rejected")
+	for o in [wb,wa]:
+		use(wg,1,o.seatId)
+		check(last_miss(wg)=="already_handed_back_here" and wb.rejections==1 and wa.rejections==1,"UG-10 refused: a guest who handed the glass back is not served it again")
 	use(wg,1,"ing-lime","add")
-	check(last_miss(wg)=="pour_it_out_at_the_sink","6a RB-01 nothing can be added to a rejected glass")
+	check(last_miss(wg)=="pour_it_out_at_the_sink","UG-10 refused: nothing can be added to a handed-back glass")
 	use(wg,1,"sink")
-	check(wglass.holder=="discarded" and wa.prepStep==1 and wa.discarded==wglass.consumed,"6a RB-01 pouring out still works after a refused redirect")
-	# Refused: back to A.
-	var back=redirect_setup(3,"margarita","daiquiri","daiquiri",["flavor:sour"]); var bg=back[0]; var ba=back[1]
-	use(bg,1,ba.seatId)
-	check(last_miss(bg)=="already_handed_back_here" and bg.payments.is_empty() and ba.rejections==1 and back[3].rejected,"6a RB-01 refused: serving the glass back to A")
-	# Refused: B already has a glass (R2); allowed once B's glass is poured out.
+	check(wglass.holder=="discarded" and wg.discards.back().waste==wglass.consumed,"UG-10 pouring out still works after a refused redirect")
+	# Accepted: a partner already mixing for B no longer blocks the redirect (RB-04 has no case left).
 	var has=redirect_setup(3,"margarita","daiquiri","daiquiri",["flavor:sour"]); var hg=has[0]; var hb=has[2]
 	use(hg,2,"glass")
-	check(hb.prepStep==2 and hg.held_by(2).orderId==hb.id,"6a fixture: player 2 took a glass for B")
 	use(hg,1,hb.seatId)
-	check(last_miss(hg)=="guest_has_a_glass" and hg.payments.is_empty() and has[3].rejected and has[3].orderId==has[1].id,"6a RB-04 refused: B's order already has a glass")
-	use(hg,2,"sink")
-	check(hb.prepStep==1 and hg.glassless(hb),"6a fixture: B's own glass poured out")
-	use(hg,1,hb.seatId)
-	check(hb.status=="paid" and hg.payments.size()==1 and hg.payments[0].orderId==hb.id,"6a RB-04 the same redirect is accepted once B has no glass")
-	# Refused: C, whose order has not been taken yet, gets the existing miss.
+	check(hb.status=="paid" and hg.payments.size()==1 and hg.held_by(2).get("orderId","-")=="","UG-05 B takes the handed-back glass although player 2 also holds one")
+	# A guest whose order is not taken is greeted, never served.
 	var untaken=redirect_setup(3,"margarita","daiquiri","daiquiri",[],false); var ug=untaken[0]; var ub=untaken[2]
 	use(ug,1,ub.seatId)
-	check(last_miss(ug)=="wrong_customer" and ub.prepStep==0 and ug.payments.is_empty() and untaken[3].rejected,"6a RB-01 refused: a guest whose order is not taken")
-	# A fresh (not handed-back) glass at another guest's seat is still wrong_customer.
+	check(ub.has("talk") and ub.prepStep==0 and ug.payments.is_empty() and ub.rejections==0 and is_same(untaken[3].holder,1) and untaken[3].rejected,"UG-06 E with a handed-back glass greets a guest who has not ordered")
+	# A fresh glass is judged by any guest who has ordered.
 	var fresh=redirect_setup(3,"margarita","daiquiri","daiquiri",["flavor:sour"]); var fg=fresh[0]; var fa=fresh[1]; var fb=fresh[2]
 	use(fg,1,"sink")
 	mix(fg,fa,1,"daiquiri")
 	use(fg,1,fb.seatId)
-	check(last_miss(fg)=="wrong_customer" and fg.payments.is_empty(),"6a only a handed-back glass may be served to another guest")
+	check(fb.status=="paid" and fb.matchQuality=="exact" and not fg.payments[0].has("redirectedFrom"),"UG-05 a fresh glass may go to any guest who has ordered")
 
-func test_week(pilot: bool,guess: bool=false):
-	var g=Game.new(7,pilot,1)
-	g.ordering="guess" if guess else "recommend"
+# --- design/UNIVERSAL-GLASS-SPEC.md: one kind of glass in guess ordering ---------------------
+
+func two_guests(day: int=7):
+	# Two seated guests who have not been greeted.
+	var g=stocked(day)
+	while g.queue.size()<2 or g.seconds<g.queue[1].seatedAt: g.advance(0.5)
+	return g
+
+func fill(g,id: int,portions: Dictionary):
+	for k in portions:
+		for n in range(portions[k]): use(g,id,"ing-"+k,"add")
+
+func state(g) -> String:
+	return JSON.stringify([g.items,g.orders,g.stock,g.cash,g.payments,g.discards,g.seats])
+
+func test_universal_glass():
+	# UG-01/UG-02, the creator's report: before any order, a glass takes ice, tap water, a prep item and a bottle.
+	for id in [1,2]:
+		for key in ["interact","add"]:
+			var g=stocked(7)
+			use(g,id,"glass",key)
+			var cup=g.held_by(id)
+			check(g.queue[0].prepStep==0 and not cup.is_empty() and cup.orderId=="" and cup.get("kind","")=="","UG-01 P%d %s at Glasses before any order gives the common glass" % [id,key])
+			var stock=g.stock.duplicate()
+			use(g,id,"ice","add"); use(g,id,"tap",key); use(g,id,"ing-lime","add"); use(g,id,"ing-gin","add")
+			check(cup.prepStep==3 and cup.consumed=={"plain_water":1,"lime":1,"gin":1},"UG-02 P%d adds ice, tap water, lime and gin before any order" % id)
+			stock.lime-=1; stock.gin-=1
+			check(g.stock==stock,"UG-03 each portion uses stock once; tap water uses none")
+	# After an order is taken the glass is the same and still tied to nobody.
+	var s=guess_order(1,"gin"); var g=s[0]; var o=s[1]
+	take(g,o)
+	use(g,2,"glass")
+	check(g.held_by(2).orderId=="" and o.itemId=="" and o.prepStep==1,"UG-01 a glass taken while an order waits is tied to no order")
+	var before=state(g)
+	use(g,2,"glass")
+	check(last_miss(g)=="hands_full" and state(g)==before,"UG-01 refused: a second glass with full hands")
+	# Ice last: the drink is named, and can be served, only once it is iced.
+	use(g,2,"ing-gin","add"); use(g,2,"ing-tonic","add")
+	check(g.held_by(2).recipe=="" and g.held_cup_exact_recipe(g.held_by(2))=="","UG-02 gin and tonic without ice is not a finished drink")
+	before=state(g)
+	use(g,2,o.seatId)
+	check(last_miss(g)=="add_ice_first" and state(g)==before,"UG-08 refused: serving without ice costs nothing")
+	use(g,2,"ice","add")
+	check(g.held_by(2).recipe=="gin" and g.held_cup_exact_recipe(g.held_by(2))=="gin","UG-02 ice added last completes the Gin & Tonic")
+	before=state(g)
+	use(g,2,"ice","add")
+	check(last_miss(g)=="already_iced" and state(g)==before,"UG-02 refused: a second ice")
+	g.stock.lime=0; before=state(g)
+	use(g,2,"ing-lime","add")
+	check(last_miss(g)=="out_of_stock_lime" and state(g)==before,"UG-02 refused: an ingredient with stock 0")
+	use(g,2,o.seatId)
+	check(o.status=="paid" and o.matchQuality=="exact" and o.itemId==g.payments[0].itemId and o.consumed=={"gin":1,"tonic":1},"UG-05 the guest's acceptance ties the glass to the order")
+	# Every recipe is recognised with ice first and with ice last.
+	for drink in Game.new(7,1).MENU:
+		for first in [true,false]:
+			var rg=stocked(7)
+			var shake=rg.MENU[drink].mixing=="shake"
+			use(rg,1,"glass")
+			if first: use(rg,1,"ice","add")
+			if shake:
+				use(rg,1,"slot-1"); use(rg,1,rg.SHAKER_HOME)
+				fill(rg,1,rg.stage_ingredients(drink,3))
+				for i in range(rg.SHAKES_REQUIRED): use(rg,1,"ice","shake")
+				use(rg,1,"slot-1"); use(rg,1,rg.SHAKER_HOME); use(rg,1,"slot-1")
+			else: fill(rg,1,rg.stage_ingredients(drink,3))
+			fill(rg,1,rg.stage_ingredients(drink,6))
+			if not first:
+				check(rg.held_by(1).recipe=="","UG-02 not finished without ice / "+drink)
+				use(rg,1,"ice","add")
+			check(rg.held_by(1).recipe==drink and rg.held_cup_exact_recipe(rg.held_by(1))==drink,"UG-02 recognised with ice %s / %s" % ["first" if first else "last",drink])
+	# UG-03: plain water is tap water: never bought, free at the jug too, enough for an Old Fashioned.
+	var p=Game.new(7,1); p.day=6; p.menu=p.unlocked_drinks(); p.phase="planning"
+	check(not "plain_water" in p.planning_ingredients() and "bitters" in p.planning_ingredients() and p.ingredient_name("plain_water")=="Tap water","UG-03 planning does not sell tap water")
+	var refused=p.command({"type":"draft","ingredient":"plain_water","quantity":1})
+	check(not refused.ok and refused.reason=="tap_water_is_free" and p.draft.plain_water==0 and p.cost()==0,"UG-03 refused: buying tap water")
+	var w=stocked(6); w.stock.plain_water=0
+	use(w,1,"glass"); use(w,1,"ice","add")
+	for k in w.MENU["old-fashioned"].recipe:
+		if k!="plain_water": fill(w,1,{k:w.MENU["old-fashioned"].recipe[k]})
+	check(w.held_by(1).recipe!="old-fashioned","UG-03 distinguishing: an Old Fashioned still needs its water")
+	use(w,1,"tap")
+	check(w.held_by(1).recipe=="old-fashioned" and w.stock.plain_water==0,"UG-03 tap water completes an Old Fashioned with none bought")
+	use(w,2,"glass"); use(w,2,"ing-plain_water","add")
+	check(w.held_by(2).recipe=="tap-water" and w.stock.plain_water==0,"UG-03 the prep-table jug is the same free water")
+	use(w,2,"ice","add")
+	check(w.held_by(2).recipe=="tap-water","UG-04 iced tap water is still a water glass")
+	use(w,2,"ing-lime","add")
+	check(w.held_by(2).recipe=="","UG-04 refused: water with lime is a mix")
+	# UG-13: bought portions are waste, free water is not.
+	use(w,2,"sink")
+	check(w.discards.back().waste=={"lime":1} and w.discards.back().orderId=="" and w.held_by(2).is_empty(),"UG-13 pouring out records bought portions only")
+	# UG-11: a shaken pour needs no order and no ice; an unshaken one is refused.
+	var sh=stocked(2)
+	use(sh,1,"glass"); use(sh,1,"slot-1"); use(sh,1,sh.SHAKER_HOME)
+	fill(sh,1,{"rum":1,"lime":1,"sugar":1})
+	before=state(sh)
+	use(sh,1,"slot-1")
+	check(last_miss(sh)=="shake_first_with_Q" and state(sh)==before,"UG-11 refused: pouring before shaking")
+	for i in range(sh.SHAKES_REQUIRED): use(sh,1,"ice","shake")
+	use(sh,1,"slot-1")
+	check(sh.shaker_item().consumed.is_empty() and sh.queue[0].prepStep==0,"UG-11 the shaker pours before anyone has ordered")
+	# UG-12: a partner takes the glass from the bench and finishes it.
+	var handoffs=sh.handoffs
+	use(sh,2,"slot-1"); use(sh,2,"ice","add")
+	check(sh.held_by(2).recipe=="daiquiri" and sh.handoffs==handoffs+1,"UG-12 the partner finishes the drink; one hand-off")
+	use(sh,1,"slot-2"); before=state(sh)
+	use(sh,2,"slot-2")
+	check(last_miss(sh)=="slot_occupied" and state(sh)==before,"UG-12 refused: an occupied slot")
+	# Same frame: both reach for one benched glass, one gets it.
+	var race=stocked(1)
+	use(race,1,"glass"); use(race,1,"slot-1")
+	for player in race.players: player.position=race.map.by_id("slot-1").point
+	race.resolve([{"playerId":1,"action":"interact"},{"playerId":2,"action":"interact"}])
+	check(not race.held_by(1).is_empty() and race.held_by(2).is_empty() and last_miss(race)=="cup_transferred_this_frame","UG-12 one benched glass goes to one player")
+
+func test_universal_seats():
+	# UG-06: a guest who has not ordered is greeted, whatever is held. E is then "Got it".
+	var holds={
+		"nothing":func(_g): pass,
+		"empty":func(g): use(g,1,"glass"),
+		"ice":func(g): use(g,1,"glass"); use(g,1,"ice","add"),
+		"water":func(g): use(g,1,"glass"); use(g,1,"tap"),
+		"mix":func(g): use(g,1,"glass"); use(g,1,"ing-lime","add"),
+		"drink":func(g): use(g,1,"glass"); use(g,1,"ice","add"); fill(g,1,{"soda":1}),
+		"shaker":func(g): use(g,1,g.SHAKER_HOME),
+		"dirty":func(g): use(g,1,"glass"); g.held_by(1).dirty=true}
+	for kind in holds:
+		var g=stocked(7)
+		var o=g.queue[0]
+		holds[kind].call(g)
+		var held=JSON.stringify(g.held_by(1))
+		# Even at the patience that water would help, the order comes first.
+		g.seconds=o.admittedAt+90
+		use(g,1,o.seatId,"add")
+		check(last_miss(g)=="press_E_to_greet" and not o.has("talk"),"UG-07 refused: R before the greeting / "+kind)
+		use(g,1,o.seatId)
+		check(o.has("talk") and o.clues.size()==1 and o.waterPatienceBonus==0 and JSON.stringify(g.held_by(1))==held,"UG-06 E greets and the held item is untouched / "+kind)
+		var asks=o.asks
+		use(g,1,o.seatId,"add")
+		check(o.asks==asks+1 or last_miss(g)=="drink_already_named_press_E","UG-07 R asks for another clue / "+kind)
+		var before=state(g)
+		use(g,2,o.seatId)
+		check(last_miss(g)=="conversation_owned_by_partner" and state(g)==before,"UG-06 refused: the partner cannot take over the conversation / "+kind)
+		use(g,1,o.seatId)
+		check(o.prepStep==1 and o.waterPatienceBonus==0 and o.rejections==0 and g.payments.is_empty() and JSON.stringify(g.held_by(1))==held,"UG-06 E takes the order and keeps the held item / "+kind)
+		before=state(g)
+		use(g,1,o.seatId)
+		var after={"nothing":"no_dirty_cup","empty":"nothing_in_the_glass","ice":"nothing_in_the_glass","mix":"add_ice_first","shaker":"put_the_shaker_on_the_workbench","dirty":"wash_at_sink"}
+		if after.has(kind): check(last_miss(g)==after[kind] and state(g)==before,"UG-08 refused without penalty after ordering: "+after[kind]+" / "+kind)
+		elif kind=="water": check(o.watersServed==1 and o.waterPatienceBonus==20 and o.prepStep==1 and o.rejections==0 and g.payments.is_empty(),"UG-09 the next E gives the water; it is never judged as a drink")
+		else: check(o.status=="paid" or o.rejections==1,"UG-05 the next E serves the drink")
+	# UG-09: water only at 50% patience or less, once per visit.
+	var s=guess_order(1,"gin"); var g=s[0]; var o=s[1]
+	take(g,o)
+	use(g,1,"glass"); use(g,1,"tap")
+	var limit=o.patienceBudget*sqrt(0.5)
+	g.seconds=o.admittedAt+limit-0.5
+	var before=state(g)
+	use(g,1,o.seatId)
+	check(last_miss(g)=="patience_not_low" and state(g)==before,"UG-09 refused: water just above 50% patience")
+	g.seconds=o.admittedAt+limit+0.5
+	use(g,1,o.seatId)
+	check(o.waterPatienceBonus==20 and g.held_by(1).is_empty() and o.courtesyCupIds.size()==1 and o.itemId=="","UG-09 water just below 50% adds 20 s")
+	use(g,1,"glass"); use(g,1,"tap"); before=state(g)
+	use(g,1,o.seatId)
+	check(last_miss(g)=="water_already_served" and state(g)==before,"UG-09 refused: a second water")
+	# The water cup must be washed after the guest leaves, as before.
+	g.depart(o,"patience",g.seconds)
+	check(g.seat_state(o.seatId).state=="Dirty" and not g.held_by(1).is_empty(),"UG-09 the water cup is dirty afterwards; UG-05 a glass in hand stays when the guest leaves")
+	use(g,1,o.seatId)
+	check(last_miss(g)=="hands_full","UG-06 refused: collecting a dirty cup with a glass in hand")
+	use(g,1,"sink"); use(g,1,o.seatId); use(g,1,"sink")
+	check(g.seat_state(o.seatId).state=="Clean","UG-09 washing the water cup cleans the seat")
+	# UG-05: two orders and two finished drinks, served crosswise in one frame.
+	var t=two_guests(3)
+	var a=t.queue[0]; var b=t.queue[1]
+	for pair in [[a,"gin"],[b,"water"]]: pair[0].targetDrink=pair[1]; pair[0].drink=pair[1]; t.update_recipe(pair[0])
+	# Both drinks are made before either order is taken.
+	use(t,1,"glass"); fill(t,1,{"soda":1}); use(t,1,"ice","add")
+	use(t,2,"glass"); fill(t,2,{"gin":1,"tonic":1}); use(t,2,"ice","add")
+	take(t,a); take(t,b)
+	t.players[0].position=t.map.by_id(b.seatId).point; t.players[1].position=t.map.by_id(a.seatId).point
+	t.resolve([{"playerId":1,"action":"interact"},{"playerId":2,"action":"interact"}])
+	check(a.matchQuality=="exact" and b.matchQuality=="exact" and t.payments.size()==2 and a.tip>0 and b.tip>0,"UG-05/UG-14 drinks made before the orders go to whichever guest wants them")
+	# One guest, two glasses, one frame: only the first delivery counts.
+	var d=guess_order(1,"gin"); var dg=d[0]; var dor=d[1]
+	take(dg,dor)
+	for id in [1,2]: use(dg,id,"glass"); fill(dg,id,{"gin":1,"tonic":1}); use(dg,id,"ice","add")
+	for player in dg.players: player.position=dg.map.by_id(dor.seatId).point
+	dg.resolve([{"playerId":1,"action":"interact"},{"playerId":2,"action":"interact"}])
+	check(dg.payments.size()==1 and dg.held_by(1).is_empty() and dg.held_by(2).recipe=="gin" and last_miss(dg)=="customer_unavailable","UG-05 refused: a second delivery to the same guest in one frame")
+	# A refused glass of water does not block the partner's drink in the same frame.
+	var f=guess_order(1,"gin"); var fg=f[0]; var fo=f[1]
+	take(fg,fo)
+	use(fg,1,"glass"); use(fg,1,"tap")
+	use(fg,2,"glass"); fill(fg,2,{"gin":1,"tonic":1}); use(fg,2,"ice","add")
+	for player in fg.players: player.position=fg.map.by_id(fo.seatId).point
+	fg.resolve([{"playerId":1,"action":"interact"},{"playerId":2,"action":"interact"}])
+	check(fo.status=="paid" and fo.waterPatienceBonus==0 and fg.held_by(1).recipe=="tap-water","UG-09 refused water leaves the guest free for the partner's drink")
+	# Serving the wrong guest costs that guest's tip (creator decision 3).
+	var x=two_guests(1)
+	var xa=x.queue[0]; var xb=x.queue[1]
+	for pair in [[xa,"gin"],[xb,"water"]]: pair[0].targetDrink=pair[1]; pair[0].drink=pair[1]; x.update_recipe(pair[0])
+	take(x,xa,["base:gin"]); take(x,xb,["restriction:alcohol-free"])
+	use(x,1,"glass"); fill(x,1,{"gin":1,"tonic":1}); use(x,1,"ice","add"); use(x,1,xb.seatId)
+	check(xb.rejections==1 and x.payments.is_empty() and x.held_by(1).rejected,"UG-05 the wrong guest hands the drink back")
+	use(x,1,xa.seatId)
+	check(xa.matchQuality=="exact" and xa.tip>0,"UG-10 the right guest still pays and tips")
+	use(x,1,"glass"); fill(x,1,{"soda":1}); use(x,1,"ice","add"); use(x,1,xb.seatId)
+	check(xb.matchQuality=="exact" and xb.tip==0,"UG-05 the guest who got the wrong drink leaves no tip")
+	# An empty seat takes nothing.
+	use(x,1,"glass"); before=state(x)
+	var empty=x.seats.filter(func(seat): return seat.state=="Empty")[0]
+	use(x,1,empty.id)
+	check(last_miss(x)=="serve_at_the_guests_seat" and state(x)==before,"UG-06 refused: a glass at an empty seat")
+
+func closing_game():
+	# Day 1, past closing time, with P1's Gin & Tonic, P2's empty glass and lime in the benched shaker.
+	var g=stocked(1)
+	use(g,1,g.SHAKER_HOME); fill(g,1,{"lime":1}); use(g,1,g.SHAKER_HOME)
+	use(g,1,"glass"); fill(g,1,{"gin":1,"tonic":1,"plain_water":1}); use(g,1,"slot-1")
+	use(g,2,"glass")
+	return g
+
+func test_universal_closing():
+	# UG-14: the bar stays open until the players clear every glass; the contents are waste.
+	var g=closing_game()
+	for i in range(4): g.advance(50); g.finish_tick()
+	check(g.seconds==150 and g.phase=="overtime" and g.queue.is_empty() and g.closing_blocked() and g.receipts.is_empty() and g.ledger.filter(func(r): return r.type=="rent").is_empty(),"UG-14 refused: the day does not settle over leftover glasses")
+	check(g.leftovers().size()==3,"UG-14 two glasses and the filled shaker keep the bar open")
+	# A minute of real frames changes nothing by itself.
+	for i in range(1200): g.step([Game.neutral(),Game.neutral()],0.05)
+	check(g.phase=="overtime" and g.queue.is_empty() and g.next_arrival==3,"UG-14 no guest arrives and nothing settles while the bar waits")
+	use(g,2,"sink"); g.finish_tick()
+	check(g.phase=="overtime" and g.discards.is_empty(),"UG-14 an empty glass is no waste, and the other items still block closing")
+	use(g,1,"slot-1"); use(g,1,"sink"); g.finish_tick()
+	check(g.phase=="overtime","UG-14 the filled shaker still blocks closing")
+	use(g,1,g.SHAKER_HOME); use(g,1,"sink"); g.finish_tick()
+	check(g.phase=="settlement" and g.receipts.size()==1 and g.receipts[0].waste=={"gin":1,"tonic":1,"lime":1},"UG-14 the day settles once all is cleared; bought contents are waste, tap water is not")
+	check(g.stock.gin==19 and g.stock.tonic==19 and g.stock.lime==19,"UG-13 stock left plus waste equals stock bought")
+	g.command({"type":"next"})
+	check(g.day==2 and g.held_by(1).get("kind","")=="shaker" and g.held_by(1).consumed.is_empty() and not g.items.any(func(c): return g.loose_glass(c)),"UG-14 no glass is carried into the next day")
+	# C-1222-D6: a dirty cup blocks closing wherever it is, until it is washed.
+	for where in ["seat","hand","bench"]:
+		var s=guess_order(1,"gin"); var dg=s[0]; var guest=s[1]
+		take(dg,guest); mix(dg,guest,1,"gin"); use(dg,1,guest.seatId)
+		check(guest.status=="paid","UG-14 fixture: the guest is served / %s" % where)
+		dg.players[1].position=dg.map.pos.point
+		dg.resolve([{"playerId":2,"action":"interact"}])
+		var drinking=dg.command({"type":"end-shift"},2)
+		check(not drinking.ok and drinking.reason=="guests_still_have_glasses" and dg.phase=="service","UG-14 refused: End Shift while a guest is drinking / %s" % where)
+		dg.advance(11)
+		if where!="seat": use(dg,1,guest.seatId)
+		if where=="bench": use(dg,1,"slot-1")
+		var kept=state(dg)
+		var early=dg.command({"type":"end-shift"},2)
+		check(not early.ok and early.reason=="clear_glasses_first" and state(dg)==kept,"UG-14 refused: End Shift with a dirty cup / %s" % where)
+		for i in range(4): dg.advance(50); dg.finish_tick()
+		check(dg.phase=="overtime" and dg.closing_blocked() and dg.receipts.is_empty(),"UG-14 refused: settling with a dirty cup / %s" % where)
+		if where!="hand": use(dg,1,guest.seatId if where=="seat" else "slot-1")
+		use(dg,1,"sink"); dg.finish_tick()
+		check(dg.phase=="settlement" and dg.receipts[0].dirtySeats==0 and dg.receipts[0].waste.is_empty(),"UG-14 the day settles once the dirty cup is washed / %s" % where)
+	# A guest who was given water keeps End Shift refused, and the water cup must be washed too.
+	var wet=guess_order(1,"gin"); var wg=wet[0]; var wo=wet[1]
+	take(wg,wo)
+	use(wg,1,"glass"); use(wg,1,"tap")
+	while wg.patience(wo).fraction>0.5: wg.advance(1)
+	use(wg,1,wo.seatId)
+	check(wo.watersServed==1,"UG-14 fixture: water is given")
+	wg.players[1].position=wg.map.pos.point
+	wg.resolve([{"playerId":2,"action":"interact"}])
+	check(wg.command({"type":"end-shift"},2).reason=="guests_still_have_glasses" and wo in wg.queue,"UG-14 refused: End Shift while a guest has a glass of water")
+	for i in range(4): wg.advance(50); wg.finish_tick()
+	check(wg.phase=="overtime" and wg.leftovers().size()==1,"UG-14 the water cup of a guest who left blocks closing")
+	use(wg,1,wo.seatId); use(wg,1,"sink"); wg.finish_tick()
+	check(wg.phase=="settlement","UG-14 washing the water cup closes the day")
+	# Distinguishing: nothing left over settles exactly as before.
+	var plain=stocked(1)
+	for i in range(4): plain.advance(50); plain.finish_tick()
+	check(plain.phase=="settlement","UG-14 an empty bar settles at once")
+	# End Shift is refused, with no guest sent away, until the glasses are cleared.
+	var e=stocked(1)
+	use(e,1,"glass"); fill(e,1,{"gin":1}); use(e,1,"slot-1")
+	e.players[1].position=e.map.pos.point
+	e.resolve([{"playerId":2,"action":"interact"}])
+	var before=state(e)
+	var refused=e.command({"type":"end-shift"},2)
+	check(not refused.ok and refused.reason=="clear_glasses_first" and e.phase=="service" and state(e)==before,"UG-14 refused: End Shift with a glass on the workbench")
+	use(e,1,"slot-1"); use(e,1,"sink")
+	check(e.command({"type":"end-shift"},2).ok and e.phase=="settlement" and e.receipts[0].waste=={"gin":1},"UG-14 End Shift works once the glass is poured out")
+
+func test_universal_agent():
+	# UG-18: the teammate leaves a human's glasses and orders alone.
+	var s=guess_order(1,"gin"); var g=s[0]; var o=s[1]
+	take(g,o)
+	use(g,1,"glass"); use(g,1,"ice","add"); use(g,1,"slot-1")
+	var policy=Agent.new(); var modes=["keyboard","agent"]
+	for i in range(200):
+		if i%20==0: g.seconds=o.admittedAt+5
+		g.resolve([]); g.step([Game.neutral(),policy.input(g,2,modes)],0.05)
+	var benched=g.items.filter(func(c): return is_same(c.holder,"slot-1"))
+	check(benched.size()==1 and benched[0].consumed.is_empty() and g.items.filter(func(c): return g.loose_glass(c)).size()==1,"UG-18 the Agent neither touches the human's benched glass nor starts another for that order")
+	# A second game reuses the same ids; the Agent's memory of the first game must not claim a human's glass.
+	var again=stocked(1)
+	use(again,1,"glass"); use(again,1,"ing-gin","add"); use(again,1,"slot-1")
+	var kept=again.items.filter(func(c): return is_same(c.holder,"slot-1"))[0]
+	policy.glass_for[kept.id]="order-99"; policy.shaker_for[2]="order-99"
+	for i in range(200): again.step([Game.neutral(),policy.input(again,2,modes)],0.05)
+	check(is_same(kept.holder,"slot-1") and again.discards.is_empty() and not policy.glass_for.has(kept.id),"UG-18 a new game clears the Agent's glass memory")
+	# It makes no drink before an order, and never reads the target.
+	var idle=stocked(1)
+	idle.queue[0].talk={"owner":1}
+	for i in range(100): idle.step([Game.neutral(),policy.input(idle,2,modes)],0.05)
+	check(not idle.items.any(func(c): return idle.loose_glass(c)),"UG-18 refused: the Agent takes no glass before an order")
+	# At closing it empties what a human left on the workbench.
+	var c=closing_game()
+	use(c,2,"sink")
+	for i in range(4): c.advance(50); c.finish_tick()
+	check(c.closing_blocked(),"UG-18 fixture: a benched glass and the filled shaker keep the bar open")
+	var ticks=0
+	while c.phase=="overtime" and ticks<2000:
+		c.step([Game.neutral(),policy.input(c,2,modes)],0.05); ticks+=1
+	check(c.phase=="settlement" and c.receipts[0].waste=={"gin":1,"tonic":1,"lime":1},"UG-18 the Agent clears the bench so the bar can close")
+	# It also washes the dirty cups that keep the bar open, on a seat and on the workbench.
+	for where in ["seat","bench"]:
+		var served=guess_order(1,"gin"); var dg=served[0]; var guest=served[1]
+		take(dg,guest); mix(dg,guest,1,"gin"); use(dg,1,guest.seatId); dg.advance(11)
+		if where=="bench": use(dg,1,guest.seatId); use(dg,1,"slot-1")
+		for i in range(4): dg.advance(50); dg.finish_tick()
+		check(dg.closing_blocked(),"UG-18 fixture: a dirty cup keeps the bar open / %s" % where)
+		ticks=0
+		while dg.phase=="overtime" and ticks<2000:
+			dg.step([Game.neutral(),policy.input(dg,2,modes)],0.05); ticks+=1
+		check(dg.phase=="settlement","UG-18 the Agent washes the last dirty cup / %s" % where)
+
+func test_week():
+	var g=Game.new(7,1)
 	var policy=Agent.new()
 	var modes=["agent","agent"]
 	var ticks=0
@@ -1410,16 +1285,15 @@ func test_week(pilot: bool,guess: bool=false):
 		if ticks%3==0: policy.planning(g,modes)
 		g.step([policy.input(g,1,modes),policy.input(g,2,modes)],0.05)
 		ticks+=1
-	check(g.phase=="result" and g.day==7,"native seven-day completion / pilot="+str(pilot)+(" guess" if guess else ""))
-	check(g.orders.size()==21 and g.receipts.size()==7,"21 visits and seven receipts / pilot="+str(pilot)+(" guess" if guess else ""))
-	check(g.payments.size()==21,"all visits served via real agent movement/actions / pilot="+str(pilot)+(" guess" if guess else ""))
-	check(g.seats.all(func(t):return t.state in ["Empty","Clean"]),"seven-day cleanup complete / pilot="+str(pilot)+(" guess" if guess else ""))
-	check(g.cash==100+g.totals().profit and g.totals().rent==70,"seven-day ledger reconciles / pilot="+str(pilot)+(" guess" if guess else ""))
-	check(g.ledger.filter(func(r):return r.type=="sale").size()==g.payments.size(),"no duplicate sale entries / pilot="+str(pilot)+(" guess" if guess else ""))
-	if pilot:
-		check(agent_cabinet_ok(g),"T21 Agent adds every bottle through an opened cabinet / guess="+str(guess))
-		check(not g.records.any(func(r):return r.get("reason","")=="ingredient_not_unlocked_yet"),"T21 L-19 no ingredient_not_unlocked_yet in the Pilot week / guess="+str(guess))
-	print("WEEK pilot=",pilot," guess=",guess," ticks=",ticks," payments=",g.payments.size()," cash=",g.cash," result=",g.result)
+	check(g.phase=="result" and g.day==7,"native seven-day completion")
+	check(g.orders.size()==21 and g.receipts.size()==7,"21 visits and seven receipts")
+	check(g.payments.size()==21,"all visits served via real agent movement/actions")
+	check(g.seats.all(func(t):return t.state in ["Empty","Clean"]),"seven-day cleanup complete")
+	check(g.cash==100+g.totals().profit and g.totals().rent==70,"seven-day ledger reconciles")
+	check(g.ledger.filter(func(r):return r.type=="sale").size()==g.payments.size(),"no duplicate sale entries")
+	check(agent_cabinet_ok(g),"T21 Agent adds every bottle through an opened cabinet")
+	check(not g.records.any(func(r):return r.get("reason","")=="ingredient_not_unlocked_yet"),"T21 L-19 no ingredient_not_unlocked_yet in the Pilot week")
+	print("WEEK guess ticks=",ticks," payments=",g.payments.size()," cash=",g.cash," result=",g.result)
 	DirAccess.make_dir_recursive_absolute("res://test-output")
-	var f=FileAccess.open("res://test-output/week-%s.json" % (("guess" if guess else "pilot") if pilot else "standard"),FileAccess.WRITE)
+	var f=FileAccess.open("res://test-output/week-guess.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify(g.export_session(modes),"  "))

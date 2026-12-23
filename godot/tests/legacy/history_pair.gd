@@ -1,7 +1,7 @@
 extends SceneTree
-const Game=preload("res://scripts/game.gd")
+const Game=preload("res://scripts/legacy/legacy_game.gd")
 const Provider=preload("res://scripts/customer_provider.gd")
-const Conversation=preload("res://scripts/conversation.gd")
+const Conversation=preload("res://scripts/legacy/conversation.gd")
 var failures=[]
 var checks=0
 var samples=[]
@@ -95,7 +95,6 @@ func wait_reply(g,o):
 
 func condition(mode: String):
 	var g=Game.new(2,true,2468)
-	g.ordering="recommend" # HPAIR measures the recommendation flow
 	# Common authored warm-up: each condition earns its own history through delivery.
 	plan(g,true)
 	var first=g.queue[0]

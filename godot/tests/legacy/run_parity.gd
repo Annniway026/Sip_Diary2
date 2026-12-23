@@ -1,5 +1,5 @@
 extends SceneTree
-const Parity=preload("res://tests/parity.gd")
+const Parity=preload("res://tests/legacy/parity.gd")
 var failures=0
 func _initialize():
 	Parity.new().run(func(ok,label):

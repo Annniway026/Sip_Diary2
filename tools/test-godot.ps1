@@ -13,13 +13,16 @@ New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
 $taskImport = & $Godot --headless --path (Join-Path $taskRoot 'godot') --log-file (Join-Path $taskLogs 'import.log') --editor --import --quit 2>&1
 $taskImport | Out-File -LiteralPath (Join-Path $taskLogs 'import-output.txt') -Encoding utf8
 if ($LASTEXITCODE -ne 0 -or ($taskImport -match 'SCRIPT ERROR:|^ERROR:')) { $taskImport; throw 'Godot import failed.' }
-foreach ($taskRunner in @('run_tests.gd','ui_smoke.gd','pressure_review.gd')) {
+$taskRunners = @('run_tests.gd','ui_smoke.gd','pressure_review.gd')
+# The two earlier modes are checked only while their folder exists.
+if (Test-Path -LiteralPath (Join-Path $taskRoot 'godot\tests\legacy')) { $taskRunners += 'legacy/run_legacy_tests.gd','legacy/run_legacy_ui.gd','legacy/run_legacy_pressure.gd' }
+foreach ($taskRunner in $taskRunners) {
     $taskArguments = @()
-    if ($taskRunner -eq 'ui_smoke.gd') {
+    if ($taskRunner -in @('ui_smoke.gd','legacy/run_legacy_ui.gd')) {
         $taskArguments = @('--', '--comparison=res://tests/fixtures/p08-comparison.json')
     }
-    $taskOutput = & $Godot --headless --path (Join-Path $taskRoot 'godot') --log-file (Join-Path $taskLogs "$taskRunner.log") --script "res://tests/$taskRunner" @taskArguments 2>&1
-    $taskOutput | Out-File -LiteralPath (Join-Path $taskLogs "$taskRunner.txt") -Encoding utf8
+    $taskOutput = & $Godot --headless --path (Join-Path $taskRoot 'godot') --log-file (Join-Path $taskLogs "$(Split-Path -Leaf $taskRunner).log") --script "res://tests/$taskRunner" @taskArguments 2>&1
+    $taskOutput | Out-File -LiteralPath (Join-Path $taskLogs "$(Split-Path -Leaf $taskRunner).txt") -Encoding utf8
     $taskOutput
     if ($LASTEXITCODE -ne 0 -or ($taskOutput -match 'SCRIPT ERROR:|^ERROR:|FAIL:')) { throw "Godot checks failed: $taskRunner" }
 }

@@ -2,6 +2,8 @@
 
 Status: **The creator approved v2.4 on December 16, 2026, with choices R1-B, R2-A and R3-A [C-1216-CUPd, C-1216-CUPe]. Section 7.8 has the details.** Tech may implement v2.4. Fresh-context QA and an independent review follow, as for v2.3. The v2.1 shadow fix (CP-18 / V1-A) and the v2.2 service labels remain in force.
 
+**Amended December 22, 2026 by [UNIVERSAL-GLASS-SPEC.md](UNIVERSAL-GLASS-SPEC.md) UG-16:** in guess ordering there is no "Spare glass", and a water glass shows its ice band.
+
 History:
 - v1: Design's draft. Two panels side by side in a strip under the header, an icon row, Pilot only. Choices H1–H5.
 - v2: the creator's revisions [C-1216-CUPb]:

@@ -5,35 +5,43 @@ var saved_modes: Array=[]
 func complete(game) -> bool:
 	return not game.payments.is_empty()
 
+func practice_glass(game) -> Dictionary:
+	# UG-17: the glass in a hand (P1 first), otherwise one on the workbench.
+	for player in game.players:
+		var held: Dictionary=game.held_by(player.id)
+		if not held.is_empty() and game.loose_glass(held): return held
+	for item in game.items:
+		if game.loose_glass(item): return item
+	return {}
+
 func lesson(game) -> Array:
 	var order: Dictionary=game.orders[0]
-	var cup: Dictionary=game.find_item(order.itemId)
-	if order.prepStep<3 and game.players.any(func(player): return player.cabinetOpen):
+	var cup=practice_glass(game)
+	if (cup.is_empty() or cup.prepStep<3 and cup.consumed.is_empty()) and game.players.any(func(player): return player.cabinetOpen):
 		return ["Close the cabinet","Press Use to close the cabinet and move around the bar.","cabinet"]
 	if order.prepStep==0:
 		if not order.has("talk"):
 			return ["Greet the guest","Walk to the marked seat. Press Use to greet the guest.",order.seatId]
 		return ["Take the order","Read the guest's clue. Add asks for another clue. Press Use for Got it.",order.seatId]
-	if cup.is_empty() or is_same(cup.holder,"discarded"):
-		# The WATER tap turns the order glass into courtesy water; Glasses refuses its holder.
-		if game.players.any(func(player): return game.held_by(player.id).get("kind","")=="courtesy"):
-			return ["Empty the glass","This is tap water. Press Use at the Sink to pour it out. Sparkling Water uses Soda Water.","sink"]
+	if cup.is_empty():
 		return ["Get a glass","Go to Glasses and press Use to take an empty glass.","glass"]
-	if cup.holder is String and cup.holder.begins_with("slot-"):
+	if cup.holder is String:
 		return ["Pick up the glass","Press Use at the marked slot to pick up the glass.",cup.holder]
 	var holder: Dictionary=game.players[int(cup.holder)-1]
-	if cup.get("rejected",false) or cup.consumed.get("soda",0)>1:
+	if cup.rejected or not cup.consumed.keys() in [[],["soda"]] or cup.consumed.get("soda",0)>1:
 		if holder.cabinetOpen:
 			return ["Close the cabinet","Press Use to close it. You can empty the glass at the Sink.","cabinet"]
+		if cup.recipe=="tap-water":
+			return ["Empty the glass","This is tap water. Press Use at the Sink to pour it out. Sparkling Water uses Soda Water.","sink"]
 		return ["Empty the glass","Press Use at the Sink to pour it out, then try a fresh glass.","sink"]
-	if cup.prepStep<3:
-		return ["Add ice","Carry the glass to Ice and press Add.","ice"]
-	if cup.recipe!="water":
+	if cup.consumed.is_empty():
+		if cup.prepStep<3: return ["Add ice","Carry the glass to Ice and press Add.","ice"]
 		if holder.cabinetOpen:
 			return ["Add Soda Water","Tap a direction to move one bottle at a time. Select Soda Water and press Add once.","cabinet"]
 		return ["Find Soda Water","Stand below the cabinet and press Use to open it.","cabinet"]
 	if holder.cabinetOpen:
 		return ["Close the cabinet","Press Use to close the cabinet before walking back to the guest.","cabinet"]
+	if cup.prepStep<3: return ["Add ice","Carry the glass to Ice and press Add.","ice"]
 	return ["Serve the drink","Take the Sparkling Water back to the same guest and press Use.",order.seatId]
 
 func draw_header(app):

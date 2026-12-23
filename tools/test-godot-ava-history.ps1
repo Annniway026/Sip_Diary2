@@ -12,7 +12,7 @@ try {
     New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
     $taskArgs = @('--', '--dry-run')
     if ($Live) { $taskArgs = @() }
-    $taskOutput = & $taskEngine --headless --path (Join-Path $taskRoot 'godot') --log-file (Join-Path $taskRoot '.tools/ava-history-pair.log') --script res://tests/history_pair_ava.gd @taskArgs 2>&1
+    $taskOutput = & $taskEngine --headless --path (Join-Path $taskRoot 'godot') --log-file (Join-Path $taskRoot '.tools/ava-history-pair.log') --script res://tests/legacy/history_pair_ava.gd @taskArgs 2>&1
     $taskOutput
     if ($LASTEXITCODE -ne 0 -or ($taskOutput -match 'SCRIPT ERROR:|^ERROR:|FAIL:')) { throw 'Ava history pair failed; preserve report/log. No automatic retry.' }
 } finally { $env:APPDATA = $taskPreviousAppData }

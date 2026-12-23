@@ -2,7 +2,6 @@ extends SceneTree
 const Main=preload("res://scenes/main.tscn")
 const Game=preload("res://scripts/game.gd")
 const HeldCupUI=preload("res://tests/held_cup_ui.gd")
-const RoomArt=preload("res://scripts/room_art.gd")
 var app
 var failures=0
 var checks=0
@@ -99,6 +98,10 @@ func check_compact_setup():
 	await tap(KEY_DOWN); await tap(KEY_DOWN); await tap(KEY_ENTER)
 	await redraw()
 	check(app.setup_settings and labelled_buttons("GUESTS").size()==1 and labelled_buttons("WEEK").size()==1,"keyboard settings reveal guest mode and week length")
+	check(app.setup_rows()==[0,1,2,4,5,7,6] and ["Dialogue","Standard","Personality"].all(func(word): return labelled_buttons(word).is_empty()),"settings offer no dialogue row and never name Standard")
+	var earlier=[app.pilot,app.ordering]
+	app.setup_change(3,1)
+	check([app.pilot,app.ordering]==earlier,"refused: the removed row 3 cannot switch the mode")
 	await tap(KEY_UP); await tap(KEY_UP)
 	var original_days=app.days
 	await tap(KEY_LEFT)
@@ -130,18 +133,29 @@ func check_beginner_tutorial():
 	practice_action(practice,seat,"interact")
 	check(app.beginner_tutorial.lesson(practice)[0]=="Take the order","greeting advances the tutorial from actual game state")
 	practice_action(practice,seat,"interact")
-	# QA S1: the WATER tap turns the order glass into courtesy water, which cannot be served here.
+	# QA S1, UG-17: tap water is not the Sparkling Water this guest ordered.
 	practice_action(practice,"glass","interact")
 	practice_action(practice,"tap","interact")
-	check(practice.held_by(1).get("kind","")=="courtesy" and app.beginner_tutorial.lesson(practice)[0]=="Empty the glass" and app.beginner_tutorial.lesson(practice)[2]=="sink","tap water in the order glass sends the bartender to the sink")
+	check(practice.held_by(1).recipe=="tap-water" and app.beginner_tutorial.lesson(practice)[0]=="Empty the glass" and app.beginner_tutorial.lesson(practice)[2]=="sink","tap water in the order glass sends the bartender to the sink")
 	practice.players[0].position=practice.map.by_id("tap").point
 	check(app.context_hint(0)=="Pour this out at the Sink","the status bar agrees with the tutorial about tap water")
 	practice_action(practice,"glass","interact")
-	check(practice.records.back().get("reason","")=="fill_at_water_tap" and practice.held_by(1).get("kind","")=="courtesy","Glasses refuses a bartender who still holds tap water")
+	check(practice.records.back().get("reason","")=="hands_full" and practice.held_by(1).recipe=="tap-water","Glasses refuses a bartender who still holds tap water")
 	practice_action(practice,seat,"interact")
 	check(practice.records.back().type=="interaction_missed" and practice.payments.is_empty() and not app.beginner_tutorial.complete(practice),"tap water cannot be served to finish the tutorial")
 	practice_action(practice,"sink","interact")
 	check(practice.held_by(1).is_empty() and app.beginner_tutorial.lesson(practice)[0]=="Get a glass","pouring tap water out returns to the glass step")
+	practice_action(practice,"glass","interact")
+	# UG-17: soda before ice is accepted; the lesson then asks for ice.
+	practice_action(practice,"cabinet","interact")
+	for i in 5:
+		practice.cabinet_cursor(practice.players[0],Vector2.RIGHT)
+		practice.cabinet_cursor(practice.players[0],Vector2.ZERO)
+	practice_action(practice,"cabinet","add")
+	practice_action(practice,"cabinet","interact")
+	check(practice.held_by(1).consumed=={"soda":1} and app.beginner_tutorial.lesson(practice)[0]=="Add ice","soda first still leads to the ice step")
+	practice.players[0].cabinetCell=[0,0]
+	practice_action(practice,"sink","interact")
 	practice_action(practice,"glass","interact")
 	practice_action(practice,seat,"interact")
 	check(not app.beginner_tutorial.complete(practice) and app.beginner_tutorial.lesson(practice)[0]=="Add ice","an unfinished glass cannot complete the tutorial")
@@ -170,7 +184,6 @@ func check_beginner_tutorial():
 	check(app.started and not app.game.practice_shift and app.game.phase=="tutorial" and app.game.payments.is_empty() and app.game.stock.soda==0,"completion opens a clean Pilot week")
 	app.reset_game()
 
-	app.pilot=false
 	app.router.modes=["agent","agent"]
 	await redraw()
 	var click=InputEventMouseButton.new()
@@ -178,11 +191,10 @@ func check_beginner_tutorial():
 	click.position=labelled_buttons("First shift tutorial")[0].rect.get_center()
 	app._input(click)
 	await redraw()
-	check(app.game.practice_shift and app.game.pilot and app.router.modes==["keyboard","agent"],"practice from all-Agent setup gives P1 a human control")
+	check(app.game.practice_shift and app.router.modes==["keyboard","agent"],"practice from all-Agent setup gives P1 a human control")
 	labelled_buttons("Skip tutorial")[0].action.call()
-	check(not app.game.practice_shift and app.game.phase=="planning" and app.router.modes==["agent","agent"],"skipping restores the selected Standard mode and controllers")
+	check(not app.game.practice_shift and app.game.phase=="tutorial" and app.router.modes==["agent","agent"],"skipping opens a clean week with the selected controllers")
 	app.reset_game()
-	app.pilot=true
 	app.router.modes=["keyboard","keyboard"]
 
 func contrast(a: Color,b: Color) -> float:
@@ -206,122 +218,11 @@ func practice_action(game,station: String,action: String):
 	game.players[0].position=game.map.by_id(station).point
 	game.resolve([{"playerId":1,"action":action}])
 
-func check_floating_conversations():
-	app.start_game()
-	finish_tutorial()
-	var g=app.game
-	g.command({"type":"ready"},1); g.command({"type":"ready"},2)
-	g.advance(0.0); g.advance(18.0); g.advance(3.0)
-	g.advance(15.0); g.advance(3.0)
-	var first=g.queue[0]
-	var second=g.queue[1]
-	for i in range(2):
-		var order=g.queue[i]
-		g.players[i].position=g.map.by_id(order.seatId).point
-		g.resolve([{"playerId":i+1,"action":"interact"}])
-	await redraw()
-	var cards=app.floating_dialogues()
-	check(cards.size()==2 and app.conversation_for_player(0).id==first.id and app.conversation_for_player(1).id==second.id,"both players retain distinct floating conversations")
-	if cards.size()==2:
-		check(not cards[0].rect.intersects(cards[1].rect) and Rect2(0,44,960,462).encloses(cards[0].rect) and Rect2(0,44,960,462).encloses(cards[1].rect),"simultaneous floating cards fit the service viewport without overlap")
-	check(labelled_buttons("ASK ABOUT TASTES").size()==2,"floating cards expose each player's legal choices")
-	var compact=cards.size()==2
-	var contained=true
-	for card in cards:
-		compact=compact and card.rect.size.x<=320 and card.rect.size.y<=145 and card.rect.get_area()<340*206*0.65
-		var has_choice=false
-		for b in app.buttons:
-			if (card.player==1 and ("[F]" in b.label or "[G]" in b.label)) or (card.player==2 and ("[K]" in b.label or "[L]" in b.label)):
-				has_choice=true
-				contained=contained and card.rect.encloses(b.rect)
-		contained=contained and has_choice
-	check(compact,"dialogue boxes materially shrink while retaining two simultaneous exchanges")
-	check(contained,"each compact dialogue retains its own visible keyed choice controls")
-	check_visible_patience("two conversations and a third ungreeted guest")
-	var view=app.compact_dialogue(first)
-	check(view.text==first.dialogue.text and view.choices.size()==2 and not view.pending,"compact dialogue uses current engine reply and legal choices without duplicate transcript content")
-	var original_pages=app.dialogue_pages.duplicate()
-	await tap(KEY_T)
-	check(app.dialogue_pages[0]==original_pages[0]+1 and app.dialogue_pages[1]==original_pages[1],"P1 dialogue paging leaves the partner's page unchanged")
-	var second_before=JSON.stringify(second.conversation)
-	app.click_choice(1,first.id,first.conversation.revision+99,1); tick()
-	check(first.conversation.turns==0 and not first.get("customerReplyPending",false) and JSON.stringify(second.conversation)==second_before,"stale floating choice is rejected without altering either conversation")
-	tick() # Release the queued input edge before the next physical choice press.
-	# Drive the pressed choice edge through one shared simulation frame.
-	await key(KEY_F,true); tick(); await key(KEY_F,false)
-	await redraw()
-	check(first.get("customerReplyPending",false) and labelled_buttons("ASK ABOUT TASTES").size()==1,"pending reply hides only its owner's choices")
-	check(app.compact_dialogue(first).pending and app.compact_dialogue(first).choices.is_empty(),"compact pending view never offers an unavailable reply")
-	app.click_choice(1,first.id,first.conversation.revision,2); tick()
-	check(first.conversation.turns==0 and JSON.stringify(second.conversation)==second_before,"extra choice while pending cannot replace the committed request or affect the partner")
-	var queued_before=app.queued_choices.duplicate(true)
-	app.diary=true
-	await redraw()
-	check(labelled_buttons("ASK ABOUT TASTES").is_empty() and app.queued_choices==queued_before,"shared diary suppresses underlying floating choice buttons")
-	app.diary=false
-	g.players[1].position=g.map.pos.point
-	g.resolve([{"playerId":2,"action":"interact"}])
-	await redraw()
-	check(g.pos_owner==2 and labelled_buttons("ASK ABOUT TASTES").is_empty(),"POS suppresses underlying floating choice buttons")
-	g.command({"type":"pos-close"},2)
-	app.toggle_pause()
-	await redraw()
-	check(labelled_buttons("ASK ABOUT TASTES").is_empty(),"pause suppresses underlying floating choice buttons")
-	app.toggle_pause()
-	g.advance(2.0)
-	await redraw()
-	check(first.conversation.turns==1 and first.conversation.transcript[0].playerText!="" and first.dialogue.text!="","committed floating exchange retains engine-authored player and customer lines")
-	g.advance(100.0-g.seconds)
-	await redraw()
-	check(g.patience(first).fraction<=0.2,"patience visibility fixture reaches an urgent first guest")
-	check_visible_patience("urgent guest during floating dialogue")
-	app.reset_game()
-
-func check_departed_reply_notice(mock_agent: bool,tie: bool):
-	app.reset_game()
-	app.start_game()
-	finish_tutorial()
-	var g=app.game
-	g.comparison.delaySamplesMs=[5]
-	# Exercise the native scene without attaching a real provider.
-	if mock_agent:
-		for connection in g.customer_request.get_connections():
-			g.customer_request.disconnect(connection.callable)
-		g.customer_mode="agent"
-		g.provider_available=true
-	g.command({"type":"ready"},1); g.command({"type":"ready"},2)
-	g.advance(0.0); g.advance(18.0)
-	g.advance((119.995 if tie else 119.99)-g.seconds)
-	var order=g.queue[0]
-	g.players[0].position=g.map.by_id(order.seatId).point
-	g.resolve([{"playerId":1,"action":"interact"}])
-	g.resolve([{"playerId":1,"action":"choose","choice":1,"choiceOrderId":order.id,"choiceRevision":0}])
-	var task=g.pending.get(order.id,{})
-	var expected=task.get("fallback",{}).get("text","")
-	if mock_agent and task.has("request"):
-		var request=task.request
-		expected="I prefer a crisp, refreshing flavor."
-		var reply={"request_id":request.request_id,"customer_id":request.customer_id,"encounter_id":request.encounter_id,"state_version":request.state_version,"response_id":"explain_preference","referenced_event_ids":[],"dialogue":expected}
-		g.receive_reply(order.id,{"reply":reply},request.request_id)
-	app._physics_process(1.0/60.0)
-	await process_frame
-	await process_frame
-	var condition="mock agent" if mock_agent else "scripted"
-	if tie:
-		check(app.departed_reply_notices.is_empty() and order.conversation.turns==0 and order.departureReason=="closing","%s closing tie yields no reply in the scene" % condition)
-	else:
-		var notices=app.departed_reply_notices
-		check(g.phase=="settlement" and not order in g.queue and order.prepStep==0 and order.conversation.turns==1 and expected!="" and notices.size()==1 and notices[0].orderId==order.id and notices[0].line==expected,"%s committed reply remains visible after same-frame closing" % condition)
-		for i in range(61): tick()
-		await process_frame
-		await process_frame
-		check(app.departed_reply_notices.is_empty(),"%s closing reply notice expires without changing gameplay" % condition)
-
 func check_guess_ui():
-	app.reset_game(); app.ordering="guess"; app.start_game(); tick()
+	app.reset_game(); app.start_game(); tick()
 	finish_tutorial()
 	var g=app.game
-	check(g.guessing(),"Pilot starts in guess-the-drink ordering")
+	check(g.get_script().resource_path=="res://scripts/game.gd" and not app.old_mode(),"a new week starts in guess-the-drink ordering")
 	for k in g.stock: g.stock[k]=5
 	g.command({"type":"ready"},1); g.command({"type":"ready"},2)
 	g.advance(0); g.advance(4)
@@ -367,10 +268,63 @@ func check_guess_ui():
 	check(app.recipe_book_page==-1 and not app.paused,"Esc closes the recipe book before pausing")
 	check(app.recipe_book_steps("daiquiri").any(func(step):return "Shake %d times" % g.SHAKES_REQUIRED in step) and app.recipe_book_steps("gin").any(func(step):return "directly to the iced glass" in step),"recipes distinguish shaking and pouring from building in the glass")
 
+func check_glass_hints_ui():
+	# design/UNIVERSAL-GLASS-SPEC.md UG-14 to UG-16 in the real scene.
+	app.reset_game(); app.start_game(); tick()
+	finish_tutorial()
+	var g=app.game
+	for k in g.stock: g.stock[k]=5
+	g.command({"type":"ready"},1); g.command({"type":"ready"},2)
+	g.advance(0); g.advance(40); g.advance(4)
+	var a=g.queue[0]; var b=g.queue[1]
+	# The creator's report: before any order, real keys add ice and an ingredient to a fresh glass.
+	practice_action(g,"glass","interact")
+	g.players[0].position=g.map.by_id("ice").point
+	tick(); await key(KEY_R,true); tick(); await key(KEY_R,false); tick()
+	g.players[0].position=g.map.by_id("ing-lime").point
+	tick(); await key(KEY_R,true); tick(); await key(KEY_R,false); tick()
+	check(a.prepStep==0 and g.held_by(1).prepStep==3 and g.held_by(1).consumed=={"lime":1},"UG-02 real keyboard R adds ice and lime before any order")
+	practice_action(g,"sink","interact"); practice_action(g,"glass","interact"); practice_action(g,"tap","interact")
+	g.players[0].position=g.map.by_id(a.seatId).point
+	await redraw()
+	check(labelled_buttons("[E] Greet").size()==1,"UG-15 the card offers Greet while water is held")
+	tick(); await key(KEY_E,true); tick(); await key(KEY_E,false); tick()
+	check(a.has("talk") and a.waterPatienceBonus==0,"UG-06 real keyboard E greets with water in hand")
+	practice_action(g,a.seatId,"interact")
+	practice_action(g,b.seatId,"interact"); practice_action(g,b.seatId,"interact")
+	check(a.prepStep==1 and b.prepStep==1,"UG-06 fixture: both orders taken with the same glass in hand")
+	g.players[0].position=g.map.by_id("ice").point
+	var hint=app.context_hint(0)
+	var seats=[g.map.by_id(a.seatId).label.capitalize(),g.map.by_id(b.seatId).label.capitalize()]
+	check(hint.contains(seats[0]+" "+app.clue_chips(a)) and hint.contains(seats[1]+" "+app.clue_chips(b)) and app.wrap_lines(hint,360,9).size()<=2,"UG-16 the hint lists every ordered guest's clues in two lines")
+	g.players[0].position=g.map.by_id(b.seatId).point
+	hint=app.context_hint(0)
+	check(hint.contains(seats[1]) and not hint.contains(seats[0]+" "),"UG-16 at a guest's seat only that guest's clues are listed")
+	var target=a.targetDrink
+	g.players[0].position=g.map.by_id("ice").point
+	hint=app.context_hint(0); a.targetDrink="gin" if target=="water" else "water"
+	check(app.context_hint(0)==hint,"UG-19 the hint does not depend on the hidden target"); a.targetDrink=target
+	# Three guests with three clues each still fit; the state is shortened first.
+	for o in g.queue:
+		o.prepStep=1; o.clues=[]
+		for clue in g.clue_pool("espresso-martini").slice(0,3): g.reveal_clue(o,clue)
+	hint=app.context_hint(0)
+	check(g.queue.size()==3 and hint.count("[")==9 and app.wrap_lines(hint,360,9).size()<=2,"UG-16 no clue is dropped")
+	# UG-14: the closing notice shows until the glass is cleared.
+	check(app.closing_notice()=="","UG-14 no closing notice during service")
+	for i in range(4): g.advance(50); g.finish_tick()
+	await redraw()
+	check(g.phase=="overtime" and app.closing_notice().contains("Sink") and app.started,"UG-14 the closing notice asks for the glass to be emptied")
+	# C-1222-D6: a dirty cup keeps the notice up as well.
+	var cup=g.held_by(1); cup.dirty=true; tick()
+	check(g.phase=="overtime" and app.closing_notice().contains("wash"),"UG-14 the closing notice asks for the dirty cup to be washed")
+	practice_action(g,"sink","interact"); tick()
+	check(g.phase=="settlement" and app.closing_notice()=="","UG-14 clearing the last glass closes the day")
+
 func check_guess_pending_ui():
 	# T20 LD-06/LD-07 in the real scene. The scene's provider is disconnected first, so a fake
 	# sink receives the request and nothing is ever sent over the network.
-	app.reset_game(); app.ordering="guess"; app.start_game(); tick()
+	app.reset_game(); app.start_game(); tick()
 	finish_tutorial()
 	var g=app.game
 	for connection in g.customer_request.get_connections(): g.customer_request.disconnect(connection.callable)
@@ -413,7 +367,7 @@ func end_shift_scene():
 
 func check_guess_settlement_ui():
 	# T20 LD-13 / LD-14 in the real scene.
-	app.reset_game(); app.ordering="guess"; app.start_game(); tick()
+	app.reset_game(); app.start_game(); tick()
 	finish_tutorial()
 	var g=app.game
 	for k in g.stock: g.stock[k]=5
@@ -467,15 +421,6 @@ func check_guess_settlement_ui():
 	await key(KEY_UP,true); tick(); await key(KEY_UP,false); tick()
 	check(app.summary_scroll==lay.maxFirst-1,"T20 LD-14 P2 Up scrolls")
 	check(labelled_buttons("Back to setup").size()==1 and labelled_buttons("Back to setup")[0].rect==lay.button,"T20 LD-14 the week result keeps its button")
-	# Refused: no list in Standard or recommendation ordering.
-	for mode in ["standard","recommend"]:
-		app.reset_game(); app.pilot=mode!="standard"; app.ordering="recommend"; app.start_game(); tick()
-		finish_tutorial()
-		app.game.command({"type":"ready"},1); app.game.command({"type":"ready"},2); app.game.advance(0)
-		end_shift_scene()
-		await redraw()
-		check(app.summary_rows().is_empty() and labelled_buttons("E / Enter / next day").size()==1,"T20 LD-14 %s keeps today's receipt without the list" % mode)
-	app.pilot=true; app.ordering="guess"
 
 func check_pos_keyboard_approach():
 	app.reset_game()
@@ -509,7 +454,6 @@ func check_pos_keyboard_approach():
 func check_table_layout():
 	# T21 (design/INGREDIENT-LAYOUT-SPEC.md v3): drawn positions follow the rule-space layout.
 	app.reset_game()
-	app.pilot=true
 	app.prepare_capture("tables")
 	var g=app.game
 	var map=g.map
@@ -542,7 +486,7 @@ func check_table_layout():
 
 func check_reach_tags():
 	# Creator decision, December 16, 2026: fixture names (Bar 1, Glasses, Ice, slot numbers...) show only in reach.
-	app.reset_game(); app.pilot=true; app.start_game(); tick()
+	app.reset_game(); app.start_game(); tick()
 	finish_tutorial()
 	var g=app.game
 	var map=g.map
@@ -560,29 +504,9 @@ func check_reach_tags():
 		if fixture.id in ["glass","ice","sink","tap","pos"] or fixture.id.begins_with("seat-") or fixture.id.begins_with("slot-"): room_tags+=1
 	check(room_tags>0 and not app.reach_tags(0).any(func(t): return t.id=="ice" or t.id.begins_with("seat-")),"reach tags: a fixture out of P1's reach shows no name")
 
-func check_standard_display_bottles():
-	# Standard keeps no cabinet (L-10) but its furniture shows the twelve back-bar bottles as decoration.
-	app.reset_game(); app.pilot=false; app.start_game(); tick()
-	var map=app.game.map
-	var shown=RoomArt.display_bottles(map)
-	var cabinet=app.screen_rect(map.CABINET_RECT)
-	var inside=true
-	for cell in shown: inside=inside and cabinet.encloses(app.screen_rect(cell.rect)) and app.screen_rect(cell.rect).encloses(app.screen_rect(cell.icon))
-	check(shown.size()==12 and shown.map(func(c): return c.ingredient)==Array(map.BACK_BAR) and inside,"Standard display bottles: the twelve back-bar bottles, each inside its compartment of the cabinet furniture")
-	# Refused: decoration never becomes an interaction.
-	check(map.cabinet_cells().is_empty() and map.by_id("cabinet").is_empty() and not map.cabinet_reach(Vector2(228,596)) and not map.by_id("materials").is_empty(),"Standard display bottles: no cabinet cells, cabinet station or reach; the Ingredients station stays")
-	# The decoration uses the Pilot cabinet's own cell positions.
-	app.reset_game(); app.pilot=true; app.start_game(); tick()
-	var pilot_cells=app.game.map.cabinet_cells()
-	var same=pilot_cells.size()==shown.size()
-	for i in range(mini(pilot_cells.size(),shown.size())):
-		same=same and pilot_cells[i].ingredient==shown[i].ingredient and pilot_cells[i].rect==shown[i].rect and pilot_cells[i].icon==shown[i].icon
-	check(same,"Standard display bottles sit where the Pilot cabinet draws the same bottles")
-
 func check_cabinet_draw():
 	# T21 v5 L-17/L-20: per-cell selection box, name tags above the cabinet, no pop-out, real icons.
 	app.reset_game()
-	app.pilot=true
 	app.prepare_capture("cabinets")
 	var g=app.game
 	var map=g.map
@@ -606,7 +530,7 @@ func check_cabinet_draw():
 		for cell in map.cabinet_cells(): tags_ok=tags_ok and not tag.intersects(app.shelf_icon_rect(cell))
 	check(tags_ok and marks[0][0].label==g.ingredient_name("gin") and marks[1][0].label==g.ingredient_name("coffee_liqueur"),"L-17 name tags sit above the cabinet's top edge, name the bottle and cover no icon")
 	var p2_hint="Stick / D-pad choose · X add · A close" if app.router.modes[1]=="gamepad" else "Arrows choose · Right Shift add · Enter close"
-	check(app.cabinet_controls(1)==p2_hint and app.pilot_here_text(1).begins_with(" / "+g.ingredient_name("coffee_liqueur")+" / stock "),"L-17 P2 hint line shows the bottle, its stock and the P2 controls")
+	check(app.cabinet_controls(1)==p2_hint and app.here_text(1).begins_with(" / "+g.ingredient_name("coffee_liqueur")+" / stock "),"L-17 P2 hint line shows the bottle, its stock and the P2 controls")
 	# Same cell: P2's box sits 2 px inside P1's.
 	for step in [Vector2.UP,Vector2.LEFT,Vector2.LEFT]:
 		g.step([Game.neutral(),Game.neutral().merged({"move":step},true)],0); g.step([Game.neutral(),Game.neutral()],0)
@@ -615,9 +539,9 @@ func check_cabinet_draw():
 	var faint=app.cabinet_marks(0)
 	check(not p1.cabinetOpen and faint.size()==1 and faint[0].alpha<1.0 and faint[0].label.ends_with("open") and faint[0].rect==app.screen_rect(map.cabinet_cell([0,1]).rect).grow(-1),"L-17 in reach but closed: only the start cell is outlined faintly with an open tag")
 	# L-22: in reach with the cabinet closed, no R/add wording on either hint line.
-	check(app.context_hint(0)=="E open cabinet" and app.pilot_here_text(0)==" / Liquor cabinet (%s open)" % ("A" if app.router.modes[0]=="gamepad" else "E"),"L-22 P1 closed at (228,596): 'Liquor cabinet (E open)' / 'E open cabinet'")
+	check(app.context_hint(0)=="E open cabinet" and app.here_text(0)==" / Liquor cabinet (%s open)" % ("A" if app.router.modes[0]=="gamepad" else "E"),"L-22 P1 closed at (228,596): 'Liquor cabinet (E open)' / 'E open cabinet'")
 	var no_add=true
-	for line in [app.context_hint(0),app.pilot_here_text(0)]:
+	for line in [app.context_hint(0),app.here_text(0)]:
 		# R as a whole token (not the r in "Liquor"), plus Right Shift, pad X and any "add".
 		var tokens=line.replace("("," ").replace(")"," ").replace("/"," ").replace(","," ").split(" ",false)
 		no_add=no_add and not "R" in tokens and not line.contains("Right Shift") and not line.contains("Pad X") and not line.to_lower().contains("add")
@@ -625,7 +549,7 @@ func check_cabinet_draw():
 	g.resolve([{"playerId":2,"action":"interact"}])
 	check(not p2.cabinetOpen and app.context_hint(1)=="Enter open cabinet (Pad A)","L-22 P2 closed in reach: 'Enter open cabinet (Pad A)'")
 	g.players[0].position=g.map.by_id("ing-lime").point
-	check(app.context_hint(0)=="Stand at an ingredient / R add" and app.pilot_here_text(0).begins_with(" / "+g.ingredient_name("lime")+" / stock "),"L-22 the prep-spot hint is unchanged and still offers R add")
+	check(app.context_hint(0)=="Stand at an ingredient / R add" and app.here_text(0).begins_with(" / "+g.ingredient_name("lime")+" / stock "),"L-22 the prep-spot hint is unchanged and still offers R add")
 	g.players[0].position=g.map.by_id("ice").point
 	check(app.cabinet_marks(0).is_empty(),"L-17 out of reach: no cabinet outline")
 	# L-21: selection tags are drawn after everything in the room and never overlap each other.
@@ -651,13 +575,18 @@ func check_cabinet_draw():
 	await redraw()
 	check(app.game==g,"cabinet screen draws")
 
-func run():
+func select_mode():
+	# Overridden by tests/legacy/run_legacy_ui.gd, which repeats the shared flow in the recommendation mode.
+	pass
+
+func start_app():
 	app=Main.instantiate(); root.add_child(app)
-	# Existing checks cover the recommendation flow behind P08/HPAIR; check_guess_ui covers T19.
-	app.ordering="recommend"
+	select_mode()
 	app.set_physics_process(false)
 	await process_frame
 	app.focused=true
+
+func check_shared_flow():
 	check(not app.started and app.font!=null,"native setup and interface font load")
 	await check_typography()
 	await check_compact_setup()
@@ -728,11 +657,11 @@ func run():
 	app.game.resolve([{"playerId":1,"action":"interact"}])
 	app.game.resolve([{"playerId":1,"action":"interact"}])
 	tick()
-	check(order.prepStep==2 and audio.effects.glass.playing and not audio.effects.ice.playing,"taking a glass plays its cue while a rejected ice action stays silent")
+	check(app.game.held_by(1).get("prepStep",0)==2 and audio.effects.glass.playing and not audio.effects.ice.playing,"taking a glass plays its cue while a rejected ice action stays silent")
 	app.game.players[0].position=app.game.map.by_id("ice").point
 	app.game.resolve([{"playerId":1,"action":"pickup"}])
 	tick()
-	check(order.prepStep==3 and audio.effects.ice.playing,"accepted ice action plays the original recording")
+	check(app.game.held_by(1).get("prepStep",0)==3 and audio.effects.ice.playing,"accepted ice action plays the original recording")
 	await key(KEY_F7,true); await key(KEY_F7,false)
 	check(not audio.effects_enabled and not audio.effects.ice.playing and audio.music_enabled and not audio.music.stream_paused,"F7 stops effects independently of music")
 	# T21 v5: bottles come from the liquor cabinet (E open, directions choose, R add, E close).
@@ -745,9 +674,9 @@ func run():
 	for i in range(10): tick()
 	await key(KEY_D,false); tick()
 	check(cabinet_p.cabinetCell==[0,1] and cabinet_p.position==cabinet_spot,"holding real D moves the cursor one cell, to gin, and the player does not walk (L-15)")
-	check(app.pilot_here_text(0)==" / %s / stock %d" % [app.game.ingredient_name("gin"),app.game.stock.gin] and app.cabinet_controls(0)=="WASD choose · R add · E close","P1 hint line shows the selected bottle, its stock and the cabinet controls (L-17)")
+	check(app.here_text(0)==" / %s / stock %d" % [app.game.ingredient_name("gin"),app.game.stock.gin] and app.cabinet_controls(0)=="WASD choose · R add · E close","P1 hint line shows the selected bottle, its stock and the cabinet controls (L-17)")
 	tick(); await key(KEY_R,true); tick(); await key(KEY_R,false); tick()
-	check(order.prepStep==3 and app.game.held_by(1).consumed.get("gin",0)==1 and cabinet_p.cabinetOpen,"real keyboard R adds the selected bottle; the cabinet stays open (L-16)")
+	check(app.game.held_by(1).prepStep==3 and app.game.held_by(1).consumed.get("gin",0)==1 and cabinet_p.cabinetOpen,"real keyboard R adds the selected bottle; the cabinet stays open (L-16)")
 	check(not audio.effects.measure.playing,"muted effects ignore a successful ingredient addition")
 	app.toggle_pause(); tick(); tick()
 	var paused_open=app.paused and cabinet_p.cabinetOpen
@@ -771,6 +700,8 @@ func run():
 	check(app.game.frame>active_frame,"diary leaves simulation active")
 	check(app.dialogue_text_pages("A ".repeat(160)).size()>1,"long dialogue can be read in pages")
 	app.diary=false
+	rinse()
+	app.game.players[0].position=app.game.map.pos.point
 	app.game.resolve([{"playerId":1,"action":"interact"}])
 	app.game.command({"type":"end-shift"},1)
 	await redraw()
@@ -788,7 +719,8 @@ func run():
 	check(app.buttons.size()==1 and labelled_buttons("BACK TO SETUP").size()==1,"weekly settlement exposes only the core return action")
 	await key(KEY_ENTER,true); tick(); await key(KEY_ENTER,false)
 	check(not app.started and app.game==null,"weekly result confirmation returns to native setup")
-	await check_floating_conversations()
+
+func check_comparison_start():
 	if not OS.get_cmdline_user_args().is_empty():
 		check(app.comparison.get("scenarioSeed")==2468,"native scene loaded the comparison file from command-line arguments")
 	else:
@@ -796,48 +728,67 @@ func run():
 	app.start_game()
 	check(app.started and app.game.seed_value==2468 and app.game.comparison.delayScheduleSeed==1357,"comparison startup loads game and delay seeds")
 	check(app.game.export_session(app.router.modes).comparison.delaySamplesMs==[1250,1900],"scene export inherits the comparison delay inputs")
-	finish_tutorial()
-	app.game.command({"type":"ready"},1); app.game.command({"type":"ready"},2)
-	app.game.advance(0); app.game.advance(3.0)
-	var pending_order=app.game.queue[0]
-	app.game.players[0].position=app.game.map.by_id(pending_order.seatId).point
-	app.game.resolve([{"playerId":1,"action":"interact"}])
-	app.game.resolve([{"playerId":1,"action":"choose","choice":1,"choiceOrderId":pending_order.id,"choiceRevision":0}])
-	var delay=app.game.pending.get(pending_order.id,{}).get("delayMs",0)/1000.0
-	app.toggle_pause()
-	for i in range(50): tick()
-	check(delay>0 and pending_order.get("customerReplyPending",false) and pending_order.get("conversation",{}).get("turns",-1)==0 and is_equal_approx(app.game.seconds,3.0),"matched delay and service clock remain frozen during pause")
-	app.toggle_pause()
-	app.game.advance(delay)
-	check(not pending_order.get("customerReplyPending",false) and pending_order.get("conversation",{}).get("turns",-1)==1,"matched feedback releases at the active-time deadline after resume")
-	for mock_agent in [false,true]:
-		for tie in [false,true]:
-			await check_departed_reply_notice(mock_agent,tie)
+
+func rinse(id: int=1):
+	# Guess rules: a glass left in someone's hands keeps the bar open, so pour it out first.
+	app.game.players[id-1].position=app.game.map.by_id("sink").point
+	app.game.resolve([{"playerId":id,"action":"interact"}])
+
+func finish(name: String):
+	app.reset_game()
+	app.load_comparison("user://missing-comparison-smoke.json")
+	app.start_game()
+	check(app.comparison_error and not app.started,"invalid comparison startup cannot silently launch a natural session")
+	app.bar_audio.music.stop()
+	app.bar_audio.stop_effects()
+	# Let the audio server release stopped playbacks before tearing down the tree.
+	await create_timer(0.1).timeout
+	app.queue_free(); await process_frame
+	print("%s: %d checks / %d failures (synthetic input; physical devices pending)" % [name,checks,failures])
+	quit(0 if failures==0 else 1)
+
+func run():
+	await start_app()
+	await check_shared_flow()
+	await check_two_guest_cards()
+	check_comparison_start()
 	await check_guess_ui()
+	await check_glass_hints_ui()
 	await check_guess_pending_ui()
 	await check_guess_settlement_ui()
 	await check_pos_keyboard_approach()
 	await check_table_layout()
 	await check_cabinet_draw()
-	await check_standard_display_bottles()
 	await check_reach_tags()
 	# T22 held-cup panels (design/HELD-CUP-PANEL-SPEC.md v2).
 	await HeldCupUI.new().run(self)
-	app.reset_game()
-	app.load_comparison("user://missing-comparison-smoke.json")
+	await finish("GODOT UI")
+
+func check_two_guest_cards():
+	# Two conversations at once: separate cards, private paging, and covers that hide them.
 	app.start_game()
-	check(app.comparison_error and not app.started,"invalid comparison startup cannot silently launch a natural session")
-	audio.music.stop()
-	audio.stop_effects()
-	# Let the audio server release stopped playbacks before tearing down the tree.
-	await create_timer(0.1).timeout
-	app.queue_free(); await process_frame
-	print("GODOT UI: %d checks / %d failures (synthetic input; physical devices pending)" % [checks,failures])
-	quit(0 if failures==0 else 1)
-
-
-
-
-
-
-
+	finish_tutorial()
+	var g=app.game
+	g.command({"type":"ready"},1); g.command({"type":"ready"},2)
+	g.advance(0.0); g.advance(18.0); g.advance(3.0)
+	g.advance(15.0); g.advance(3.0)
+	for i in range(2):
+		g.players[i].position=g.map.by_id(g.queue[i].seatId).point
+		g.resolve([{"playerId":i+1,"action":"interact"}])
+	await redraw()
+	var cards=app.floating_dialogues()
+	check(cards.size()==2 and app.conversation_for_player(0).id==g.queue[0].id and app.conversation_for_player(1).id==g.queue[1].id,"both players retain distinct floating conversations")
+	check(cards.size()==2 and not cards[0].rect.intersects(cards[1].rect) and cards.all(func(c): return Rect2(0,44,960,462).encloses(c.rect) and c.rect.size.x<=320 and c.rect.size.y<=145),"simultaneous floating cards stay small, on screen and apart")
+	check(app.compact_dialogue(g.queue[0]).choices.is_empty() and app.compact_dialogue(g.queue[0]).text==g.queue[0].dialogue.text,"a guess card shows the engine's line and no numbered replies")
+	check_visible_patience("two conversations and a third ungreeted guest")
+	var pages=app.dialogue_pages.duplicate()
+	await tap(KEY_T)
+	check(app.dialogue_pages[0]==pages[0]+1 and app.dialogue_pages[1]==pages[1],"P1 dialogue paging leaves the partner's page unchanged")
+	var before=JSON.stringify([g.queue[0],g.queue[1]])
+	for id in [1,2]: g.resolve([{"playerId":id,"action":"choose","choice":1,"choiceOrderId":g.queue[id-1].id,"choiceRevision":0}])
+	check(JSON.stringify([g.queue[0],g.queue[1]])==before,"refused: a numbered reply changes no guess conversation")
+	g.advance(100.0-g.seconds)
+	await redraw()
+	check(g.patience(g.queue[0]).fraction<=0.2,"patience visibility fixture reaches an urgent first guest")
+	check_visible_patience("urgent guest during floating dialogue")
+	app.reset_game()

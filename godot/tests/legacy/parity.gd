@@ -1,5 +1,5 @@
 extends RefCounted
-const Game=preload("res://scripts/game.gd")
+const Game=preload("res://scripts/legacy/legacy_game.gd")
 
 func run(check: Callable):
 	var fixture=JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/web-service.json"))

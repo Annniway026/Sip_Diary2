@@ -48,8 +48,7 @@ func run(checker: Callable):
 # --- helpers -----------------------------------------------------------------
 
 func setup(day: int,target: String,directness: int=-1,agent: bool=true) -> Array:
-	var g=Game.new(7,true,1)
-	g.ordering="guess"
+	var g=Game.new(7,1)
 	g.day=day
 	g.menu=g.unlocked_drinks()
 	for drink in g.new_drinks(): g.command({"type":"tutorial-next"})
@@ -481,8 +480,7 @@ func body_clean(g,request: Dictionary,lines: Array) -> String:
 	return ""
 
 func agent_week(provider_on: bool,customer_mode: String,fake: bool) -> Dictionary:
-	var g=Game.new(7,true,1)
-	g.ordering="guess"
+	var g=Game.new(7,1)
 	g.customer_mode=customer_mode; g.provider_available=provider_on
 	var requests=[]
 	var lines=[]
@@ -560,7 +558,7 @@ func test_scripted_and_no_key_weeks():
 	var scripted=agent_week(false,"authored",false)
 	var nokey=agent_week(false,"agent",false)
 	check.call(scripted.requests.is_empty() and nokey.requests.is_empty() and nokey.game.attempts==0,"T20 LD-01 neither Scripted nor keyless Agent guests send a request")
-	check.call(scripted.cash==177 and scripted.payments==21,"T20 Scripted guess week numbers unchanged (cash 177, 21 payments)")
+	check.call(scripted.cash==181 and scripted.payments==21,"T20 Scripted guess week numbers (cash 181, 21 payments; 177 before UG-03 free tap water and UG-18)")
 	check.call(nokey.clues==scripted.clues and nokey.outcomes==scripted.outcomes and nokey.cash==scripted.cash and nokey.ticks==scripted.ticks and nokey.payments==scripted.payments,"T20 LD-05 a keyless Agent week equals Scripted: same clue ids, outcomes and cash")
 	check.call(traces(nokey.game).filter(func(e): return e.turnKind!="reaction").all(func(e): return e.reason in ["missing-config","name-clue"]) and traces(scripted.game).all(func(e): return e.reason in ["scripted","name-clue"]),"T20 LD-09 keyless turns record missing-config; Scripted turns record scripted")
 	print("WEEK guess scripted ticks=",scripted.ticks," payments=",scripted.payments," cash=",scripted.cash," / agent no-key cash=",nokey.cash," equal=",nokey.clues==scripted.clues and nokey.outcomes==scripted.outcomes)
@@ -584,8 +582,8 @@ func test_agent_waits_while_speaking():
 
 func test_agent_week_with_delayed_replies():
 	# A fake provider whose replies arrive 2.5 s of active time after dispatch (under the 3 s deadline).
-	var g=Game.new(7,true,1)
-	g.ordering="guess"; g.customer_mode="agent"; g.provider_available=true
+	var g=Game.new(7,1)
+	g.customer_mode="agent"; g.provider_available=true
 	g.provider_configuration={"model":"fake-model","inputUsdPerMillion":0.2,"outputUsdPerMillion":1.2,"reasoningEffort":"none"}
 	var clock=[0.0]
 	g.now_ms=func(): return roundi(clock[0]*1000)
@@ -659,6 +657,11 @@ func test_target_hidden_until_settlement():
 
 func row_for(g,o) -> Dictionary:
 	if g.phase in ["service","overtime"]:
+		# UG-14: End Shift needs every leftover glass emptied, every drink finished and every cup washed.
+		if not g.held_by(1).is_empty(): use(g,1,"sink")
+		if g.guests_have_glasses(): g.advance(10.05)
+		for t in g.seats:
+			while not g.dirty_cup_at_seat(t).is_empty(): use(g,1,t.id); use(g,1,"sink")
 		g.players[1].position=g.map.pos.point
 		g.resolve([{"playerId":2,"action":"interact"}]); g.command({"type":"end-shift"},2)
 	for r in g.receipts.back().get("guests",[]):
@@ -720,22 +723,15 @@ func test_summary_rows():
 	var all_rows=[]
 	for g in [eg,cg,hg,lg,xg,gg,zg,wg]: all_rows.append_array(g.receipts.back().guests)
 	check.call(all_rows.all(func(row): return (row.tip>0)==(row.tipReason=="")),"T20 LD-14 a tip reason appears exactly when no tip was paid")
-	# Standard and recommendation ordering have no rows.
-	var rec=Game.new(1,true,1); rec.ordering="recommend"
-	while rec.phase=="tutorial": rec.command({"type":"tutorial-next"})
-	rec.command({"type":"ready"},1); rec.command({"type":"ready"},2); rec.advance(0); rec.settle()
-	var std=Game.new(1,false,1)
-	std.command({"type":"ready"},1); std.command({"type":"ready"},2); std.advance(0); std.settle()
-	check.call(not rec.receipts.back().has("guests") and not std.receipts.back().has("guests"),"T20 LD-14 Standard and recommendation receipts have no summary rows")
 
 # --- 13. LD-15: shuffled options from the engine's own stream ------------------------------
 
 func test_option_shuffle():
-	var g=Game.new(7,true,1)
+	var g=Game.new(7,1)
 	var pair=[{"id":"a"},{"id":"b"}]
 	var orders={}
 	var deterministic=true
-	var other=Game.new(7,true,1)
+	var other=Game.new(7,1)
 	for n in range(40):
 		var o={"id":"order-%d" % n}
 		var shown=g.shuffle_options(o,pair).map(func(k): return k.id)
@@ -743,10 +739,10 @@ func test_option_shuffle():
 		deterministic=deterministic and other.shuffle_options({"id":o.id},pair).map(func(k): return k.id)==shown
 	check.call(orders.size()==2,"T20 LD-15 two-option sets are shown in both orders across orders")
 	check.call(deterministic,"T20 LD-15 the shuffle is reproducible from the run seed and order id")
-	var reseeded=Game.new(7,true,2)
+	var reseeded=Game.new(7,2)
 	var differs=false
 	for n in range(40):
-		var a=Game.new(7,true,1).shuffle_options({"id":"order-%d" % n},pair)
+		var a=Game.new(7,1).shuffle_options({"id":"order-%d" % n},pair)
 		differs=differs or reseeded.shuffle_options({"id":"order-%d" % n},pair)!=a
 	check.call(differs,"T20 LD-15 a different run seed gives a different shuffle")
 	# Rejected case: the shuffle never draws from the clue or arrival streams.
@@ -762,7 +758,7 @@ func test_option_shuffle():
 # --- 14. LD-16: voice notes, no template, quality flags ---------------------------------------
 
 func test_voice_and_quality_flags():
-	var g=Game.new(7,true,1)
+	var g=Game.new(7,1)
 	check.call(g.profiles.size()==21 and g.profile_issues.is_empty() and g.profiles.values().all(func(p): return p.interaction.has("voice") and g.voice_issue(p.interaction.voice)=="" and String(p.interaction.voice).length()<=200),"T20 LD-16 all 21 profile voice notes are present and pass validation")
 	check.call(g.profiles.nico.interaction.voice=="Excitable and thinks out loud. Starts with 'Ooh' or 'Okay so', loves trying new things and says so.","T20 LD-16 Appendix A copied verbatim (Nico)")
 	var schema=JSON.parse_string(FileAccess.get_file_as_string("res://data/customers/profile.schema.json"))
@@ -901,7 +897,7 @@ func worst_case_bodies(g) -> Array:
 func test_input_bound():
 	var instruction_bytes=Provider.guess_instruction().to_utf8_buffer().size()
 	check.call(instruction_bytes<=1100,"T20 LD-19 the guess instruction is at most 1,100 UTF-8 bytes (%d)" % instruction_bytes)
-	var g=Game.new(7,true,1)
+	var g=Game.new(7,1)
 	var provider=Provider.new()
 	var settings={"model":"fake-model","inputUsdPerMillion":0.2,"outputUsdPerMillion":1.2,"reasoningEffort":"none"}
 	var margins=[]
@@ -927,7 +923,7 @@ func clue_option(id: String) -> Dictionary:
 	return {"id":id,"type":parts[0],"value":parts[1]}
 
 func test_drink_name_variants():
-	var g=Game.new(7,true,1)
+	var g=Game.new(7,1)
 	for line in ["Sour, like those margaritas.","Citrus, the way daiquiris do it.","Gin and tonic, please.","A gin & tonic.","GIN-AND-TONIC!","Two gin and tonics.","A gin tonic.","A gin-tonic, quick.","G&T, please.","A g & t.","G and T, thanks.","Coffee, maybe a martini.","Martinis all round.","An espresso-martini.","Something old-fashioned.","Old Fashioned, please.","Old fashioneds.","Sparkling waters, please.","sparkling-water.","Mojitos!","negronis","A margarita."]:
 		check.call(g.names_a_drink(line),"T20 LD-20 names a drink: "+line)
 	for line in ["Something sour, please.","Coffee, like an espresso, please.","Something sparkling, please.","Gin, please.","Gin with tonic, please.","Something with a bit of tonic.","A big and tall glass.","Something bitter, fashioned well.","Water, please."]:
@@ -944,7 +940,7 @@ func test_drink_name_variants():
 # --- 19. LD-21: base-spirit spelling variants ----------------------------------------------------
 
 func test_base_synonyms():
-	var g=Game.new(7,true,1)
+	var g=Game.new(7,1)
 	var oak=synthetic_task("clue",[clue_option("flavor:oak")])
 	var whiskey=synthetic_task("clue",[clue_option("base:whiskey")])
 	check.call(g.validate_guess_reply({"request_id":"r-1","clueId":"flavor:oak","line":"Something oaky, whisky-style."},oak)=="banned-content","T20 LD-21 refused: a flavor:oak line using whisky")

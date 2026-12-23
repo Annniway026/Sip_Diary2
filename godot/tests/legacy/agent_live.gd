@@ -36,7 +36,7 @@ func run():
 		quit(2); return
 	# One provider survives scene game resets, preserving the spend reservation.
 	for customer in ["nico","theo","ava"]:
-		app.customer_mode="agent"; app.pilot=true; app.days=1; app.start_game()
+		app.customer_mode="agent"; app.pilot=true; app.ordering="recommend"; app.days=1; app.start_game()
 		var g=app.game
 		while g.phase=="tutorial": app.do_command({"type":"tutorial-next"})
 		for ingredient in g.stock: g.stock[ingredient]=20

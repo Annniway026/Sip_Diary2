@@ -10,7 +10,7 @@ try {
     New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
     $taskProbeArgs = @()
     if ($Direct) { $taskProbeArgs = @('--', '--direct') }
-    $taskOutput = & $Godot --headless --path (Join-Path $taskRoot 'godot') --log-file (Join-Path $taskRoot '.tools\agent-live.log') --script res://tests/agent_live.gd @taskProbeArgs 2>&1
+    $taskOutput = & $Godot --headless --path (Join-Path $taskRoot 'godot') --log-file (Join-Path $taskRoot '.tools\agent-live.log') --script res://tests/legacy/agent_live.gd @taskProbeArgs 2>&1
     $taskOutput
     if ($LASTEXITCODE -ne 0 -or ($taskOutput -match 'SCRIPT ERROR:|^ERROR:|FAIL:')) { throw 'Live guest test failed. See .tools/agent-live-report.json and agent-live.log.' }
 } finally { $env:APPDATA = $taskPreviousAppData }

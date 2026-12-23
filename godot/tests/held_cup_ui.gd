@@ -41,14 +41,13 @@ func run(tree) -> void:
 	await check_vessel_by_state()
 	# QA T22 review fixes (Finding 2 pixels, gaps a and d).
 	check_rectangle_pixels()
-	await check_recommend_pour()
 	await check_legend_group_limit()
-	app.reset_game(); app.pilot=true; app.ordering="guess"
+	app.reset_game()
 
 # --- staging -----------------------------------------------------------------------------
 
-func stage(screen: String,pilot: bool=true,ordering: String="guess"):
-	app.reset_game(); app.pilot=pilot; app.ordering=ordering
+func stage(screen: String):
+	app.reset_game()
 	app.prepare_capture(screen)
 	app.diary=false
 	return app.game
@@ -60,15 +59,6 @@ func iced_guess_glass(take_glass: bool=true,ice: bool=true):
 	g.resolve([{"playerId":1,"action":"interact"}])
 	if take_glass: app.capture_step(1,"glass","interact")
 	if ice: app.capture_step(1,"ice","pickup")
-	return [g,o]
-
-func recommend_glass(drink: String):
-	# Pilot recommend: the conversation is public, the order's drink is set by staging (as captures do).
-	var g=stage("diary",true,"recommend")
-	g.day=7; g.menu=g.unlocked_drinks()
-	var o=g.queue[0]
-	o.drink=drink; g.update_recipe(o); o.prepStep=1
-	app.capture_step(1,"glass","interact"); app.capture_step(1,"ice","pickup")
 	return [g,o]
 
 func view(i: int=0) -> Dictionary: return app.held_cup_view(i)
@@ -120,10 +110,14 @@ func check_cup_kinds():
 	var s=iced_guess_glass(true,false); var g=s[0]; var o=s[1]
 	var v=view(0)
 	check(v.kind=="glass" and v.header=="" and str(o.customerNumber)!="" and v.ice=="empty" and v.label=="" and v.outline=="glass","CP-06 rev. a glass just taken: header 'P1' only (no guest number), empty ice segment")
-	var spare=stage("cup-table1-card")
-	check(view(0).kind=="spare" and view(0).header=="Spare glass" and view(0).ice=="none" and view(0).segments==0,"CP-06 spare water glass: 'Spare glass', no ice, no segments")
+	stage("cup-table1-card")
+	check(view(0).kind=="glass" and view(0).header=="" and view(0).ice=="empty","UG-16 a glass taken before any order is the common empty glass, never 'Spare glass'")
 	var both=stage("cup-both")
-	check(view(1).kind=="water" and view(1).header=="Water" and view(1).mode=="water" and view(1).ice=="none" and view(1).label=="","CP-06 filled water glass: 'Water', whole body water, no ice or label")
+	check(view(1).kind=="water" and view(1).header=="Water" and view(1).mode=="water" and view(1).ice=="empty" and view(1).label=="","UG-16 a water glass: 'Water', whole body water, empty ice band, no label")
+	app.capture_step(2,"ice","pickup")
+	check(view(1).kind=="water" and view(1).ice=="filled","UG-16 iced tap water fills the ice band")
+	app.capture_step(2,"ing-lime","pickup")
+	check(view(1).kind=="glass" and view(1).header=="" and view(1).groups.size()==2 and view(1).filled==2,"UG-16 refused: water with lime is shown as a mix, not as 'Water'")
 	var sh=stage("cup-shaker")
 	check(view(1).kind=="shaker" and view(1).header=="Shaker 3/8" and view(1).ice=="none" and view(1).mode=="grow" and view(1).label=="","CP-06 P2 shaker after 3 shakes: 'Shaker 3/8', no ice, grow, no label")
 	for i in range(5): sh.resolve([{"playerId":2,"action":"pass"}])
@@ -144,32 +138,6 @@ func check_cup_kinds():
 # --- 5. segment count per mode (CP-08) ---------------------------------------------------------
 
 func check_segment_counts():
-	# Standard: gin order 2, empty to full in one measuring press; water order 1.
-	var g=stage("diary",false)
-	var o=g.queue[0]
-	o.drink="gin"; g.update_recipe(o); o.prepStep=1
-	app.capture_step(1,"glass","interact",{"recipe":"gin"}); app.capture_step(1,"ice","interact",{"recipe":"gin"})
-	check(view(0).mode=="fit" and view(0).segments==2 and view(0).filled==0 and view(0).ice=="filled","CP-08 Standard Gin & Tonic order: 2 empty segments before measuring")
-	app.capture_step(1,"materials","interact",{"recipe":"gin"})
-	check(view(0).segments==2 and view(0).filled==2 and view(0).label=="" and view(0).rim.is_empty(),"CP-08 Standard measurement fills both segments before the exact name is available")
-	var w=stage("diary",false)
-	var wo=w.queue[0]
-	wo.drink="water"; w.update_recipe(wo); wo.prepStep=1
-	app.capture_step(1,"glass","interact",{"recipe":"water"}); app.capture_step(1,"ice","interact",{"recipe":"water"})
-	check(view(0).segments==1,"CP-08 Standard Sparkling Water order: 1 segment")
-	# Pilot recommend: every drink matches the spec table.
-	var table={"water":1,"gin":2,"daiquiri":3,"margarita":3,"negroni":3,"espresso-martini":4,"old-fashioned":4,"mojito":6}
-	var all_ok=true
-	for drink in table:
-		var r=recommend_glass(drink)
-		all_ok=all_ok and app.cup_body_count(drink)==table[drink] and view(0).segments==table[drink] and view(0).mode=="fit"
-	check(all_ok,"CP-08 Pilot recommend body counts match the table (1,2,3,3,3,4,4,6)")
-	var half=recommend_glass("gin")
-	app.capture_add(1,"gin")
-	check(view(0).segments==2 and view(0).filled==1 and view(0).groups==[{"id":"gin","count":1}],"CP-08 Pilot recommend partial fill: gin only in a 2-segment glass (the mock)")
-	var first_band: Rect2=app.cup_segment_rect(Vector2.ZERO,0,view(0).segments)
-	var second_band: Rect2=app.cup_segment_rect(Vector2.ZERO,1,view(0).segments)
-	check(first_band.size==Vector2(50,23.5) and second_band.position.y==28 and second_band.end.y==first_band.position.y and first_band.end.y==75,"CP-04a two fitted portions split the 50×47 body into adjacent 23.5 px bands")
 	# Guess: grow 6, then the formed recipe's count.
 	var gs=iced_guess_glass()
 	check(view(0).mode=="grow" and view(0).segments==6 and view(0).filled==0,"CP-08 H7-C guess: an iced glass grows into 6 slots")
@@ -177,13 +145,14 @@ func check_segment_counts():
 	check(view(0).mode=="grow" and view(0).filled==1,"CP-08 H7-C guess: gin only stays in grow mode")
 	app.capture_add(1,"tonic")
 	check(gs[0].held_by(1).recipe=="gin" and view(0).mode=="fit" and view(0).segments==2 and view(0).filled==2 and view(0).label=="Gin & Tonic","CP-08 H7-C guess: once gin and tonic form Gin & Tonic the glass fits 2 segments")
-	# Shaker grows in both orderings.
+	var first_band: Rect2=app.cup_segment_rect(Vector2.ZERO,0,view(0).segments)
+	var second_band: Rect2=app.cup_segment_rect(Vector2.ZERO,1,view(0).segments)
+	check(first_band.size==Vector2(50,23.5) and second_band.position.y==28 and second_band.end.y==first_band.position.y and first_band.end.y==75,"CP-04a two fitted portions split the 50×47 body into adjacent 23.5 px bands")
+	# Every drink's own body count matches the spec table.
+	var table={"water":1,"gin":2,"daiquiri":3,"margarita":3,"negroni":3,"espresso-martini":4,"old-fashioned":4,"mojito":6}
+	check(table.keys().all(func(drink): return app.cup_body_count(drink)==table[drink]),"CP-08 body counts match the table (1,2,3,3,3,4,4,6)")
 	stage("cup-shaker")
-	var guess_shaker=view(1)
-	var rec=stage("diary",true,"recommend")
-	rec.day=2; rec.menu=rec.unlocked_drinks()
-	app.capture_step(2,rec.SHAKER_HOME,"interact")
-	check(guess_shaker.mode=="grow" and guess_shaker.segments==6 and guess_shaker.filled==3 and view(1).kind=="shaker" and view(1).mode=="grow" and view(1).segments==6,"CP-08 the shaker always grows (6 slots) in guess and recommend")
+	check(view(1).mode=="grow" and view(1).segments==6 and view(1).filled==3,"CP-08 the shaker always grows (6 slots)")
 
 func check_catalog_layout():
 	var g=iced_guess_glass()[0]
@@ -220,11 +189,11 @@ func check_guess_knowledge():
 	var s=iced_guess_glass(); var g=s[0]; var o=s[1]
 	o.targetDrink="mojito"; o.drink="mojito"; g.update_recipe(o)
 	var mojito=comparable(view(0))
-	var item=g.held_by(1)
-	var leak_mojito=app.public_cup_segments(item)
+	check(g.held_by(1).orderId=="","UG-05 the held glass carries no order id")
+	var leak_mojito=app.cup_body_count(o.drink)
 	o.targetDrink="gin"; o.drink="gin"; g.update_recipe(o)
 	var gin=comparable(view(0))
-	var leak_gin=app.public_cup_segments(item)
+	var leak_gin=app.cup_body_count(o.drink)
 	check(mojito==gin,"CP-12 guess: the same iced glass gives an identical view for target Mojito and target Gin & Tonic")
 	check(leak_mojito==6 and leak_gin==2,"CP-12 distinguishing: an order-derived count would differ (6 vs 2), so the test would catch a leak")
 	o.ingredients={"rum":5}; o.price=99; o.recipe="Something"; o.matchQuality="exact"; o.clues=[]
@@ -249,7 +218,6 @@ func check_guess_knowledge():
 	var engine_source=FileAccess.get_file_as_string("res://scripts/game.gd")
 	var exact=function_source(engine_source,"held_cup_exact_recipe")
 	check(exact!="" and not exact.contains("find_order(") and not exact.contains("orderId") and order_field_reads(exact).is_empty(),"CP-12 exact held-cup recipe has no order read")
-	check(function_source(source,"public_cup_segments").contains(".drink"),"CP-12 distinguishing: the scan does find .drink in the public (non-guess) helper")
 
 func function_source(source: String,name: String) -> String:
 	var start=source.find("\nfunc "+name+"(")
@@ -266,18 +234,14 @@ func group_colours(v: Dictionary) -> Array:
 
 func check_order_independence():
 	var results={}
-	for mode in ["guess","recommend"]:
-		for first in ["gin","tonic"]:
-			var g
-			if mode=="guess": g=iced_guess_glass()[0]
-			else: g=recommend_glass("gin")[0]
-			app.capture_add(1,first); app.capture_add(1,"tonic" if first=="gin" else "gin")
-			results[mode+first]=[view(0),String(g.held_by(1).recipe)]
-	for mode in ["guess","recommend"]:
-		var a=results[mode+"gin"]; var b=results[mode+"tonic"]
-		check(a[0].segments==b[0].segments and a[0].filled==b[0].filled and a[0].label==b[0].label and group_colours(a[0])==group_colours(b[0]) and a[1]==b[1] and a[1]=="gin","CP-07 %s: gin-then-tonic and tonic-then-gin give the same segments, fill, label, colours and engine recipe" % mode)
-		check(a[0].groups[0].id=="gin" and b[0].groups[0].id=="tonic","CP-07 %s: only the stacking order follows the add order" % mode)
-	var v=results["guessgin"][0]
+	for first in ["gin","tonic"]:
+		var g=iced_guess_glass()[0]
+		app.capture_add(1,first); app.capture_add(1,"tonic" if first=="gin" else "gin")
+		results[first]=[view(0),String(g.held_by(1).recipe)]
+	var a=results["gin"]; var b=results["tonic"]
+	check(a[0].segments==b[0].segments and a[0].filled==b[0].filled and a[0].label==b[0].label and group_colours(a[0])==group_colours(b[0]) and a[1]==b[1] and a[1]=="gin","CP-07 gin-then-tonic and tonic-then-gin give the same segments, fill, label, colours and engine recipe")
+	check(a[0].groups[0].id=="gin" and b[0].groups[0].id=="tonic","CP-07 only the stacking order follows the add order")
+	var v=results["gin"][0]
 	check(not JSON.stringify(v).contains("order") and not v.has("numbers"),"CP-07 refused: no numbering or order marks in the view")
 	var src=FileAccess.get_file_as_string("res://scripts/main.gd")
 	var draw=function_source(src,"draw_held_cup")
@@ -290,29 +254,19 @@ func check_ice():
 	check(view(0).ice=="empty","CP-07 ice segment empty at prepStep 2")
 	app.capture_step(1,"ice","pickup")
 	check(view(0).ice=="filled","CP-07 ice segment filled from prepStep 3")
-	stage("cup-both")
 	stage("cup-shaker")
 	check(view(1).ice=="none","CP-07 no ice segment on the shaker")
-	stage("cup-both")
-	check(view(1).ice=="none" and view(1).kind=="water","CP-07 no ice segment on a water glass")
 
 # --- 9. rim and overflow (CP-09) ------------------------------------------------------------------
 
 func check_rim_and_overflow():
-	var r=recommend_glass("negroni"); var g=r[0]
-	var cup=g.held_by(1)
-	# The finished Negroni's counts, as the engine records them after the build and finishing steps.
-	cup.consumed={"gin":1,"campari":1,"vermouth":1,"orange":1}
+	var negroni=iced_guess_glass()[0].held_by(1)
+	negroni.recipe="negroni"; negroni.consumed={"gin":1,"campari":1,"vermouth":1,"orange":1}
 	check(view(0).segments==3 and view(0).filled==3 and view(0).rim==["orange"] and view(0).overflow==0,"CP-09 Negroni: 3 full segments and orange on the rim, never a body segment")
 	var s=iced_guess_glass()
 	s[0].stock.soda=10  # staging drafts 3 of each; this case needs 8 portions
 	for n in range(8): app.capture_add(1,"soda")
 	check(view(0).mode=="grow" and view(0).filled==6 and view(0).overflow==2 and view(0).groups==[{"id":"soda","count":8}],"CP-09 guess: 8 body portions -> 6 full slots and +2")
-	var w=stage("diary",false)
-	var wo=w.queue[0]
-	wo.drink="water"; w.update_recipe(wo); wo.prepStep=1
-	for target in ["glass","ice","materials"]: app.capture_step(1,target,"interact",{"recipe":"gin"})
-	check(view(0).segments==1 and view(0).filled==1 and view(0).overflow==1 and view(0).label=="","CP-09 Standard: measuring Gin & Tonic on a water order fills its one segment, overflows by one and does not name the unfinished glass")
 
 # --- 10. icons (CP-10) ----------------------------------------------------------------------------
 
@@ -362,64 +316,50 @@ func check_labels():
 	app.capture_step(1,"slot-1","interact"); app.capture_step(1,s.SHAKER_HOME,"interact"); app.capture_step(1,"slot-1","interact")
 	check(view(0).kind=="glass" and view(0).header.ends_with(" shaken") and view(0).label=="Daiquiri","CP-11b a shaken rum/lime/sugar glass: 'Daiquiri' (bare name)")
 	check(view(0).profile=="coupe","CP-04a exact Daiquiri uses the confirmed coupe shape")
-	var built=recommend_glass("negroni")[0]
+	var built=iced_guess_glass()[0]
 	var cup=built.held_by(1)
 	cup.recipe="negroni"
-	cup.prepStep=6
 	cup.consumed={"gin":1,"campari":1,"vermouth":1}
 	check(view(0).label=="" and view(0).profile=="rectangle","CP-11 legacy Negroni ID without orange cannot name the glass; v2.4 CP-21 it stays the rectangle")
 	cup.consumed.cherry=1
 	check(view(0).label=="","CP-11 wrong garnish cannot name the glass")
 	cup.consumed.erase("cherry")
-	# Engine staging: the last finishing portion (the orange) moves a recommend glass to prepStep 7.
-	cup.consumed.orange=1; cup.prepStep=7
+	cup.consumed.orange=1
 	check(view(0).label=="Negroni","CP-11b full exact Negroni including orange earns its bare name")
 	cup.consumed.cherry=1
 	check(view(0).label=="","CP-11 surplus garnish suppresses the exact name")
 	cup.consumed.erase("cherry")
-	var public_order=built.queue[0]
-	public_order.drink="water"
-	built.update_recipe(public_order)
-	check(view(0).label=="Negroni" and view(0).segments==1,"CP-11 actual name is independent of the public order while v2 recommend capacity still fits that order")
-	var rec=recommend_glass("daiquiri")[0]
-	var rec_glass=rec.held_by(1)
-	# prepStep 7: what the engine's pour gives a Daiquiri (no finishing stage; set_step 6 -> 7).
-	rec_glass.recipe="daiquiri"; rec_glass.prepStep=7
-	rec_glass.consumed=rec.MENU.daiquiri.recipe.duplicate()
-	check(view(0).label=="","CP-11 Pilot recommend exact counts and old ID without shaker transfer are unnamed")
-	rec_glass.heldCupShakePoured=true
-	check(view(0).label=="Daiquiri","CP-11 Pilot recommend item-local shaker transfer evidence enables the exact name")
-	stage("cup-standard-finished",false)
-	check(view(0).label=="Gin & Tonic" and view(0).profile=="balloon","CP-11 the completed Standard engine steps produce the exact drink and profile")
-	# Engine-legal partial Standard glass (QA T22 Finding 1 / gap b): two of three bench presses.
-	var partial=standard_bench("gin",2)
-	var partial_glass=partial[0].held_by(1)
-	check(int(partial_glass.prepStep)==6 and String(partial_glass.recipe)=="gin" and not partial_glass.consumed.has("garnish") and view(0).label=="","CP-11 a Standard Gin & Tonic at prepStep 6 (two bench presses, engine inputs) is unnamed")
-	await check_standard_water_steps()
+	# Without ice the same contents are not a finished drink (UG-08).
+	cup.prepStep=2
+	check(view(0).label=="","CP-11 the exact Negroni portions without ice stay unnamed")
+	cup.prepStep=3
+	cup.consumed=built.MENU.daiquiri.recipe.duplicate(); cup.shaken=false
+	check(view(0).label=="","CP-11 exact Daiquiri counts that never met the shaker are unnamed")
+	cup.shaken=true
+	check(view(0).label=="Daiquiri","CP-11 the shaken glass earns the exact name")
 	await check_footer_widths()
 
 func check_footer_widths():
 	var widths=[]
 	var all_fit=true
-	for pilot in [true,false]:
-		var g=iced_guess_glass()[0] if pilot else stage("cup-standard",false)
-		var glass=g.held_by(1)
-		var foot_lane=Rect2(app.CUP_PANELS[0].position+Vector2(5,89),Vector2(86,13))
-		for drink in g.MENU:
-			var entry=g.MENU[drink]
-			glass.consumed=entry.recipe.duplicate()
-			glass.prepStep=7
-			glass.shaken=entry.get("mixing","")=="shake"
-			await smoke.redraw()
-			var v=view(0)
-			var shown=String(v.labelShown)
-			var size: int=v.labelSize
-			var width=app.harbor.bold.get_string_size(shown,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
-			var ink=app.held_cup_primitives.filter(func(p): return p.player==0 and p.kind=="text" and p.detail==shown)
-			widths.append("%s %.1f@%d" % [shown,width,size])
-			all_fit=all_fit and v.recipe==drink and not shown.is_empty() and width<=86 and ink.size()==1 and foot_lane.encloses(ink[0].rect)
+	var g=iced_guess_glass()[0]
+	var glass=g.held_by(1)
+	var foot_lane=Rect2(app.CUP_PANELS[0].position+Vector2(5,89),Vector2(86,13))
+	for drink in g.MENU:
+		var entry=g.MENU[drink]
+		glass.consumed=entry.recipe.duplicate()
+		glass.prepStep=7
+		glass.shaken=entry.get("mixing","")=="shake"
+		await smoke.redraw()
+		var v=view(0)
+		var shown=String(v.labelShown)
+		var size: int=v.labelSize
+		var width=app.harbor.bold.get_string_size(shown,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+		var ink=app.held_cup_primitives.filter(func(p): return p.player==0 and p.kind=="text" and p.detail==shown)
+		widths.append("%s %.1f@%d" % [shown,width,size])
+		all_fit=all_fit and v.recipe==drink and not shown.is_empty() and width<=86 and ink.size()==1 and foot_lane.encloses(ink[0].rect)
 	print("T22 MENU FOOTER WIDTHS ",", ".join(widths))
-	check(widths.size()==11 and all_fit,"CP-11 all eleven actual bold captions fit the 86 px footer and stay within its painted lane")
+	check(widths.size()==8 and all_fit,"CP-11 all eight actual bold captions fit the 86 px footer and stay within its painted lane")
 
 func cie_lab(colour: Color) -> Vector3:
 	var rgb=colour.srgb_to_linear()
@@ -485,12 +425,9 @@ func check_palette_pixels(pigments: Dictionary):
 # --- 12. visibility (CP-14) -----------------------------------------------------------------------
 
 func check_visibility():
-	stage("cup-standard",false)
+	stage("cup-guess-half")
 	await smoke.redraw()
-	check(app.held_cup_drawn.size()==1 and not app.game.pilot,"CP-14 Standard service: the panel is drawn")
-	stage("cup-recommend-half",true,"recommend")
-	await smoke.redraw()
-	check(app.held_cup_drawn.size()==1,"CP-14 Pilot service: the panel is drawn")
+	check(app.held_cup_drawn.size()==1,"CP-14 service: the panel is drawn")
 	app.diary=true
 	await smoke.redraw()
 	check(app.held_cup_drawn.is_empty(),"CP-14 Diary open: no panel")
@@ -562,8 +499,7 @@ func check_scan_strength():
 	check(all_flagged,"v2.1 item 9 the CP-12 scan rejects get(\"drink\", [\"drink\"], get(\"recipe\", [\"recipe\"], get(\"ingredients\", [\"ingredients\"], get(\"targetDrink\" and dotted reads on order variables")
 	var allowed=['item.get("recipe","")','item.recipe','item["recipe"]','game.MENU[formed].recipe','game.MENU[drink].recipe[k]']
 	check(allowed.all(func(line): return order_field_reads("\t"+line+"\n").is_empty()),"v2.1 item 9 the scan still allows item.recipe and catalog MENU[...].recipe")
-	var source=FileAccess.get_file_as_string("res://scripts/main.gd")
-	check(not order_field_reads(function_source(source,"public_cup_segments")).is_empty(),"v2.1 item 9 distinguishing: the strengthened scan flags the public (non-guess) helper's order.drink")
+	check(not order_field_reads("	return cup_body_count(String(order.drink))\n").is_empty(),"v2.1 item 9 distinguishing: the scan flags a count taken from order.drink")
 
 # --- v2.1 item 1: every primitive inside the panel rect, including StyleBox expansion (CP-18) ----
 
@@ -575,15 +511,15 @@ func primitives_inside(player: int) -> Array:
 	return outside
 
 func check_inside_rect():
-	var cases=[["cup-recommend-half",true,"recommend",0],["cup-standard",false,"guess",0],["cup-guess-half",true,"guess",0],["cup-guess-formed",true,"guess",0],["cup-shaker",true,"guess",1],["cup-both",true,"guess",1],["cup-handed-back",true,"guess",0],["cup-table1-card",true,"guess",0]]
+	var cases=[["cup-guess-half",0],["cup-guess-formed",0],["cup-shaker",1],["cup-both",1],["cup-handed-back",0],["cup-table1-card",0]]
 	var bad=[]
 	var counted=0
 	for c in cases:
-		stage(c[0],c[1],c[2])
+		stage(c[0])
 		await smoke.redraw()
-		var mine=app.held_cup_primitives.filter(func(p): return p.player==c[3])
+		var mine=app.held_cup_primitives.filter(func(p): return p.player==c[1])
 		counted+=mine.size()
-		for o in primitives_inside(c[3]): bad.append(c[0]+": "+o)
+		for o in primitives_inside(c[1]): bad.append(c[0]+": "+o)
 	# Overflow and extra rim marks too (8 soda; 5 rim portions).
 	var s=iced_guess_glass()
 	s[0].stock.soda=10
@@ -646,24 +582,9 @@ func check_capture_pixels():
 	check(inside_differs,"v2.1 item 2 distinguishing: inside the panel rect the two frames do differ (the panel is drawn)")
 	print("T22 PIXEL CHECK y213 x80=",a.get_pixel(80,213).to_html(false)," x200=",a.get_pixel(200,213).to_html(false))
 
-# --- v2.1 item 7 (v2 positions only): Standard leaf, 5 rim portions, overflow mark ----------------
+# --- v2.1 item 7 (v2 positions only): 5 rim portions, overflow mark ----------------
 
 func check_rim_marks():
-	# Standard Gin & Tonic built through engine inputs, then the finishing step's counts as the engine
-	# records them (game.gd index 6 adds MENU.gin.recipe.garnish), as check_rim_and_overflow does for Negroni.
-	var g=stage("diary",false)
-	var o=g.queue[0]
-	o.drink="gin"; g.update_recipe(o); o.prepStep=1
-	for target in ["glass","ice","materials"]: app.capture_step(1,target,"interact",{"recipe":"gin"})
-	var held=g.held_by(1)
-	held.consumed["garnish"]=1
-	await smoke.redraw()
-	var rim=Rect2(app.CUP_PANELS[0].position+Vector2(8,19),Vector2(31,9))
-	var leaves=app.held_cup_primitives.filter(func(p): return p.kind=="leaf" and p.detail=="garnish")
-	var bottles=app.held_cup_primitives.filter(func(p): return p.kind=="icon" and p.detail=="garnish")
-	check(int(held.get("consumed",{}).get("garnish",0))==1 and view(0).rim==["garnish"] and view(0).filled==2,"v2.1 item 7 Standard finished Gin & Tonic: garnish is a rim portion, not a segment")
-	check(leaves.size()==1 and rim.grow(1).encloses(leaves[0].rect) and bottles.is_empty(),"v2.1 item 7 the Standard garnish is the leaf on the rim, not the default grey bottle icon")
-	check(not IngredientArt_has("garnish"),"v2.1 item 7 distinguishing: 'garnish' has no shelf icon, so the default bottle would be drawn without the leaf rule")
 	# Five rim portions (Pilot garnish set) -> three marks and a muted "+2" at the implemented position.
 	var s=iced_guess_glass()
 	for k in ["salt","lime_slice","orange","cherry","coffee_beans"]: app.capture_add(1,k)
@@ -706,18 +627,15 @@ func check_rim_marks():
 	check(clear_marks and cap[0].rect==Rect2(origin+Vector2(9,18),Vector2(20,10)) and tapered,"CP-20 V3-A paints two garnish marks clear of its 20 px cap and six tapered liquid bands")
 	check(rim_count.size()==1 and body_count.size()==1 and rim_lane.encloses(rim_count[0].rect) and body_lane.encloses(body_count[0].rect),"CP-20 V3-A paints separate +3 rim and +2 body counters in their own lanes")
 
-func IngredientArt_has(key: String) -> bool:
-	return preload("res://scripts/ingredient_art.gd").SPECS.has(key)
-
 # --- v2.1 item 8: tutorial and overtime (CP-14) ---------------------------------------------------
 
 func check_tutorial_and_overtime():
-	app.reset_game(); app.pilot=true; app.ordering="guess"
+	app.reset_game()
 	app.start_game()
 	var g=app.game
 	check(g.phase=="tutorial","v2.1 item 8 fixture: a Pilot game starts in the tutorial")
 	# Even with an item somehow in P1's hands, the tutorial draws no panel (game.active() is false).
-	g.items.append({"id":"probe-glass","kind":"courtesy","holder":1,"orderId":"","prepStep":2,"consumed":{},"recipe":""})
+	g.items.append({"id":"probe-glass","holder":1,"orderId":"","prepStep":2,"consumed":{},"recipe":""})
 	check(not app.held_cup_view(0).is_empty(),"v2.1 item 8 distinguishing: the view itself exists for the held item")
 	await smoke.redraw()
 	check(app.held_cup_drawn.is_empty(),"v2.1 item 8 no panel is drawn during the Pilot tutorial")
@@ -731,14 +649,6 @@ func check_tutorial_and_overtime():
 	check(g.phase=="overtime" and view(0).kind=="glass" and app.held_cup_drawn.size()==1,"v2.1 item 8 a panel is drawn in overtime while a cup is held")
 
 # --- v2.4 item 7: CP-04b rectangle geometry (spec 7.8, [C-1216-CUPd/e], R2-A) --------------------
-
-func standard_glass(drink: String,measure: bool):
-	var g=stage("diary",false)
-	var o=g.queue[0]
-	o.drink=drink; g.update_recipe(o); o.prepStep=1
-	app.capture_step(1,"glass","interact",{"recipe":drink}); app.capture_step(1,"ice","interact",{"recipe":drink})
-	if measure: app.capture_step(1,"materials","interact",{"recipe":drink})
-	return g
 
 func vessel_primitives(player: int) -> Array:
 	# What a player's panel paints in and around the vessel: not the frame, inset and well boxes
@@ -788,20 +698,6 @@ func rectangle_issues(player: int,bottom: float,courtesy: bool) -> Array:
 
 func check_rectangle_geometry():
 	var cases=[]
-	standard_glass("gin",false)
-	await smoke.redraw()
-	cases.append(["Standard iced empty",rectangle_issues(0,85.0,false),view(0).ice=="filled"])
-	standard_glass("gin",true)
-	await smoke.redraw()
-	var std_bands=vessel_primitives(0).filter(func(p): return p.kind=="band")
-	var two_bands=std_bands.size()==2 and std_bands.all(func(p): return is_equal_approx(p.rect.size.y,23.5) and is_equal_approx(p.rect.position.x-app.CUP_PANELS[0].position.x,11.0) and is_equal_approx(p.rect.end.x-app.CUP_PANELS[0].position.x,52.0))
-	cases.append(["Standard measured (2 of 2)",rectangle_issues(0,85.0,false),view(0).filled==2 and two_bands])
-	recommend_glass("gin")
-	await smoke.redraw()
-	cases.append(["recommend iced empty",rectangle_issues(0,85.0,false),view(0).segments==2])
-	app.capture_add(1,"gin")
-	await smoke.redraw()
-	cases.append(["recommend gin only",rectangle_issues(0,85.0,false),view(0).filled==1])
 	iced_guess_glass()
 	await smoke.redraw()
 	var facets=vessel_primitives(0).filter(func(p): return p.kind=="facet")
@@ -813,14 +709,9 @@ func check_rectangle_geometry():
 	iced_guess_glass(true,false)
 	await smoke.redraw()
 	cases.append(["guess prepStep 2",rectangle_issues(0,85.0,false),view(0).ice=="empty" and vessel_primitives(0).filter(func(p): return p.kind=="facet").is_empty()])
-	stage("cup-table1-card")
-	await smoke.redraw()
-	cases.append(["spare courtesy",rectangle_issues(0,75.0,true),view(0).kind=="spare"])
 	stage("cup-both")
 	await smoke.redraw()
-	var water=vessel_primitives(1).filter(func(p): return p.kind=="polygon" and p.colour==app.art.PIGMENTS.plain_water)
-	var water_ok=water.size()==1 and water[0].rect.is_equal_approx(Rect2(app.CUP_PANELS[1].position+Vector2(11,28),Vector2(41,47)))
-	cases.append(["filled courtesy",rectangle_issues(1,75.0,true),view(1).kind=="water" and water_ok])
+	cases.append(["guess water",rectangle_issues(1,85.0,false),view(1).kind=="water" and vessel_primitives(1).any(func(p): return p.kind=="polygon" and p.colour==app.art.PIGMENTS.plain_water)])
 	for c in cases:
 		check(c[1].is_empty() and c[2],"v2.4 item 7 CP-04b %s: rectangle x 10-52, straight sides, fills in x 11-51, nothing at y 86-88 %s" % [c[0],str(c[1])])
 	# Rejected forms, run through the same checker on real engine states.
@@ -846,35 +737,31 @@ func check_bare_names():
 	var report=[]
 	var bare=true
 	var failures=[]
-	var whiskey={}
-	for pilot in [true,false]:
-		var g=iced_guess_glass()[0] if pilot else stage("cup-standard",false)
-		var glass=g.held_by(1)
-		var lane=Rect2(app.CUP_PANELS[0].position+Vector2(5,89),Vector2(86,13))
-		for drink in g.MENU:
-			var entry=g.MENU[drink]
-			glass.consumed=entry.recipe.duplicate()
-			glass.prepStep=7
-			glass.shaken=entry.get("mixing","")=="shake"
-			await smoke.redraw()
-			var v=view(0)
-			var name=String(entry.name)
-			var w10: float=app.cup_text_width(name,10)
-			var w9: float=app.cup_text_width(name,9)
-			var size=10 if w10<=86.0 else 9
-			var shown=name if (w10<=86.0 or w9<=86.0) else app.cup_ellipsize(name,86.0,9)
-			var ink=footer_primitives(0).filter(func(p): return p.kind=="text")
-			report.append("%s %.2f@10 %.2f@9 drawn@%d" % [name,w10,w9,int(v.labelSize)])
-			var ok=v.recipe==drink and v.label==name and v.labelShown==shown and int(v.labelSize)==size
-			ok=ok and not String(v.labelShown).begins_with("=") and not String(v.labelShown).contains("= ")
-			ok=ok and (w9>86.0 or not String(v.labelShown).ends_with("…"))
-			ok=ok and ink.size()==1 and ink[0].detail==shown and lane.encloses(ink[0].rect)
-			if not ok: failures.append(name)
-			bare=bare and ok
-			if drink=="whiskey" and not pilot: whiskey={"px":int(v.labelSize),"shown":v.labelShown,"w10":w10}
+	var g=iced_guess_glass()[0]
+	var glass=g.held_by(1)
+	var lane=Rect2(app.CUP_PANELS[0].position+Vector2(5,89),Vector2(86,13))
+	for drink in g.MENU:
+		var entry=g.MENU[drink]
+		glass.consumed=entry.recipe.duplicate()
+		glass.prepStep=7
+		glass.shaken=entry.get("mixing","")=="shake"
+		await smoke.redraw()
+		var v=view(0)
+		var name=String(entry.name)
+		var w10: float=app.cup_text_width(name,10)
+		var w9: float=app.cup_text_width(name,9)
+		var size=10 if w10<=86.0 else 9
+		var shown=name if (w10<=86.0 or w9<=86.0) else app.cup_ellipsize(name,86.0,9)
+		var ink=footer_primitives(0).filter(func(p): return p.kind=="text")
+		report.append("%s %.2f@10 %.2f@9 drawn@%d" % [name,w10,w9,int(v.labelSize)])
+		var ok=v.recipe==drink and v.label==name and v.labelShown==shown and int(v.labelSize)==size
+		ok=ok and not String(v.labelShown).begins_with("=") and not String(v.labelShown).contains("= ")
+		ok=ok and (w9>86.0 or not String(v.labelShown).ends_with("…"))
+		ok=ok and ink.size()==1 and ink[0].detail==shown and lane.encloses(ink[0].rect)
+		if not ok: failures.append(name)
+		bare=bare and ok
 	print("T22 BARE NAME WIDTHS ",", ".join(report))
-	check(report.size()==11 and bare,"v2.4 item 8 CP-11b all 8 Pilot and 3 Standard footers are exactly MENU[id].name, fitted 10 px / 9 px / ellipsis on max(advance, ink), inside x 5-91 %s" % str(failures))
-	check(not whiskey.is_empty() and whiskey.shown=="Whiskey Highball" and whiskey.px==9 and whiskey.w10>86.0,"v2.4 item 8 'Whiskey Highball' (%.2f px at 10) drops to 9 px with no ellipsis" % float(whiskey.get("w10",0.0)))
+	check(report.size()==8 and bare,"v2.4 item 8 CP-11b all 8 footers are exactly MENU[id].name, fitted 10 px / 9 px / ellipsis on max(advance, ink), inside x 5-91 %s" % str(failures))
 	# Rejected forms.
 	var source=FileAccess.get_file_as_string("res://scripts/main.gd")
 	var naming=function_source(source,"held_cup_view")+function_source(source,"fit_cup_label")
@@ -906,48 +793,10 @@ func check_vessel_by_state():
 	await smoke.redraw()
 	var formed=view(0)
 	check(formed.profile=="balloon" and formed.label=="Gin & Tonic" and footer_primitives(0).size()==2,"v2.4 item 9 CP-21 adding tonic: the balloon and the 'Gin & Tonic' footer appear together")
-	# Empty glass at prepStep 2 (guess and Standard).
+	# Empty glass at prepStep 2.
 	iced_guess_glass(true,false)
-	var empty_guess=view(0)
-	var sg=stage("diary",false)
-	var so=sg.queue[0]
-	so.drink="gin"; sg.update_recipe(so); so.prepStep=1
-	app.capture_step(1,"glass","interact",{"recipe":"gin"})
-	var empty_std=view(0)
-	check(empty_guess.profile=="rectangle" and empty_guess.ice=="empty" and empty_guess.mode=="grow" and empty_std.profile=="rectangle" and empty_std.ice=="empty" and empty_std.mode=="fit" and empty_std.segments==2 and empty_std.label=="","v2.4 item 9 CP-21 empty glass at prepStep 2: rectangle with an empty ice band (guess grows, Standard fits the order)")
-	# Partial Standard (engine inputs): rectangle at prepStep 6 (two bench presses, no leaf yet) although
-	# item.recipe says gin; the third press (prepStep 7) adds the leaf and gives the balloon and name.
-	var bench=standard_bench("gin",2)
-	var measured=bench[0].held_by(1)
-	var step6=view(0)
-	var step6_state=[int(measured.prepStep),String(measured.recipe)]
-	standard_press(1)
-	var finished=view(0)
-	check(step6_state==[6,"gin"] and step6.profile=="rectangle" and step6.label=="" and step6.filled==2 and int(measured.prepStep)==7 and measured.consumed.get("garnish",0)==1 and finished.profile=="balloon" and finished.label=="Gin & Tonic","v2.4 item 9 CP-21 Standard Gin & Tonic: rectangle at prepStep 6 even though item.recipe says gin; balloon and name at prepStep 7")
-	# Pilot recommend partial: the public order sets capacity, never the shape.
-	var rec=recommend_glass("gin"); var rg=rec[0]; var ro=rec[1]
-	app.capture_add(1,"gin")
-	var rec_gin=view(0)
-	ro.drink="mojito"; rg.update_recipe(ro)
-	var rec_mojito=view(0)
-	check(rec_gin.profile=="rectangle" and rec_gin.segments==2 and rec_gin.filled==1 and rec_gin.label=="" and rec_mojito.profile=="rectangle" and rec_mojito.label=="" and rec_mojito.segments==6,"v2.4 item 9 CP-21 recommend gin only: rectangle on a Gin & Tonic or a Mojito order; only the capacity follows the order (2 vs 6)")
-	check(app.CUP_RECIPE_PROFILES.get("gin","")=="balloon" and app.CUP_RECIPE_PROFILES.get("mojito","")=="highball","v2.4 item 9 rejected: an order-derived shape would differ (balloon vs highball), so the rectangle checks above would catch it")
-	# Pilot recommend exact Daiquiri is invariant to the order.
-	# Gap f: staged through the engine's shaker pour, so prepStep and the pour flag are the engine's.
-	var rd=recommend_shaken("daiquiri"); var rdg=rd[0]; var rdo=rd[1]
-	var dq=rdg.held_by(1)
-	var dq_a=view(0)
-	rdo.drink="water"; rdg.update_recipe(rdo)
-	var dq_b=view(0)
-	check(int(dq.prepStep)==7 and dq_a.profile=="coupe" and dq_a.label=="Daiquiri" and dq_b.profile==dq_a.profile and dq_b.label==dq_a.label and dq_b.segments!=dq_a.segments,"v2.4 item 9 CP-21 recommend exact Daiquiri: coupe and 'Daiquiri' on either order (capacity 3 vs 1 follows the order)")
-	# Standard exact glass is invariant to the order.
-	var sf=stage("cup-standard-finished",false)
-	var sf_glass=sf.held_by(1)
-	var sf_a=view(0)
-	var sf_order=sf.find_order(String(sf_glass.orderId))
-	sf_order.drink="water"; sf.update_recipe(sf_order)
-	var sf_b=view(0)
-	check(sf_a.profile=="balloon" and sf_b.profile=="balloon" and sf_a.label==sf_b.label and sf_b.label=="Gin & Tonic","v2.4 item 9 CP-21 Standard exact Gin & Tonic: same balloon and name when only the order changes")
+	check(view(0).profile=="rectangle" and view(0).ice=="empty" and view(0).mode=="grow" and view(0).label=="","v2.4 item 9 CP-21 empty glass at prepStep 2: rectangle with an empty ice band, no footer")
+	check(app.CUP_RECIPE_PROFILES.get("gin","")=="balloon" and app.CUP_RECIPE_PROFILES.get("mojito","")=="highball","v2.4 item 9 rejected: an order-derived shape would differ (balloon vs highball), so the rectangle checks would catch it")
 	# Guess: identical views (profile, label and capacity) when only the target changes.
 	var guess_same=true
 	for contents in [["gin"],["gin","tonic"],["soda","soda"]]:
@@ -983,13 +832,6 @@ func check_vessel_by_state():
 	var complete=view(0)
 	var coral_outline=vessel_primitives(0).any(func(p): return p.kind=="polyline" and p.colour==app.CORAL and p.rect.size.y>40.0)
 	check(complete.outline=="rejected" and complete.profile=="balloon" and complete.label=="Gin & Tonic" and coral_outline,"v2.4 item 9 CP-21 complete handed-back glass: coral balloon and the bare name")
-	# Courtesy glasses (R2-A).
-	stage("cup-table1-card")
-	var spare=view(0)
-	stage("cup-both")
-	var water=view(1)
-	check(spare.profile=="rectangle" and water.profile=="rectangle" and spare.ice=="none" and water.ice=="none" and spare.label=="" and water.label=="" and spare.segments==0 and water.segments==0,"v2.4 item 9 CP-21 (R2-A) spare and filled courtesy glasses: rectangle, no ice band, no segments, no footer")
-	check(spare.profile!="highball" and water.profile!="highball","v2.4 item 9 rejected: no courtesy glass is drawn as a highball")
 	# Shaker (R3-A).
 	stage("cup-shaker")
 	await smoke.redraw()
@@ -999,81 +841,6 @@ func check_vessel_by_state():
 	var top: Vector2=app.art.vessel_edges(origin,"shaker",28.0)
 	check(shaker.profile=="shaker" and shaker.label=="" and cap.size()==1 and cap[0].rect==Rect2(origin+Vector2(9,18),Vector2(20,10)) and top==Vector2(origin.x+7,origin.x+55),"v2.4 item 9 CP-21 (R3-A) the shaker keeps its tapered profile (7-55 at y 28) and V3-A cap, no footer")
 	check(shaker.profile!="rectangle" and not rectangle_issues(1,75.0,false).is_empty(),"v2.4 item 9 rejected: the shaker is not the rectangle")
-
-# --- QA T22 review fixes: engine staging helpers -----------------------------------------------------
-
-func standard_bench(drink: String,presses: int):
-	# Standard, engine inputs: glass, ice, one Ingredients press, then `presses` workbench presses.
-	var g=stage("diary",false)
-	var o=g.queue[0]
-	o.drink=drink; g.update_recipe(o); o.prepStep=1
-	for target in ["glass","ice","materials"]: app.capture_step(1,target,"interact",{"recipe":drink})
-	standard_press(presses)
-	return [g,o]
-
-func standard_press(presses: int):
-	# Put the held glass on slot 1, press E there `presses` times, pick it up again (cup-standard-finished).
-	app.capture_step(1,"slot-1","pickup")
-	for i in range(presses): app.capture_step(1,"slot-1","interact")
-	app.capture_step(1,"slot-1","pickup")
-
-func recommend_shaken(drink: String):
-	# Pilot recommend, engine inputs only: glass on the bench, fill and shake the shaker, pour, then
-	# put the shaker home and pick the glass up. Returns [game, order, flag before the pour].
-	var s=recommend_glass(drink); var g=s[0]; var o=s[1]
-	var glass=g.held_by(1)
-	app.capture_step(1,"slot-1","interact")
-	app.capture_step(1,g.SHAKER_HOME,"interact")
-	var shaker=g.shaker_item()
-	var guard=0
-	while int(o.prepStep)==3 and guard<8:
-		app.capture_add(1,String(g.shaker_remaining(o,shaker).keys()[0])); guard+=1
-	for i in range(g.SHAKES_REQUIRED): g.resolve([{"playerId":1,"action":"pass"}])
-	var before=bool(glass.get("heldCupShakePoured",false))
-	app.capture_step(1,"slot-1","interact")
-	app.capture_step(1,g.SHAKER_HOME,"interact")
-	app.capture_step(1,"slot-1","interact")
-	return [g,o,before]
-
-# --- Finding 1: Standard exact fact needs completed bench prep (spec 7.5a, CP-11b, CP-21) ------------
-
-func check_standard_water_steps():
-	var s=standard_bench("water",2); var g=s[0]; var o=s[1]
-	var glass=g.held_by(1)
-	await smoke.redraw()
-	var v6=view(0)
-	var state6=[int(glass.prepStep),glass.consumed.duplicate(),String(glass.recipe)]
-	var issues6=rectangle_issues(0,85.0,false)
-	var foot6=footer_primitives(0).is_empty()
-	check(state6==[6,{"soda":1},"water"] and g.held_cup_exact_recipe(glass)=="" and v6.recipe=="" and v6.label=="" and v6.profile=="rectangle" and foot6 and issues6.is_empty(),"Finding 1 Standard Sparkling Water at prepStep 6 (two bench presses, engine inputs; counts already equal the recipe): no exact fact, no name, the rectangle %s" % str(issues6))
-	# Rejected action at the same state: the engine refuses to serve it, and the panel still names nothing.
-	if String(o.get("seatId",""))!="": app.capture_step(1,o.seatId,"interact")
-	check(String(o.get("seatId",""))!="" and o.status=="preparing" and is_same(glass.holder,1) and int(glass.prepStep)==6 and view(0).label=="","Finding 1 rejected: serving the step-6 Sparkling Water is refused (order still preparing) and the glass stays unnamed")
-	standard_press(1)
-	await smoke.redraw()
-	var v7=view(0)
-	var ink=footer_primitives(0).filter(func(p): return p.kind=="text")
-	check(int(glass.prepStep)==7 and g.held_cup_exact_recipe(glass)=="water" and v7.label=="Sparkling Water" and v7.profile=="highball" and ink.size()==1 and ink[0].detail=="Sparkling Water","Finding 1 distinguishing: the third bench press (prepStep 7) gives 'Sparkling Water' and the highball")
-
-# --- Gap a: the engine's recommend pour sets heldCupShakePoured ------------------------------------------
-
-func check_recommend_pour():
-	var r=recommend_shaken("daiquiri"); var g=r[0]; var o=r[1]
-	var glass=g.held_by(1)
-	var v=view(0)
-	check(not r[2] and glass.get("heldCupShakePoured",false)==true and int(glass.prepStep)==7 and int(o.prepStep)==7 and glass.consumed==g.MENU.daiquiri.recipe and v.label=="Daiquiri" and v.profile=="coupe","gap a: a real recommend shaker pour (engine inputs) sets heldCupShakePoured on the glass (absent before the pour) and the Daiquiri is named at the engine's prepStep 7")
-	glass.erase("heldCupShakePoured")
-	var unflagged=view(0)
-	glass.heldCupShakePoured=true
-	check(unflagged.label=="" and unflagged.profile=="rectangle" and view(0).label=="Daiquiri","gap a distinguishing: the same engine glass without the pour flag is unnamed, so the name depends on the engine's flag")
-	# Pilot recommend with a finishing stage: Margarita is poured at prepStep 6 (salt still missing).
-	var m=recommend_shaken("margarita"); var mg=m[0]; var mo=m[1]
-	var mglass=mg.held_by(1)
-	var at6=[int(mglass.prepStep),bool(mglass.get("heldCupShakePoured",false)),view(0).label,view(0).profile]
-	var guard=0
-	while int(mo.prepStep)==6 and guard<4:
-		app.capture_add(1,String(mg.remaining_ingredients(mglass,mo,6).keys()[0])); guard+=1
-	check(at6==[6,true,"","rectangle"] and int(mglass.prepStep)==7 and mglass.consumed==mg.MENU.margarita.recipe and view(0).label=="Margarita" and view(0).profile=="coupe","gap a recommend Margarita: unnamed rectangle after the pour (prepStep 6, salt missing); the engine's finishing step (prepStep 7) names it")
 
 # --- Gap d: the 7 px legend icon limit (CP-04a, main.gd layoutLimit) ------------------------------------
 
@@ -1127,7 +894,7 @@ func rectangle_pixel_issues(img: Image,origin: Vector2i,bottom: int,edge: Color)
 
 func check_rectangle_pixels():
 	var dir="res://test-output/t22/"
-	var cases=[["cap-cup-recommend-half.png",0,85,app.CUP_GLASS_EDGE],["cap-cup-standard.png",0,85,app.CUP_GLASS_EDGE],["cap-cup-guess-half.png",0,85,app.CUP_GLASS_EDGE],["cap-cup-handed-back-partial.png",0,85,app.CORAL],["cap-cup-both.png",0,85,app.CUP_GLASS_EDGE],["cap-cup-both.png",1,75,app.CUP_GLASS_EDGE],["cap-cup-table1-card.png",0,75,app.CUP_GLASS_EDGE]]
+	var cases=[["cap-cup-guess-half.png",0,85,app.CUP_GLASS_EDGE],["cap-cup-handed-back-partial.png",0,85,app.CORAL],["cap-cup-both.png",0,85,app.CUP_GLASS_EDGE]]
 	for c in cases:
 		if not FileAccess.file_exists(dir+c[0]):
 			print("T22 RECTANGLE PIXEL CHECK SKIPPED: %s missing (regenerate the cup captures)" % c[0])
@@ -1140,7 +907,7 @@ func check_rectangle_pixels():
 		var issues=rectangle_pixel_issues(img,origin,c[2],c[3]) if img.get_size()==Vector2i(960,540) else ["size %s" % str(img.get_size())]
 		check(issues.is_empty(),"Finding 2 item 7 pixels %s P%d: outline ink exactly in columns 10 and 52 (rows 28-%d), none at x <= 9 or x >= 53 or below, fill in columns 11-51 %s" % [c[0],c[1]+1,c[2]-1,str(issues.slice(0,4))])
 	# Rejected: the v2.4 raster QA decoded (outline in column 9 / 51 and row 27), rebuilt by moving the
-	# recommend-half vessel one pixel up and left. The same checker must refuse it.
+	# guess-half vessel one pixel up and left. The same checker must refuse it.
 	var old=first.duplicate()
 	var o=Vector2i(app.CUP_PANELS[0].position)
 	old.blit_rect(first,Rect2i(o+Vector2i(10,28),Vector2i(43,57)),o+Vector2i(9,27))

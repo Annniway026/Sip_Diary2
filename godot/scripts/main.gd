@@ -3,7 +3,6 @@ const Game = preload("res://scripts/game.gd")
 const Agent = preload("res://scripts/agent.gd")
 const Router = preload("res://scripts/input_router.gd")
 const Provider = preload("res://scripts/customer_provider.gd")
-const Conversation = preload("res://scripts/conversation.gd")
 const Comparison = preload("res://scripts/comparison.gd")
 const BarAudio = preload("res://scripts/bar_audio.gd")
 const IngredientArt=preload("res://scripts/ingredient_art.gd")
@@ -55,9 +54,13 @@ var setup_settings=false
 var harbor=preload("res://scripts/harbor_menu.gd").new()
 var beginner_tutorial=preload("res://scripts/beginner_tutorial.gd").new()
 var days=7
-var pilot=true
 var customer_mode="authored"
-## T19: "guess" (default) or "recommend" (earlier flow, for evidence reproduction). Override with --ordering=recommend.
+## The guess-the-drink game is the only mode players can choose. The two earlier modes live in
+## scripts/legacy/; without that folder `legacy` is null and nothing else here needs it.
+## Only tests, captures and --ordering=recommend select them through `pilot` and `ordering`.
+const LEGACY="res://scripts/legacy/legacy_ui.gd"
+var legacy=load(LEGACY).new() if ResourceLoader.exists(LEGACY) else null
+var pilot=true
 var ordering="guess"
 var comparison: Dictionary={}
 var comparison_error=false
@@ -192,8 +195,7 @@ func capture_cabinet(id: int,key: String,add: bool=true,close: bool=true):
 func prepare_capture(screen: String):
 	if screen=="setup": anim=2.03; return
 	if screen=="settings": setup_settings=true; return
-	if screen in ["standard-dialogue","cup-standard","cup-standard-finished"]: pilot=false
-	if screen in ["dialogue","dual-dialogue","long-dialogue","shaker","cup-recommend-half","cup-book"]: ordering="recommend"
+	if legacy!=null: legacy.select_mode(self,screen)
 	start_game()
 	if screen in ["summary-day","summary-week","summary-week-end"]:
 		# T20 LD-14 capture: Agent teammates play real days; the list shows the engine's receipts.
@@ -239,22 +241,7 @@ func prepare_capture(screen: String):
 	var o=game.queue[0]
 	game.players[0].position=game.map.by_id(o.seatId).point
 	game.resolve([{"playerId":1,"action":"interact"}])
-	if screen in ["dialogue","dual-dialogue","long-dialogue","standard-dialogue"]:
-		if screen=="dual-dialogue":
-			game.advance(15)
-			game.advance(3)
-			if game.queue.size()>1:
-				var second=game.queue[1]
-				game.players[1].position=game.map.by_id(second.seatId).point
-				game.resolve([{ "playerId":2,"action":"interact"}])
-		# A legal authored turn supplies the committed player speech and guest reply.
-		if o.has("conversation"):
-			game.resolve([{ "playerId":1,"action":"choose","choice":1,"choiceOrderId":o.id,"choiceRevision":o.conversation.revision}])
-		else:
-			# Standard advances its greet/listen flow with Use, without pilot choices.
-			game.resolve([{ "playerId":1,"action":"interact"}])
-		if game.pending.has(o.id): game.advance(maxf(0.0,game.pending[o.id].displayAt-game.seconds))
-		if screen=="long-dialogue": o.dialogue.text="I’d like something bright, but not too sweet. Keep the citrus gentle, please.\nThis extra authored capture line checks paging and ReallyLongUnbrokenWordsThatNeedMeasuredWrappingWithoutClipping."
+	if old_mode() and legacy.stage_capture(self,screen,o): pass
 	elif screen in ["ingredients","day7-ingredients"]:
 		o.drink="mojito" if screen=="day7-ingredients" else "gin"; game.update_recipe(o); o.prepStep=1
 		for target in ["glass","ice"]:
@@ -268,18 +255,6 @@ func prepare_capture(screen: String):
 		o.drink="gin"; game.update_recipe(o); o.prepStep=1
 		capture_cabinet(1,"gin",false,false)
 		capture_cabinet(2,"coffee_liqueur",false,false)
-	elif screen=="shaker":
-		# Capture: Daiquiri glass on the bench, P1 holding a filled shaker part-way through shaking.
-		o.drink="daiquiri"; game.update_recipe(o); o.prepStep=1
-		for step in [["glass","interact"],["ice","pickup"],["slot-1","interact"],[game.SHAKER_HOME,"interact"]]:
-			game.players[0].position=game.map.by_id(step[0]).point
-			game.resolve([{"playerId":1,"action":step[1]}])
-		for _step in 12:
-			var missing=game.shaker_remaining(o,game.shaker_item())
-			if o.prepStep!=3 or missing.is_empty(): break
-			capture_add(1,missing.keys()[0])
-		for i in range(5): game.resolve([{"playerId":1,"action":"pass"}])
-		game.players[0].position=game.map.by_id("slot-2").point
 	elif screen in ["guess-dialogue","guess-glass"]:
 		# Capture: one clue asked for; or the order taken and a part-made glass in hand.
 		game.resolve([{"playerId":1,"action":"pickup"}])
@@ -340,8 +315,9 @@ func start_game(practice: bool=false):
 	provider.cancel_all()
 	if game!=null: game.record_emitted.disconnect(present_record)
 	var scenario_seed=int(comparison.scenarioSeed) if not comparison.is_empty() else randi()&0xffffffff
-	game=Game.new(days,pilot or practice,scenario_seed)
-	game.ordering="guess" if practice else ordering
+	var earlier_mode=legacy!=null and not practice and (not pilot or ordering!="guess")
+	game=legacy.new_game(days,pilot,scenario_seed) if earlier_mode else Game.new(days,scenario_seed)
+	agent=legacy.new_agent() if earlier_mode else Agent.new()
 	game.record_emitted.connect(present_record)
 	if practice: game.start_practice()
 	else: game.comparison=comparison.duplicate(true)
@@ -361,6 +337,13 @@ func start_game(practice: bool=false):
 	clear_controls("session_start")
 	queue_redraw()
 
+func old_mode() -> bool:
+	# One of the two earlier modes is running (scripts/legacy/).
+	return legacy!=null and game!=null and legacy.owns(game)
+
+func standard() -> bool:
+	return old_mode() and not game.pilot
+
 func reset_game():
 	restore_practice_controls()
 	provider.cancel_all(); started=false; paused=false; diary=false
@@ -377,13 +360,13 @@ func present_record(record: Dictionary):
 	if record.type=="interaction" and record.get("playerId")==1 and feedback==preload("res://scripts/return_preview.gd").PROMPT:
 		feedback=""
 	gestures.react(self,record)
-	bar_audio.play_event(record,game.result,game.pilot)
+	bar_audio.play_event(record,game.result,not standard())
 
 func message(text: String):
 	feedback=text; feedback_until=Time.get_ticks_msec()/1000.0+4.0
 
 func refresh_ingredient_choices():
-	# Pilot has no ingredient selection: players stand at an ingredient and press R.
+	# There is no ingredient selection: players stand at an ingredient and press R.
 	router.ingredient_choices=[]
 	if router.ingredient_choices.is_empty(): return
 	for i in range(2):
@@ -453,10 +436,7 @@ func _physics_process(dt):
 			summary_scroll_input(i,input)
 			if input.interact and not previous_inputs[i].interact:
 				reset_game(); pending_frame=true; return
-		if router.modes[i]!="agent" and input.choice:
-			for o in game.queue:
-				if o.get("conversation",{}).get("owner",0)==i+1 and o.conversation.phase!="ready":
-					input.choiceOrderId=o.id; input.choiceRevision=o.conversation.revision; break
+		if old_mode() and router.modes[i]!="agent": legacy.address_choice(self,i,input)
 		if queued_choices.has(i+1):
 			input.merge(queued_choices[i+1],true)
 			queued_choices.erase(i+1)
@@ -591,9 +571,7 @@ func _input(event):
 			if key in [KEY_KP_0,KEY_O] and router.modes[1]=="keyboard": router.cycle_recipe(1)
 			if key==KEY_V and router.modes[0]=="keyboard": router.cycle_ingredient(0,-1)
 			if key==KEY_I and router.modes[1]=="keyboard": router.cycle_ingredient(1,-1)
-			if not game.pilot and key in [KEY_1,KEY_2,KEY_3]:
-				for o in game.queue:
-					if o.prepStep==0 and o.get("dialogue",{}).get("stage","")=="request": do_command({"type":"recommend","orderId":o.id,"drink":["gin","whiskey","water"][[KEY_1,KEY_2,KEY_3].find(key)]}); break
+			if standard(): legacy.recommend_key(self,key)
 			if key==KEY_BACKSPACE:
 				for o in game.queue:
 					if o.prepStep==0: do_command({"type":"decline","orderId":o.id}); break
@@ -609,7 +587,7 @@ func _input(event):
 				b.action.call(); queue_redraw(); get_viewport().set_input_as_handled(); break
 
 func setup_rows() -> Array:
-	return [0,1,2,3,4,5,7,6] if setup_settings else [0,1,7,6,8]
+	return [0,1,2,4,5,7,6] if setup_settings else [0,1,7,6,8]
 
 func open_beginner_tutorial():
 	start_game(true)
@@ -629,7 +607,6 @@ func setup_change(row: int,delta: int):
 		router.modes[row]=modes[posmod(modes.find(router.modes[row])+delta,modes.size())]
 		if router.modes[row]=="gamepad": router.choose_pad()
 	elif row==2: customer_mode="agent" if customer_mode=="authored" else "authored"
-	elif row==3: pilot=not pilot
 	elif row==4: days=posmod(days-1+delta,7)+1
 	elif row==5: reduced_motion=not reduced_motion
 	elif row==7: setup_settings=not setup_settings; setup_row=7
@@ -735,7 +712,6 @@ func draw_pause():
 	button(Rect2(361,363,238,28),"Back to setup",reset_game,MUTED)
 
 
-
 var room:RoomArt
 func sync_room():
 	var active=started and game!=null and game.active()
@@ -750,7 +726,6 @@ func sync_room():
 	if active and room.layout!=game.map:
 		room.layout=game.map
 		room.queue_redraw()
-
 
 
 func _draw():
@@ -789,8 +764,14 @@ func _draw():
 		veil()
 		draw_pause()
 
+	if closing_notice()!="" and not paused and not diary: chip(Rect2(276,11,444,29),closing_notice(),INK,12,AMBER)
 	if feedback!="" and Time.get_ticks_msec()/1000.0<feedback_until:
 		chip(Rect2(276,11,444,29) if game.active() and not paused and not diary else Rect2(90,507,780,27),feedback,INK,12,AMBER)
+
+func closing_notice() -> String:
+	# UG-14: the last guest has gone, but a glass, a dirty cup or a filled shaker keeps the bar open.
+	if game==null or game.phase!="overtime" or not game.queue.is_empty() or game.leftovers().is_empty(): return ""
+	return "Closing time: empty or wash every glass and the shaker at the Sink"
 
 func show_guess_reaction(event: Dictionary):
 	# T20 LD-06/LD-07: the delivery reaction appears when it is resolved (model line or template).
@@ -907,7 +888,7 @@ func draw_planning():
 	cap(Rect2(127,105,450,22),"Set the menu and order supplies together. Both players confirm.",11,MUTED)
 	var keys=game.planning_ingredients()
 	var options=game.menu_options()
-	var menu_label=("All unlocked" if game.menu==options.back() else menu_preset_label(options.find(game.menu))) if game.pilot else " / ".join(game.menu)
+	var menu_label=" / ".join(game.menu) if standard() else "All unlocked" if game.menu==options.back() else menu_preset_label(options.find(game.menu))
 	harbor.box(self,Rect2(47,138,558,32),Color("dcebdd"),Color("b4cdb4"),14)
 	planners(0,53,154)
 	cap(Rect2(96,138,410,32),"Menu     "+menu_label,14,JADE)
@@ -1014,7 +995,7 @@ func cabinet_marks(i: int) -> Array:
 	# L-17: one outline on the selected cell while open (P2 2 px inside when both share a cell), or a faint
 	# outline on the start cell with an "E open" tag when in reach. The whole cabinet is never outlined.
 	var p=game.players[i]
-	if not game.pilot or game.map.cabinet_cells().is_empty(): return []
+	if game.map.cabinet_cells().is_empty(): return []
 	if not p.cabinetOpen and not game.map.cabinet_reach(p.position): return []
 	var cell=game.map.cabinet_cell(p.cabinetCell)
 	var other=game.players[1-i]
@@ -1071,7 +1052,7 @@ func draw_service():
 			var r=Rect2(world(fixture.rect.position),fixture.rect.size*0.5)
 			draw_cup(r.get_center()+Vector2(-4,-8),WOOD,true)
 
-	if game.pilot: draw_shelves()
+	draw_shelves()
 	draw_order.clear(); draw_order.append("shelves")
 	for t in game.seats:
 		if t.state not in ["Occupied","Eating"]: continue
@@ -1093,12 +1074,12 @@ func draw_service():
 			else:
 				var key="" if gestures.filling(c.id,anim) else c.get("recipe","")
 				draw_cup(world(game.map.by_id(c.holder).rect.get_center())+Vector2(3,-9),MINT if key=="tap-water" else AMBER,c.get("dirty",false),key)
-	if game.pilot: draw_shelf_labels()
+	draw_shelf_labels()
 	draw_order.append("shelf_labels")
 	# Interaction feedback is drawn inside the two status bars, outside the playfield.
 
 	draw_order.append("flash")
-	if game.pilot: draw_cabinet_tags()
+	draw_cabinet_tags()
 	draw_order.append("cabinet_tags")
 	draw_set_transform(Vector2.ZERO)
 	draw_context_hints()
@@ -1194,7 +1175,7 @@ func conversation_for_player(i: int) -> Dictionary:
 	var near=game.map.nearby_seat(game.players[i].position)
 	var nearby={}
 	for order in game.queue:
-		var owner=order.get("talk",order.get("conversation",{})).get("owner",0)
+		var owner=(legacy.talk(order) if old_mode() else order.get("talk",{})).get("owner",0)
 		if owner==i+1 and order.prepStep==0: return order
 		if owner in [0,i+1] and order.seatId==near.get("id","") and order.prepStep==0: nearby=order
 	return nearby
@@ -1218,8 +1199,7 @@ func floating_dialogues() -> Array:
 func compact_dialogue(order: Dictionary) -> Dictionary:
 	var line=order.get("dialogue",{}).get("text","")
 	var pending=order.get("customerReplyPending",false)
-	if game.guessing(): return {"text":line,"pages":dialogue_text_pages(line),"choices":[],"pending":pending}
-	return {"text":line,"pages":dialogue_text_pages(line),"choices":[] if pending else Conversation.choices(game,order),"pending":pending}
+	return {"text":line,"pages":dialogue_text_pages(line),"choices":legacy.choices(self,order) if old_mode() and not pending else [],"pending":pending}
 
 func draw_floating_dialogues():
 	for card in floating_dialogues():
@@ -1244,17 +1224,8 @@ func draw_floating_dialogues():
 		if view.pages.size()>1:
 			var reader=i
 			button(Rect2(at+Vector2(224,3),Vector2(66,18)),("T " if i==0 else "P ")+"%d/%d" % [page+1,view.pages.size()],func():dialogue_pages[reader]+=1,AMBER)
-		for n in range(view.choices.size()):
-			var choice=n
-			var oid=current.id
-			var rev=current.conversation.revision
-			var pid=i+1
-			var key=("F" if n==0 else "G") if i==0 else ("K" if n==0 else "L") if router.modes[1]=="keyboard" else ("LB" if n==0 else "RB")
-			button(Rect2(at+Vector2(10,81+n*26),Vector2(280,22)),"["+key+"] "+choice_label(view.choices[n]),func():click_choice(pid,oid,rev,choice+1),color)
-		if game.guessing():
-			draw_guess_choices(i,current,at,color)
-			continue
-		if view.choices.is_empty(): text(at+Vector2(10,107),"Waiting for reply…" if view.pending else "E / Enter / A to confirm",JADE)
+		if old_mode(): legacy.draw_choices(self,i,current,view,at,color)
+		else: draw_guess_choices(i,current,at,color)
 
 func action_keys(i: int) -> Array:
 	# [E-role key, R-role key] labels for this player's current device.
@@ -1285,27 +1256,51 @@ func draw_guess_choices(i: int,order: Dictionary,at: Vector2,color: Color):
 	if not game.practice_shift: ask_label+=" (%d left, -%ds)" % [left,int(game.rules.askPatienceCost)]
 	button(Rect2(at+Vector2(10,109),Vector2(280,22)),ask_label if left>0 else "No more questions",func():queued_choices[pid]={"pickup":true},color,false,left<=0)
 
-func guess_hint(cup: Dictionary,order: Dictionary) -> String:
-	# Only what the players know: the clues and what is in the glass.
-	var clues="Clues: "+clue_chips(order)+"  /  " if not order.get("clues",[]).is_empty() else ""
-	if cup.get("rejected",false): return clues+"Handed back: pour out at the sink, or serve another guest (E)"
-	if int(cup.get("prepStep",0))<3: return clues+"Add ice (R)"
-	if cup.consumed.is_empty(): return clues+"Iced glass: add ingredients (R), or pour from the shaker"
+func ordered_clues(i: int) -> String:
+	# UG-16: no glass belongs to an order, so the clues of every guest who has ordered are listed by
+	# seat, oldest order first; at such a guest's seat only that guest is listed.
+	var ordered=game.queue.filter(func(o): return int(o.prepStep)==1)
+	var seat=game.map.nearby_seat(game.players[i].position).get("id","")
+	var here=ordered.filter(func(o): return o.seatId==seat)
+	return "  ·  ".join((here if not here.is_empty() else ordered).map(func(o): return game.map.by_id(o.seatId).label.capitalize()+" "+clue_chips(o)))
+
+func fit_hint(states: Array,clues: String) -> String:
+	# Shorten what the hint says about the held item before any clue is dropped (two lines at 9 px).
+	if clues=="": return states[0]
+	for state in states:
+		var line=clues+"  /  "+state
+		if wrap_lines(line,360,9).size()<=2: return line
+	return clues
+
+func guess_hint(i: int,cup: Dictionary,fallback: String) -> String:
+	# Only what the players know: the revealed clues and what is in the held item.
+	var clues=ordered_clues(i)
+	# Empty hands at a prep spot keep the ingredient hint (L-22).
+	if cup.is_empty(): return fallback if clues=="" or not game.map.shelf_at(game.players[i].position).is_empty() else fit_hint(["Take a glass at Glasses (E)"],clues)
+	if cup.get("dirty",false): return "Dirty cup / wash at sink"
+	if cup.get("kind","")=="shaker": return fit_hint([free_shaker_hint(cup),"Shaker"],clues)
+	if cup.rejected: return fit_hint(["Handed back: serve another guest (E), or pour it out at the Sink","Handed back"],clues)
+	if cup.recipe=="tap-water":
+		if game.practice_shift: return "Pour this out at the Sink"
+		return fit_hint(["Tap water: calms a guest who has ordered, once, at 50% patience or less. Or keep mixing (R)","Tap water"],clues)
+	var iced=int(cup.prepStep)>=3
+	if cup.consumed.is_empty():
+		return fit_hint(["Iced glass: add ingredients (R), or pour from the shaker" if iced else "Empty glass: add ice or ingredients (R), or tap water at Water (E)","Add ingredients (R)" if iced else "Add ice or ingredients (R)"],clues)
 	var parts=[]
 	for k in cup.consumed: parts.append("%s %d" % [game.ingredient_name(k),cup.consumed[k]])
-	var made=cup.get("recipe","")
-	return clues+", ".join(parts)+(" = "+game.MENU[made].name+" (serve with E)" if made!="" else "")
+	var ending=" = "+game.MENU[cup.recipe].name+" (serve with E)" if cup.recipe!="" else "" if iced else " / add ice before serving"
+	return fit_hint([", ".join(parts)+ending,ending.trim_prefix(" = ").trim_prefix(" / ") if ending!="" else "Mixing"],clues)
 
 func free_shaker_hint(s: Dictionary) -> String:
 	if s.consumed.is_empty(): return "Shaker: add ingredients at the shelves (R)"
 	var parts=[]
 	for k in s.consumed: parts.append("%s %d" % [game.ingredient_name(k),s.consumed[k]])
-	if s.shaken: return "Shaker: "+", ".join(parts)+" / shaken: E on an iced glass to pour"
+	if s.shaken: return "Shaker: "+", ".join(parts)+" / shaken: E on a glass to pour"
 	return "Shaker: "+", ".join(parts)+" / Q to shake  %d/%d" % [s.progress,game.SHAKES_REQUIRED]
 
 func draw_context_hints():
 	for i in range(2):
-		var here="P%d%s" % [i+1,pilot_here_text(i)] if game.pilot else "P%d / %s" % [i+1,router.recipes[i]]
+		var here="P%d / %s" % [i+1,router.recipes[i]] if standard() else "P%d%s" % [i+1,here_text(i)]
 		lounge.context(self,i,here,context_hint(i))
 
 func context_hint(i: int) -> String:
@@ -1318,80 +1313,41 @@ func context_hint(i: int) -> String:
 		var slot=game.map.nearby(game.players[i].position,game.map.slots)
 		for item in game.items:
 			if is_same(item.holder,slot.get("id","")): cup=item; break
-	var hint=("Stand at an ingredient / R add" if i==0 else "Stand at an ingredient / Right Shift add (Pad X)") if game.pilot else ("V/C select / E add" if i==0 else "I/O select / Enter add (Pad y/a)")
-	if cup.get("kind","")=="shaker": hint=free_shaker_hint(cup) if game.guessing() else shaker_hint(cup)
-	elif cup.get("dirty",false): hint="Dirty cup / wash at sink"
-	elif not cup.is_empty():
-		var order=game.find_order(cup.get("orderId",""))
-		if not order.is_empty() and game.guessing(): hint=guess_hint(cup,order) if int(order.prepStep)>=2 else "Take a glass (E)"
-		elif not order.is_empty():
-			var step=clampi(int(order.prepStep),0,8)
-			hint=["Greet guest","Take glass","Add ice","Add ingredients","Place + mix","Pour","Finish","Deliver to guest", "Wash at sink"][step]
-			if game.pilot:
-				hint=["Greet guest (E)","Take glass (E)","Add ice (R)","Add ingredients (R)","Shake the shaker (Q)","Pour from the shaker (E)","Finish (R)","Deliver to guest (E)","Wash at sink (E)"][step]
-			if game.pilot and step==3 and game.MENU[order.drink].get("mixing","")=="shake":
-				hint="Shaker drink: put the glass on the bench (E), then fill the shaker at each ingredient (R)"
-			elif game.pilot and step in [3,6]:
-				var remaining=game.remaining_ingredients(cup,order,step)
-				var parts=[]
-				for k in remaining:
-					if remaining[k]>0: parts.append("%s %d" % [game.ingredient_name(k),remaining[k]])
-				hint=("Add: " if step==3 else "Finish: ")+", ".join(parts) if not parts.is_empty() else "Use to continue"
-		elif cup.get("kind","")=="courtesy": hint="Pour this out at the Sink" if game.practice_shift else "Water for a waiting guest"
+	var hint="Stand at an ingredient / R add" if i==0 else "Stand at an ingredient / Right Shift add (Pad X)"
+	hint=legacy.hint(self,i,cup,hint) if old_mode() else guess_hint(i,cup,hint)
 	if not game.practice_shift and game.map.nearby_pos(game.players[i].position):
 		var pos_key="A" if router.modes[i]=="gamepad" else "E" if i==0 else "Enter"
 		if game.pos_owner==0: hint="Open POS (%s)" % pos_key
 		elif game.pos_owner!=i+1: hint="POS in use by P%d" % game.pos_owner
-	if game.pilot and game.players[i].cabinetOpen: hint=cabinet_controls(i)
+	if game.players[i].cabinetOpen: hint=cabinet_controls(i)
 	# L-22: in cabinet reach with the cabinet closed, offer only opening it (no R/add wording).
-	elif game.pilot and game.map.cabinet_reach(game.players[i].position): hint="E open cabinet" if i==0 else "Enter open cabinet (Pad A)"
+	elif game.map.cabinet_reach(game.players[i].position): hint="E open cabinet" if i==0 else "Enter open cabinet (Pad A)"
 	return hint
 
-func pilot_here_text(i: int) -> String:
+func here_text(i: int) -> String:
 	# What the player would use: the selected cabinet bottle while open, else the prep spot in reach.
 	var p=game.players[i]
 	if p.cabinetOpen:
 		var cell=game.map.cabinet_cell(p.cabinetCell)
-		return " / %s / stock %d" % [game.ingredient_name(cell.ingredient),game.stock.get(cell.ingredient,0)]
+		return " / %s / %s" % [game.ingredient_name(cell.ingredient),stock_text(cell.ingredient)]
 	if game.map.cabinet_reach(p.position): return " / Liquor cabinet (%s open)" % ("A" if router.modes[i]=="gamepad" else "E" if i==0 else "Enter")
 	var spot=game.map.shelf_at(p.position)
 	if spot.is_empty(): return ""
-	return " / %s / stock %d" % [game.ingredient_name(spot.ingredient),game.stock.get(spot.ingredient,0)]
+	return " / %s / %s" % [game.ingredient_name(spot.ingredient),stock_text(spot.ingredient)]
+
+func stock_text(key: String) -> String:
+	return "free" if game.free_ingredient(key) else "stock %d" % game.stock.get(key,0)
 
 func cabinet_controls(i: int) -> String:
 	# L-17: the open cabinet's controls replace the "Stand at an ingredient" hint.
 	if router.modes[i]=="gamepad": return "Stick / D-pad choose · X add · A close"
 	return "WASD choose · R add · E close" if i==0 else "Arrows choose · Right Shift add · Enter close"
 
-func shaker_hint(s: Dictionary) -> String:
-	if game.shaker_stale(s): return "Old shaker contents / E at the sink to empty"
-	var o=game.find_order(s.orderId) if s.orderId!="" else game.shaker_candidate()
-	if o.is_empty(): return "Shaker / for shaken drinks only: take a glass and ice first"
-	var label="Shaker for %s" % game.MENU[o.drink].name
-	match int(o.prepStep):
-		3:
-			var parts=[]
-			var remaining=game.shaker_remaining(o,s)
-			for k in remaining: parts.append("%s %d" % [game.ingredient_name(k),remaining[k]])
-			return label+" / R add: "+", ".join(parts)
-		4: return label+" / press Q to shake  %d/%d" % [s.progress,game.SHAKES_REQUIRED]
-		5: return label+" / shaken: E on the glass to pour"
-	return label
-
 func dialogue_text_pages(line: String) -> Array:
 	var lines=wrap_lines(line,280,12)
 	var pages=[]
 	for i in range(0,lines.size(),3): pages.append("\n".join(lines.slice(i,mini(i+3,lines.size()))))
 	return pages if not pages.is_empty() else [""]
-
-func choice_label(choice: Dictionary) -> String:
-	var drink=game.MENU.get(choice.get("drink",""),{}).get("name","")
-	return {"ask":"Ask about tastes","suggest":"Suggest "+drink,"explain":"Explain "+drink,"keep":"Respect original choice","finish":"Take the order","clarify":"Clarify "+drink,"recall":"Recall verified liking"}.get(choice.id,choice.text)
-
-func click_choice(id: int,order_id: String,rev: int,choice: int):
-	if paused or not focused or router.modes[id-1]=="agent": return
-	# Queue an input edge for the next shared simulation tick; never mutate rules here.
-	queued_choices[id]={"choiceOrderId":order_id,"choiceRevision":rev,"choice":choice}
 
 var queued_choices: Dictionary={}
 
@@ -1403,7 +1359,7 @@ func draw_pos():
 	cap(Rect2(261,149,141,35),"P%d  /  POS"%owner,21)
 	cap(Rect2(262,183,137,24),"Cash   $%d"%game.cash,16,JADE)
 	chip(Rect2(419,141,370,29),"Current stock",JADE,14)
-	var keys=game.unlocked_ingredients() if game.pilot else game.stock.keys()
+	var keys=game.unlocked_ingredients()
 	var count=ceili(keys.size()/2.0)
 	for i in keys.size():
 		var key=keys[i]
@@ -1412,7 +1368,7 @@ func draw_pos():
 		if (i%count)%2==0: harbor.box(self,Rect2(x,y,182,21),Color("f7e8c8"),Color.TRANSPARENT,9,0)
 		kit.ingredient(self,key,Vector2(x+15,y+10),19)
 		cap(Rect2(x+31,y,112,20),game.ingredient_name(key),11)
-		cap(Rect2(x+145,y,28,20),str(game.stock[key]),11,JADE,HORIZONTAL_ALIGNMENT_RIGHT)
+		cap(Rect2(x+145,y,28,20),"free" if game.free_ingredient(key) else str(game.stock[key]),11,JADE,HORIZONTAL_ALIGNMENT_RIGHT)
 	var labels=[]
 	for i in game.menu_options().size(): labels.append(menu_preset_label(i))
 	var end_row=labels.size()
@@ -1422,7 +1378,7 @@ func draw_pos():
 		button(Rect2(171,224+i*40,224,31),labels[i],func():pos_row=row; pos_confirm(),RED if i==end_row else MINT if pos_row==i else CREAM,pos_row==i)
 
 func recipe_book_available() -> bool:
-	return started and game.pilot and (game.phase=="planning" or game.active())
+	return started and not standard() and (game.phase=="planning" or game.active())
 
 func close_recipe_book():
 	if recipe_book_tween: recipe_book_tween.kill()
@@ -1525,7 +1481,7 @@ func draw_recipe_book_turn():
 	draw_polyline(leaf,WOOD,1.0,true)
 
 func menu_preset_label(index: int) -> String:
-	if not game.pilot: return ["Gin + water","Whiskey + water","All three drinks"][index]
+	if standard(): return legacy.menu_preset_label(index)
 	if index==game.menu_options().size()-1: return "All unlocked"
 	if index==0: return "Starter drinks"
 	if index==1: return game.MENU[game.new_drinks().back()].name+" + Water"
@@ -1562,8 +1518,8 @@ func draw_diary():
 	button(Rect2(663,431,172,27),"J / close",func():diary=false,MINT)
 
 func summary_rows() -> Array:
-	# LD-14: Pilot guess ordering only; rows are the engine's receipt values.
-	if not game.pilot or not game.guessing() or game.receipts.is_empty(): return []
+	# LD-14: rows are the engine's receipt values.
+	if old_mode() or game.receipts.is_empty(): return []
 	if game.phase!="result": return game.receipts.back().get("guests",[])
 	var all=[]
 	for r in game.receipts:
@@ -1622,17 +1578,14 @@ func draw_summary_list():
 
 func draw_settlement():
 	var weekly=game.phase=="result"
-	var details=game.pilot and game.guessing()
 	var receipt=game.receipts.back()
 	var total=game.totals() if weekly else receipt
 	panel(Rect2(98,59,764,423))
 	toy(11 if weekly and total.profit>=0 else 10,Vector2(149,79),73)
 	cap(Rect2(200,68,355,40),"The week in review" if weekly else "Closing the bar",22)
 	chip(Rect2(581,76,251,27),game.result if weekly else "Day %02d receipt"%game.day,JADE if total.profit>=0 else CORAL,13)
-	if details: draw_summary_list()
-	else:
-		for i in 2: kit.fit(self,lounge.CAST,lounge.DOLLS[i],Vector2(370+220*i,173),110,119)
-		toy(6,Vector2(480,180),100)
+	if old_mode(): legacy.draw_settlement_art(self)
+	else: draw_summary_list()
 	for i in 2:
 		harbor.box(self,Rect2(124+i*362,242,350,124),Color("f7e6c5") if i==0 else Color("dcecd9"),Color.TRANSPARENT,17,0)
 	for i in 3:
@@ -1644,7 +1597,7 @@ func draw_settlement():
 	toy(6,Vector2(524,270),53)
 	cap(Rect2(561,248,254,36),"Shared cash   $%d"%game.cash,20,JADE)
 	cap(Rect2(506,292,312,22),"%s   Lost %d   Unserved %d   Dirty seats %d"%["Final day" if game.phase=="result" else "Today",receipt.lost,receipt.unserved,receipt.dirtySeats],12)
-	draw_wrapped(Vector2(506,331),"Unwashed cups stay dirty overnight. Guests remember their previous visits.",310,MUTED,11,2)
+	draw_wrapped(Vector2(506,331),legacy.SETTLEMENT_NOTE if old_mode() else "Every glass is washed. Guests remember their previous visits.",310,MUTED,11,2)
 	button(SUMMARY_BUTTON,"Back to setup" if weekly else "E / Enter / next day",reset_game if weekly else func():do_command({"type":"next"}),AMBER)
 	var hint="     •     Scroll to see more" if summary_layout().maxFirst>0 else ""
 	cap(Rect2(130,435,700,25),"%d payments    /    %d daily receipts"%[game.payments.size(),game.receipts.size()]+hint,12,MUTED,HORIZONTAL_ALIGNMENT_CENTER)
@@ -1672,7 +1625,7 @@ var cup_recording=-1
 
 func cup_rim_set() -> Array:
 	# CP-07: garnish (rim) ingredients never count as body segments.
-	return game.garnish_ingredients if game.pilot else ["garnish"]
+	return ["garnish"] if standard() else game.garnish_ingredients
 
 func cup_body_count(drink: String) -> int:
 	# CP-08 display helper from the catalog only.
@@ -1686,12 +1639,6 @@ func cup_grow_capacity() -> int:
 	var capacity=0
 	for drink in game.MENU: capacity=maxi(capacity,cup_body_count(drink))
 	return capacity
-
-func public_cup_segments(item: Dictionary) -> int:
-	# Standard and Pilot recommend only: the order's drink is public there (CP-08, CP-12).
-	var order=game.find_order(String(item.get("orderId","")))
-	if order.is_empty() or not game.MENU.has(String(order.get("drink",""))): return 0
-	return cup_body_count(String(order.drink))
 
 func guess_cup_segments(item: Dictionary) -> int:
 	# H7-C: grow (0) until the player's own mix forms a recipe (engine-set item.recipe), then fit it.
@@ -1723,16 +1670,16 @@ func held_cup_view(i: int) -> Dictionary:
 	var kind=String(item.get("kind",""))
 	var view={"player":i,"rect":CUP_PANELS[i],"tag":"P%d" % (i+1),"colour":MINT if i==0 else ROSE,"kind":"","header":"","flag":"","ice":"none","mode":"none","segments":0,"filled":0,"groups":[],"rim":[],"overflow":0,"label":"","labelShown":"","labelSize":0,"outline":"glass","recipe":"","profile":CUP_NEUTRAL_PROFILE,"layoutLimit":false}
 	var segments=0
-	if kind=="courtesy":
-		var filled=String(item.get("recipe",""))=="tap-water"
-		view.kind="water" if filled else "spare"; view.header="Water" if filled else "Spare glass"
-		view.mode="water" if filled else "none"
-		view.profile=CUP_NEUTRAL_PROFILE
-		return view
-	elif kind=="shaker":
+	if old_mode() and kind=="courtesy": return legacy.courtesy_view(self,view,item)
+	if kind=="shaker":
 		view.kind="shaker"; view.outline="shaker"; view.header="Shaker"; view.profile="shaker"
 		if item.get("shaken",false): view.header+=" shaken"
 		elif int(item.get("progress",0))>0: view.header+=" %d/%d" % [int(item.progress),int(game.SHAKES_REQUIRED)]
+	elif kind=="" and not old_mode() and item.get("recipe","")=="tap-water":
+		# UG-04/UG-16: only tap water in the glass; the ice band still shows whether it is iced.
+		view.kind="water"; view.header="Water"; view.mode="water"
+		view.ice="filled" if int(item.prepStep)>=3 else "empty"
+		return view
 	elif kind=="":
 		view.kind="glass"
 		if int(item.get("prepStep",0))>=3 and item.get("shaken",false) and not item.get("rejected",false): view.header+=" shaken"
@@ -1742,7 +1689,7 @@ func held_cup_view(i: int) -> Dictionary:
 			var refusers: Array=item.get("handedBackBy",[])
 			if not refusers.is_empty():
 				view.flag=" back"+(" ×%d" % refusers.size() if refusers.size()>1 else "")
-		segments=guess_cup_segments(item) if game.guessing() else public_cup_segments(item)
+		segments=legacy.public_cup_segments(self,item) if old_mode() else guess_cup_segments(item)
 		view.recipe=game.held_cup_exact_recipe(item)
 		if view.recipe!="":
 			view.profile=CUP_RECIPE_PROFILES.get(view.recipe,"rocks")
@@ -1760,7 +1707,7 @@ func held_cup_view(i: int) -> Dictionary:
 			for r in range(n): view.rim.append(k)
 		else:
 			view.groups.append({"id":k,"count":n}); total+=n
-	if kind=="shaker" or (game.guessing() and segments<=0):
+	if kind=="shaker" or (not old_mode() and segments<=0):
 		view.mode="grow"; view.segments=cup_grow_capacity()
 	else:
 		view.mode="fit"; view.segments=segments
@@ -2057,25 +2004,7 @@ func tables_first_seat() -> String:
 	return ""
 
 func stage_cup_capture(screen: String,o: Dictionary):
-	if screen in ["cup-recommend-half","cup-book"]:
-		# Pilot recommend, Gin & Tonic order, iced glass with gin only (the spec mock).
-		o.drink="gin"; game.update_recipe(o); o.prepStep=1
-		capture_step(1,"glass","interact"); capture_step(1,"ice","pickup")
-		capture_add(1,"gin")
-		if screen=="cup-book":
-			turn_recipe_page(game.unlocked_drinks().find("gin"))
-			if recipe_book_tween: recipe_book_tween.kill()
-			recipe_book_turn=1.0
-		return
-	if screen in ["cup-standard","cup-standard-finished"]:
-		# Standard: one press at Ingredients measures the whole Gin & Tonic.
-		o.drink="gin"; game.update_recipe(o); o.prepStep=1
-		for target in ["glass","ice","materials"]: capture_step(1,target,"interact",{"recipe":"gin"})
-		if screen=="cup-standard-finished":
-			capture_step(1,"slot-1","pickup")
-			for bench_step in range(3): capture_step(1,"slot-1","interact")
-			capture_step(1,"slot-1","pickup")
-		return
+	if old_mode() and legacy.stage_cup_capture(self,screen,o): return
 	if screen in ["cup-shaker","cup-overflow"]:
 		# P2 holding the free shaker with rum, lime and sugar, three shakes in.
 		capture_step(2,game.SHAKER_HOME,"interact")

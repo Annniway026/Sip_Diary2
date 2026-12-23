@@ -2,6 +2,8 @@
 
 Status: **Godot Pilot uses T19 with scripted dialogue.** Sections 1–7 describe the core loop. LLM expression (section 8) and the expanded customer system (section 9) describe future work. The former recommendation flow remains available as a separate mode.
 
+**Amended December 22, 2026 by [UNIVERSAL-GLASS-SPEC.md](UNIVERSAL-GLASS-SPEC.md) (creator decisions):** glasses, ingredient order, serving, handed-back glasses, tap water and closing (sections 3 to 7 here). That file lists each changed rule in its section 4.
+
 References: *Good Pizza, Great Pizza* (customers describe, the player interprets and makes it, the reaction comes at delivery) and real bar ordering (guests rarely name a drink straight away).
 
 ## 0. Goal in one sentence

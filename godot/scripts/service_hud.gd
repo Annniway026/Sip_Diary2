@@ -21,7 +21,8 @@ func guide(app):
 	app.buttons.append({"rect":bar,"label":"Controls","action":toggle})
 	if not expanded: return
 	var pad=app.router.modes[1]=="gamepad"
-	var rows=[["Move","WASD","Stick" if pad else "Arrows"],["Use","E","A" if pad else "Enter"],["Add" if app.game.pilot else "Bench","R","X" if pad else "R Shift"],["Shake" if app.game.pilot else "Pass","Q","B" if pad else "/"]]
+	var names=app.legacy.CONTROL_NAMES if app.standard() else ["Add","Shake"]
+	var rows=[["Move","WASD","Stick" if pad else "Arrows"],["Use","E","A" if pad else "Enter"],[names[0],"R","X" if pad else "R Shift"],[names[1],"Q","B" if pad else "/"]]
 	for i in 2:
 		var auto=app.router.modes[i]=="agent"
 		app.chip(Rect2(61+44*i,256,41,16),"Auto" if auto else "P%d"%(i+1),TEAM[i],10)
@@ -47,30 +48,31 @@ func context(app,i:int,here:String,hint:String):
 	var shaker=item.get("kind","")=="shaker"
 	var title=here.trim_prefix("P%d"%(i+1)).trim_prefix(" / ")
 	var target=""
-	if game.pilot and player.cabinetOpen: target=game.map.cabinet_cell(player.cabinetCell).ingredient
-	elif game.pilot:
+	if player.cabinetOpen: target=game.map.cabinet_cell(player.cabinetCell).ingredient
+	else:
 		var cell=game.map.shelf_at(player.position)
 		if not cell.is_empty(): target=cell.ingredient
 	var mix=shaker and not item.consumed.is_empty()
 	var selected=game.map.nearby(player.position,game.map.slots)
 	var tap=not game.practice_shift and game.map.nearby_pos(player.position)
-	var cabinet=game.pilot and (player.cabinetOpen or game.map.cabinet_reach(player.position))
-	var show_meter=mix and not cabinet and not tap and focus!="sink" and target=="" and (game.guessing() or item.progress>0 or (not item.orderId.is_empty() and game.find_order(item.orderId).get("prepStep",0)>=4))
+	var cabinet=player.cabinetOpen or game.map.cabinet_reach(player.position)
+	var show_meter=mix and not cabinet and not tap and focus!="sink" and target=="" and (not app.old_mode() or app.legacy.shaker_filled(game,item))
 	if shaker:
 		if not cabinet and target=="":
 			title="Shaker"
-			if item.consumed.is_empty() and game.guessing() and not tap:
-				hint=keys[1]+"   Add an ingredient at the cabinet or prep table"
+			if item.consumed.is_empty() and not app.old_mode() and not tap:
+				hint=app.fit_hint([keys[1]+"   Add an ingredient at the cabinet or prep table",keys[1]+"   Add an ingredient"],app.ordered_clues(i))
 		if show_meter:
-			title=keys[0]+"   Pour into an iced glass" if item.shaken else shake_key+"   Shake"
+			title=keys[0]+("   Pour into an iced glass" if app.old_mode() else "   Pour into a glass") if item.shaken else shake_key+"   Shake"
 			var parts=[]
 			for k in item.consumed: parts.append("%s ×%d"%[game.ingredient_name(k),item.consumed[k]])
 			hint="    ·    ".join(parts)
+			if not app.old_mode(): hint=app.fit_hint([hint],app.ordered_clues(i))
 	elif not item.is_empty() and not cabinet and target=="":
 		title="Dirty glass" if item.get("dirty",false) else "Water" if item.get("recipe","")=="tap-water" else "Iced glass" if item.get("prepStep",0)>=3 else "Glass"
 		if item.get("recipe","") in game.MENU: title=game.MENU[item.recipe].name
-		elif not item.get("consumed",{}).is_empty(): title="Mixing glass"
-	elif game.pilot and not cabinet and not tap and target=="":
+		elif not item.get("consumed",{}).is_empty() and item.get("recipe","")!="tap-water": title="Mixing glass"
+	elif not app.standard() and not cabinet and not tap and target=="":
 		title="Ready"
 		var order=app.conversation_for_player(i)
 		if not order.is_empty():
@@ -82,6 +84,7 @@ func context(app,i:int,here:String,hint:String):
 			for obj in game.items:
 				if is_same(obj.holder,selected.id):
 					hint=keys[0]+"   Pick up "+("the shaker" if obj.get("kind","")=="shaker" else "the glass")
+		elif not app.old_mode() and app.ordered_clues(i)!="": pass
 		elif focus=="glass": hint=keys[0]+"   Take a glass"
 		elif focus=="ice": hint="Bring a glass here to add ice."
 		elif focus=="sink": hint="Bring a glass or shaker here to empty it."
@@ -93,14 +96,10 @@ func context(app,i:int,here:String,hint:String):
 	if tap and not player.cabinetOpen: title="Cash register"
 	if item.get("rejected",false) and not cabinet and not tap and focus!="sink":
 		title="Handed back"
-		hint=keys[0]+"   Serve a guest waiting for a glass, or empty it at the sink."
-	if not game.pilot:
-		var recipe=app.router.recipes[i]
-		var selected_name=game.MENU.get(recipe,{}).get("name",recipe)
-		var selection="Selected: "+selected_name
-		title=selection if item.is_empty() and not tap else selection+"  /  "+title
+		hint=app.fit_hint([keys[0]+"   Serve another guest, or empty it at the sink.","Serve another guest"],app.ordered_clues(i))
+	if app.standard(): title=app.legacy.standard_title(app,i,title,item,tap)
 	if title.is_empty(): title="Ready"
-	if i==1 and game.pilot and not player.cabinetOpen and not show_meter:
+	if i==1 and not app.standard() and not player.cabinetOpen and not show_meter:
 		hint=hint.replace("(E)","("+keys[0]+")").replace("(R)","("+keys[1]+")").replace(" Q "," "+shake_key+" ").replace(" E "," "+keys[0]+" ")
 	var feedback=""
 	for f in app.flash:
@@ -133,7 +132,7 @@ func context(app,i:int,here:String,hint:String):
 # Magnifies the same live cabinet cells used for keyboard and controller selection.
 func cabinet(app):
 	var game=app.game
-	if not game.pilot or not (game.players[0].cabinetOpen or game.players[1].cabinetOpen): return
+	if not (game.players[0].cabinetOpen or game.players[1].cabinetOpen): return
 	var card=Rect2(166,217,298,55)
 	for view in app.floating_dialogues():
 		if card.grow(8).intersects(view.rect): return
